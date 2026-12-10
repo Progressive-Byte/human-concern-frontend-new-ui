@@ -15,7 +15,7 @@ import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes, S
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -924,12 +924,13 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
         errors={[shownFieldErrors, shownSuggestedErrors, shownRecurringPresetsErrors, shownCustomNotesErrors]}
       />
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div className="mb-4">
-          <h2 className="text-base font-medium text-foreground">Fundraising Goals & Timeline</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Set the target amount and campaign duration</p>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Fundraising Goals & Timeline</CardTitle>
+          <CardDescription>Set the target amount and campaign duration</CardDescription>
+        </CardHeader>
 
+        <CardContent>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label>
@@ -1004,6 +1005,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
             <FieldError message={shownFieldErrors.endAt} />
           </div>
         </div>
+        </CardContent>
       </Card>
 
       <Card className=" gap-4 p-4 md:p-5">

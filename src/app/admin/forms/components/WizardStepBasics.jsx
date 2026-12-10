@@ -14,7 +14,7 @@ import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -620,15 +620,16 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={[shownErrors, categoriesError]} />
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-base font-medium text-foreground">Internal Basics</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Internal configuration used by the admin system.</p>
-          </div>
-          {formId ? <div className="text-xs text-muted-foreground">Form ID: {formId}</div> : null}
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Internal Basics</CardTitle>
+          <CardDescription>Internal configuration used by the admin system.</CardDescription>
+          <CardAction>
+            {formId ? <div className="text-xs text-muted-foreground">Form ID: {formId}</div> : null}
+          </CardAction>
+        </CardHeader>
 
+        <CardContent>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Form ID</Label>
@@ -716,14 +717,16 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
             <FieldError message={shownErrors["internal.shortDescription"]} />
           </div>
         </div>
+        </CardContent>
       </Card>
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div className="mb-4">
-          <h2 className="text-base font-medium text-foreground">Public Basics</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Public facing information for this form.</p>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Public Basics</CardTitle>
+          <CardDescription>Public facing information for this form.</CardDescription>
+        </CardHeader>
 
+        <CardContent>
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div>
             <div className="space-y-1.5">
@@ -787,12 +790,11 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
               <FieldError message={shownErrors["public.description"]} />
             </div>
 
-            <Card className="mt-4 gap-4 p-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-sm font-semibold text-foreground">Collaborating with</div>
-                  <div className="mt-1 text-xs text-muted-foreground">Optionally show a partner organization on the donation form.</div>
-                </div>
+            <Card size="sm" className="mt-4">
+              <CardHeader>
+                <CardTitle className="text-sm">Collaborating with</CardTitle>
+                <CardDescription>Optionally show a partner organization on the donation form.</CardDescription>
+                <CardAction>
                 <Switch
                   checked={collaborating}
                   disabled={saving}
@@ -807,8 +809,10 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                     }
                   }}
                 />
-              </div>
+                </CardAction>
+              </CardHeader>
 
+              <CardContent>
               {collaborating ? (
                 <div className="mt-4 grid grid-cols-1 gap-4">
                   <div className="space-y-1.5">
@@ -869,6 +873,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                   </div>
                 </div>
               ) : null}
+              </CardContent>
             </Card>
           </div>
 
@@ -1006,30 +1011,31 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
               <FieldError message={shownErrors["public.categoryIds"]} />
             </div>
 
-            <Card className="gap-4 p-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-sm font-semibold text-foreground">Featured</div>
-                  <div className="mt-1 text-xs text-muted-foreground">Mark this form as featured (optional).</div>
-                </div>
-                <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
-              </div>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="text-sm">Featured</CardTitle>
+                <CardDescription>Mark this form as featured (optional).</CardDescription>
+                <CardAction>
+                  <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
+                </CardAction>
+              </CardHeader>
             </Card>
 
-            <Card className="gap-4 p-4">
-              <div className="flex items-center justify-between gap-4">
-                <div>
-                  <div className="text-sm font-semibold text-foreground">Listed</div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
-                    only by direct link — the page stays live and can still take donations.
-                  </div>
-                </div>
-                <Switch checked={listed} onCheckedChange={setListed} disabled={saving} />
-              </div>
+            <Card size="sm">
+              <CardHeader>
+                <CardTitle className="text-sm">Listed</CardTitle>
+                <CardDescription>
+                  Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
+                  only by direct link — the page stays live and can still take donations.
+                </CardDescription>
+                <CardAction>
+                  <Switch checked={listed} onCheckedChange={setListed} disabled={saving} />
+                </CardAction>
+              </CardHeader>
             </Card>
           </div>
         </div>
+        </CardContent>
       </Card>
 
       <WizardFooterNav
