@@ -31,7 +31,7 @@ const AdminNotificationBell = () => {
       >
         <span className="[&>svg]:size-[18px]">{BellIcon}</span>
         {unreadCount > 0 ? (
-          <Badge className="absolute -right-1 -top-1 h-5 min-w-5 rounded-full px-1 text-[11px]">
+          <Badge className="absolute -right-1 -top-1 h-5 min-w-5 rounded-full bg-red-600 px-1 text-[11px] text-white">
             {unreadCount > 9 ? "9+" : unreadCount}
           </Badge>
         ) : null}

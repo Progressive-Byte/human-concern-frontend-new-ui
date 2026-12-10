@@ -22,24 +22,29 @@ export function useWizardFormStatus() {
   return useContext(WizardFormStatusContext);
 }
 
+const COLOR_GREEN = "border-emerald-200 bg-emerald-50 text-emerald-700";
+const COLOR_AMBER = "border-amber-200 bg-amber-50 text-amber-700";
+const COLOR_RED = "border-red-200 bg-red-50 text-red-700";
+const COLOR_GREY = "border-border bg-muted text-muted-foreground";
+
 const SAVE_BADGES = {
-  saving: { label: "Saving...", variant: "outline", className: "" },
-  dirty: { label: "Unsaved changes", variant: "outline", className: "border-amber-200 bg-amber-50 text-amber-700" },
-  saved: { label: "All changes saved", variant: "secondary", className: "" },
-  error: { label: "Save failed", variant: "destructive", className: "" },
+  saving: { label: "Saving...", className: COLOR_GREY },
+  dirty: { label: "Unsaved changes", className: COLOR_AMBER },
+  saved: { label: "All changes saved", className: COLOR_GREEN },
+  error: { label: "Save failed", className: COLOR_RED },
 };
 
 const FORM_BADGES = {
-  draft: { label: "Draft", variant: "outline", className: "border-amber-200 bg-amber-50 text-amber-700" },
-  published: { label: "Published", variant: "secondary", className: "border-emerald-200 bg-emerald-50 text-emerald-700" },
-  archived: { label: "Archived", variant: "outline", className: "" },
+  draft: { label: "Draft", className: COLOR_AMBER },
+  published: { label: "Published", className: COLOR_GREEN },
+  archived: { label: "Archived", className: COLOR_GREY },
 };
 
 function SaveStatusChip({ state }) {
   const entry = SAVE_BADGES[String(state || "")];
   if (!entry) return null;
 
-  return <Badge variant={entry.variant} className={entry.className}>{entry.label}</Badge>;
+  return <Badge variant="outline" className={entry.className}>{entry.label}</Badge>;
 }
 
 function StepRow({ index, label, active, completed, clickable, onSelect }) {
@@ -138,7 +143,7 @@ const FormWizardShell = ({
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{title}</h1>
               {statusMeta ? (
-                <Badge variant={statusMeta.variant} className={statusMeta.className}>
+                <Badge variant="outline" className={statusMeta.className}>
                   {statusMeta.label}
                 </Badge>
               ) : null}

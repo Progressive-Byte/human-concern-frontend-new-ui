@@ -206,7 +206,7 @@
     the content panel scrolls.
   */
   .hc-admin-shell {
-    width: calc(100% / var(--hc-site-zoom));
+    width: 100%;
     height: calc(100vh / var(--hc-site-zoom));
     zoom: var(--hc-site-zoom);
   }

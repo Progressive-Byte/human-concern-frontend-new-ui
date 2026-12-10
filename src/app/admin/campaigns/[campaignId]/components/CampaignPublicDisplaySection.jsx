@@ -24,7 +24,14 @@ const FLAG_LABELS = [
 ];
 
 function Pill({ on }) {
-  return <Badge variant={on ? "secondary" : "outline"}>{on ? "On" : "Off"}</Badge>;
+  return (
+    <Badge
+      variant="outline"
+      className={on ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-border bg-muted text-muted-foreground"}
+    >
+      {on ? "On" : "Off"}
+    </Badge>
+  );
 }
 
 /** Read-only view of the public display switches. Editing happens in the form wizard. */

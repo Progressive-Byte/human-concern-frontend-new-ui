@@ -106,7 +106,7 @@ const CampaignsTable = ({
                     <TableCell className="py-4 align-top">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusPill status={item?.status} />
-                        {item?.ended ? <Badge variant="secondary">Ended</Badge> : null}
+                        {item?.ended ? <Badge variant="outline" className="border-border bg-muted text-muted-foreground">Ended</Badge> : null}
                       </div>
                     </TableCell>
 
