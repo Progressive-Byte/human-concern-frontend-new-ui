@@ -1,9 +1,25 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Toggle from "@/components/ui/Toggle";
+import { Search } from "lucide-react";
 import { createAdminCampaignForm, getAdminCategories, getAdminFormBasics, getAdminForms, updateAdminFormBasics } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import useStepAutosave from "../hooks/useStepAutosave";
+import { siteUrl } from "@/utils/constants";
+import { getFormErrorMessage } from "@/utils/formValidationMessages";
+import FieldError from "./FieldError";
+import StepErrorSummary from "./StepErrorSummary";
+import RichTextEditor from "./RichTextEditor";
+import WizardFooterNav from "./WizardFooterNav";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 
 // Hardcoded for now. "Special" is a UI grouping only — the stored value is always the concrete type.
 // "Normal" is deliberately absent: it's already the top-level option, so repeating it inside the
@@ -14,13 +30,6 @@ const SPECIAL_TYPES = [
   { value: "qurbani", label: "Qurbani Campaign", hint: "Coming soon", disabled: true },
   { value: "other", label: "Other Special Campaign", hint: "Coming soon", disabled: true },
 ];
-import useStepAutosave from "../hooks/useStepAutosave";
-import { siteUrl } from "@/utils/constants";
-import { getFormErrorMessage } from "@/utils/formValidationMessages";
-import FieldError from "./FieldError";
-import StepErrorSummary from "./StepErrorSummary";
-import RichTextEditor from "./RichTextEditor";
-import WizardFooterNav from "./WizardFooterNav";
 
 /* The stored description is HTML. The 500 limit counts the words the admin sees, not the tags. */
 function plainTextLength(value) {
@@ -585,24 +594,24 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
   if (loading) {
     return (
       <div className="space-y-4 md:space-y-6">
-        <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
-          <div className="h-6 w-1/3 animate-pulse rounded-lg bg-[#F3F4F6]" />
+        <Card className="gap-0 p-4 md:p-5">
+          <Skeleton className="h-6 w-1/3" />
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
           </div>
-        </div>
-        <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
-          <div className="h-6 w-1/3 animate-pulse rounded-lg bg-[#F3F4F6]" />
+        </Card>
+        <Card className="gap-0 p-4 md:p-5">
+          <Skeleton className="h-6 w-1/3" />
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-            <div className="h-28 animate-pulse rounded-xl bg-[#F3F4F6]" />
-            <div className="h-28 animate-pulse rounded-xl bg-[#F3F4F6]" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-28 rounded-lg" />
+            <Skeleton className="h-28 rounded-lg" />
           </div>
-        </div>
+        </Card>
       </div>
     );
   }
@@ -611,22 +620,22 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={[shownErrors, categoriesError]} />
 
-      <section className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-[16px] font-semibold text-[#111827]">Internal Basics</h2>
-            <p className="mt-1 text-[13px] text-[#6B7280]">Internal configuration used by the admin system.</p>
+            <h2 className="text-base font-semibold text-foreground">Internal Basics</h2>
+            <p className="mt-1 text-[13px] text-muted-foreground">Internal configuration used by the admin system.</p>
           </div>
-          {formId ? <div className="text-[12px] text-[#6B7280]">Form ID: {formId}</div> : null}
+          {formId ? <div className="text-xs text-muted-foreground">Form ID: {formId}</div> : null}
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">Form ID</div>
-            <input
+          <div className="space-y-1.5">
+            <Label>Form ID</Label>
+            <Input
               value={internalCampaignId}
               placeholder="Generating..."
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5 text-[13px] text-[#6B7280] outline-none"
+              className="bg-muted text-muted-foreground"
               readOnly
               disabled={saving}
             />
@@ -634,15 +643,14 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
           </div>
 
           {isInternalFieldVisible("fundCause") ? (
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-                Fund Cause <span className="text-red-600">*</span>
-              </div>
-              <input
+            <div className="space-y-1.5">
+              <Label>
+                Fund Cause <span className="text-destructive">*</span>
+              </Label>
+              <Input
                 value={fundCause}
                 onChange={(e) => setFundCause(e.target.value)}
                 placeholder="e.g. Child Sponsorship Program"
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
                 disabled={saving}
               />
               <FieldError message={shownErrors["internal.fundCause"]} />
@@ -650,15 +658,14 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
           ) : null}
 
           {isInternalFieldVisible("fundCode") ? (
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-                Cause Code <span className="text-red-600">*</span>
-              </div>
-              <input
+            <div className="space-y-1.5">
+              <Label>
+                Cause Code <span className="text-destructive">*</span>
+              </Label>
+              <Input
                 value={fundCode}
                 onChange={(e) => setFundCode(e.target.value)}
                 placeholder="digits only"
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
                 disabled={saving}
               />
               <FieldError message={shownErrors["internal.fundCode"]} />
@@ -666,15 +673,14 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
           ) : null}
 
           {isInternalFieldVisible("beneficiaryId") ? (
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-                Beneficiary ID <span className="text-red-600">*</span>
-              </div>
-              <input
+            <div className="space-y-1.5">
+              <Label>
+                Beneficiary ID <span className="text-destructive">*</span>
+              </Label>
+              <Input
                 value={beneficiaryId}
                 onChange={(e) => setBeneficiaryId(e.target.value)}
                 placeholder="digits only"
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
                 disabled={saving}
               />
               <FieldError message={shownErrors["internal.beneficiaryId"]} />
@@ -682,112 +688,115 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
           ) : null}
 
           {isInternalFieldVisible("locationId") ? (
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-                Location/Form Used <span className="text-red-600">*</span>
-              </div>
-              <input
+            <div className="space-y-1.5">
+              <Label>
+                Location/Form Used <span className="text-destructive">*</span>
+              </Label>
+              <Input
                 value={locationId}
                 onChange={(e) => setLocationId(e.target.value)}
                 placeholder="Location ID"
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
                 disabled={saving}
               />
               <FieldError message={shownErrors["internal.locationId"]} />
             </div>
           ) : null}
 
-          <div className="md:col-span-2">
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-              Short Description <span className="text-red-600">*</span>
-            </div>
-            <input
+          <div className="space-y-1.5 md:col-span-2">
+            <Label>
+              Short Description <span className="text-destructive">*</span>
+            </Label>
+            <Input
               value={shortDescription}
               onChange={(e) => setShortDescription(e.target.value)}
               placeholder="Short description"
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
               disabled={saving}
             />
-            <div className="mt-1 text-[12px] text-[#6B7280]">{Math.min(200, String(shortDescription || "").length)}/200 characters</div>
+            <div className="text-xs text-muted-foreground">{Math.min(200, String(shortDescription || "").length)}/200 characters</div>
             <FieldError message={shownErrors["internal.shortDescription"]} />
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
         <div className="mb-4">
-          <h2 className="text-[16px] font-semibold text-[#111827]">Public Basics</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">Public facing information for this form.</p>
+          <h2 className="text-base font-semibold text-foreground">Public Basics</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">Public facing information for this form.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-              Display Name (Public) <span className="text-red-600">*</span>
+            <div className="space-y-1.5">
+              <Label htmlFor="basics-display-name">
+                Display Name (Public) <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="basics-display-name"
+                value={displayName}
+                onChange={(e) => setDisplayName(e.target.value)}
+                placeholder="Form display name"
+                disabled={saving}
+              />
+              <FieldError message={shownErrors["public.displayName"]} />
             </div>
-            <input
-              value={displayName}
-              onChange={(e) => setDisplayName(e.target.value)}
-              placeholder="Form display name"
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-              disabled={saving}
-            />
-            <FieldError message={shownErrors["public.displayName"]} />
 
             {similarForms.length > 0 ? (
-              <div className="mt-3 rounded-xl border border-solid border-[#FDE68A] bg-[#FFFBEB] px-4 py-3">
-                <div className="text-[13px] font-semibold text-[#92400E]">
-                  A similar form already exists: {similarForms[0].name}
-                </div>
-                <p className="mt-1 text-[12px] text-[#92400E]">
-                  Review it before you continue, so you don&apos;t create a duplicate. This is only a
-                  suggestion — you can still save this form.
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {similarForms.map((f) => {
-                    const href = f.campaignId
-                      ? `/admin/forms/new?step=basics&campaignId=${encodeURIComponent(f.campaignId)}&formId=${encodeURIComponent(f.id)}`
-                      : "/admin/forms";
-                    return (
-                      <button
-                        key={f.id}
-                        type="button"
-                        onClick={() => window.open(href, "_blank", "noopener,noreferrer")}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[#FDE68A] bg-white px-3 py-1 text-[12px] font-semibold text-[#92400E] transition hover:bg-[#FEF3C7]"
-                      >
-                        {f.name}
-                        {f.status ? <span className="text-[11px] font-medium text-[#B45309]">({f.status})</span> : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+              <Alert className="mt-3 border-amber-300 bg-amber-50">
+                <AlertDescription className="space-y-2 text-amber-900">
+                  <div className="text-[13px] font-semibold">
+                    A similar form already exists: {similarForms[0].name}
+                  </div>
+                  <p className="text-xs">
+                    Review it before you continue, so you don&apos;t create a duplicate. This is only a
+                    suggestion — you can still save this form.
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {similarForms.map((f) => {
+                      const href = f.campaignId
+                        ? `/admin/forms/new?step=basics&campaignId=${encodeURIComponent(f.campaignId)}&formId=${encodeURIComponent(f.id)}`
+                        : "/admin/forms";
+                      return (
+                        <Button
+                          key={f.id}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => window.open(href, "_blank", "noopener,noreferrer")}
+                        >
+                          {f.name}
+                          {f.status ? <span className="text-xs font-medium text-amber-700">({f.status})</span> : null}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </AlertDescription>
+              </Alert>
             ) : null}
 
-            <div className="mt-4">
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Description</div>
+            <div className="mt-4 space-y-1.5">
+              <Label>Description</Label>
               <RichTextEditor
                 value={description}
                 onChange={setDescription}
                 placeholder="Optional description (max 500 characters)"
                 disabled={saving}
               />
-              <div className="mt-1 text-[12px] text-[#6B7280]">
+              <div className="text-xs text-muted-foreground">
                 {Math.min(500, plainTextLength(description))}/500 characters
               </div>
               <FieldError message={shownErrors["public.description"]} />
             </div>
 
-            <div className="mt-4 rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+            <Card className="mt-4 gap-0 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-[13px] font-semibold text-[#111827]">Collaborating with</div>
-                  <div className="mt-1 text-[12px] text-[#6B7280]">Optionally show a partner organization on the donation form.</div>
+                  <div className="text-[13px] font-semibold text-foreground">Collaborating with</div>
+                  <div className="mt-1 text-xs text-muted-foreground">Optionally show a partner organization on the donation form.</div>
                 </div>
-                <Toggle
-                  enabled={collaborating}
+                <Switch
+                  checked={collaborating}
                   disabled={saving}
-                  onChange={(next) => {
+                  onCheckedChange={(next) => {
                     setCollaborating(Boolean(next));
                     if (!next) {
                       setCollaborationOrganizationName("");
@@ -802,22 +811,23 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
 
               {collaborating ? (
                 <div className="mt-4 grid grid-cols-1 gap-4">
-                  <div>
-                    <div className="mb-2 text-[13px] font-semibold text-[#111827]">Collaboration Organization Name</div>
-                    <input
+                  <div className="space-y-1.5">
+                    <Label htmlFor="collaboration-name">Collaboration Organization Name</Label>
+                    <Input
+                      id="collaboration-name"
                       value={collaborationOrganizationName}
                       onChange={(e) => setCollaborationOrganizationName(e.target.value)}
                       placeholder="e.g. Human Concern International"
-                      className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
                       disabled={saving}
                     />
                     <FieldError message={shownErrors["public.collaborationOrganizationName"]} />
                   </div>
 
-                  <div>
-                    <div className="mb-2 text-[13px] font-semibold text-[#111827]">Collaboration Organization Image</div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="collaboration-image">Collaboration Organization Image</Label>
                     <div className="flex flex-col gap-3">
-                      <input
+                      <Input
+                        id="collaboration-image"
                         type="file"
                         accept="image/*"
                         onChange={(e) => {
@@ -826,23 +836,24 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                           setCollaborationImageRemoved(false);
                         }}
                         disabled={saving}
-                        className="block w-full text-[13px] text-[#111827] file:mr-4 file:rounded-xl file:border-0 file:bg-[#111827]/5 file:px-4 file:py-2 file:text-[13px] file:font-semibold file:text-[#111827] hover:file:bg-[#111827]/10"
                       />
 
                       {collaborationImagePreview || collaborationOrganizationImage ? (
-                        <div className="overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white p-2">
+                        <div className="overflow-hidden rounded-xl border bg-background p-2">
                           <img
                             src={collaborationImagePreview || resolveAssetUrl(collaborationOrganizationImage)}
                             alt=""
-                            className="h-28 w-full rounded-xl bg-[#F9FAFB] object-contain"
+                            className="h-28 w-full rounded-lg bg-muted object-contain"
                           />
                         </div>
                       ) : null}
 
                       <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="text-[12px] text-[#6B7280]">Optional. Upload a PNG/JPG image.</div>
-                        <button
+                        <div className="text-xs text-muted-foreground">Optional. Upload a PNG/JPG image.</div>
+                        <Button
                           type="button"
+                          variant="outline"
+                          size="sm"
                           onClick={() => {
                             setCollaborationImageFile(null);
                             setCollaborationImagePreview("");
@@ -850,116 +861,111 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                             setCollaborationImageRemoved(true);
                           }}
                           disabled={saving || (!collaborationImagePreview && !collaborationOrganizationImage)}
-                          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-60"
                         >
                           Remove
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
                 </div>
               ) : null}
-            </div>
+            </Card>
           </div>
 
           <div className="space-y-4">
-            <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-              <div className="mb-3 text-[13px] font-semibold text-[#111827]">
-                Campaign Type <span className="text-red-600">*</span>
+            <Card className="gap-0 p-4">
+              <div className="mb-3 text-[13px] font-semibold text-foreground">
+                Campaign Type <span className="text-destructive">*</span>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setCampaignType("normal");
                     setSpecialOpen(false);
                   }}
                   disabled={saving}
-                  className={`cursor-pointer rounded-2xl border px-4 py-3 text-left transition ${
-                    !isSpecialType ? "border-red-600/30 bg-red-600/10" : "border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
+                  className={`h-auto flex-col items-start gap-0 whitespace-normal rounded-xl px-4 py-3 text-left ${
+                    !isSpecialType ? "border-primary/30 bg-primary/10" : "bg-background hover:bg-muted/50"
                   }`}
                 >
-                  <div className="text-[13px] font-semibold text-[#111827]">Normal Campaign</div>
-                  <div className="mt-1 text-[12px] text-[#6B7280]">A standard campaign — with or without an end date</div>
-                </button>
-                <button
+                  <div className="text-[13px] font-semibold text-foreground">Normal Campaign</div>
+                  <div className="mt-1 text-xs font-normal text-muted-foreground">A standard campaign — with or without an end date</div>
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
                   onClick={() => {
                     setSpecialOpen(true);
                     if (!isSpecialType) setCampaignType("normal");
                   }}
                   disabled={saving}
-                  className={`cursor-pointer rounded-2xl border px-4 py-3 text-left transition ${
-                    isSpecialType ? "border-red-600/30 bg-red-600/10" : "border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
+                  className={`h-auto flex-col items-start gap-0 whitespace-normal rounded-xl px-4 py-3 text-left ${
+                    isSpecialType ? "border-primary/30 bg-primary/10" : "bg-background hover:bg-muted/50"
                   }`}
                 >
-                  <div className="text-[13px] font-semibold text-[#111827]">Special Campaign</div>
-                  <div className="mt-1 text-[12px] text-[#6B7280]">Ramadan, Qurbani and other special campaigns</div>
-                </button>
+                  <div className="text-[13px] font-semibold text-foreground">Special Campaign</div>
+                  <div className="mt-1 text-xs font-normal text-muted-foreground">Ramadan, Qurbani and other special campaigns</div>
+                </Button>
               </div>
 
               {specialOpen ? (
-                <div className="mt-3 rounded-2xl border border-solid border-[#E5E7EB] bg-[#FCFCFC] p-3">
-                  <div className="mb-2 text-[12px] font-semibold text-[#6B7280]">Choose a special campaign type</div>
+                <div className="mt-3 rounded-xl border bg-muted/30 p-3">
+                  <div className="mb-2 text-xs font-semibold text-muted-foreground">Choose a special campaign type</div>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {SPECIAL_TYPES.map((type) => (
-                      <button
+                      <Button
                         key={type.value}
                         type="button"
+                        variant="outline"
                         onClick={() => {
                           if (type.disabled) return;
                           setCampaignType(type.value);
                         }}
                         disabled={saving || type.disabled}
                         title={type.disabled ? "Not available yet" : undefined}
-                        className={`rounded-xl border px-3 py-2 text-left transition ${
+                        className={`h-auto flex-col items-start gap-0 whitespace-normal rounded-lg px-3 py-2 text-left ${
                           type.disabled
-                            ? "cursor-not-allowed border-[#F1F1F1] bg-[#FAFAFA] opacity-60"
+                            ? "opacity-60"
                             : campaignType === type.value
-                              ? "cursor-pointer border-red-600/30 bg-red-600/10"
-                              : "cursor-pointer border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
+                              ? "border-primary/30 bg-primary/10"
+                              : "bg-background hover:bg-muted/50"
                         }`}
                       >
-                        <div className="text-[12px] font-semibold text-[#111827]">{type.label}</div>
-                        <div className="mt-0.5 text-[11px] text-[#6B7280]">{type.hint}</div>
-                      </button>
+                        <div className="text-xs font-semibold text-foreground">{type.label}</div>
+                        <div className="mt-0.5 text-[11px] font-normal text-muted-foreground">{type.hint}</div>
+                      </Button>
                     ))}
                   </div>
                 </div>
               ) : null}
               <FieldError message={shownErrors["public.campaignType"]} />
-            </div>
+            </Card>
 
             <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-                Categories <span className="text-red-600">*</span>
+              <div className="mb-2 text-[13px] font-semibold text-foreground">
+                Categories <span className="text-destructive">*</span>
               </div>
-              <div className="rounded-xl border border-solid border-[#E5E7EB] bg-white p-3">
-                <div className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 focus-within:border-red-500/40">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#9CA3AF]" fill="none">
-                    <path
-                      d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <input
+              <div className="rounded-xl border bg-background p-3">
+                <div className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
                     value={categoryQuery}
                     onChange={(e) => setCategoryQuery(e.target.value)}
                     placeholder="Search categories..."
-                    className="w-full bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
+                    className="pl-9"
                     disabled={saving || categoriesLoading}
                   />
                 </div>
 
-                <div className="mt-3 max-h-55 overflow-auto rounded-xl border border-[#E5E7EB] bg-white">
+                <div className="mt-3 max-h-55 overflow-auto rounded-lg border bg-background">
                   {categoriesLoading ? (
-                    <div className="px-3 py-3 text-[13px] text-[#6B7280]">Loading categories...</div>
+                    <div className="px-3 py-3 text-[13px] text-muted-foreground">Loading categories...</div>
                   ) : filteredCategoryOptions.length === 0 ? (
-                    <div className="px-3 py-3 text-[13px] text-[#6B7280]">No categories found</div>
+                    <div className="px-3 py-3 text-[13px] text-muted-foreground">No categories found</div>
                   ) : (
-                    <div className="divide-y divide-[#F3F4F6]">
+                    <div className="divide-y">
                       {filteredCategoryOptions.map((c) => {
                         const id = String(c?.id || c?._id || "").trim();
                         if (!id) return null;
@@ -967,80 +973,64 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                         const checked = Array.isArray(categoryIds) && categoryIds.map(String).includes(id);
 
                         return (
-                          <button
+                          <label
                             key={id}
-                            type="button"
-                            onClick={() => toggleCategoryId(id)}
-                            disabled={saving}
-                            className="flex w-full items-center justify-between gap-3 px-3 py-2 text-left text-[13px] text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
+                            className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px] text-foreground transition hover:bg-muted/50"
                           >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <span
-                                className={`inline-flex h-5 w-5 items-center justify-center rounded border ${
-                                  checked ? "border-red-500/40 bg-[#111827] text-white" : "border-[#E5E7EB] bg-white"
-                                }`}
-                                aria-hidden="true"
-                              >
-                                {checked ? (
-                                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-                                    <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-                                  </svg>
-                                ) : null}
-                              </span>
-                              <span className="truncate">{label}</span>
-                            </div>
-                          </button>
+                            <Checkbox
+                              checked={checked}
+                              onCheckedChange={() => toggleCategoryId(id)}
+                              disabled={saving}
+                            />
+                            <span className="truncate">{label}</span>
+                          </label>
                         );
                       })}
                     </div>
                   )}
                 </div>
               </div>
-              {categoriesError ? <div className="mt-1 text-[12px] text-red-600">{categoriesError}</div> : null}
-              <div className="mt-1 text-[12px] text-[#6B7280]">
+              {categoriesError ? <div className="mt-1 text-xs text-destructive">{categoriesError}</div> : null}
+              <div className="mt-1 text-xs text-muted-foreground">
                 Select 1–10 categories{categoriesLoading ? " (loading...)" : ""}.
               </div>
               {Array.isArray(categoryIds) && categoryIds.length ? (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {categoryIds.map((id) => (
-                    <span
-                      key={id}
-                      className="hc-admin-accent-soft hc-admin-accent-text inline-flex items-center rounded-full px-3 py-1 text-[11px] font-medium"
-                    >
+                    <Badge key={id} variant="secondary">
                       {categoryNameById.get(String(id)) || String(id)}
-                    </span>
+                    </Badge>
                   ))}
                 </div>
               ) : null}
               <FieldError message={shownErrors["public.categoryIds"]} />
             </div>
 
-            <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+            <Card className="gap-0 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-[13px] font-semibold text-[#111827]">Featured</div>
-                  <div className="mt-1 text-[12px] text-[#6B7280]">Mark this form as featured (optional).</div>
+                  <div className="text-[13px] font-semibold text-foreground">Featured</div>
+                  <div className="mt-1 text-xs text-muted-foreground">Mark this form as featured (optional).</div>
                 </div>
-                <Toggle enabled={featured} onChange={setFeatured} disabled={saving} />
+                <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
               </div>
-            </div>
+            </Card>
 
-            <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+            <Card className="gap-0 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-[13px] font-semibold text-[#111827]">Listed</div>
-                  <div className="mt-1 text-[12px] text-[#6B7280]">
+                  <div className="text-[13px] font-semibold text-foreground">Listed</div>
+                  <div className="mt-1 text-xs text-muted-foreground">
                     Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
                     only by direct link — the page stays live and can still take donations.
                   </div>
                 </div>
-                <Toggle enabled={listed} onChange={setListed} disabled={saving} />
+                <Switch checked={listed} onCheckedChange={setListed} disabled={saving} />
               </div>
-            </div>
-
+            </Card>
           </div>
         </div>
-      </section>
+      </Card>
 
       <WizardFooterNav
         backDisabled

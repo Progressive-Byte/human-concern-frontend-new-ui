@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Toggle from "@/components/ui/Toggle";
 import { getAdminFormById, getAdminFormGoalsDates, getAdminSettingsExchangeRates, getAdminSettingsPayment, updateAdminFormGoalsDates } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
@@ -13,6 +12,13 @@ import CustomNotesEditor from "./goalsDates/CustomNotesEditor";
 import RecurringPresetsEditor from "./goalsDates/RecurringPresetsEditor";
 import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes, SUPPORTED_FORM_CURRENCY_OPTIONS } from "@/utils/currencies";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 
 function normalizeGoalsDatesResponse(res) {
   return res?.data?.data || res?.data?.item || res?.data?.goalsDates || res?.data || {};
@@ -23,7 +29,6 @@ function normalizePaymentSettingsResponse(res) {
 }
 
 function normalizeExchangeRatesResponse(res) {
-  console.log("normalizeExchangeRatesResponse", res);
   return Array.isArray(res?.data?.exchangeRates) ? res.data.exchangeRates : [];
 }
 
@@ -266,31 +271,46 @@ function toIsoDateString(value) {
   return new Date(t).toISOString();
 }
 
-function Skeleton() {
+function SettingSwitch({ title, description, checked, onChange, error, disabled }) {
+  return (
+    <div className="rounded-lg border bg-background px-3.5 py-3">
+      <div className="flex items-center justify-between gap-4">
+        <div className="min-w-0">
+          <div className="text-[13px] font-semibold text-foreground">{title}</div>
+          <div className="mt-1 text-xs text-muted-foreground">{description}</div>
+        </div>
+        <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+      </div>
+      {error ? <FieldError message={error} /> : null}
+    </div>
+  );
+}
+
+function LoadingSkeleton() {
   return (
     <div className="space-y-4 md:space-y-6">
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
-        <div className="h-6 w-1/3 animate-pulse rounded-lg bg-[#F3F4F6]" />
+      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
+        <Skeleton className="h-6 w-1/3" />
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg" />
         </div>
-      </div>
+      </Card>
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
-        <div className="h-5 w-1/4 animate-pulse rounded-lg bg-[#F3F4F6]" />
+      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
+        <Skeleton className="h-5 w-1/4" />
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-          <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6] md:col-span-2" />
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg md:col-span-2" />
         </div>
         <div className="mt-4 space-y-3">
-          <div className="h-16 animate-pulse rounded-2xl bg-[#F3F4F6]" />
-          <div className="h-16 animate-pulse rounded-2xl bg-[#F3F4F6]" />
+          <Skeleton className="h-16 rounded-xl" />
+          <Skeleton className="h-16 rounded-xl" />
         </div>
-      </div>
+      </Card>
     </div>
   );
 }
@@ -866,22 +886,20 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
     }
   }
 
-  if (loading) return <Skeleton />;
+  if (loading) return <LoadingSkeleton />;
 
   if (!formId) {
     return (
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600">
-        Finish Basics first to create the form.
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={() => onExit?.({ nextStep: "basics" })}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            Back to Basics
-          </button>
-        </div>
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription>
+          Finish Basics first to create the form.
+          <div className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onExit?.({ nextStep: "basics" })}>
+              Back to Basics
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -905,26 +923,27 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
         errors={[shownFieldErrors, shownSuggestedErrors, shownRecurringPresetsErrors, shownCustomNotesErrors]}
       />
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div className="mb-4">
-          <h2 className="text-[16px] font-semibold text-[#111827]">Fundraising Goals & Timeline</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">Set the target amount and campaign duration</p>
+          <h2 className="text-base font-semibold text-foreground">Fundraising Goals & Timeline</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">Set the target amount and campaign duration</p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-              Currencies <span className="text-red-600">*</span>
-            </div>
-            <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-3">
+          <div className="space-y-1.5">
+            <Label>
+              Currencies <span className="text-destructive">*</span>
+            </Label>
+            <div className="rounded-xl border bg-background p-3">
               {currencyOptions.length ? (
                 <div className="flex flex-wrap gap-2">
                   {currencyOptions.map((c) => {
                     const selected = selectedCurrencies.includes(c.code);
                     return (
-                      <button
+                      <Button
                         key={c.code}
                         type="button"
+                        variant={selected ? "default" : "outline"}
                         onClick={() =>
                           setCurrencies((prev) => {
                             const list = Array.isArray(prev) ? prev : [];
@@ -932,90 +951,87 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
                           })
                         }
                         disabled={disabled}
-                        className={`rounded-xl border px-3 py-2 text-[13px] font-semibold transition ${
-                          selected ? "border-[#111827] bg-[#111827] text-white" : "border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#F9FAFB]"
-                        } disabled:opacity-60`}
                       >
                         {c.label}
-                      </button>
+                      </Button>
                     );
                   })}
                 </div>
               ) : (
-                <div className="text-[13px] text-[#6B7280]">No exchange-rate currencies available. Add or sync currencies in admin settings first.</div>
+                <div className="text-[13px] text-muted-foreground">No exchange-rate currencies available. Add or sync currencies in admin settings first.</div>
               )}
             </div>
             <FieldError message={shownFieldErrors.currencies} />
           </div>
 
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">Fundraising Goal (Optional)</div>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="goals-goal-amount">Fundraising Goal (Optional)</Label>
+            <Input
+              id="goals-goal-amount"
               value={goalAmount}
               onChange={(e) => setGoalAmount(e.target.value)}
               placeholder="5000"
               inputMode="decimal"
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.goalAmount} />
           </div>
 
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-              Start Date <span className="text-red-600">*</span>
-            </div>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="goals-start-at">
+              Start Date <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="goals-start-at"
               type="date"
               value={startAt}
               onChange={(e) => setStartAt(e.target.value)}
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.startAt} />
           </div>
 
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">End Date (Optional)</div>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="goals-end-at">End Date (Optional)</Label>
+            <Input
+              id="goals-end-at"
               type="date"
               value={endAt}
               onChange={(e) => setEndAt(e.target.value)}
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.endAt} />
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
-        <div className="text-[14px] font-semibold text-[#111827]">Donation Settings</div>
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+        <div className="text-sm font-semibold text-foreground">Donation Settings</div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">
-              Minimum Donation <span className="text-red-600">*</span>
-            </div>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="goals-minimum">
+              Minimum Donation <span className="text-destructive">*</span>
+            </Label>
+            <Input
+              id="goals-minimum"
               value={minimumDonation}
               onChange={(e) => setMinimumDonation(e.target.value)}
               placeholder="5"
               inputMode="decimal"
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.minimumDonation} />
           </div>
 
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">Maximum Donation</div>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="goals-maximum">Maximum Donation</Label>
+            <Input
+              id="goals-maximum"
               value={maximumDonation}
               onChange={(e) => setMaximumDonation(e.target.value)}
               placeholder="100"
               inputMode="decimal"
-              className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.maximumDonation} />
@@ -1023,48 +1039,37 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#111827]">Allow One-Time Donations</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Let donors make a single payment</div>
-              </div>
-              <Toggle enabled={allowOneTimeDonations} onChange={disabled ? () => {} : setAllowOneTimeDonations} />
-            </div>
-            <FieldError message={shownFieldErrors.allowOneTimeDonations} />
-          </div>
-
-          <div className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#111827]">Enable Tipping</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Allow donors to add a platform tip</div>
-              </div>
-              <Toggle enabled={enableTipping} onChange={disabled ? () => {} : setEnableTipping} />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#111827]">Allow Anonymous Donations</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Let donors hide their name on the public donation feed</div>
-              </div>
-              <Toggle enabled={allowAnonymousDonations} onChange={disabled ? () => {} : setAllowAnonymousDonations} />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <div className="text-[13px] font-semibold text-[#111827]">Show Global Notes</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Display the global custom notes configured in settings</div>
-              </div>
-              <Toggle enabled={showGlobalNote} onChange={disabled ? () => {} : setShowGlobalNote} />
-            </div>
-          </div>
+          <SettingSwitch
+            title="Allow One-Time Donations"
+            description="Let donors make a single payment"
+            checked={allowOneTimeDonations}
+            onChange={disabled ? () => {} : setAllowOneTimeDonations}
+            error={shownFieldErrors.allowOneTimeDonations}
+            disabled={disabled}
+          />
+          <SettingSwitch
+            title="Enable Tipping"
+            description="Allow donors to add a platform tip"
+            checked={enableTipping}
+            onChange={disabled ? () => {} : setEnableTipping}
+            disabled={disabled}
+          />
+          <SettingSwitch
+            title="Allow Anonymous Donations"
+            description="Let donors hide their name on the public donation feed"
+            checked={allowAnonymousDonations}
+            onChange={disabled ? () => {} : setAllowAnonymousDonations}
+            disabled={disabled}
+          />
+          <SettingSwitch
+            title="Show Global Notes"
+            description="Display the global custom notes configured in settings"
+            checked={showGlobalNote}
+            onChange={disabled ? () => {} : setShowGlobalNote}
+            disabled={disabled}
+          />
         </div>
-      </section>
+      </Card>
 
       <SuggestedAmountsEditor
         currencyLabel={primaryCurrency || selectedCurrencies.join(", ")}
@@ -1096,8 +1101,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
       />
 
       <div className="mt-4">
-        <div className="mb-2 text-[13px] font-semibold text-[#111827]">Payment Methods</div>
-        <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white p-3">
+        <div className="mb-2 text-[13px] font-semibold text-foreground">Payment Methods</div>
+        <div className="rounded-xl border bg-background p-3">
           {paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
               {paymentMethodOptions.map((method) => {
@@ -1107,9 +1112,10 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
                   : false;
 
                 return (
-                  <button
+                  <Button
                     key={key}
                     type="button"
+                    variant={selected ? "default" : "outline"}
                     onClick={() =>
                       setPaymentMethods((prev) => {
                         const list = normalizePaymentMethodsState(prev);
@@ -1119,26 +1125,25 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
                       })
                     }
                     disabled={disabled}
-                    className={`rounded-xl border px-3 py-2 text-[13px] font-semibold transition ${
-                      selected ? "border-[#111827] bg-[#111827] text-white" : "border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#F9FAFB]"
-                    } disabled:opacity-60`}
                     title={method.configurationId}
                   >
                     {getPaymentProviderLabel(method.provider)} · {method.name || "Unnamed"}
-                  </button>
+                  </Button>
                 );
               })}
             </div>
           ) : (
-            <div className="text-[13px] text-[#6B7280]">No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.</div>
+            <div className="text-[13px] text-muted-foreground">No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.</div>
           )}
         </div>
       </div>
 
       {isPublished ? (
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3 text-[12px] text-[#6B7280]">
-          This form is published. Move it to Draft to edit. Save Draft is turned off here.
-        </div>
+        <Alert>
+          <AlertDescription>
+            This form is published. Move it to Draft to edit. Save Draft is turned off here.
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       <WizardFooterNav

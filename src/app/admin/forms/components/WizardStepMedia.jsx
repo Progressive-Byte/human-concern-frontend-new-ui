@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { ImageIcon } from "lucide-react";
 import { getAdminFormMedia, updateAdminFormMedia } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
@@ -8,6 +9,13 @@ import { siteUrl } from "@/utils/constants";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeMediaResponse(res) {
   return res?.data?.data || res?.data?.item || res?.data?.media || res?.data || {};
@@ -27,7 +35,7 @@ function toImageList(value) {
 }
 
 function resolveAssetUrl(path) {
-  const p = String(path || "").trim(); 
+  const p = String(path || "").trim();
   if (!p) return "";
   if (p.startsWith("http://") || p.startsWith("https://")) return p;
   if (p.startsWith("/")) return `${siteUrl}${p}`;
@@ -74,32 +82,12 @@ function isValidFileSize(file, maxSizeMB = 1) {
 
 function PreviewEmpty({ label = "Select an image to preview" }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-2 py-10 text-center">
-      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" className="text-[#9CA3AF]" xmlns="http://www.w3.org/2000/svg">
-        <path
-          d="M21 16V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M3 16l4-4a2 2 0 0 1 2.8 0l1.2 1.2a2 2 0 0 0 2.8 0L17 10"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-        <path
-          d="M14 20h7"
-          stroke="currentColor"
-          strokeWidth="1.6"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        />
-      </svg>
-      <div className="text-[12px] text-[#6B7280]">{label}</div>
-    </div>
+    <Empty className="py-10">
+      <EmptyMedia variant="icon">
+        <ImageIcon />
+      </EmptyMedia>
+      <EmptyTitle>{label}</EmptyTitle>
+    </Empty>
   );
 }
 
@@ -211,7 +199,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
       setThumbnailPreviewUrl("");
       return;
     }
-    
+
     const typeValidation = isValidImageType(file);
     if (!typeValidation.valid) {
       toast.error("Choose a JPG, PNG, or WebP image.");
@@ -417,18 +405,16 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
 
   if (!formId) {
     return (
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600">
-        Finish Basics first to create the form.
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={() => onExit?.({ nextStep: "basics" })}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            Back to Basics
-          </button>
-        </div>
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription>
+          Finish Basics first to create the form.
+          <div className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onExit?.({ nextStep: "basics" })}>
+              Back to Basics
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -436,50 +422,40 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Campaign Media</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">Add images and media to make your campaign stand out</p>
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Campaign Media</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">Add images and media to make your campaign stand out</p>
         </div>
 
         <div className="mt-5 space-y-6">
           <div>
-            <div className="text-[13px] font-semibold text-[#111827]">
-              Thumbnail Image <span className="text-red-600">*</span>
-            </div>
-            <div className="mt-1 text-[12px] text-[#6B7280]">
+            <Label>
+              Thumbnail Image <span className="text-destructive">*</span>
+            </Label>
+            <div className="mt-1 text-xs text-muted-foreground">
               Used as the main preview image. Upload JPG, PNG, or WebP images (max 1 MB).
             </div>
 
             <input ref={thumbnailInputRef} type="file" accept="image/jpeg,image/png,image/webp" onChange={onThumbnailChange} className="hidden" />
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={chooseThumbnail}
-                disabled={saving}
-                className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <Button type="button" variant="outline" onClick={chooseThumbnail} disabled={saving}>
                 Choose Image
-              </button>
-              {thumbnailFile ? <div className="text-[12px] text-[#6B7280]">{thumbnailFile.name}</div> : null}
+              </Button>
+              {thumbnailFile ? <div className="text-xs text-muted-foreground">{thumbnailFile.name}</div> : null}
               {thumbnailFile || hasServerThumbnail ? (
-                <button
-                  type="button"
-                  onClick={removeThumbnail}
-                  disabled={saving}
-                  className="hc-admin-brand-soft hc-admin-brand-soft-hover hc-admin-brand-text cursor-pointer rounded-xl border border-solid border-red-500/20 px-3 py-2 text-[12px] font-semibold transition disabled:cursor-not-allowed disabled:opacity-50"
-                >
+                <Button type="button" variant="destructive" size="sm" onClick={removeThumbnail} disabled={saving}>
                   Remove
-                </button>
+                </Button>
               ) : null}
             </div>
 
-            <div className="mt-3 rounded-2xl border border-solid border-[#E5E7EB] bg-[#F9FAFB] p-4">
+            <div className="mt-3 rounded-xl border bg-muted/40 p-4">
               {loading ? (
-                <div className="h-56 w-full animate-pulse rounded-2xl bg-white" />
+                <Skeleton className="h-56 w-full rounded-xl" />
               ) : activeThumbnailPreview ? (
-                <img src={activeThumbnailPreview} alt="Thumbnail preview" className="w-full max-h-80 object-contain rounded-2xl bg-white" />
+                <img src={activeThumbnailPreview} alt="Thumbnail preview" className="max-h-80 w-full rounded-xl bg-background object-contain" />
               ) : (
                 <PreviewEmpty />
               )}
@@ -487,8 +463,8 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
           </div>
 
           <div>
-            <div className="text-[13px] font-semibold text-[#111827]">Slider Images (Optional)</div>
-            <div className="mt-1 text-[12px] text-[#6B7280]">
+            <Label>Slider Images (Optional)</Label>
+            <div className="mt-1 text-xs text-muted-foreground">
               Up to 10 images. Upload JPG, PNG, or WebP images.
             </div>
 
@@ -502,58 +478,57 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
             />
 
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={chooseSliders}
-                disabled={saving}
-                className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-              >
+              <Button type="button" variant="outline" onClick={chooseSliders} disabled={saving}>
                 Choose Images
-              </button>
+              </Button>
               {serverSliderImages.length + sliderFiles.length ? (
-                <div className="text-[12px] text-[#6B7280]">{serverSliderImages.length + sliderFiles.length} selected</div>
+                <div className="text-xs text-muted-foreground">{serverSliderImages.length + sliderFiles.length} selected</div>
               ) : null}
             </div>
 
             {loading ? (
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, idx) => (
-                  <div key={idx} className="h-28 animate-pulse rounded-2xl border border-[#E5E7EB] bg-white" />
+                  <Skeleton key={idx} className="h-28 rounded-xl" />
                 ))}
               </div>
             ) : activeSliderPreviews.length === 0 ? (
-              <div className="mt-3 rounded-2xl border border-solid border-[#E5E7EB] bg-[#F9FAFB] p-4">
+              <div className="mt-3 rounded-xl border bg-muted/40 p-4">
                 <PreviewEmpty label="Select images to preview" />
               </div>
             ) : (
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {serverSliderPreviews.map((src, idx) => (
-                  <div key={`${src}-${idx}`} className="hc-hover-lift relative rounded-2xl border border-[#E5E7EB] bg-white p-2">
-                    <button
+                  <div key={`${src}-${idx}`} className="hc-hover-lift relative rounded-xl border bg-background p-2">
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => removeServerSliderAt(idx)}
                       disabled={saving}
-                      className="absolute right-2 top-2 z-10 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="absolute right-2 top-2 z-10 h-7"
                     >
                       Remove
-                    </button>
-                    <img src={src} alt={`Slider preview ${idx + 1}`} className="w-full aspect-[4/3] object-cover rounded-xl" />
+                    </Button>
+                    <img src={src} alt={`Slider preview ${idx + 1}`} className="aspect-[4/3] w-full rounded-lg object-cover" />
                   </div>
                 ))}
                 {sliderPreviewUrls.map((src, idx) => (
-                  <div key={`${src}-${idx}`} className="hc-hover-lift relative rounded-2xl border border-[#E5E7EB] bg-white p-2">
-                    <button
+                  <div key={`${src}-${idx}`} className="hc-hover-lift relative rounded-xl border bg-background p-2">
+                    <Button
                       type="button"
+                      variant="secondary"
+                      size="sm"
                       onClick={() => removeLocalSliderAt(idx)}
                       disabled={saving}
-                      className="absolute right-2 top-2 rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-[11px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="absolute right-2 top-2 z-10 h-7"
                     >
                       Remove
-                    </button>
+                    </Button>
                     <img
                       src={src}
                       alt={`Slider preview ${serverSliderPreviews.length + idx + 1}`}
-                      className="w-full aspect-[4/3] object-cover rounded-xl"
+                      className="aspect-[4/3] w-full rounded-lg object-cover"
                     />
                   </div>
                 ))}
@@ -561,24 +536,22 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
             )}
           </div>
 
-          <div className="grid grid-cols-1 gap-4">
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Video URL (Optional)</div>
-              <input
-                value={videoUrl}
-                onChange={(e) => {
-                  setVideoUrl(e.target.value);
-                  setTopError("");
-                }}
-                placeholder="https://youtube.com/watch?v=..."
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                disabled={saving}
-              />
-              <div className="mt-1 text-[12px] text-[#6B7280]">Enter a valid video link.</div>
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="media-video-url">Video URL (Optional)</Label>
+            <Input
+              id="media-video-url"
+              value={videoUrl}
+              onChange={(e) => {
+                setVideoUrl(e.target.value);
+                setTopError("");
+              }}
+              placeholder="https://youtube.com/watch?v=..."
+              disabled={saving}
+            />
+            <div className="text-xs text-muted-foreground">Enter a valid video link.</div>
           </div>
         </div>
-      </section>
+      </Card>
 
       <WizardFooterNav
         saving={saving}
