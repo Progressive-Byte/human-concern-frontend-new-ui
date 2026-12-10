@@ -2,6 +2,16 @@
 
 import { formatCurrency } from "@/utils/helpers";
 import TrendChart from "./TrendChart";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 function donationCountLabel(value) {
   const n = Number(value || 0);
@@ -10,26 +20,26 @@ function donationCountLabel(value) {
 
 function MiniList({ title, items, currency, valueKey }) {
   return (
-    <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-[#FAFAFA] p-4">
-      <div className="mb-3 text-[13px] font-semibold text-[#111827]">{title}</div>
+    <Card className="gap-0 p-4">
+      <div className="mb-3 text-[13px] font-semibold text-foreground">{title}</div>
       {items.length === 0 ? (
-        <div className="text-[13px] text-[#6B7280]">No campaigns in this period.</div>
+        <div className="text-[13px] text-muted-foreground">No campaigns in this period.</div>
       ) : (
         <ol className="space-y-2">
           {items.map((c, i) => (
             <li key={c.campaignId || i} className="flex items-center justify-between gap-3">
-              <span className="truncate text-[13px] text-[#111827]">
-                <span className="mr-2 text-[#9CA3AF]">{i + 1}.</span>
+              <span className="truncate text-[13px] text-foreground">
+                <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                 {c.campaignName}
               </span>
-              <span className="shrink-0 text-[13px] font-semibold text-[#111827]">
+              <span className="shrink-0 text-[13px] font-semibold text-foreground">
                 {valueKey === "donations" ? donationCountLabel(c.donations) : formatCurrency(c.committed, currency)}
               </span>
             </li>
           ))}
         </ol>
       )}
-    </div>
+    </Card>
   );
 }
 
@@ -45,8 +55,8 @@ const CampaignPerformanceSection = ({ data, loading }) => {
   return (
     <section className="space-y-4">
       <div>
-        <h2 className="text-[18px] font-semibold text-[#111827]">Campaign performance</h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+        <h2 className="text-lg font-semibold text-foreground">Campaign performance</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           {Number(counts.active || 0).toLocaleString()} active · {Number(counts.ended || 0).toLocaleString()} ended
         </p>
       </div>
@@ -58,55 +68,57 @@ const CampaignPerformanceSection = ({ data, loading }) => {
 
       <TrendChart series={data?.trend || []} bucket={data?.range?.bucket || "day"} />
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-        <div className="border-b border-[#F3F4F6] px-5 py-4">
-          <h3 className="text-[15px] font-semibold text-[#111827]">
+      <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+        <div className="border-b px-5 py-4">
+          <h3 className="text-[15px] font-semibold text-foreground">
             Goal vs raised{" "}
-            <span className="ml-1 text-[11px] font-medium text-[#6B7280]">All-time</span>
+            <span className="ml-1 text-[11px] font-medium text-muted-foreground">All-time</span>
           </h3>
         </div>
         {loading ? (
           <div className="space-y-3 px-5 py-4">
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
           </div>
         ) : items.length === 0 ? (
-          <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No campaigns with a goal or donations yet.</div>
+          <div className="px-5 py-10 text-center text-sm text-muted-foreground">No campaigns with a goal or donations yet.</div>
         ) : (
           <div className="hc-table-scroll">
-            <table className="w-full min-w-[760px] border-collapse">
-              <thead>
-                <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Campaign</th>
-                  <th className="py-3 pr-4">Raised</th>
-                  <th className="py-3 pr-4">Goal</th>
-                  <th className="py-3 pr-4">% of goal</th>
-                  <th className="py-3 pr-4">Donations</th>
-                  <th className="py-3 pr-5">Donors</th>
-                </tr>
-              </thead>
-              <tbody className="text-[13px] text-[#111827]">
+            <Table containerClassName="overflow-visible" className="min-w-[760px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-5">Campaign</TableHead>
+                  <TableHead>Raised</TableHead>
+                  <TableHead>Goal</TableHead>
+                  <TableHead>% of goal</TableHead>
+                  <TableHead>Donations</TableHead>
+                  <TableHead className="pr-5">Donors</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {items.map((c, i) => (
-                  <tr key={c.campaignId || i} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
-                    <td className="px-5 py-3 align-top font-semibold">{c.campaignName}</td>
-                    <td className="py-3 pr-4 align-top">{formatCurrency(c.lifetimeCommitted ?? c.committed, currency)}</td>
-                    <td className="py-3 pr-4 align-top text-[#6B7280]">{c.goal > 0 ? formatCurrency(c.goal, currency) : "No target set"}</td>
-                    <td className="py-3 pr-4 align-top">
+                  <TableRow key={c.campaignId || i}>
+                    <TableCell className="px-5 py-3 align-top font-semibold">{c.campaignName}</TableCell>
+                    <TableCell className="py-3 align-top">{formatCurrency(c.lifetimeCommitted ?? c.committed, currency)}</TableCell>
+                    <TableCell className="py-3 align-top text-muted-foreground">
+                      {c.goal > 0 ? formatCurrency(c.goal, currency) : "No target set"}
+                    </TableCell>
+                    <TableCell className="py-3 align-top">
                       {c.goalPercent === null || c.goalPercent === undefined ? (
-                        <span className="text-[#9CA3AF]">—</span>
+                        <span className="text-muted-foreground">—</span>
                       ) : (
                         `${c.goalPercent}%`
                       )}
-                    </td>
-                    <td className="py-3 pr-4 align-top">{Number(c.lifetimeDonations ?? c.donations ?? 0).toLocaleString()}</td>
-                    <td className="py-3 pr-5 align-top">{Number(c.lifetimeDonors ?? c.donors ?? 0).toLocaleString()}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="py-3 align-top">{Number(c.lifetimeDonations ?? c.donations ?? 0).toLocaleString()}</TableCell>
+                    <TableCell className="py-3 pr-5 align-top">{Number(c.lifetimeDonors ?? c.donors ?? 0).toLocaleString()}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
     </section>
   );
 };

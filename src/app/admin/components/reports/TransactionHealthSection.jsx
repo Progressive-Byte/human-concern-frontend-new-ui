@@ -1,6 +1,8 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function percent(value) {
   const n = Number(value) || 0;
@@ -9,16 +11,16 @@ function percent(value) {
 
 function HealthTile({ label, value, tone = "default" }) {
   const tones = {
-    default: "text-[#111827]",
-    good: "text-[#047857]",
-    warn: "text-[#B45309]",
-    bad: "text-[#B91C1C]",
+    default: "text-foreground",
+    good: "text-emerald-700",
+    warn: "text-amber-700",
+    bad: "text-destructive",
   };
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-      <div className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">{label}</div>
+    <Card className="min-w-0 gap-0 overflow-hidden p-4">
+      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
       <div className={`hc-kpi-value mt-2 font-semibold ${tones[tone]}`} title={String(value)}>{value}</div>
-    </div>
+    </Card>
   );
 }
 
@@ -31,8 +33,8 @@ const TransactionHealthSection = ({ data, loading }) => {
     <section className="space-y-4">
       <div className="flex items-end justify-between gap-4">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#111827]">Transaction health</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <h2 className="text-lg font-semibold text-foreground">Transaction health</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Counts come from payment transactions; invoice status is the donation record.
           </p>
         </div>
@@ -41,7 +43,7 @@ const TransactionHealthSection = ({ data, loading }) => {
       {loading ? (
         <div className="hc-kpi-grid">
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-[104px] animate-pulse rounded-2xl border border-solid border-[#E5E7EB] bg-[#FAFAFA]" />
+            <Skeleton key={i} className="h-[104px] rounded-xl" />
           ))}
         </div>
       ) : (
@@ -63,21 +65,21 @@ const TransactionHealthSection = ({ data, loading }) => {
             <HealthTile label="Chargebacks" value="Not tracked" />
           </div>
 
-          <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-            <div className="border-b border-[#F3F4F6] px-5 py-3 text-[13px] font-semibold text-[#111827]">
+          <Card className="gap-0 overflow-hidden p-0">
+            <div className="border-b px-5 py-3 text-[13px] font-semibold text-foreground">
               Invoices (donations) by status
             </div>
             <div className="hc-kpi-grid px-5 py-4">
               {["succeeded", "pending", "failed", "refunded", "total"].map((key) => (
                 <div key={key} className="min-w-0">
-                  <div className="text-[11px] uppercase tracking-wide text-[#6B7280]">{key}</div>
-                  <div className="hc-kpi-value mt-1 font-semibold text-[#111827]">
+                  <div className="text-[11px] uppercase tracking-wide text-muted-foreground">{key}</div>
+                  <div className="hc-kpi-value mt-1 font-semibold text-foreground">
                     {Number(invoices[key] || 0).toLocaleString()}
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
         </>
       )}
     </section>

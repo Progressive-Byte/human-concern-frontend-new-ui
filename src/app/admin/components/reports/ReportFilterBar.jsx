@@ -1,6 +1,11 @@
 "use client";
 
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 const RANGE_PRESETS = [
   { value: "today", label: "Today" },
@@ -25,34 +30,29 @@ const TX_STATUSES = [
   { value: "refunded", label: "Refunded" },
 ];
 
-const inputClass =
-  "w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30";
-const labelClass = "mb-1 block text-[12px] font-semibold text-[#6B7280]";
-
-function Select({ label, value, onChange, options }) {
+function FilterSelect({ label, value, onChange, options }) {
   return (
-    <div>
-      <label className={labelClass}>{label}</label>
-      <select value={value || ""} onChange={(e) => onChange(e.target.value)} className={inputClass}>
+    <div className="space-y-1.5">
+      <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
+      <NativeSelect value={value || ""} onChange={(e) => onChange(e.target.value)} className="w-full">
         {options.map((o) => (
-          <option key={o.value} value={o.value}>
+          <NativeSelectOption key={o.value} value={o.value}>
             {o.label}
-          </option>
+          </NativeSelectOption>
         ))}
-      </select>
+      </NativeSelect>
     </div>
   );
 }
 
 function TextFilter({ label, value, onChange, placeholder }) {
   return (
-    <div>
-      <label className={labelClass}>{label}</label>
-      <input
+    <div className="space-y-1.5">
+      <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
+      <Input
         value={value || ""}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className={inputClass}
       />
     </div>
   );
@@ -74,74 +74,70 @@ const ReportFilterBar = ({ filters, options, onChange, onReset }) => {
   ).length;
 
   return (
-    <section className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+    <Card className="hc-animate-fade-up gap-4 p-4">
       <div className="flex flex-wrap gap-2">
         {RANGE_PRESETS.map((r) => (
-          <button
+          <Button
             key={r.value}
             type="button"
+            size="sm"
+            variant={(filters.range || "mtd") === r.value ? "default" : "outline"}
             onClick={() => set("range")(r.value)}
-            className={`cursor-pointer rounded-xl border px-3.5 py-2 text-[12px] font-semibold transition ${
-              (filters.range || "mtd") === r.value
-                ? "border-[#111827] bg-[#111827] text-white"
-                : "border-[#E5E7EB] bg-white text-[#6B7280] hover:bg-[#F9FAFB]"
-            }`}
+            className="rounded-xl px-3.5 text-xs font-semibold"
           >
             {r.label}
-          </button>
+          </Button>
         ))}
       </div>
 
       {filters.range === "custom" ? (
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <TextFilter label="From" value={filters.from} onChange={set("from")} placeholder="YYYY-MM-DD" />
           <TextFilter label="To" value={filters.to} onChange={set("to")} placeholder="YYYY-MM-DD" />
         </div>
       ) : null}
 
-      <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Select label="Fundraising campaign" value={filters.campaignId} onChange={set("campaignId")} options={campaignOptions} />
-        <Select label="Cause code" value={filters.fundCode} onChange={set("fundCode")} options={fundOptions} />
-        <Select label="Designation" value={filters.designationId} onChange={set("designationId")} options={designationOptions} />
-        <Select label="Donation type" value={filters.donationType} onChange={set("donationType")} options={DONATION_TYPES} />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <FilterSelect label="Fundraising campaign" value={filters.campaignId} onChange={set("campaignId")} options={campaignOptions} />
+        <FilterSelect label="Cause code" value={filters.fundCode} onChange={set("fundCode")} options={fundOptions} />
+        <FilterSelect label="Designation" value={filters.designationId} onChange={set("designationId")} options={designationOptions} />
+        <FilterSelect label="Donation type" value={filters.donationType} onChange={set("donationType")} options={DONATION_TYPES} />
       </div>
 
-      <div className="mt-3 flex items-center justify-between">
-        <button
+      <div className="flex items-center justify-between">
+        <Button
           type="button"
+          variant="link"
+          size="sm"
           onClick={() => setShowMore((v) => !v)}
-          className="cursor-pointer text-[12px] font-semibold text-[#111827] hover:underline"
+          className="px-0 text-xs font-semibold"
         >
           {showMore ? "Hide" : "More"} filters{activeCount ? ` (${activeCount} active)` : ""}
-        </button>
-        <button
-          type="button"
-          onClick={onReset}
-          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#6B7280] transition hover:bg-[#F9FAFB]"
-        >
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={onReset}>
           Reset
-        </button>
+        </Button>
       </div>
 
       {showMore ? (
-        <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <Select label="Source (utm_source)" value={filters.source} onChange={set("source")} options={sourceOptions} />
-          <Select label="Medium (utm_medium)" value={filters.medium} onChange={set("medium")} options={mediumOptions} />
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          <FilterSelect label="Source (utm_source)" value={filters.source} onChange={set("source")} options={sourceOptions} />
+          <FilterSelect label="Medium (utm_medium)" value={filters.medium} onChange={set("medium")} options={mediumOptions} />
           <TextFilter label="Marketing campaign (utm_campaign)" value={filters.campaign} onChange={set("campaign")} placeholder="ramadan2027" />
-          <Select label="Attribution touch" value={filters.touch} onChange={set("touch")} options={[
+          <FilterSelect label="Attribution touch" value={filters.touch} onChange={set("touch")} options={[
             { value: "", label: "First or last" },
             { value: "last", label: "Last touch" },
             { value: "first", label: "First touch" },
           ]} />
           <TextFilter label="Term (utm_term)" value={filters.term} onChange={set("term")} placeholder="utm_term" />
           <TextFilter label="Content (utm_content)" value={filters.content} onChange={set("content")} placeholder="utm_content" />
-          <Select label="Transaction status" value={filters.transactionStatus} onChange={set("transactionStatus")} options={TX_STATUSES} />
+          <FilterSelect label="Transaction status" value={filters.transactionStatus} onChange={set("transactionStatus")} options={TX_STATUSES} />
           <TextFilter label="HCI Donation ID" value={filters.donationId} onChange={set("donationId")} placeholder="Invoice id" />
           <TextFilter label="Donor email" value={filters.email} onChange={set("email")} placeholder="donor@example.com" />
           <TextFilter label="Payment transaction ID" value={filters.paymentTransactionId} onChange={set("paymentTransactionId")} placeholder="pi_… / order id" />
         </div>
       ) : null}
-    </section>
+    </Card>
   );
 };
 

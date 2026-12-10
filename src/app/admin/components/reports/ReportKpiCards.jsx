@@ -1,28 +1,30 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function StatCard({ label, value, sub, accent = false }) {
   return (
-    <div className="hc-animate-fade-up hc-hover-lift min-w-0 overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-      <div className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">{label}</div>
-      <div className={`hc-kpi-value mt-2 font-semibold ${accent ? "text-[#EA3335]" : "text-[#111827]"}`} title={String(value)}>
+    <Card className="hc-animate-fade-up hc-hover-lift min-w-0 gap-0 p-4">
+      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className={`hc-kpi-value mt-2 font-semibold ${accent ? "text-destructive" : "text-foreground"}`} title={String(value)}>
         {value}
       </div>
-      {sub ? <div className="mt-1 text-[12px] text-[#6B7280]">{sub}</div> : null}
-    </div>
+      {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
+    </Card>
   );
 }
 
-function Skeleton() {
-  return <div className="h-[104px] animate-pulse rounded-2xl border border-solid border-[#E5E7EB] bg-[#FAFAFA]" />;
+function LoadingCard() {
+  return <Skeleton className="h-[104px] rounded-xl" />;
 }
 
 const ReportKpiCards = ({ data, loading }) => {
   if (loading) {
     return (
       <section className="hc-kpi-grid">
-        <Skeleton /><Skeleton /><Skeleton /><Skeleton />
+        <LoadingCard /><LoadingCard /><LoadingCard /><LoadingCard />
       </section>
     );
   }
@@ -47,14 +49,14 @@ const ReportKpiCards = ({ data, loading }) => {
         {["today", "mtd", "ytd"].map((key) => {
           const w = windows[key] || {};
           return (
-            <div key={key} className="rounded-2xl border border-solid border-[#E5E7EB] bg-[#FAFAFA] p-4">
-              <div className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">{key}</div>
+            <Card key={key} className="gap-0 p-4">
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{key}</div>
               <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                <span className="text-[18px] font-semibold text-[#111827]">{money(w.committed)}</span>
-                <span className="text-[12px] text-[#6B7280]">{money(w.collected)} collected</span>
-                <span className="text-[12px] text-[#6B7280]">{Number(w.donationCount || 0).toLocaleString()} donations</span>
+                <span className="text-lg font-semibold text-foreground">{money(w.committed)}</span>
+                <span className="text-xs text-muted-foreground">{money(w.collected)} collected</span>
+                <span className="text-xs text-muted-foreground">{Number(w.donationCount || 0).toLocaleString()} donations</span>
               </div>
-            </div>
+            </Card>
           );
         })}
       </section>

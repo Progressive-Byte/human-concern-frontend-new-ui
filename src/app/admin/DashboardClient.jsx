@@ -21,7 +21,7 @@ import AttributionSection from "./components/reports/AttributionSection";
 import Link from "next/link";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
@@ -145,21 +145,17 @@ const DashboardClient = () => {
     const next = firstAllowedAdminHref(admin);
     return (
       <main className="min-w-0 space-y-6 p-4 md:p-6">
-        <Card className="hc-animate-fade-up gap-0 rounded-2xl border border-solid border-[#E5E7EB] bg-white p-6 shadow-none">
-          <div className="text-[18px] font-semibold text-[#111827]">No access to the dashboard</div>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+        <Card className="hc-animate-fade-up gap-0 p-6">
+          <div className="text-lg font-semibold text-foreground">No access to the dashboard</div>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Your role doesn&apos;t include the <span className="font-mono">dashboard.read</span> permission.
           </p>
           {next && next !== "/admin" ? (
-            <Button
-              asChild
-              variant="outline"
-              className="mt-4 rounded-xl border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
-            >
-              <Link href={next}>Go to {next}</Link>
-            </Button>
+            <Link href={next} className={buttonVariants({ variant: "outline", className: "mt-4" })}>
+              Go to {next}
+            </Link>
           ) : (
-            <p className="mt-3 text-[13px] text-[#6B7280]">Ask an administrator to grant you access.</p>
+            <p className="mt-3 text-[13px] text-muted-foreground">Ask an administrator to grant you access.</p>
           )}
         </Card>
       </main>
@@ -171,12 +167,9 @@ const DashboardClient = () => {
       <AdminDashboardHeader admin={admin} />
 
       {error ? (
-        <Alert
-          variant="destructive"
-          className="flex items-start gap-2 rounded-xl border-red-500/30 bg-red-500/10 px-4 py-3"
-        >
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <AlertDescription className="text-sm text-red-600">{error}</AlertDescription>
+          <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
 

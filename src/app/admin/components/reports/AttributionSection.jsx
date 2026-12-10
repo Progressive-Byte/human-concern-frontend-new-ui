@@ -2,6 +2,18 @@
 
 import { useState } from "react";
 import { formatCurrency } from "@/utils/helpers";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const TABS = [
   { key: "lastTouch", label: "Last touch" },
@@ -33,75 +45,75 @@ const AttributionSection = ({ data, loading }) => {
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-[18px] font-semibold text-[#111827]">Acquisition &amp; attribution</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <h2 className="text-lg font-semibold text-foreground">Acquisition &amp; attribution</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself.
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-solid border-[#E5E7EB] bg-white p-1">
+        <div className="inline-flex rounded-xl border bg-card p-1">
           {TABS.map((t) => (
-            <button
+            <Button
               key={t.key}
               type="button"
+              size="sm"
+              variant={tab === t.key ? "default" : "ghost"}
               onClick={() => setTab(t.key)}
-              className={`cursor-pointer rounded-lg px-3.5 py-1.5 text-[12px] font-semibold transition ${
-                tab === t.key ? "bg-[#111827] text-white" : "text-[#6B7280] hover:bg-[#F9FAFB]"
-              }`}
+              className="rounded-lg px-3.5 text-xs font-semibold"
             >
               {t.label}
-            </button>
+            </Button>
           ))}
         </div>
       </div>
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+      <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
         {loading ? (
           <div className="space-y-3 px-5 py-4">
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No attributed donations in this period.</div>
+          <div className="px-5 py-10 text-center text-sm text-muted-foreground">No attributed donations in this period.</div>
         ) : (
           <div className="hc-table-scroll">
-            <table className="w-full min-w-[760px] border-collapse">
-              <thead>
-                <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Source</th>
-                  <th className="py-3 pr-4">Medium</th>
-                  <th className="py-3 pr-4">Campaign</th>
-                  <th className="py-3 pr-4">Donations</th>
-                  <th className="py-3 pr-4">Committed</th>
-                  <th className="py-3 pr-5">Collected</th>
-                </tr>
-              </thead>
-              <tbody className="text-[13px] text-[#111827]">
+            <Table containerClassName="overflow-visible" className="min-w-[760px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-5">Source</TableHead>
+                  <TableHead>Medium</TableHead>
+                  <TableHead>Campaign</TableHead>
+                  <TableHead>Donations</TableHead>
+                  <TableHead>Committed</TableHead>
+                  <TableHead className="pr-5">Collected</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((r, i) => (
-                  <tr key={`${r.source}-${r.medium}-${r.campaign}-${i}`} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
-                    <td className="px-5 py-3 align-top font-semibold">{r.source || "Direct"}</td>
-                    <td className="py-3 pr-4 align-top text-[#6B7280]">{r.medium || "—"}</td>
-                    <td className="py-3 pr-4 align-top text-[#6B7280]">{r.campaign || "—"}</td>
-                    <td className="py-3 pr-4 align-top">{Number(r.donations || 0).toLocaleString()}</td>
-                    <td className="py-3 pr-4 align-top font-semibold">{formatCurrency(r.committed, currency)}</td>
-                    <td className="py-3 pr-5 align-top text-[#6B7280]">{formatCurrency(r.collected, currency)}</td>
-                  </tr>
+                  <TableRow key={`${r.source}-${r.medium}-${r.campaign}-${i}`}>
+                    <TableCell className="px-5 py-3 align-top font-semibold">{r.source || "Direct"}</TableCell>
+                    <TableCell className="py-3 align-top text-muted-foreground">{r.medium || "—"}</TableCell>
+                    <TableCell className="py-3 align-top text-muted-foreground">{r.campaign || "—"}</TableCell>
+                    <TableCell className="py-3 align-top">{Number(r.donations || 0).toLocaleString()}</TableCell>
+                    <TableCell className="py-3 align-top font-semibold">{formatCurrency(r.committed, currency)}</TableCell>
+                    <TableCell className="py-3 pr-5 align-top text-muted-foreground">{formatCurrency(r.collected, currency)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-              <tfoot>
-                <tr className="border-t border-[#E5E7EB] bg-[#FAFAFA] text-[13px] font-semibold text-[#111827]">
-                  <td className="px-5 py-3" colSpan={3}>
+              </TableBody>
+              <TableFooter>
+                <TableRow>
+                  <TableCell className="px-5 py-3" colSpan={3}>
                     Total
-                  </td>
-                  <td className="py-3 pr-4">{rows.reduce((s, r) => s + r.donations, 0).toLocaleString()}</td>
-                  <td className="py-3 pr-4">{formatCurrency(rows.reduce((s, r) => s + r.committed, 0), currency)}</td>
-                  <td className="py-3 pr-5">{formatCurrency(rows.reduce((s, r) => s + r.collected, 0), currency)}</td>
-                </tr>
-              </tfoot>
-            </table>
+                  </TableCell>
+                  <TableCell className="py-3">{rows.reduce((s, r) => s + r.donations, 0).toLocaleString()}</TableCell>
+                  <TableCell className="py-3">{formatCurrency(rows.reduce((s, r) => s + r.committed, 0), currency)}</TableCell>
+                  <TableCell className="py-3 pr-5">{formatCurrency(rows.reduce((s, r) => s + r.collected, 0), currency)}</TableCell>
+                </TableRow>
+              </TableFooter>
+            </Table>
           </div>
         )}
-      </div>
+      </Card>
     </section>
   );
 };
