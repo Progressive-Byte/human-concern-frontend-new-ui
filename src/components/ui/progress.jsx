@@ -7,6 +7,8 @@ function Progress({
   className,
   children,
   value,
+  trackClassName,
+  indicatorClassName,
   ...props
 }) {
   return (
@@ -17,8 +19,8 @@ function Progress({
       {...props}
     >
       {children}
-      <ProgressTrack>
-        <ProgressIndicator />
+      <ProgressTrack className={trackClassName}>
+        <ProgressIndicator className={indicatorClassName} />
       </ProgressTrack>
     </ProgressPrimitive.Root>
   )

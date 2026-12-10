@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import AdminAvatarMenu from "./AdminAvatarMenu";
-import NotificationBell from "@/components/common/NotificationBell";
+import AdminNotificationBell from "./AdminNotificationBell";
 import { buttonVariants } from "@/components/ui/button";
 
 /**
@@ -15,7 +15,7 @@ import { buttonVariants } from "@/components/ui/button";
 const AdminHeaderActions = ({ admin }) => {
   return (
     <div className="flex items-center gap-2">
-      <NotificationBell scope="admin" />
+      <AdminNotificationBell />
 
       <Link
         href="/"
