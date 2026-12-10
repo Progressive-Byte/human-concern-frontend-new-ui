@@ -9,6 +9,8 @@ import FormsTable from "./components/FormsTable";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import CampaignPickerModal from "./components/CampaignPickerModal";
 import CampaignUpsertModal from "@/app/admin/campaigns/components/CampaignUpsertModal";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -193,16 +195,20 @@ const FormsPageClient = () => {
       />
 
       {filters.campaignId && campaignLabel ? (
-        <div className="hc-animate-fade-up rounded-2xl border border-solid border-red-600/20 bg-red-600/10 px-4 py-3 text-[13px] text-[#111827]">
-          Filtering by campaign: <span className="font-semibold">{campaignLabel}</span>
-        </div>
+        <Alert>
+          <AlertDescription>
+            Filtering by campaign: <span className="font-semibold">{campaignLabel}</span>
+          </AlertDescription>
+        </Alert>
       ) : null}
 
       {error ? (
-        <div className="hc-animate-fade-up rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+      <Card className="hc-animate-fade-up gap-0 p-4">
         <FormsFilters
           q={filters.q}
           status={filters.status}
@@ -232,7 +238,7 @@ const FormsPageClient = () => {
           onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
           onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
         />
-      </div>
+      </Card>
 
       <FormsTable
         items={items}

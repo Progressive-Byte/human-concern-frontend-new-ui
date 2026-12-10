@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef } from "react";
 import { humanizeFormError } from "@/utils/formValidationMessages";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 function collectMessages(value, out) {
   if (!value) return;
@@ -45,36 +46,22 @@ export default function StepErrorSummary({ errors, topError = "", title = "Pleas
   const visible = messages.slice(0, 6);
 
   return (
-    <div
-      ref={boxRef}
-      role="alert"
-      aria-live="polite"
-      className="rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-[13px] text-red-700"
-    >
-      <div className="flex items-start gap-3">
-        <span
-          aria-hidden="true"
-          className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-red-600 text-[12px] font-bold text-white"
-        >
-          !
-        </span>
-
-        <div className="min-w-0 flex-1">
-          <p className="font-semibold">
-            {title} ({messages.length})
-          </p>
+    <div ref={boxRef}>
+      <Alert variant="destructive" aria-live="polite">
+        <AlertTitle>{title} ({messages.length})</AlertTitle>
+        <AlertDescription>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
             {visible.map((message, index) => (
               <li key={`${index}-${message}`}>{message}</li>
             ))}
           </ul>
           {messages.length > visible.length ? (
-            <p className="mt-1 text-[12px] font-medium">
+            <p className="mt-1 text-xs font-medium">
               …and {messages.length - visible.length} more.
             </p>
           ) : null}
-        </div>
-      </div>
+        </AlertDescription>
+      </Alert>
     </div>
   );
 }

@@ -1,13 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { Bold, Italic, List, ListOrdered, Underline, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 const TOOLS = [
-  { command: "bold", label: "B", title: "Bold", className: "font-bold" },
-  { command: "italic", label: "I", title: "Italic", className: "italic" },
-  { command: "underline", label: "U", title: "Underline", className: "underline" },
-  { command: "insertUnorderedList", label: "• List", title: "Bullet list" },
-  { command: "insertOrderedList", label: "1. List", title: "Numbered list" },
+  { command: "bold", label: "Bold", Icon: Bold },
+  { command: "italic", label: "Italic", Icon: Italic },
+  { command: "underline", label: "Underline", Icon: Underline },
+  { command: "insertUnorderedList", label: "Bullet list", Icon: List },
+  { command: "insertOrderedList", label: "Numbered list", Icon: ListOrdered },
 ];
 
 function isBlank(html) {
@@ -61,38 +64,41 @@ const RichTextEditor = ({ value = "", onChange, disabled = false, placeholder = 
   }
 
   return (
-    <div
-      className={`overflow-hidden rounded-xl border border-solid border-[#E5E7EB] bg-white transition focus-within:border-[#111827]/30 ${
-        disabled ? "opacity-60" : ""
-      }`}
-    >
-      <div className="flex flex-wrap items-center gap-1 border-b border-[#E5E7EB] bg-[#F9FAFB] px-2 py-1.5">
-        {TOOLS.map((tool) => (
-          <button
-            key={tool.command}
-            type="button"
-            title={tool.title}
-            aria-label={tool.title}
-            disabled={disabled}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={() => run(tool.command)}
-            className={`inline-flex h-7 min-w-7 items-center justify-center rounded-md px-2 text-[12px] font-semibold text-[#374151] transition hover:bg-white disabled:cursor-not-allowed disabled:text-[#9CA3AF] ${tool.className}`}
-          >
-            {tool.label}
-          </button>
-        ))}
+    <Card className={`gap-0 overflow-hidden p-0 ${disabled ? "opacity-60" : ""}`}>
+      <div className="flex flex-wrap items-center gap-1 border-b bg-muted/50 p-1.5">
+        {TOOLS.map((tool) => {
+          const Icon = tool.Icon;
+          return (
+            <Button
+              key={tool.command}
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              title={tool.label}
+              aria-label={tool.label}
+              disabled={disabled}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => run(tool.command)}
+            >
+              <Icon />
+            </Button>
+          );
+        })}
 
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           title="Clear"
           aria-label="Clear"
           disabled={disabled}
           onMouseDown={(event) => event.preventDefault()}
           onClick={clear}
-          className="ml-auto inline-flex h-7 items-center justify-center rounded-md px-2 text-[12px] font-semibold text-[#6B7280] transition hover:bg-white disabled:cursor-not-allowed disabled:text-[#9CA3AF]"
+          className="ml-auto gap-1 text-muted-foreground"
         >
+          <X />
           Clear
-        </button>
+        </Button>
       </div>
 
       <div
@@ -105,9 +111,9 @@ const RichTextEditor = ({ value = "", onChange, disabled = false, placeholder = 
         onInput={emit}
         onBlur={emit}
         onPaste={onPaste}
-        className="hc-rich-editor min-h-[120px] w-full px-3 py-2.5 text-[13px] text-[#111827] outline-none"
+        className="hc-rich-editor min-h-[120px] w-full px-3 py-2.5 text-sm text-foreground outline-none"
       />
-    </div>
+    </Card>
   );
 };
 

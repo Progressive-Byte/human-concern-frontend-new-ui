@@ -1,5 +1,9 @@
 "use client";
 
+import { Search } from "lucide-react";
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import { Input } from "@/components/ui/input";
+
 const FormsFilters = ({
   q,
   status,
@@ -18,92 +22,76 @@ const FormsFilters = ({
   const campaignRows = Array.isArray(campaigns) ? campaigns : [];
 
   return (
-    <div className="hc-animate-fade-up flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex-1">
-        <div className="flex items-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#9CA3AF]" fill="none">
-            <path
-              d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          <input
-            value={q}
-            onChange={(e) => onChangeQ(e.target.value)}
-            placeholder="Search forms..."
-            className="w-full bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
-          />
-        </div>
+    <div className="hc-animate-fade-up flex flex-col gap-3">
+      <div className="relative">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(e) => onChangeQ(e.target.value)}
+          placeholder="Search forms..."
+          className="pl-9"
+        />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:flex lg:items-center">
-        <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <select
-            value={status}
-            onChange={(e) => onChangeStatus(e.target.value)}
-            className="w-full bg-transparent text-[13px] text-[#111827] outline-none"
-          >
-            <option value="">All Status</option>
-            <option value="draft">Draft</option>
-            <option value="published">Published</option>
-            <option value="archived">Archived</option>
-          </select>
-        </div>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <AdminSelect
+          value={status}
+          onChange={(next) => onChangeStatus(next)}
+          options={[
+            { value: "", label: "All Status" },
+            { value: "draft", label: "Draft" },
+            { value: "published", label: "Published" },
+            { value: "archived", label: "Archived" },
+          ]}
+          className="w-full"
+        />
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <select
-            value={formKind}
-            onChange={(e) => onChangeFormKind(e.target.value)}
-            className="w-full bg-transparent text-[13px] text-[#111827] outline-none"
-          >
-            <option value="">All Types</option>
-            <option value="complex">Complex</option>
-            <option value="simple">Simple</option>
-          </select>
-        </div>
+        <AdminSelect
+          value={formKind}
+          onChange={(next) => onChangeFormKind(next)}
+          options={[
+            { value: "", label: "All Types" },
+            { value: "complex", label: "Complex" },
+            { value: "simple", label: "Simple" },
+          ]}
+          className="w-full"
+        />
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <select
-            value={campaignId}
-            onChange={(e) => onChangeCampaignId(e.target.value)}
-            className="w-full bg-transparent text-[13px] text-[#111827] outline-none"
-          >
-            <option value="">All Campaigns</option>
-            {campaignRows.map((c) => (
-              <option key={c?.id || c?._id || c?.slug || c?.name} value={c?.id || c?._id || ""}>
-                {c?.name || c?.slug || "—"}
-              </option>
-            ))}
-          </select>
-        </div>
+        <AdminSelect
+          value={campaignId}
+          onChange={(next) => onChangeCampaignId(next)}
+          options={[
+            { value: "", label: "All Campaigns" },
+            ...campaignRows.map((c) => ({
+              value: c?.id || c?._id || "",
+              label: c?.name || c?.slug || "—",
+            })),
+          ]}
+          className="w-full"
+        />
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <select
-            value={sort}
-            onChange={(e) => onChangeSort(e.target.value)}
-            className="w-full bg-transparent text-[13px] text-[#111827] outline-none"
-          >
-            <option value="createdAt">Sort: Created</option>
-            <option value="name">Sort: Name</option>
-            <option value="status">Sort: Status</option>
-          </select>
-        </div>
+        <AdminSelect
+          value={sort}
+          onChange={(next) => onChangeSort(next)}
+          options={[
+            { value: "createdAt", label: "Sort: Created" },
+            { value: "name", label: "Sort: Name" },
+            { value: "status", label: "Sort: Status" },
+          ]}
+          className="w-full"
+        />
 
-        <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-          <select
-            value={order}
-            onChange={(e) => onChangeOrder(e.target.value)}
-            className="w-full bg-transparent text-[13px] text-[#111827] outline-none"
-          >
-            <option value="desc">Order: Desc</option>
-            <option value="asc">Order: Asc</option>
-          </select>
-        </div>
+        <AdminSelect
+          value={order}
+          onChange={(next) => onChangeOrder(next)}
+          options={[
+            { value: "desc", label: "Order: Desc" },
+            { value: "asc", label: "Order: Asc" },
+          ]}
+          className="w-full"
+        />
       </div>
     </div>
   );
 }
-
 export default FormsFilters;

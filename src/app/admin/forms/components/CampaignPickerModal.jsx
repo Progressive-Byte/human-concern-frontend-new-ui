@@ -1,6 +1,19 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Step 1 picks the campaign, step 2 picks how much of the wizard the admin wants.
 const FORM_KINDS = [
@@ -59,118 +72,93 @@ const CampaignPickerModal = ({ open, campaigns = [], loading, preselectedId = ""
     return rows.find((c) => String(c?.id || c?._id) === String(selectedId)) || null;
   }, [rows, selectedId]);
 
-  if (!open) return null;
-
   const choosingKind = step === "kind";
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
-      <button type="button" onClick={onClose} className="absolute inset-0 cursor-pointer bg-black/40" aria-label="Close" />
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
+      <DialogContent className="sm:max-w-[560px]">
+        <DialogHeader>
+          <DialogTitle>{choosingKind ? "Choose Form Type" : "Select Campaign"}</DialogTitle>
+          {choosingKind && selectedCampaign ? (
+            <DialogDescription>
+              Campaign: <span className="font-semibold text-foreground">{selectedCampaign?.name}</span>
+            </DialogDescription>
+          ) : null}
+        </DialogHeader>
 
-      <div className="hc-animate-dropdown relative w-full max-w-[560px] rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5 shadow-lg">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-[16px] font-semibold text-[#111827]">
-              {choosingKind ? "Choose Form Type" : "Select Campaign"}
-            </div>
-            {choosingKind && selectedCampaign ? (
-              <div className="mt-1 text-[12px] text-[#6B7280]">
-                Campaign: <span className="font-semibold text-[#111827]">{selectedCampaign?.name}</span>
-              </div>
-            ) : null}
-          </div>
-          <div className="flex items-center gap-2">
-            {choosingKind ? (
-              <button
-                type="button"
-                onClick={() => setStep("campaign")}
-                className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-              >
-                Back
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onCreateCampaign}
-                className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-              >
-                Create Campaign
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-            >
-              Cancel
-            </button>
-          </div>
+        <div className="flex flex-wrap items-center justify-end gap-2">
+          {choosingKind ? (
+            <Button type="button" variant="outline" onClick={() => setStep("campaign")}>
+              Back
+            </Button>
+          ) : (
+            <Button type="button" variant="outline" onClick={onCreateCampaign}>
+              Create Campaign
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={onClose}>
+            Cancel
+          </Button>
         </div>
 
         {choosingKind ? (
-          <div className="mt-4 space-y-3">
+          <div className="space-y-3">
             {FORM_KINDS.map((kind) => (
-              <button
+              <Button
                 key={kind.value}
                 type="button"
+                variant="outline"
                 onClick={() => onSelect?.(String(selectedId), kind.value)}
-                className="flex w-full cursor-pointer items-start justify-between gap-4 rounded-2xl border border-solid border-[#E5E7EB] px-4 py-4 text-left transition hover:border-red-600/30 hover:bg-red-600/5"
+                className="h-auto w-full items-start justify-between gap-4 p-4 text-left"
               >
                 <div className="min-w-0">
-                  <div className="text-[14px] font-semibold text-[#111827]">{kind.label}</div>
-                  <div className="mt-1 text-[12px] text-[#6B7280]">{kind.description}</div>
+                  <div className="text-sm font-semibold text-foreground">{kind.label}</div>
+                  <div className="mt-1 text-xs font-normal text-muted-foreground">{kind.description}</div>
                 </div>
-                <span className="mt-0.5 shrink-0 rounded-xl border border-red-600/20 bg-red-600/10 px-2.5 py-1 text-[11px] font-semibold text-[#111827]">
-                  Choose
-                </span>
-              </button>
+                <Badge variant="secondary" className="mt-0.5 shrink-0">Choose</Badge>
+              </Button>
             ))}
           </div>
         ) : (
           <>
-            <div className="mt-4 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-              <input
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                placeholder="Search campaigns..."
-                className="w-full bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
-              />
-            </div>
+            <Input
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
+              placeholder="Search campaigns..."
+            />
 
-            <div className="mt-4 max-h-[360px] overflow-y-auto rounded-2xl border border-solid border-[#E5E7EB]">
+            <div className="max-h-[360px] overflow-y-auto rounded-lg border">
               {loading ? (
                 <div className="space-y-2 p-4">
-                  <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-                  <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
-                  <div className="h-10 animate-pulse rounded-xl bg-[#F3F4F6]" />
+                  <Skeleton className="h-10 rounded-lg" />
+                  <Skeleton className="h-10 rounded-lg" />
+                  <Skeleton className="h-10 rounded-lg" />
                 </div>
               ) : filtered.length === 0 ? (
-                <div className="p-6 text-center text-sm text-[#6B7280]">
+                <div className="p-6 text-center text-sm text-muted-foreground">
                   No published campaigns found
                 </div>
               ) : (
-                <div className="divide-y divide-[#F3F4F6]">
+                <div className="divide-y">
                   {filtered.map((c) => {
                     const id = c?.id || c?._id;
                     const isSelected = String(id) === String(selectedId);
                     return (
-                      <button
+                      <Button
                         key={id || c?.slug || c?.name}
                         type="button"
+                        variant={isSelected ? "secondary" : "ghost"}
                         onClick={() => setSelectedId(String(id))}
-                        className={[
-                          "flex w-full cursor-pointer items-start justify-between gap-4 px-4 py-3 text-left transition",
-                          isSelected ? "bg-red-600/5" : "hover:bg-[#F9FAFB]",
-                        ].join(" ")}
+                        className="h-auto w-full items-start justify-between gap-4 rounded-none p-3 text-left"
                       >
                         <div className="min-w-0">
-                          <div className="truncate text-[13px] font-semibold text-[#111827]">{c?.name || "—"}</div>
-                          <div className="mt-1 truncate text-[12px] text-[#6B7280]">{c?.slug ? `/${c.slug}` : id}</div>
+                          <div className="truncate text-sm font-semibold text-foreground">{c?.name || "—"}</div>
+                          <div className="mt-1 truncate text-xs font-normal text-muted-foreground">{c?.slug ? `/${c.slug}` : id}</div>
                         </div>
-                        <span className="mt-0.5 rounded-xl border border-red-600/20 bg-red-600/10 px-2.5 py-1 text-[11px] font-semibold text-[#111827]">
+                        <Badge variant={isSelected ? "default" : "secondary"} className="mt-0.5 shrink-0">
                           {isSelected ? "Selected" : "Select"}
-                        </span>
-                      </button>
+                        </Badge>
+                      </Button>
                     );
                   })}
                 </div>
@@ -178,35 +166,31 @@ const CampaignPickerModal = ({ open, campaigns = [], loading, preselectedId = ""
             </div>
 
             {selectedCampaign && String(selectedCampaign?.status || "") !== "published" ? (
-              <p className="mt-3 rounded-xl border border-[#E5E7EB] bg-[#FFFBEB] px-3 py-2 text-[12px] text-[#7A4D00]">
-                This campaign is a draft. Publish it before this form can go live.
-              </p>
+              <Alert>
+                <AlertDescription>
+                  This campaign is a draft. Publish it before this form can go live.
+                </AlertDescription>
+              </Alert>
             ) : null}
 
-            <div className="mt-4 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
-              <div className="min-w-0 text-[13px] text-[#6B7280]">
+            <DialogFooter className="items-center justify-between sm:justify-between">
+              <div className="min-w-0 text-sm text-muted-foreground">
                 {selectedCampaign ? (
-                  <span className="text-[#111827]">
+                  <span className="text-foreground">
                     Selected: <span className="font-semibold">{selectedCampaign?.name}</span>
                   </span>
                 ) : (
                   "Select a campaign to continue"
                 )}
               </div>
-
-              <button
-                type="button"
-                disabled={!selectedId}
-                onClick={() => setStep("kind")}
-                className="cursor-pointer rounded-xl bg-red-600 px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF]"
-              >
+              <Button type="button" disabled={!selectedId} onClick={() => setStep("kind")}>
                 Next
-              </button>
-            </div>
+              </Button>
+            </DialogFooter>
           </>
         )}
-      </div>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }
 export default CampaignPickerModal;

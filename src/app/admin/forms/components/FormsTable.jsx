@@ -2,6 +2,19 @@
 
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/utils/helpers";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import ProgressBar from "@/app/admin/components/ProgressBar";
 import StatusPill from "./StatusPill";
 import FormsPagination from "./FormsPagination";
 import FormRowActions from "./FormRowActions";
@@ -24,10 +37,10 @@ function formatDateTime(value) {
 function SkeletonRows() {
   return (
     <div className="space-y-3 px-5 py-4">
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
+      <Skeleton className="h-10 rounded-lg" />
+      <Skeleton className="h-10 rounded-lg" />
+      <Skeleton className="h-10 rounded-lg" />
+      <Skeleton className="h-10 rounded-lg" />
     </div>
   );
 }
@@ -90,36 +103,36 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
   }
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
       <div className="px-5 py-4">
-        <h2 className="text-[18px] font-semibold text-[#111827]">All Forms</h2>
+        <h2 className="text-lg font-semibold text-foreground">All Forms</h2>
       </div>
 
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
 
       {loading ? (
         <SkeletonRows />
       ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No forms found</div>
+        <div className="px-5 py-10 text-center text-sm text-muted-foreground">No forms found</div>
       ) : (
         <div className="hc-table-scroll">
-          <table className="min-w-[1450px] w-full border-collapse">
-            <thead>
-              <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                <th className="px-5 py-3">Form</th>
-                <th className="py-3 pr-4">Status</th>
-                <th className="py-3 pr-4">Type</th>
-                <th className="py-3 pr-4">Goal</th>
-                <th className="py-3 pr-4">Raised</th>
-                <th className="py-3 pr-4">Complete</th>
-                <th className="py-3 pr-4">Cause Code</th>
-                <th className="py-3 pr-4">Designation</th>
-                <th className="py-3 pr-4">Published</th>
-                <th className="py-3 pr-5 text-right">Actions</th>
-              </tr>
-            </thead>
+          <Table containerClassName="overflow-visible" className="min-w-[1450px]">
+            <TableHeader>
+              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-5">Form</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Goal</TableHead>
+                <TableHead>Raised</TableHead>
+                <TableHead>Complete</TableHead>
+                <TableHead>Cause Code</TableHead>
+                <TableHead>Designation</TableHead>
+                <TableHead>Published</TableHead>
+                <TableHead className="pr-5 text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
 
-            <tbody className="text-[13px] text-[#111827]">
+            <TableBody>
               {rows.map((item) => {
                 const id = item?.id || item?.formId || item?._id;
                 const fundCode = item?.basics?.internal?.fundCode || item?.internal?.fundCode || "—";
@@ -132,82 +145,79 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
                 const publishedAt = item?.publishedAt;
 
                 return (
-                  <tr
-                    key={id || safeDisplayName(item)}
-                    className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB]"
-                  >
-                    <td className="px-5 py-4 align-top">
-                      <button
-                        type="button"
+                  <TableRow key={id || safeDisplayName(item)}>
+                    <TableCell className="px-5 py-4 align-top">
+                      <Button
+                        variant="link"
                         onClick={() => openForm(item)}
                         title="Open this form"
-                        className="cursor-pointer text-left font-medium text-[#111827] underline-offset-2 transition-colors hover:text-[#DC2626] hover:underline"
+                        className="h-auto justify-start p-0 font-medium"
                       >
                         {safeDisplayName(item)}
-                      </button>
-                      <div className="mt-1 text-[12px] text-[#6B7280]">
+                      </Button>
+                      <div className="mt-1 text-xs text-muted-foreground">
                         {formKind === "simple"
                           ? "Amounts and purposes"
                           : `${labelCampaignType(campaignType)} • ${featured ? "Featured" : "Not featured"}`}
                       </div>
-                    </td>
-                    <td className="py-4 pr-4 align-top">
+                    </TableCell>
+
+                    <TableCell className="py-4 align-top">
                       <div className="flex flex-col items-start gap-2">
                         <StatusPill status={status} />
                         {status === "published" && item?.hasSimpleDraft ? (
-                          <span
+                          <Badge
+                            variant="outline"
                             title="The published version is live. A newer draft is saved but not published."
-                            className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700"
+                            className="border-amber-200 bg-amber-50 text-amber-700"
                           >
-                            <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                            <span className="mr-1 h-1.5 w-1.5 rounded-full bg-amber-500" />
                             Unpublished changes
-                          </span>
+                          </Badge>
                         ) : null}
                       </div>
-                    </td>
-                    <td className="py-4 pr-4 align-top">
-                      <span className="rounded-xl border border-solid border-[#E5E7EB] bg-[#F9FAFB] px-2.5 py-1 text-[11px] font-semibold text-[#111827]">
-                        {formKind === "simple" ? "Simple" : "Complex"}
-                      </span>
-                    </td>
-                    <td className="py-4 pr-4 align-top">
+                    </TableCell>
+
+                    <TableCell className="py-4 align-top">
+                      <Badge variant="secondary">{formKind === "simple" ? "Simple" : "Complex"}</Badge>
+                    </TableCell>
+
+                    <TableCell className="py-4 align-top">
                       {item?.goalAmount === null || item?.goalAmount === undefined || Number(item.goalAmount) <= 0 ? (
-                        <span className="text-[#6B7280]">No target set</span>
+                        <span className="text-muted-foreground">No target set</span>
                       ) : (
                         formatCurrency(item.goalAmount, item?.currency || "USD")
                       )}
-                    </td>
-                    <td className="py-4 pr-4 align-top">
+                    </TableCell>
+
+                    <TableCell className="py-4 align-top">
                       {formatCurrency(item?.raisedAmount || 0, item?.currency || "USD")}
-                    </td>
-                    <td className="py-4 pr-4 align-top">
+                    </TableCell>
+
+                    <TableCell className="py-4 align-top">
                       <div className="flex items-center gap-3">
-                        <div className="w-[110px] rounded-full bg-[#F3F4F6]">
-                          <div
-                            className="h-2 rounded-full bg-[#111827]"
-                            style={{ width: `${Math.max(0, Math.min(100, completion))}%` }}
-                          />
-                        </div>
-                        <div className="text-[12px] font-semibold text-[#111827]">{completion}%</div>
+                        <ProgressBar value={completion} className="w-[110px]" />
+                        <div className="text-xs font-semibold text-foreground">{completion}%</div>
                       </div>
-                    </td>
-                    <td className="py-4 pr-4 align-top">{String(fundCode)}</td>
-                    <td className="py-4 pr-4 align-top">{String(designation)}</td>
-                    <td className="py-4 pr-4 align-top">{formatDateTime(publishedAt)}</td>
-                    <td className="py-4 pr-5 align-top text-right">
+                    </TableCell>
+
+                    <TableCell className="py-4 align-top">{String(fundCode)}</TableCell>
+                    <TableCell className="py-4 align-top">{String(designation)}</TableCell>
+                    <TableCell className="py-4 align-top">{formatDateTime(publishedAt)}</TableCell>
+
+                    <TableCell className="py-4 pr-5 align-top text-right">
                       <FormRowActions item={item} onRefresh={onRefresh} campaignIdFilter={campaignIdFilter} />
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
       <FormsPagination pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} />
-    </section>
+    </Card>
   );
 }
-
 export default FormsTable;

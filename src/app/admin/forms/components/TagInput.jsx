@@ -1,7 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { X } from "lucide-react";
 import FieldError from "./FieldError";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 function splitTokens(text) {
   return String(text || "")
@@ -38,59 +43,54 @@ const TagInput = ({
   }
 
   return (
-    <div>
-      {label ? <div className="mb-2 text-[13px] font-semibold text-[#111827]">{label}</div> : null}
+    <div className="space-y-1.5">
+      {label ? <Label>{label}</Label> : null}
 
-      <div className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5">
-        <div className="flex flex-wrap gap-2">
-          {rows.map((t) => (
-            <span
-              key={t}
-              className="inline-flex items-center gap-2 rounded-full border border-solid border-[#E5E7EB] bg-[#F3F4F6] px-3 py-1 text-[11px] font-medium text-[#111827]"
+      <div className="flex min-h-9 flex-wrap items-center gap-2 rounded-lg border border-input bg-transparent px-2 py-1.5 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
+        {rows.map((t) => (
+          <Badge key={t} variant="secondary" className="gap-1">
+            <span className="max-w-[220px] truncate">{t}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Remove"
+              onClick={() => removeToken(t)}
+              className="-mr-1"
             >
-              <span className="max-w-[220px] truncate">{t}</span>
-              <button
-                type="button"
-                aria-label="Remove"
-                onClick={() => removeToken(t)}
-                className="cursor-pointer rounded-full p-0.5 text-[#6B7280] transition hover:bg-red-500/10 hover:text-red-700"
-              >
-                <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
-                  <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              </button>
-            </span>
-          ))}
+              <X />
+            </Button>
+          </Badge>
+        ))}
 
-          <input
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === ",") {
-                e.preventDefault();
-                const tokens = splitTokens(input);
-                if (tokens.length) addTokens(tokens.filter((t) => (validateToken ? validateToken(t) : true)));
-                setInput("");
-              }
-              if (e.key === "Backspace" && !input && rows.length) {
-                removeToken(rows[rows.length - 1]);
-              }
-            }}
-            onPaste={(e) => {
-              const text = e.clipboardData.getData("text");
-              const tokens = splitTokens(text);
-              if (tokens.length) {
-                e.preventDefault();
-                addTokens(tokens.filter((t) => (validateToken ? validateToken(t) : true)));
-              }
-            }}
-            placeholder={placeholder}
-            className="min-w-[160px] flex-1 bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
-          />
-        </div>
+        <Input
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === ",") {
+              e.preventDefault();
+              const tokens = splitTokens(input);
+              if (tokens.length) addTokens(tokens.filter((t) => (validateToken ? validateToken(t) : true)));
+              setInput("");
+            }
+            if (e.key === "Backspace" && !input && rows.length) {
+              removeToken(rows[rows.length - 1]);
+            }
+          }}
+          onPaste={(e) => {
+            const text = e.clipboardData.getData("text");
+            const tokens = splitTokens(text);
+            if (tokens.length) {
+              e.preventDefault();
+              addTokens(tokens.filter((t) => (validateToken ? validateToken(t) : true)));
+            }
+          }}
+          placeholder={placeholder}
+          className="h-7 min-w-[160px] flex-1 border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
+        />
       </div>
 
-      {helper ? <div className="mt-1 text-[12px] text-[#6B7280]">{helper}</div> : null}
+      {helper ? <p className="text-xs text-muted-foreground">{helper}</p> : null}
       <FieldError message={error} />
     </div>
   );

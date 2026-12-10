@@ -1,5 +1,7 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+
 const FormsPagination = ({ pagination, onPrev, onNext }) => {
   if (!pagination) return null;
 
@@ -9,32 +11,21 @@ const FormsPagination = ({ pagination, onPrev, onNext }) => {
   const totalPages = Math.max(1, Math.ceil(total / Math.max(1, limit)));
 
   return (
-    <div className="flex items-center justify-between gap-4 border-t border-[#F3F4F6] px-5 py-4">
-      <div className="text-[12px] text-[#6B7280]">
-        Page <span className="font-semibold text-[#111827]">{page}</span> of{" "}
-        <span className="font-semibold text-[#111827]">{totalPages}</span>
+    <div className="flex items-center justify-between gap-4 border-t px-5 py-4">
+      <div className="text-xs text-muted-foreground">
+        Page <span className="font-semibold text-foreground">{page}</span> of{" "}
+        <span className="font-semibold text-foreground">{totalPages}</span>
       </div>
 
       <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onPrev}
-          disabled={page <= 1}
-          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        <Button variant="outline" size="sm" onClick={onPrev} disabled={page <= 1}>
           Prev
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={page >= totalPages}
-          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-        >
+        </Button>
+        <Button variant="outline" size="sm" onClick={onNext} disabled={page >= totalPages}>
           Next
-        </button>
+        </Button>
       </div>
     </div>
   );
 }
-
 export default FormsPagination;

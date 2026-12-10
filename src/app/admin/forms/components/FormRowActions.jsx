@@ -1,11 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import RowActionsPanel from "@/app/admin/components/RowActionsPanel";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { MoreHorizontal } from "lucide-react";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import { buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Textarea } from "@/components/ui/textarea";
 import { archiveAdminForm, publishAdminForm, restoreAdminForm, unpublishAdminForm } from "@/services/admin";
 import { hcusaSiteUrl, home } from "@/utils/constants";
 
@@ -39,9 +55,7 @@ function getConfirmCopy(action) {
 const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
   const router = useRouter();
   const toast = useToast();
-  const wrapRef = useRef(null);
 
-  const [open, setOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState("");
   const [embedOpen, setEmbedOpen] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -134,18 +148,6 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
     }
   }
 
-  useEffect(() => {
-    if (!open) return;
-    function onDocDown(e) {
-      const el = wrapRef.current;
-      if (!el) return;
-      if (el.contains(e.target)) return;
-      setOpen(false);
-    }
-    document.addEventListener("mousedown", onDocDown);
-    return () => document.removeEventListener("mousedown", onDocDown);
-  }, [open]);
-
   async function runAction(action) {
     if (!id) return;
     setLoading(true);
@@ -176,36 +178,26 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
   }
 
   if (!id) {
-    return <span className="text-[12px] text-[#6B7280]">—</span>;
+    return <span className="text-xs text-muted-foreground">—</span>;
   }
 
   return (
-    <div ref={wrapRef} className="relative inline-flex">
-      <button
-        type="button"
-        className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg transition-colors duration-200 hover:bg-white"
-        aria-label="Row actions"
-        onClick={() => setOpen((v) => !v)}
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5 text-[#111827]" fill="none">
-          <path d="M5 12h.01M12 12h.01M19 12h.01" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
-        </svg>
-      </button>
-
-      <RowActionsPanel
-        open={open}
-        anchorRef={wrapRef}
-        className="w-[200px] rounded-2xl border border-solid border-[#E5E7EB] bg-white p-2 shadow-lg"
-      >
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          aria-label="Row actions"
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
+        >
+          <MoreHorizontal />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-[200px]">
           {menu.map((m) => (
-            <button
+            <DropdownMenuItem
               key={m.key}
-              type="button"
               disabled={Boolean(m.disabled)}
               title={m.disabled ? "Publish this form first" : undefined}
               onClick={() => {
                 if (m.disabled) return;
-                setOpen(false);
                 if (m.key === "edit") {
                   const cid = String(campaignId || "").trim();
                   if (!cid) {
@@ -233,16 +225,12 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
                 }
                 setConfirmAction(m.key);
               }}
-              className={`flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] font-medium transition ${
-                m.disabled
-                  ? "cursor-not-allowed text-[#9CA3AF]"
-                  : "cursor-pointer text-[#111827] hover:bg-[#F9FAFB]"
-              }`}
             >
-              <span>{m.label}</span>
-            </button>
+              {m.label}
+            </DropdownMenuItem>
           ))}
-      </RowActionsPanel>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <ConfirmDialog
         open={Boolean(confirmAction)}
@@ -254,51 +242,35 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
         onConfirm={() => runAction(confirmAction)}
       />
 
-      {embedOpen && typeof document !== "undefined" ? createPortal(
-        <div className="fixed inset-0 z-[70] flex items-center justify-center px-4">
-          <button
-            type="button"
-            onClick={() => setEmbedOpen(false)}
-            className="absolute inset-0 cursor-pointer bg-black/40"
-            aria-label="Close"
-          />
-
-          <div className="relative w-full max-w-[560px] rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5 shadow-lg">
-            <div className="text-[16px] font-semibold text-[#111827]">Embed Code</div>
-            <p className="mt-1 text-[12px] text-[#6B7280]">
+      <Dialog open={embedOpen} onOpenChange={setEmbedOpen}>
+        <DialogContent className="sm:max-w-[560px]">
+          <DialogHeader>
+            <DialogTitle>Embed Code</DialogTitle>
+            <DialogDescription>
               Paste this into a WordPress page or any other site. It passes the page&apos;s UTM
               parameters into the form. Change the height if the form is cut off.
-            </p>
+            </DialogDescription>
+          </DialogHeader>
 
-            <textarea
-              readOnly
-              rows={5}
-              value={buildEmbedCode()}
-              onFocus={(e) => e.target.select()}
-              className="mt-3 w-full resize-none rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 font-mono text-[12px] leading-relaxed text-[#111827]"
-            />
+          <Textarea
+            readOnly
+            rows={5}
+            value={buildEmbedCode()}
+            onFocus={(e) => e.target.select()}
+            className="font-mono text-xs leading-relaxed"
+          />
 
-            <div className="mt-4 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setEmbedOpen(false)}
-                className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-              >
-                Close
-              </button>
-              <button
-                type="button"
-                onClick={copyEmbedCode}
-                className="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-[13px] font-semibold text-white transition hover:bg-red-700"
-              >
-                Copy
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      ) : null}
-    </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setEmbedOpen(false)}>
+              Close
+            </Button>
+            <Button type="button" onClick={copyEmbedCode}>
+              Copy
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 export default FormRowActions;
