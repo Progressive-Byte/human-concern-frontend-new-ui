@@ -8,6 +8,8 @@ import CategoriesFilters from "./components/CategoriesFilters";
 import CategoriesTable from "./components/CategoriesTable";
 import CategoryUpsertModal from "./components/CategoryUpsertModal";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 import { AlertIcon } from "@/components/common/SvgIcon";
 
 function useDebouncedValue(value, delayMs) {
@@ -167,22 +169,22 @@ const AdminCategoriesPage = () => {
       <CategoriesHeader onCreate={openCreate} />
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <CategoriesSummaryCards summary={meta?.summary || computedSummary} loading={loading} />
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+      <Card className="hc-animate-fade-up gap-0 p-4">
         <CategoriesFilters
           q={filters.q}
           status={filters.status}
           onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
           onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         />
-      </div>
+      </Card>
 
       <CategoriesTable
         items={items}
