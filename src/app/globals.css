@@ -161,6 +161,13 @@
   */
   html:has(.hc-admin-shell) {
     zoom: 1;
+    height: 100%;
+    overflow: hidden;
+  }
+
+  html:has(.hc-admin-shell) body {
+    height: 100%;
+    overflow: hidden;
   }
 
   body {
