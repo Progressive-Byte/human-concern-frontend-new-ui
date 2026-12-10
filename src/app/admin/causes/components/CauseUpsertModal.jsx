@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import { createAdminCause, updateAdminCause } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
@@ -18,146 +17,45 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Textarea } from "@/components/ui/textarea";
 
 const EmojiPicker = dynamic(() => import("emoji-picker-react").then((m) => m.default || m), { ssr: false });
 
 function EmojiPickerField({ value, onChange }) {
-  const wrapRef = useRef(null);
-  const popoverRef = useRef(null);
   const [open, setOpen] = useState(false);
-  const [placement, setPlacement] = useState("down");
-  const [pickerHeight, setPickerHeight] = useState(420);
-  const [pickerPos, setPickerPos] = useState({ left: 16, top: 16 });
-  const [portalNode, setPortalNode] = useState(null);
-
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    setPortalNode(document.body);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    function onDocDown(e) {
-      const el = wrapRef.current;
-      const pop = popoverRef.current;
-      if (el && el.contains(e.target)) return;
-      if (pop && pop.contains(e.target)) return;
-      setOpen(false);
-    }
-    document.addEventListener("mousedown", onDocDown);
-    return () => document.removeEventListener("mousedown", onDocDown);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e) {
-      if (e.key === "Escape") setOpen(false);
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
-
-  function recalcPosition(nextPlacement, nextHeight) {
-    const rect = wrapRef.current?.getBoundingClientRect?.();
-    if (!rect) return;
-
-    const width = 360;
-    const gap = 12;
-    const margin = 16;
-
-    const maxLeft = Math.max(margin, window.innerWidth - width - margin);
-    const left = Math.min(Math.max(rect.left, margin), maxLeft);
-
-    const top =
-      nextPlacement === "up"
-        ? Math.max(margin, Math.floor(rect.top - nextHeight - gap))
-        : Math.min(Math.floor(rect.bottom + gap), Math.max(margin, window.innerHeight - nextHeight - margin));
-
-    setPickerPos({ left, top });
-  }
-
-  useEffect(() => {
-    if (!open) return;
-    function onResizeOrScroll() {
-      recalcPosition(placement, pickerHeight);
-    }
-    window.addEventListener("resize", onResizeOrScroll);
-    window.addEventListener("scroll", onResizeOrScroll, true);
-    return () => {
-      window.removeEventListener("resize", onResizeOrScroll);
-      window.removeEventListener("scroll", onResizeOrScroll, true);
-    };
-  }, [open, placement, pickerHeight]);
 
   return (
-    <div ref={wrapRef} className="relative">
-      <div className="flex items-center gap-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-lg">
-          {value || "❤️"}
-        </div>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
-            const nextOpen = !open;
-            if (nextOpen) {
-              const rect = wrapRef.current?.getBoundingClientRect?.();
-              if (rect) {
-                const margin = 16;
-                const maxPickerHeight = 420;
-                const minPickerHeight = 260;
-                const spaceBelow = window.innerHeight - rect.bottom;
-                const spaceAbove = rect.top;
-                const preferUp = spaceBelow < maxPickerHeight && spaceAbove > spaceBelow;
-                const nextPlacement = preferUp ? "up" : "down";
-                const available = Math.max(0, (preferUp ? spaceAbove : spaceBelow) - margin);
-                const nextHeight = Math.max(minPickerHeight, Math.min(maxPickerHeight, Math.floor(available)));
-                setPlacement(nextPlacement);
-                setPickerHeight(nextHeight);
-                recalcPosition(nextPlacement, nextHeight);
-              } else {
-                setPlacement("down");
-                setPickerHeight(420);
-                setPickerPos({ left: 16, top: 16 });
-              }
-            }
-            setOpen(nextOpen);
-          }}
-          aria-label="Pick emoji"
-        >
-          Choose
-        </Button>
-        <Input
-          value={value}
-          onChange={(e) => onChange?.(e.target.value)}
-          placeholder="e.g. ❤️"
-          className="min-w-0 flex-1"
-        />
+    <div className="flex items-center gap-2">
+      <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-lg">
+        {value || "❤️"}
       </div>
 
-      {open && portalNode
-        ? createPortal(
-            <div
-              ref={popoverRef}
-              className="hc-animate-dropdown fixed z-[95] w-[360px] max-w-[calc(100vw-32px)] overflow-hidden rounded-xl border bg-popover shadow-md"
-              style={{ left: pickerPos.left, top: pickerPos.top }}
-            >
-              <EmojiPicker
-                width={360}
-                height={pickerHeight}
-                theme="light"
-                lazyLoadEmojis
-                searchPlaceholder="Search emoji..."
-                onEmojiClick={(emojiData) => {
-                  onChange?.(emojiData?.emoji || "");
-                  setOpen(false);
-                }}
-              />
-            </div>,
-            portalNode
-          )
-        : null}
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline" })}>
+          Choose
+        </PopoverTrigger>
+        <PopoverContent align="start" sideOffset={4} className="w-auto p-0">
+          <EmojiPicker
+            width={360}
+            height={420}
+            theme="light"
+            lazyLoadEmojis
+            searchPlaceholder="Search emoji..."
+            onEmojiClick={(emojiData) => {
+              onChange?.(emojiData?.emoji || "");
+              setOpen(false);
+            }}
+          />
+        </PopoverContent>
+      </Popover>
+
+      <Input
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+        placeholder="e.g. ❤️"
+        className="min-w-0 flex-1"
+      />
     </div>
   );
 }
