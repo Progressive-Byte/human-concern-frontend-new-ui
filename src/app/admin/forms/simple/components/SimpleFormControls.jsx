@@ -1,5 +1,9 @@
 "use client";
 
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+
 /*
   The Save draft / Publish / Discard draft row plus its badges.
   Save draft is off until something changed, Discard is off when nothing is pending, and Publish
@@ -18,18 +22,18 @@ const SimpleFormControls = ({
   onDiscard,
 }) => {
   return (
-    <div className="hc-animate-fade-up space-y-3 rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+    <Card className="hc-animate-fade-up gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Status on the left, actions on the right, the same way the advanced form lays its bar out. */}
-        <div className="flex flex-wrap items-center gap-3 text-[12px]">
+        <div className="flex flex-wrap items-center gap-3 text-xs">
           {isDirty ? (
-            <span className="rounded-full bg-red-600/10 px-3 py-1 font-semibold text-[#111827]">Unsaved changes</span>
+            <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Unsaved changes</Badge>
           ) : null}
           {hasDraft && !isDirty ? (
-            <span className="rounded-full bg-red-600/10 px-3 py-1 font-semibold text-[#111827]">Draft not published</span>
+            <Badge variant="secondary">Draft not published</Badge>
           ) : null}
 
-          <span className="text-[#6B7280]">
+          <span className="text-muted-foreground">
             {publishedAt
               ? `Live version last published ${new Date(publishedAt).toLocaleString()}`
               : "Nothing is live until you publish."}
@@ -37,58 +41,37 @@ const SimpleFormControls = ({
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={onSave}
-            disabled={isBusy || !isDirty}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:text-[#9CA3AF]"
-          >
+          <Button type="button" variant="outline" onClick={onSave} disabled={isBusy || !isDirty}>
             Save draft
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            onClick={onPreview}
-            disabled={isBusy}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:text-[#9CA3AF]"
-          >
+          <Button type="button" variant="outline" onClick={onPreview} disabled={isBusy}>
             Preview
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            onClick={onPublish}
-            disabled={isBusy}
-            className="cursor-pointer rounded-xl bg-red-600 px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF]"
-          >
+          <Button type="button" onClick={onPublish} disabled={isBusy}>
             Publish
-          </button>
+          </Button>
 
-          <button
-            type="button"
-            onClick={onDiscard}
-            disabled={isBusy || !hasDraft}
-            className="cursor-pointer rounded-xl px-3 py-2.5 text-[13px] font-medium text-[#6B7280] transition hover:text-[#111827] disabled:cursor-not-allowed disabled:text-[#D1D5DB]"
-          >
+          <Button type="button" variant="ghost" onClick={onDiscard} disabled={isBusy || !hasDraft}>
             Discard draft
-          </button>
+          </Button>
         </div>
       </div>
 
       {message ? (
         <p
           role="status"
-          className={`rounded-xl px-4 py-3 text-[13px] ${
+          className={`rounded-lg px-4 py-3 text-[13px] ${
             messageTone === "bad"
-              ? "border border-red-500/30 bg-red-500/10 text-red-600"
-              : "bg-[#F9FAFB] text-[#111827]"
+              ? "border border-destructive/30 bg-destructive/10 text-destructive"
+              : "bg-muted text-foreground"
           }`}
         >
           {message}
         </p>
       ) : null}
-    </div>
+    </Card>
   );
 }
-
 export default SimpleFormControls;

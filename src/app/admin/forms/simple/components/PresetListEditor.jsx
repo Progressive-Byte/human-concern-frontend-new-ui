@@ -1,5 +1,9 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+
 const MAX_PRESETS = 12;
 
 /*
@@ -81,16 +85,16 @@ const PresetListEditor = ({
   }
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">{title}</h2>
-          {hint ? <p className="mt-1 text-[13px] text-[#6B7280]">{hint}</p> : null}
+          <h2 className="text-lg font-semibold leading-tight text-foreground">{title}</h2>
+          {hint ? <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-3 sm:justify-end">
           {collapsed ? null : (
-            <div className="text-[13px] text-[#6B7280]">
-              <span className="font-semibold text-[#111827]">{rows.length}</span> of {MAX_PRESETS}
+            <div className="text-[13px] text-muted-foreground">
+              <span className="font-semibold text-foreground">{rows.length}</span> of {MAX_PRESETS}
             </div>
           )}
           {toggle}
@@ -103,79 +107,73 @@ const PresetListEditor = ({
             Number(row?.amount) > 0 && String(defaultAmount) === String(row?.amount);
 
           return (
-          <div
-            key={index}
-            className="flex flex-col gap-3 rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-3 sm:flex-row sm:items-center"
-          >
-            <div className="flex w-full items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 sm:w-[170px]">
-              <span aria-hidden="true" className="text-[13px] font-semibold text-[#6B7280]">
-                $
-              </span>
-              <input
-                value={row?.amount ?? ""}
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                aria-label={amountPlaceholder}
-                disabled={disabled}
-                onChange={(e) => updateRow(index, { amount: toAmountInput(e.target.value) })}
-                placeholder={amountPlaceholder}
-                className="w-full min-w-0 bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
-              />
-            </div>
-
-            <div className="flex-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-              <input
-                value={row?.description ?? ""}
-                maxLength={300}
-                disabled={disabled}
-                onChange={(e) => updateRow(index, { description: e.target.value })}
-                placeholder="What it provides (optional)"
-                className="w-full bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
-              />
-            </div>
-
-            <button
-              type="button"
-              onClick={() => {
-                onDefaultChange?.(row?.amount ?? "");
-                onDirty?.();
-              }}
-              disabled={disabled || !(Number(row?.amount) > 0)}
-              aria-pressed={isDefault}
-              className={`cursor-pointer rounded-xl border px-3 py-2 text-[13px] font-semibold transition disabled:cursor-not-allowed disabled:text-[#9CA3AF] ${
-                isDefault
-                  ? "border-[#111827] bg-[#111827] text-white"
-                  : "border-[#E5E7EB] bg-white text-[#111827] hover:bg-[#F9FAFB]"
-              }`}
+            <div
+              key={index}
+              className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3 sm:flex-row sm:items-center"
             >
-              {isDefault ? "Default" : "Set default"}
-            </button>
+              <div className="flex w-full items-center gap-1 rounded-lg border bg-background px-3 sm:w-[170px]">
+                <span aria-hidden="true" className="text-[13px] font-semibold text-muted-foreground">
+                  $
+                </span>
+                <Input
+                  value={row?.amount ?? ""}
+                  type="text"
+                  inputMode="decimal"
+                  autoComplete="off"
+                  aria-label={amountPlaceholder}
+                  disabled={disabled}
+                  onChange={(e) => updateRow(index, { amount: toAmountInput(e.target.value) })}
+                  placeholder={amountPlaceholder}
+                  className="border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
+                />
+              </div>
 
-            <button
-              type="button"
-              onClick={() => removeRow(index)}
-              disabled={disabled || rows.length <= 1}
-              className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:text-[#9CA3AF]"
-            >
-              Remove
-            </button>
-          </div>
+              <div className="flex-1">
+                <Input
+                  value={row?.description ?? ""}
+                  maxLength={300}
+                  disabled={disabled}
+                  onChange={(e) => updateRow(index, { description: e.target.value })}
+                  placeholder="What it provides (optional)"
+                />
+              </div>
+
+              <Button
+                type="button"
+                variant={isDefault ? "default" : "outline"}
+                onClick={() => {
+                  onDefaultChange?.(row?.amount ?? "");
+                  onDirty?.();
+                }}
+                disabled={disabled || !(Number(row?.amount) > 0)}
+              >
+                {isDefault ? "Default" : "Set default"}
+              </Button>
+
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => removeRow(index)}
+                disabled={disabled || rows.length <= 1}
+              >
+                Remove
+              </Button>
+            </div>
           );
         })}
       </div>
 
       <div className="mt-4" hidden={collapsed}>
-        <button
+        <Button
           type="button"
+          variant="outline"
           onClick={addRow}
           disabled={disabled || rows.length >= MAX_PRESETS}
-          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:text-[#9CA3AF]"
         >
           Add amount
-        </button>
+        </Button>
       </div>
-    </section>
+    </Card>
   );
 }
 

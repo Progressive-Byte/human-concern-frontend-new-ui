@@ -15,6 +15,9 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import FormEditorGuardProvider from "@/app/admin/forms/components/FormEditorGuardProvider";
 import StatusPill from "@/app/admin/forms/components/StatusPill";
 import SimpleFormEditor from "../components/SimpleFormEditor";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const EMPTY_CONTENT = {
   displayName: "",
@@ -228,37 +231,37 @@ function SimpleFormHost() {
   }
 
   if (loading) {
-    return <div className="p-4 md:p-6 text-sm text-[#6B7280]">Loading…</div>;
+    return (
+      <div className="p-4 md:p-6">
+        <Skeleton className="h-6 w-48" />
+      </div>
+    );
   }
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-[20px] font-semibold text-[#111827]">
+          <h1 className="text-xl font-semibold text-foreground">
             {initialFormId ? "Edit Simple Form" : "Create Simple Form"}
           </h1>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Save draft keeps your work without changing anything live. Publish is what makes it live.
           </p>
         </div>
 
         <div className="flex items-center gap-3">
           {formId && status ? <StatusPill status={status} /> : null}
-          <button
-            type="button"
-            onClick={() => router.push("/admin/forms")}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
+          <Button type="button" variant="outline" onClick={() => router.push("/admin/forms")}>
             Back to forms
-          </button>
+          </Button>
         </div>
       </div>
 
       {error ? (
-        <div className="hc-animate-fade-up rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-          {error}
-        </div>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <SimpleFormEditor

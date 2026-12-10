@@ -8,6 +8,11 @@ import PresetListEditor from "./PresetListEditor";
 import PurposePicker from "./PurposePicker";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const MAX_LABEL_LENGTH = 80;
 const MAX_FEE_PERCENT = 20;
@@ -335,40 +340,37 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
     <div className="space-y-6">
       {/* Name and fee are short fields, so they share one row instead of two tall cards. */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Form Name</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+        <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Form Name</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             This is the heading donors see on the form.
           </p>
 
           <div className="mt-4">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-              <input
-                value={displayName}
-                maxLength={MAX_LABEL_LENGTH}
-                disabled={busy}
-                onChange={(e) => {
-                  setDisplayName(e.target.value);
-                  touch();
-                }}
-                placeholder="e.g. General Donation"
-                className="w-full bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
-              />
-            </div>
+            <Input
+              value={displayName}
+              maxLength={MAX_LABEL_LENGTH}
+              disabled={busy}
+              onChange={(e) => {
+                setDisplayName(e.target.value);
+                touch();
+              }}
+              placeholder="e.g. General Donation"
+            />
           </div>
-        </section>
+        </Card>
 
-        <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Platform Fee</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+        <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Platform Fee</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             The fee slider. The donor can pick a percent between Min and Max, and Default is where
             it starts. Leave all three empty to show no slider.
           </p>
 
           <div className="mt-4 grid grid-cols-3 gap-2">
-            <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">Min %</span>
-              <input
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Min %</Label>
+              <Input
                 value={feeMinPercent}
                 inputMode="numeric"
                 disabled={busy}
@@ -377,12 +379,11 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                   touch();
                 }}
                 placeholder="0"
-                className="mt-1 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
               />
-            </label>
-            <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">Max %</span>
-              <input
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Max %</Label>
+              <Input
                 value={feeMaxPercent}
                 inputMode="numeric"
                 disabled={busy}
@@ -391,12 +392,11 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                   touch();
                 }}
                 placeholder={`0-${MAX_FEE_PERCENT}`}
-                className="mt-1 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
               />
-            </label>
-            <label className="block">
-              <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">Default %</span>
-              <input
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Default %</Label>
+              <Input
                 value={feePercent}
                 inputMode="numeric"
                 disabled={busy}
@@ -405,24 +405,23 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                   touch();
                 }}
                 placeholder="Start"
-                className="mt-1 w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
               />
-            </label>
+            </div>
           </div>
-        </section>
+        </Card>
       </div>
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-        <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Form Goal</h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+        <h2 className="text-lg font-semibold leading-tight text-foreground">Form Goal</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Optional target for this form. It appears in the forms list only.
         </p>
         <div className="mt-4 max-w-[260px]">
-          <div className="flex items-center gap-1 rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5">
-            <span aria-hidden="true" className="text-[12px] font-semibold text-[#6B7280]">
+          <div className="flex items-center gap-1 rounded-lg border bg-background px-3">
+            <span aria-hidden="true" className="text-xs font-semibold text-muted-foreground">
               {currencies[0] || "USD"}
             </span>
-            <input
+            <Input
               value={goalAmount}
               inputMode="decimal"
               disabled={busy}
@@ -431,15 +430,15 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                 touch();
               }}
               placeholder="e.g. 10000"
-              className="w-full bg-transparent text-[13px] text-[#111827] outline-none placeholder:text-[#9CA3AF]"
+              className="border-0 bg-transparent shadow-none focus-visible:ring-0"
             />
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-        <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Currencies</h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+        <h2 className="text-lg font-semibold leading-tight text-foreground">Currencies</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           Tick every currency this form offers. The first one is the base. The amounts below are
           entered in the base currency and converted for the others using your saved rates.
         </p>
@@ -450,26 +449,23 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
               <label
                 key={code}
                 className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] transition-colors ${
-                  checked ? "border-[#EA3335] text-[#EA3335]" : "border-[#E5E7EB] text-[#111827]"
+                  checked ? "border-primary text-primary" : "border-border text-foreground"
                 }`}
               >
-                <input
-                  type="checkbox"
+                <Checkbox
                   checked={checked}
                   disabled={busy}
-                  onChange={() => toggleCurrency(code)}
-                  className="size-4 cursor-pointer"
-                  style={{ accentColor: "#EA3335" }}
+                  onCheckedChange={() => toggleCurrency(code)}
                 />
                 {code}
                 {currencies[0] === code ? (
-                  <span className="text-[11px] font-normal text-[#6B7280]">base</span>
+                  <span className="text-[11px] text-muted-foreground">base</span>
                 ) : null}
               </label>
             );
           })}
         </div>
-      </section>
+      </Card>
 
       <PresetListEditor
         title="One-time Amounts"
@@ -495,19 +491,16 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
         disabled={busy}
         collapsed={!allowRecurring}
         toggle={
-          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 text-[13px] text-[#111827]">
-            <input
-              type="checkbox"
+          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-[13px] text-foreground">
+            <Checkbox
               checked={allowRecurring}
               disabled={busy}
-              onChange={(e) => {
-                setAllowRecurring(e.target.checked);
+              onCheckedChange={(next) => {
+                setAllowRecurring(Boolean(next));
                 touch();
               }}
-              className="h-4 w-4"
-              style={{ accentColor: "var(--admin-accent-600, #111827)" }}
             />
-            <span className={allowRecurring ? "font-semibold" : "text-[#6B7280]"}>
+            <span className={allowRecurring ? "font-semibold" : "text-muted-foreground"}>
               Allow monthly donations
             </span>
           </label>
@@ -516,51 +509,49 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
 
       <PurposePicker selectedIds={causeIds} onChange={setCauseIds} onDirty={touch} disabled={busy} />
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-        <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Marketing Opt-in</h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+        <h2 className="text-lg font-semibold leading-tight text-foreground">Marketing Opt-in</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           How the “email updates” checkbox starts in this popup.
         </p>
         <div className="mt-4 max-w-md">
-          <select
+          <AdminSelect
             value={marketingConsentMode}
-            onChange={(e) => {
-              setMarketingConsentMode(e.target.value);
+            onChange={(next) => {
+              setMarketingConsentMode(next);
               touch();
             }}
+            options={[
+              { value: "checked", label: "Checked by default (donor can uncheck)" },
+              { value: "unchecked", label: "Unchecked by default (donor can check)" },
+              { value: "hidden", label: "Hidden (collect no consent)" },
+            ]}
             disabled={busy}
-            className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60"
-          >
-            <option value="checked">Checked by default (donor can uncheck)</option>
-            <option value="unchecked">Unchecked by default (donor can check)</option>
-            <option value="hidden">Hidden (collect no consent)</option>
-          </select>
+            className="w-full"
+          />
         </div>
-      </section>
+      </Card>
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Add-ons</h2>
-            <p className="mt-1 max-w-[60ch] text-[13px] text-[#6B7280]">
+            <h2 className="text-lg font-semibold leading-tight text-foreground">Add-ons</h2>
+            <p className="mt-1 max-w-[60ch] text-[13px] text-muted-foreground">
               Optional extras shown beside the amount. Pick them from the platform&apos;s add-ons;
               their price and cause code stay there, so nothing is typed twice.
             </p>
           </div>
 
-          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 text-[13px] text-[#111827]">
-            <input
-              type="checkbox"
+          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-[13px] text-foreground">
+            <Checkbox
               checked={addonsEnabled}
               disabled={busy}
-              onChange={(e) => {
-                setAddonsEnabled(e.target.checked);
+              onCheckedChange={(next) => {
+                setAddonsEnabled(Boolean(next));
                 touch();
               }}
-              className="h-4 w-4"
-              style={{ accentColor: "var(--admin-accent-600, #111827)" }}
             />
-            <span className={addonsEnabled ? "font-semibold" : "text-[#6B7280]"}>
+            <span className={addonsEnabled ? "font-semibold" : "text-muted-foreground"}>
               Enable add-ons
             </span>
           </label>
@@ -569,11 +560,11 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
         {addonsEnabled ? (
           <div className="mt-3 grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
             {addOnsLoading ? (
-              <p className="text-[13px] text-[#6B7280]">Loading add-ons…</p>
+              <p className="text-[13px] text-muted-foreground">Loading add-ons…</p>
             ) : addOnsError ? (
-              <p className="text-[13px] text-[#B91C1C]">{addOnsError}</p>
+              <p className="text-[13px] text-destructive">{addOnsError}</p>
             ) : availableAddOns.length === 0 ? (
-              <p className="text-[13px] text-[#6B7280]">
+              <p className="text-[13px] text-muted-foreground">
                 No active add-ons yet. Create one under Add-ons first.
               </p>
             ) : (
@@ -586,34 +577,31 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                     key={id}
                     title={addOn.shortDescription || addOn.addonName}
                     className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${
-                      checked ? "border-[#EA3335] bg-[#FFF5F5]" : "border-[#E5E7EB]"
+                      checked ? "border-primary/40 bg-primary/5" : ""
                     }`}
                   >
-                    <input
-                      type="checkbox"
+                    <Checkbox
                       checked={checked}
                       disabled={busy}
-                      onChange={() => {
+                      onCheckedChange={() => {
                         setAddOnIds((prev) =>
                           prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
                         );
                         touch();
                       }}
-                      className="h-4 w-4 shrink-0"
-                      style={{ accentColor: "#EA3335" }}
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[13px] font-medium text-[#111827]">
+                        <span className="truncate text-[13px] font-medium text-foreground">
                           {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
                           {addOn.addonName}
                         </span>
-                        <span className="shrink-0 text-[12px] font-semibold text-[#6B7280]">
+                        <span className="shrink-0 text-xs font-semibold text-muted-foreground">
                           {addOnPriceLabel(addOn)}
                         </span>
                       </span>
                       {addOn.shortDescription ? (
-                        <span className="block truncate text-[11px] text-[#6B7280]">
+                        <span className="block truncate text-[11px] text-muted-foreground">
                           {addOn.shortDescription}
                         </span>
                       ) : null}
@@ -624,7 +612,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
             )}
           </div>
         ) : null}
-      </section>
+      </Card>
 
       <CustomNotesEditor
         title="Custom Fields"

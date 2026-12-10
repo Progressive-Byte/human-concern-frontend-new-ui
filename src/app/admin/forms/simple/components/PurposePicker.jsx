@@ -2,6 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getAdminCauses } from "@/services/admin";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeItems(res) {
   const items = res?.data?.items || res?.data?.data?.items || res?.items || [];
@@ -61,29 +65,31 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
   }
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Donation Purposes</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">These come from your Causes list.</p>
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Donation Purposes</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">These come from your Causes list.</p>
         </div>
-        <div className="text-[13px] text-[#6B7280] sm:text-right">
-          <span className="font-semibold text-[#111827]">{selectedSet.size}</span> selected
+        <div className="text-[13px] text-muted-foreground sm:text-right">
+          <span className="font-semibold text-foreground">{selectedSet.size}</span> selected
         </div>
       </div>
 
       {error ? (
-        <div className="mt-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+        <Alert variant="destructive" className="mt-4">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       {loading ? (
         <div className="mt-5 flex flex-wrap gap-2">
           {Array.from({ length: 5 }).map((_, index) => (
-            <div key={index} className="h-9 w-32 animate-pulse rounded-full bg-[#F3F4F6]" />
+            <Skeleton key={index} className="h-9 w-32 rounded-full" />
           ))}
         </div>
       ) : causes.length === 0 ? (
-        <div className="py-10 text-center text-[13px] text-[#6B7280]">No causes available.</div>
+        <div className="py-10 text-center text-[13px] text-muted-foreground">No causes available.</div>
       ) : (
         <div className="mt-5 flex flex-wrap gap-2">
           {causes.map((cause) => {
@@ -92,26 +98,24 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
             const emoji = String(cause?.iconEmoji || "").trim();
 
             return (
-              <button
+              <Button
                 key={id || cause?.name}
                 type="button"
+                size="sm"
+                variant={active ? "secondary" : "outline"}
                 onClick={() => toggle(id)}
                 disabled={!id || disabled}
                 aria-pressed={active}
-                className={`rounded-full border px-3.5 py-2 text-[13px] font-medium transition ${
-                  active
-                    ? "border-red-600/40 bg-red-600/10 text-[#111827]"
-                    : "border-[#E5E7EB] bg-white text-[#6B7280] hover:bg-[#F9FAFB]"
-                } ${!id || disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                className="rounded-full"
               >
                 {emoji ? <span className="mr-1.5">{emoji}</span> : null}
                 {String(cause?.name || "Cause")}
-              </button>
+              </Button>
             );
           })}
         </div>
       )}
-    </section>
+    </Card>
   );
 }
 
