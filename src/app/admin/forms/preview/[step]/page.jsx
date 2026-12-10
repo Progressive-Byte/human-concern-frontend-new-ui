@@ -1,0 +1,270 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useParams, useSearchParams } from "next/navigation";
+import { useDonation } from "@/context/DonationContext";
+import { normalizeSuggestedData } from "@/utils/campaignData";
+import { getAdminFormGoalsDates, getAdminFormReview, getAdminSettingsGeneral } from "@/services/admin";
+import Step1Gift from "@/app/donate/steps/Step1Gift";
+import Step2Details from "@/app/donate/steps/Step2Details";
+import Step3Payment from "@/app/donate/steps/Step3Payment";
+
+function normalizeReviewResponse(res) {
+  return res?.data?.data || res?.data || {};
+}
+
+function normalizeGoalsDatesResponse(res) {
+  return res?.data?.data || res?.data?.item || res?.data?.goalsDates || res?.data || {};
+}
+
+function normalizeGeneralSettingsResponse(res) {
+  return res?.data?.data || res?.data || {};
+}
+
+function normalizeSuggestedNumbers(value) {
+  const list = Array.isArray(value) ? value : typeof value === "string" ? value.split(",") : [];
+  const out = [];
+  for (const x of list) {
+    const n = typeof x === "number" ? x : Number(x?.value ?? x?.amount ?? x);
+    if (!Number.isFinite(n) || n <= 0) continue;
+    out.push(n);
+  }
+  const seen = new Set();
+  return out.filter((n) => {
+    const key = String(n);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
+function buildCampaignDataFromAdminReview(review, formId, globalNote = [], causeDropdown = null) {
+  const form = review?.form && typeof review.form === "object" ? review.form : {};
+  const basics = form?.basics && typeof form.basics === "object" ? form.basics : {};
+  const goalsDates = form?.goalsDates && typeof form.goalsDates === "object" ? form.goalsDates : {};
+  const sectionsCompleted = review?.sectionsCompleted || form?.sectionsCompleted || {};
+
+  const suggestedRaw = goalsDates?.suggestedAmounts ?? form?.suggestedAmounts ?? [];
+  const suggestedAmounts = normalizeSuggestedNumbers(suggestedRaw);
+
+  const causesRaw = Array.isArray(form?.causes) ? form.causes : [];
+  const causes = causesRaw.map((c) => {
+    const name = String(c?.name || "").trim();
+    const id = String(c?.id || c?._id || c?.slug || "").trim() || name;
+    return {
+      id,
+      name,
+      description: String(c?.description || "").trim(),
+      iconEmoji: String(c?.iconEmoji || "").trim(),
+      zakatEligible: Boolean(c?.zakatEligible),
+    };
+  });
+
+  const addOnsRaw = Array.isArray(form?.addOns) ? form.addOns : [];
+  const addOns = addOnsRaw.map((a) => {
+    const name = String(a?.name || a?.addonName || "").trim();
+    const id = String(a?.id || a?._id || "").trim() || name;
+    return {
+      id,
+      name,
+      iconEmoji: String(a?.iconEmoji || "").trim(),
+      shortDescription: String(a?.shortDescription || "").trim(),
+      labelUnderAmount: String(a?.labelUnderAmount || "").trim(),
+      amountFieldLabel: String(a?.amountFieldLabel || "").trim(),
+      amount: a?.amount,
+      pricing: a?.pricing && typeof a.pricing === "object" ? a.pricing : undefined,
+    };
+  });
+
+  const zakatEligible = causes.some((c) => Boolean(c.zakatEligible));
+
+  return {
+    id: String(formId || form?.id || form?._id || "").trim() || null,
+    name: String(basics?.displayName || basics?.name || "").trim(),
+    description: String(basics?.description || "").trim(),
+    zakatEligible,
+    suggestedAmounts,
+    suggestedAmountsData: normalizeSuggestedData(suggestedRaw),
+    addOns,
+    sectionsCompleted,
+    globalNote,
+    causeDropdown,
+    display: form?.publicDisplay && typeof form.publicDisplay === "object" ? form.publicDisplay : {},
+    goalsDates: {
+      allowOneTimeDonations: goalsDates?.allowOneTimeDonations === undefined ? true : Boolean(goalsDates.allowOneTimeDonations),
+      allowRecurringDonations: goalsDates?.allowRecurringDonations === undefined ? true : Boolean(goalsDates.allowRecurringDonations),
+      allowRecurringSplit: goalsDates?.allowRecurringSplit === undefined ? true : Boolean(goalsDates.allowRecurringSplit),
+      allowCustomRecurringSchedule: goalsDates?.allowCustomRecurringSchedule === undefined ? true : Boolean(goalsDates.allowCustomRecurringSchedule),
+      enableTipping: goalsDates?.enableTipping === undefined ? false : Boolean(goalsDates.enableTipping),
+      minimumDonation: goalsDates?.minimumDonation ?? 0,
+      maximumDonation: goalsDates?.maximumDonation ?? null,
+      customNotes: Array.isArray(goalsDates?.customNotes) ? goalsDates.customNotes : [],
+      recurringPresets: Array.isArray(goalsDates?.recurringPresets) ? goalsDates.recurringPresets : [],
+      allowAnonymousDonations: goalsDates?.allowAnonymousDonations === undefined ? false : Boolean(goalsDates.allowAnonymousDonations),
+      showGlobalNote: goalsDates?.showGlobalNote === undefined ? false : Boolean(goalsDates.showGlobalNote),
+      endAt: goalsDates?.endAt ?? form?.endAt ?? null,
+    },
+    causes,
+  };
+}
+
+const STEPS = [Step1Gift, Step2Details, Step3Payment];
+const CAMPAIGN_BASE = "admin/forms/preview";
+const STORAGE_FORM_KEY = "hc_admin_preview_form_id";
+
+function PreviewFrame({ children }) {
+  return (
+    <div className="fixed inset-0 z-[300] overflow-y-auto overscroll-contain bg-white">
+      {children}
+    </div>
+  );
+}
+
+const AdminFormPreviewStepPage = () => {
+  const { step } = useParams();
+  const searchParams = useSearchParams();
+  const { update, reset } = useDonation();
+  const updateRef = useRef(update);
+  const resetRef = useRef(reset);
+
+  useEffect(() => {
+    updateRef.current = update;
+    resetRef.current = reset;
+  }, [update, reset]);
+
+  const stepNum = useMemo(() => Number.parseInt(String(step || ""), 10), [step]);
+  const index = Number.isFinite(stepNum) ? stepNum - 1 : -1;
+  const StepComponent = index >= 0 && index < STEPS.length ? STEPS[index] : null;
+
+  const formIdParam = useMemo(() => String(searchParams.get("formId") || "").trim(), [searchParams]);
+
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let alive = true;
+
+    (async () => {
+      try {
+        setError("");
+        setLoading(true);
+
+        const storedFormId = (() => {
+          try {
+            return String(sessionStorage.getItem(STORAGE_FORM_KEY) || "").trim();
+          } catch {
+            return "";
+          }
+        })();
+
+        const resolvedFormId = formIdParam || storedFormId;
+        if (!resolvedFormId) {
+          if (!alive) return;
+          setError("Missing formId.");
+          setLoading(false);
+          return;
+        }
+
+        if (storedFormId && storedFormId !== resolvedFormId) {
+          resetRef.current();
+        }
+
+        try {
+          sessionStorage.setItem(STORAGE_FORM_KEY, resolvedFormId);
+        } catch {}
+
+        updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3 });
+        const [reviewRes, goalsRes, generalSettingsRes] = await Promise.all([
+          getAdminFormReview(resolvedFormId, { cache: "no-store" }),
+          getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }),
+          getAdminSettingsGeneral(),
+        ]);
+        if (!alive) return;
+        const review = normalizeReviewResponse(reviewRes);
+        const goalsDatesRaw = normalizeGoalsDatesResponse(goalsRes);
+        const generalSettings = normalizeGeneralSettingsResponse(generalSettingsRes);
+        const globalNote = generalSettings?.organization?.globalNote ?? [];
+        const causeDropdown = generalSettings?.organization?.causeDropdown ?? null;
+        const campaignData = buildCampaignDataFromAdminReview(review, resolvedFormId, globalNote, causeDropdown);
+
+        const goalsDatesCompleted = Boolean(campaignData?.sectionsCompleted?.goalsDates);
+        const overrideSuggested = goalsDatesCompleted ? normalizeSuggestedNumbers(goalsDatesRaw?.suggestedAmounts) : [];
+        campaignData.suggestedAmounts = overrideSuggested;
+        campaignData.suggestedAmountsData = goalsDatesCompleted ? normalizeSuggestedData(goalsDatesRaw?.suggestedAmounts) : [];
+        campaignData.goalsDates = {
+          ...(campaignData.goalsDates || {}),
+          ...(goalsDatesCompleted
+            ? {
+                allowOneTimeDonations:
+                  goalsDatesRaw?.allowOneTimeDonations === undefined ? campaignData.goalsDates?.allowOneTimeDonations : Boolean(goalsDatesRaw.allowOneTimeDonations),
+                allowRecurringDonations:
+                  goalsDatesRaw?.allowRecurringDonations === undefined ? campaignData.goalsDates?.allowRecurringDonations : Boolean(goalsDatesRaw.allowRecurringDonations),
+                allowRecurringSplit:
+                  goalsDatesRaw?.allowRecurringSplit === undefined ? campaignData.goalsDates?.allowRecurringSplit : Boolean(goalsDatesRaw.allowRecurringSplit),
+                allowCustomRecurringSchedule:
+                  goalsDatesRaw?.allowCustomRecurringSchedule === undefined ? campaignData.goalsDates?.allowCustomRecurringSchedule : Boolean(goalsDatesRaw.allowCustomRecurringSchedule),
+                enableTipping:
+                  goalsDatesRaw?.enableTipping === undefined ? campaignData.goalsDates?.enableTipping : Boolean(goalsDatesRaw.enableTipping),
+                minimumDonation: goalsDatesRaw?.minimumDonation ?? campaignData.goalsDates?.minimumDonation ?? 0,
+                maximumDonation: goalsDatesRaw?.maximumDonation ?? campaignData.goalsDates?.maximumDonation ?? null,
+                customNotes: Array.isArray(goalsDatesRaw?.customNotes) ? goalsDatesRaw.customNotes : campaignData.goalsDates?.customNotes || [],
+                recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
+                showGlobalNote:
+                  goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
+                endAt: goalsDatesRaw?.endAt ?? campaignData.goalsDates?.endAt ?? null,
+              }
+            : {}),
+        };
+        try {
+          sessionStorage.setItem("campaignData", JSON.stringify(campaignData));
+        } catch {}
+
+        if (!alive) return;
+        setLoading(false);
+      } catch (e) {
+        if (!alive) return;
+        setError(e?.message || "Failed to load preview.");
+        setLoading(false);
+      }
+    })();
+
+    return () => {
+      alive = false;
+    };
+  }, [formIdParam]);
+
+  if (!StepComponent) {
+    return (
+      <PreviewFrame>
+        <div className="p-4 text-sm text-[#6B7280]">
+          Invalid step.
+        </div>
+      </PreviewFrame>
+    );
+  }
+
+  if (loading) {
+    return (
+      <PreviewFrame>
+        <div className="p-4 text-sm text-[#6B7280]">Loading preview…</div>
+      </PreviewFrame>
+    );
+  }
+
+  if (error) {
+    return (
+      <PreviewFrame>
+        <div className="p-4 text-sm text-red-600">
+          {error}
+        </div>
+      </PreviewFrame>
+    );
+  }
+
+  return (
+    <PreviewFrame>
+      {index === 0 ? <StepComponent campaignSlug={CAMPAIGN_BASE} /> : <StepComponent />}
+    </PreviewFrame>
+  );
+}
+export default AdminFormPreviewStepPage;

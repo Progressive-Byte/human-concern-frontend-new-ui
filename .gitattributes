@@ -1,0 +1,17 @@
+# Normalize line endings: store LF in repo, use LF in worktree on all platforms
+* text=auto eol=lf
+
+# Keep common binary files untouched
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.eot binary
+*.pdf binary
+*.zip binary
+*.xlsx binary
