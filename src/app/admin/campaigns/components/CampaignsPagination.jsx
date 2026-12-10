@@ -1,3 +1,5 @@
+import { Button } from "@/components/ui/button";
+
 const CampaignsPagination = ({ pagination, onPrev, onNext }) => {
   const page = Number(pagination?.page || 1);
   const limit = Number(pagination?.limit || 10);
@@ -7,29 +9,19 @@ const CampaignsPagination = ({ pagination, onPrev, onNext }) => {
   const hasNext = typeof pagination?.hasNext === "boolean" ? pagination.hasNext : page < pages;
 
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-[#F3F4F6] px-5 py-4">
-      <button
-        type="button"
-        onClick={onPrev}
-        disabled={!hasPrev}
-        className="cursor-pointer rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] transition-colors duration-200 hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-      >
+    <div className="flex items-center justify-between gap-3 border-t px-5 py-4">
+      <Button variant="outline" size="sm" onClick={onPrev} disabled={!hasPrev}>
         Previous
-      </button>
+      </Button>
 
-      <div className="text-[13px] text-[#6B7280]">
-        Page <span className="text-[#111827] font-medium">{page}</span> of{" "}
-        <span className="text-[#111827] font-medium">{pages}</span>
+      <div className="text-sm text-muted-foreground">
+        Page <span className="font-medium text-foreground">{page}</span> of{" "}
+        <span className="font-medium text-foreground">{pages}</span>
       </div>
 
-      <button
-        type="button"
-        onClick={onNext}
-        disabled={!hasNext}
-        className="cursor-pointer rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] transition-colors duration-200 hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-      >
+      <Button variant="outline" size="sm" onClick={onNext} disabled={!hasNext}>
         Next
-      </button>
+      </Button>
     </div>
   );
 }

@@ -1,28 +1,43 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
-function Empty({ children }) {
-  return <div className="px-5 py-8 text-center text-sm text-[#6B7280]">{children}</div>;
+function EmptyState({ children }) {
+  return (
+    <Empty className="px-5 py-8">
+      <EmptyTitle>{children}</EmptyTitle>
+    </Empty>
+  );
 }
 
 function Panel({ title, subtitle, children, loading }) {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-[18px] font-semibold text-[#111827]">{title}</h2>
-        {subtitle ? <p className="mt-1 text-[13px] text-[#6B7280]">{subtitle}</p> : null}
+        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+        {subtitle ? <p className="mt-1 text-[13px] text-muted-foreground">{subtitle}</p> : null}
       </div>
-      <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+      <Card className="gap-0 overflow-hidden p-0">
         {loading ? (
           <div className="space-y-3 px-5 py-4">
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
           </div>
         ) : (
           children
         )}
-      </div>
+      </Card>
     </section>
   );
 }
@@ -41,68 +56,68 @@ const CampaignBreakdownsSection = ({ data, loading }) => {
         loading={loading}
       >
         {addons.length === 0 ? (
-          <Empty>No add-ons were selected.</Empty>
+          <EmptyState>No add-ons were selected.</EmptyState>
         ) : (
           <div className="hc-table-scroll">
-            <table className="w-full min-w-[640px] border-collapse">
-              <thead>
-                <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Add-on</th>
-                  <th className="py-3 pr-4">Selections</th>
-                  <th className="py-3 pr-4">Amount collected</th>
-                  <th className="py-3 pr-5">% of campaign</th>
-                </tr>
-              </thead>
-              <tbody className="text-[13px] text-[#111827]">
+            <Table containerClassName="overflow-visible" className="min-w-[640px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-5">Add-on</TableHead>
+                  <TableHead>Selections</TableHead>
+                  <TableHead>Amount collected</TableHead>
+                  <TableHead className="pr-5">% of campaign</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {addons.map((a, i) => (
-                  <tr key={a.addOnId || i} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
-                    <td className="px-5 py-3 font-semibold">{a.name}</td>
-                    <td className="py-3 pr-4">{Number(a.selections || 0).toLocaleString()}</td>
-                    <td className="py-3 pr-4">{formatCurrency(a.amount, currency)}</td>
-                    <td className="py-3 pr-5 text-[#6B7280]">{a.percentOfCampaign}%</td>
-                  </tr>
+                  <TableRow key={a.addOnId || i}>
+                    <TableCell className="px-5 py-3 font-semibold">{a.name}</TableCell>
+                    <TableCell className="py-3">{Number(a.selections || 0).toLocaleString()}</TableCell>
+                    <TableCell className="py-3">{formatCurrency(a.amount, currency)}</TableCell>
+                    <TableCell className="py-3 pr-5 text-muted-foreground">{a.percentOfCampaign}%</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </Panel>
 
       <Panel title="Forms" subtitle="Every form of this campaign." loading={loading}>
         {forms.length === 0 ? (
-          <Empty>No forms in this campaign yet.</Empty>
+          <EmptyState>No forms in this campaign yet.</EmptyState>
         ) : (
           <div className="hc-table-scroll">
-            <table className="w-full min-w-[900px] border-collapse">
-              <thead>
-                <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Form</th>
-                  <th className="py-3 pr-4">Goal</th>
-                  <th className="py-3 pr-4">Donations</th>
-                  <th className="py-3 pr-4">Donors</th>
-                  <th className="py-3 pr-4">Raised</th>
-                  <th className="py-3 pr-4">One-time</th>
-                  <th className="py-3 pr-5">Recurring</th>
-                </tr>
-              </thead>
-              <tbody className="text-[13px] text-[#111827]">
+            <Table containerClassName="overflow-visible" className="min-w-[900px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-5">Form</TableHead>
+                  <TableHead>Goal</TableHead>
+                  <TableHead>Donations</TableHead>
+                  <TableHead>Donors</TableHead>
+                  <TableHead>Raised</TableHead>
+                  <TableHead>One-time</TableHead>
+                  <TableHead className="pr-5">Recurring</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {forms.map((f) => (
-                  <tr key={f.formId} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
-                    <td className="px-5 py-3 font-semibold">{f.formName}</td>
-                    <td className="py-3 pr-4 text-[#6B7280]">
+                  <TableRow key={f.formId}>
+                    <TableCell className="px-5 py-3 font-semibold">{f.formName}</TableCell>
+                    <TableCell className="py-3 text-muted-foreground">
                       {f.goalAmount === null || f.goalAmount === undefined || Number(f.goalAmount) <= 0
                         ? "No target set"
                         : formatCurrency(f.goalAmount, currency)}
-                    </td>
-                    <td className="py-3 pr-4">{Number(f.donations || 0).toLocaleString()}</td>
-                    <td className="py-3 pr-4">{Number(f.donors || 0).toLocaleString()}</td>
-                    <td className="py-3 pr-4 font-semibold">{formatCurrency(f.committed, currency)}</td>
-                    <td className="py-3 pr-4 text-[#6B7280]">{formatCurrency(f.oneTimeAmount, currency)}</td>
-                    <td className="py-3 pr-5 text-[#6B7280]">{formatCurrency(f.recurringAmount, currency)}</td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="py-3">{Number(f.donations || 0).toLocaleString()}</TableCell>
+                    <TableCell className="py-3">{Number(f.donors || 0).toLocaleString()}</TableCell>
+                    <TableCell className="py-3 font-semibold">{formatCurrency(f.committed, currency)}</TableCell>
+                    <TableCell className="py-3 text-muted-foreground">{formatCurrency(f.oneTimeAmount, currency)}</TableCell>
+                    <TableCell className="py-3 pr-5 text-muted-foreground">{formatCurrency(f.recurringAmount, currency)}</TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
       </Panel>

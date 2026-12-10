@@ -33,7 +33,7 @@ const AdminSelect = ({ value, onChange, options = [], placeholder = "Select", cl
       <SelectTrigger id={id} className={className}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent align="start" sideOffset={0} alignItemWithTrigger={false}>
         {items.map((item) => (
           <SelectItem key={item.value} value={item.value}>
             {item.label}

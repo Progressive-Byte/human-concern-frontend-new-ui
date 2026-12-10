@@ -1,14 +1,16 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function Stat({ label, value, sub }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-      <div className="text-[12px] font-semibold uppercase tracking-wide text-[#6B7280]">{label}</div>
-      <div className="hc-kpi-value mt-2 font-semibold text-[#111827]" title={String(value)}>{value}</div>
-      {sub ? <div className="mt-1 text-[12px] text-[#6B7280]">{sub}</div> : null}
-    </div>
+    <Card className="min-w-0 gap-0 p-4">
+      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="hc-kpi-value mt-2 font-semibold text-foreground" title={String(value)}>{value}</div>
+      {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
+    </Card>
   );
 }
 
@@ -17,7 +19,7 @@ const CampaignSummaryCards = ({ data, loading }) => {
     return (
       <section className="hc-kpi-grid">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-[100px] animate-pulse rounded-2xl border border-solid border-[#E5E7EB] bg-[#FAFAFA]" />
+          <Skeleton key={i} className="h-[100px] rounded-xl" />
         ))}
       </section>
     );

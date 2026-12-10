@@ -21,6 +21,12 @@ import CampaignPublicDisplaySection from "./components/CampaignPublicDisplaySect
 import CampaignDonorsSection from "./components/CampaignDonorsSection";
 import TrendChart from "@/app/admin/components/reports/TrendChart";
 import FundPerformanceSection from "@/app/admin/components/reports/FundPerformanceSection";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { ChevronLeft } from "lucide-react";
 
 function actionForStatus(status) {
   const s = String(status || "").toLowerCase();
@@ -146,103 +152,89 @@ const AdminCampaignDetailsPage = ({ params }) => {
     <main className="min-w-0 p-4 md:p-6 space-y-6">
       <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <button
+          <Button
             type="button"
+            variant="outline"
             onClick={() => router.push("/admin/campaigns")}
-            className="mb-3 inline-flex items-center gap-2 rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
+            className="mb-3 gap-2"
           >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-              <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
+            <ChevronLeft />
             Back
-          </button>
+          </Button>
 
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="truncate text-[24px] font-semibold leading-tight text-[#111827]">{title}</h1>
+            <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{title}</h1>
             <StatusPill status={status} />
           </div>
-          <p className="mt-1 text-[14px] text-[#6B7280]">{subtitle}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
-            onClick={() => setEditOpen(true)}
-            className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
+          <Button type="button" variant="outline" onClick={() => setEditOpen(true)}>
             Edit
-          </button>
+          </Button>
 
           {primaryAction ? (
-            <button
-              type="button"
-              onClick={() => setConfirmAction(primaryAction)}
-              className="rounded-xl bg-red-600 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-red-700"
-            >
+            <Button type="button" onClick={() => setConfirmAction(primaryAction)}>
               {primaryAction === "publish" ? "Publish" : primaryAction === "unpublish" ? "Unpublish" : "Restore"}
-            </button>
+            </Button>
           ) : null}
 
           {String(status || "").toLowerCase() !== "archived" ? (
-            <button
-              type="button"
-              onClick={() => setConfirmAction("archive")}
-              className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-            >
+            <Button type="button" variant="outline" onClick={() => setConfirmAction("archive")}>
               Archive
-            </button>
+            </Button>
           ) : null}
         </div>
       </div>
 
       {error ? (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
         {loading ? (
           <div className="space-y-3">
-            <div className="h-6 w-1/3 animate-pulse rounded-lg bg-[#F3F4F6]" />
-            <div className="h-6 w-1/2 animate-pulse rounded-lg bg-[#F3F4F6]" />
-            <div className="h-28 animate-pulse rounded-lg bg-[#F3F4F6]" />
+            <Skeleton className="h-6 w-1/3 rounded-lg" />
+            <Skeleton className="h-6 w-1/2 rounded-lg" />
+            <Skeleton className="h-28 rounded-lg" />
           </div>
         ) : data ? (
-          <div className="space-y-4 text-[13px] text-[#111827]">
+          <div className="space-y-4 text-sm text-foreground">
             <div>
-              <div className="text-[12px] font-medium text-[#6B7280]">Campaign ID</div>
+              <div className="text-xs font-medium text-muted-foreground">Campaign ID</div>
               <div className="mt-1 break-all font-medium">{data?.id || campaignId}</div>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <div>
-                <div className="text-[12px] font-medium text-[#6B7280]">Name</div>
+                <div className="text-xs font-medium text-muted-foreground">Name</div>
                 <div className="mt-1 font-medium">{data?.name || "—"}</div>
               </div>
               <div>
-                <div className="text-[12px] font-medium text-[#6B7280]">Slug</div>
+                <div className="text-xs font-medium text-muted-foreground">Slug</div>
                 <div className="mt-1 font-medium">{data?.slug || "—"}</div>
               </div>
             </div>
             <div>
-              <div className="text-[12px] font-medium text-[#6B7280]">Description</div>
-              <div className="mt-1 whitespace-pre-wrap text-[#111827]">{data?.description || "—"}</div>
+              <div className="text-xs font-medium text-muted-foreground">Description</div>
+              <div className="mt-1 whitespace-pre-wrap text-foreground">{data?.description || "—"}</div>
             </div>
             <div>
-              <div className="text-[12px] font-medium text-[#6B7280]">Forms</div>
+              <div className="text-xs font-medium text-muted-foreground">Forms</div>
               {forms.length === 0 ? (
-                <div className="mt-1 text-[#6B7280]">—</div>
+                <div className="mt-1 text-muted-foreground">—</div>
               ) : (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {forms.map((f) => {
                     const key = f?.formId || f?.id || f?._id || f?.name || Math.random().toString(16);
                     const label = f?.name || f?.formName || "—";
-                    
+
                     return (
-                      <span
-                        key={key}
-                        className="inline-flex items-center rounded-full border border-solid border-[#E5E7EB] bg-[#F3F4F6] px-3 py-1 text-[11px] font-medium text-[#111827]"
-                      >
+                      <Badge key={key} variant="secondary">
                         {label}
-                      </span>
+                      </Badge>
                     );
                   })}
                 </div>
@@ -250,9 +242,9 @@ const AdminCampaignDetailsPage = ({ params }) => {
             </div>
           </div>
         ) : (
-          <div className="py-10 text-center text-sm text-[#6B7280]">Campaign not found</div>
+          <div className="py-10 text-center text-sm text-muted-foreground">Campaign not found</div>
         )}
-      </section>
+      </Card>
 
       {/* Report — aggregated across every form of this campaign */}
       <CampaignSummaryCards data={report} loading={reportLoading} />
@@ -264,41 +256,41 @@ const AdminCampaignDetailsPage = ({ params }) => {
           <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <TrendChart series={report.trend || []} bucket="month" />
 
-            <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-              <h2 className="mb-4 text-[16px] font-semibold text-[#111827]">Campaign overview</h2>
-              <dl className="grid grid-cols-1 gap-4 text-[13px] sm:grid-cols-2">
+            <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+              <h2 className="mb-4 text-base font-semibold text-foreground">Campaign overview</h2>
+              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div>
-                  <dt className="text-[12px] font-medium text-[#6B7280]">Type</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">Type</dt>
                   <dd className="mt-1 font-medium">
                     {(report.campaign?.types || []).length ? report.campaign.types.join(", ") : "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[12px] font-medium text-[#6B7280]">Status</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">Status</dt>
                   <dd className="mt-1 font-medium">{report.campaign?.status || "—"}</dd>
                 </div>
                 <div>
-                  <dt className="text-[12px] font-medium text-[#6B7280]">Start</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">Start</dt>
                   <dd className="mt-1 font-medium">
                     {report.campaign?.startAt ? new Date(report.campaign.startAt).toLocaleDateString() : "—"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[12px] font-medium text-[#6B7280]">End</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">End</dt>
                   <dd className="mt-1 font-medium">
                     {report.campaign?.endAt ? new Date(report.campaign.endAt).toLocaleDateString() : "Ongoing"}
                   </dd>
                 </div>
                 <div>
-                  <dt className="text-[12px] font-medium text-[#6B7280]">Forms</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">Forms</dt>
                   <dd className="mt-1 font-medium">{Number(report.campaign?.formCount || 0)}</dd>
                 </div>
                 <div>
-                  <dt className="text-[12px] font-medium text-[#6B7280]">Active subscriptions</dt>
+                  <dt className="text-xs font-medium text-muted-foreground">Active subscriptions</dt>
                   <dd className="mt-1 font-medium">{Number(report.summary?.activeSubscriptions || 0)}</dd>
                 </div>
               </dl>
-            </div>
+            </Card>
           </section>
 
           <FundPerformanceSection

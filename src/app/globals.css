@@ -153,6 +153,16 @@
     zoom: var(--hc-site-zoom);
   }
 
+  /*
+    Portaled popups (selects, menus, dialogs) are positioned in viewport pixels.
+    A zoomed <html> scales those coordinates a second time, which shows up as a
+    gap or an offset. On admin pages keep the zoom on the shell instead, so the
+    portal target (body) stays unzoomed and positioning is exact.
+  */
+  html:has(.hc-admin-shell) {
+    zoom: 1;
+  }
+
   body {
     font-family: var(--font-sans);
   }
@@ -189,7 +199,9 @@
     the content panel scrolls.
   */
   .hc-admin-shell {
+    width: calc(100% / var(--hc-site-zoom));
     height: calc(100vh / var(--hc-site-zoom));
+    zoom: var(--hc-site-zoom);
   }
 
   /* Wide admin tables scroll sideways. A thin scrollbar is always drawn, so it is clear that more

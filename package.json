@@ -25,7 +25,7 @@
     "postcode-validator": "^3.10.31",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "recharts": "^3.8.1",
+    "recharts": "^3.8.0",
     "shadcn": "^4.24.1",
     "sonner": "^2.0.8"
   },

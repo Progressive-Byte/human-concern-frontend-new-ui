@@ -1,6 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const FLAG_LABELS = [
   { key: "showProgressBar", label: "Show progress bar" },
@@ -11,15 +24,7 @@ const FLAG_LABELS = [
 ];
 
 function Pill({ on }) {
-  return (
-    <span
-      className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ${
-        on ? "bg-[#ECFDF5] text-[#047857]" : "bg-[#F3F4F6] text-[#6B7280]"
-      }`}
-    >
-      {on ? "On" : "Off"}
-    </span>
-  );
+  return <Badge variant={on ? "secondary" : "outline"}>{on ? "On" : "Off"}</Badge>;
 }
 
 /** Read-only view of the public display switches. Editing happens in the form wizard. */
@@ -29,60 +34,63 @@ const CampaignPublicDisplaySection = ({ data, loading }) => {
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="text-[18px] font-semibold text-[#111827]">Public display</h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+        <h2 className="text-lg font-semibold text-foreground">Public display</h2>
+        <p className="mt-1 text-[13px] text-muted-foreground">
           What each form shows on its public campaign page. These are display settings only — the figures
           above always show the real numbers. Edit them in the form&apos;s <strong>Goals &amp; Dates</strong> step.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+      <Card className="gap-0 overflow-hidden p-0">
         {loading ? (
           <div className="space-y-3 px-5 py-4">
-            <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
+            <Skeleton className="h-10 rounded-lg" />
           </div>
         ) : rows.length === 0 ? (
-          <div className="px-5 py-8 text-center text-sm text-[#6B7280]">This campaign has no forms yet.</div>
+          <Empty className="px-5 py-8">
+            <EmptyTitle>This campaign has no forms yet.</EmptyTitle>
+          </Empty>
         ) : (
           <div className="hc-table-scroll">
-            <table className="w-full min-w-[720px] border-collapse">
-              <thead>
-                <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Form</th>
+            <Table containerClassName="overflow-visible" className="min-w-[720px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-5">Form</TableHead>
                   {FLAG_LABELS.map((f) => (
-                    <th key={f.key} className="py-3 pr-4">
-                      {f.label}
-                    </th>
+                    <TableHead key={f.key}>{f.label}</TableHead>
                   ))}
-                </tr>
-              </thead>
-              <tbody className="text-[13px] text-[#111827]">
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {rows.map((r) => (
-                  <tr key={r.formId} className="border-t border-[#F3F4F6]">
-                    <td className="px-5 py-3">
+                  <TableRow key={r.formId}>
+                    <TableCell className="px-5 py-3">
                       <div className="font-semibold">{r.formName}</div>
-                      <div className="text-[12px] text-[#6B7280]">{r.status}</div>
-                    </td>
+                      <div className="text-xs text-muted-foreground">{r.status}</div>
+                    </TableCell>
                     {FLAG_LABELS.map((f) => (
-                      <td key={f.key} className="py-3 pr-4">
+                      <TableCell key={f.key} className="py-3">
                         <Pill on={r[f.key] !== false} />
-                      </td>
+                      </TableCell>
                     ))}
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           </div>
         )}
 
         {data?.campaign?.id ? (
-          <div className="border-t border-[#F3F4F6] px-5 py-3 text-[12px]">
-            <Link href={`/admin/forms?campaignId=${data.campaign.id}`} className="text-[#111827] underline">
+          <div className="border-t px-5 py-3 text-xs">
+            <Link
+              href={`/admin/forms?campaignId=${data.campaign.id}`}
+              className={buttonVariants({ variant: "link", className: "h-auto p-0 text-xs" })}
+            >
               Open this campaign&apos;s forms
             </Link>
           </div>
         ) : null}
-      </div>
+      </Card>
     </section>
   );
 };
