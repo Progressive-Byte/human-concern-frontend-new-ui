@@ -8,6 +8,12 @@ import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import FieldError from "./FieldError";
 import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 function normalizeUnavailableResponse(res) {
   const d = res?.data?.data || res?.data || {};
@@ -162,121 +168,117 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
 
   if (!formId) {
     return (
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600">
-        Finish Basics first to create the form.
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={() => onExit?.({ nextStep: "basics" })}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            Back to Basics
-          </button>
-        </div>
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription>
+          Finish Basics first to create the form.
+          <div className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onExit?.({ nextStep: "basics" })}>
+              Back to Basics
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
     );
   }
-
-  const inputClass =
-    "w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60";
 
   return (
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={shownErrors} />
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Unavailable Page</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Unavailable Page</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Shown on the public page while this form is not published. Optional — sensible defaults are
             used when left empty.
           </p>
         </div>
 
         <div className="mt-5 space-y-5">
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">Title</div>
-            <input
+          <div className="space-y-1.5">
+            <Label htmlFor="unavailable-title">Title</Label>
+            <Input
+              id="unavailable-title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Campaign currently unavailable"
               maxLength={120}
               disabled={saving}
-              className={inputClass}
             />
             <FieldError message={shownErrors.title} />
           </div>
 
-          <div>
-            <div className="mb-2 text-[13px] font-semibold text-[#111827]">Description</div>
-            <textarea
+          <div className="space-y-1.5">
+            <Label htmlFor="unavailable-description">Description</Label>
+            <Textarea
+              id="unavailable-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="This campaign is not currently accepting donations."
               maxLength={500}
               disabled={saving}
-              className="min-h-30 w-full resize-none rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60"
+              className="min-h-30 resize-none"
             />
             <FieldError message={shownErrors.description} />
           </div>
 
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Primary Button Label</div>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="unavailable-primary-label">Primary Button Label</Label>
+              <Input
+                id="unavailable-primary-label"
                 value={primaryLabel}
                 onChange={(e) => setPrimaryLabel(e.target.value)}
                 placeholder="Go to Homepage"
                 maxLength={60}
                 disabled={saving}
-                className={inputClass}
               />
               <FieldError message={shownErrors.primaryButton} />
             </div>
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Primary Button URL</div>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="unavailable-primary-url">Primary Button URL</Label>
+              <Input
+                id="unavailable-primary-url"
                 value={primaryUrl}
                 onChange={(e) => setPrimaryUrl(e.target.value)}
                 placeholder="/"
                 maxLength={500}
                 disabled={saving}
-                className={inputClass}
               />
               <FieldError message={shownErrors["primaryButton.url"]} />
             </div>
 
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Secondary Button Label</div>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="unavailable-secondary-label">Secondary Button Label</Label>
+              <Input
+                id="unavailable-secondary-label"
                 value={secondaryLabel}
                 onChange={(e) => setSecondaryLabel(e.target.value)}
                 placeholder="View Other Campaigns"
                 maxLength={60}
                 disabled={saving}
-                className={inputClass}
               />
               <FieldError message={shownErrors.secondaryButton} />
             </div>
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Secondary Button URL</div>
-              <input
+            <div className="space-y-1.5">
+              <Label htmlFor="unavailable-secondary-url">Secondary Button URL</Label>
+              <Input
+                id="unavailable-secondary-url"
                 value={secondaryUrl}
                 onChange={(e) => setSecondaryUrl(e.target.value)}
                 placeholder="/campaigns"
                 maxLength={500}
                 disabled={saving}
-                className={inputClass}
               />
               <FieldError message={shownErrors["secondaryButton.url"]} />
             </div>
           </div>
-          <div className="text-[12px] text-[#6B7280]">
+          <div className="text-xs text-muted-foreground">
             Use a full link or a path starting with <span className="font-semibold">/</span>.
             Leave a button fully empty to hide it.
           </div>
         </div>
-      </section>
+      </Card>
 
       <WizardFooterNav
         saving={saving}

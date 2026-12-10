@@ -1,13 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Toggle from "@/components/ui/Toggle";
 import { getAdminFormPublicDisplay, updateAdminFormPublicDisplay } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 const DEFAULT_DONATE_BUTTON_LABEL = "Support";
 const MAX_LABEL_LENGTH = 40;
@@ -21,6 +27,18 @@ function readPublicDisplay(res) {
   const d = res?.data?.data || res?.data || {};
   const pd = d?.publicDisplay || d;
   return pd && typeof pd === "object" ? pd : {};
+}
+
+function SwitchRow({ title, description, checked, onChange, disabled }) {
+  return (
+    <div className="flex items-center justify-between gap-4 px-3.5 py-3">
+      <div>
+        <div className="text-[13px] font-semibold text-foreground">{title}</div>
+        <div className="mt-1 text-xs text-muted-foreground">{description}</div>
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
+    </div>
+  );
 }
 
 const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
@@ -142,155 +160,136 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
 
   if (!formId) {
     return (
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600">
-        Finish Basics first to create the form.
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={() => onExit?.({ nextStep: "basics" })}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            Back to Basics
-          </button>
-        </div>
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription>
+          Finish Basics first to create the form.
+          <div className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onExit?.({ nextStep: "basics" })}>
+              Back to Basics
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
-  const inputClass =
-    "w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60";
+  const controlsDisabled = loading || saving;
 
   return (
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Public Display</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Public Display</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             Choose what this form&apos;s public page shows. These are display settings only — they never
             change donation data or reporting.
           </p>
         </div>
 
-        <div className="mt-4 divide-y divide-[#F3F4F6] overflow-hidden rounded-xl border border-[#E5E7EB] bg-white">
-          <div className="px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[13px] font-semibold text-[#111827]">Show Progress Bar</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Render the fundraising progress bar</div>
-              </div>
-              <Toggle enabled={showProgressBar} onChange={loading || saving ? () => {} : setShowProgressBar} />
-            </div>
-          </div>
-
-          <div className="px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[13px] font-semibold text-[#111827]">Show Days Left</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Display how many days are left until the end date</div>
-              </div>
-              <Toggle enabled={showStartEndDates} onChange={loading || saving ? () => {} : setShowStartEndDates} />
-            </div>
-          </div>
-
-          <div className="px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[13px] font-semibold text-[#111827]">Show Amount Raised</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Display the raised total as a number</div>
-              </div>
-              <Toggle enabled={showAmountRaised} onChange={loading || saving ? () => {} : setShowAmountRaised} />
-            </div>
-          </div>
-
-          <div className="px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[13px] font-semibold text-[#111827]">Show Target Amount</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Display the fundraising goal as a number</div>
-              </div>
-              <Toggle enabled={showTargetAmount} onChange={loading || saving ? () => {} : setShowTargetAmount} />
-            </div>
-          </div>
-
-          <div className="px-3.5 py-3">
-            <div className="flex items-center justify-between gap-4">
-              <div>
-                <div className="text-[13px] font-semibold text-[#111827]">Show Donor Count</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">
-                  Display the number of donors on the public page and in listings
-                </div>
-              </div>
-              <Toggle enabled={showDonorCount} onChange={loading || saving ? () => {} : setShowDonorCount} />
-            </div>
-          </div>
+        <div className="mt-4 divide-y overflow-hidden rounded-lg border">
+          <SwitchRow
+            title="Show Progress Bar"
+            description="Render the fundraising progress bar"
+            checked={showProgressBar}
+            onChange={setShowProgressBar}
+            disabled={controlsDisabled}
+          />
+          <SwitchRow
+            title="Show Days Left"
+            description="Display how many days are left until the end date"
+            checked={showStartEndDates}
+            onChange={setShowStartEndDates}
+            disabled={controlsDisabled}
+          />
+          <SwitchRow
+            title="Show Amount Raised"
+            description="Display the raised total as a number"
+            checked={showAmountRaised}
+            onChange={setShowAmountRaised}
+            disabled={controlsDisabled}
+          />
+          <SwitchRow
+            title="Show Target Amount"
+            description="Display the fundraising goal as a number"
+            checked={showTargetAmount}
+            onChange={setShowTargetAmount}
+            disabled={controlsDisabled}
+          />
+          <SwitchRow
+            title="Show Donor Count"
+            description="Display the number of donors on the public page and in listings"
+            checked={showDonorCount}
+            onChange={setShowDonorCount}
+            disabled={controlsDisabled}
+          />
 
           {!showAmountRaised ? (
-            <div className="bg-amber-50 px-3.5 py-3 text-[12px] text-amber-800">
+            <div className="bg-amber-50 px-3.5 py-3 text-xs text-amber-800">
               The progress bar is hidden on the public page while <strong>Show Amount Raised</strong> is off — a
               percentage bar would still reveal roughly how much has been raised.
             </div>
           ) : null}
 
-          <div className="bg-[#FAFAFA] px-3.5 py-3 text-[12px] text-[#6B7280]">
+          <div className="bg-muted px-3.5 py-3 text-xs text-muted-foreground">
             Leave the goal empty for an open-ended form — then no progress bar, target or remaining amount is
             shown anywhere.
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Donate Button</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Donate Button</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             The label used on the Donate button, on this form&apos;s public page and in listings.
           </p>
         </div>
 
-        <div className="mt-4">
-          <div className="mb-2 text-[13px] font-semibold text-[#111827]">Button text</div>
-          <input
+        <div className="mt-4 space-y-1.5">
+          <Label htmlFor="donate-button-label">Button text</Label>
+          <Input
+            id="donate-button-label"
             value={donateButtonLabel}
             onChange={(e) => setDonateButtonLabel(e.target.value)}
             placeholder={DEFAULT_DONATE_BUTTON_LABEL}
             maxLength={MAX_LABEL_LENGTH}
             disabled={saving}
-            className={inputClass}
           />
-          <div className="mt-2 text-[12px] text-[#6B7280]">
+          <div className="text-xs text-muted-foreground">
             Leave empty to use <span className="font-semibold">{DEFAULT_DONATE_BUTTON_LABEL}</span>. Maximum{" "}
             {MAX_LABEL_LENGTH} characters.
           </div>
         </div>
-      </section>
+      </Card>
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div>
-          <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Marketing Opt-in</h2>
-          <p className="mt-1 text-[13px] text-[#6B7280]">
+          <h2 className="text-lg font-semibold leading-tight text-foreground">Marketing Opt-in</h2>
+          <p className="mt-1 text-[13px] text-muted-foreground">
             The “email updates” checkbox on this form&apos;s donation form.
           </p>
         </div>
 
-        <div className="mt-4 max-w-md">
-          <div className="mb-2 text-[13px] font-semibold text-[#111827]">Default state</div>
-          <select
+        <div className="mt-4 max-w-md space-y-1.5">
+          <Label>Default state</Label>
+          <AdminSelect
             value={marketingConsentMode}
-            onChange={(e) => setMarketingConsentMode(e.target.value)}
-            disabled={saving}
-            className={inputClass}
-          >
-            <option value="checked">Checked by default (donor can uncheck)</option>
-            <option value="unchecked">Unchecked by default (donor can check)</option>
-            <option value="hidden">Hidden (collect no consent)</option>
-          </select>
-          <div className="mt-2 text-[12px] text-[#6B7280]">
+            onChange={setMarketingConsentMode}
+            options={[
+              { value: "checked", label: "Checked by default (donor can uncheck)" },
+              { value: "unchecked", label: "Unchecked by default (donor can check)" },
+              { value: "hidden", label: "Hidden (collect no consent)" },
+            ]}
+            className="w-full"
+          />
+          <div className="text-xs text-muted-foreground">
             Forms that never set this stay on “Checked by default”. The donor&apos;s final choice is
             stored with every donation.
           </div>
         </div>
-      </section>
+      </Card>
 
       <WizardFooterNav
         saving={saving}

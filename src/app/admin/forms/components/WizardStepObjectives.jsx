@@ -1,12 +1,18 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Check } from "lucide-react";
 import { getAdminFormObjectives, getAdminObjectives, updateAdminFormObjectives } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
 import WizardFooterNav from "./WizardFooterNav";
 import StepErrorSummary from "./StepErrorSummary";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeItemsResponse(res) {
   const items = res?.data?.items || res?.data?.data?.items || res?.items || [];
@@ -62,16 +68,7 @@ function SkeletonGrid() {
   return (
     <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, idx) => (
-        <div key={idx} className="animate-pulse rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-          <div className="flex items-center justify-between">
-            <div className="h-9 w-9 rounded-xl border border-[#E5E7EB] bg-white" />
-            <div className="h-5 w-5 rounded-full border border-[#E5E7EB] bg-white" />
-          </div>
-          <div className="mt-3 h-4 w-2/3 rounded bg-[#E5E7EB]" />
-          <div className="mt-2 h-3 w-full rounded bg-[#E5E7EB]" />
-          <div className="mt-1 h-3 w-5/6 rounded bg-[#E5E7EB]" />
-          <div className="mt-3 h-5 w-28 rounded-full border border-[#E5E7EB] bg-white" />
-        </div>
+        <Skeleton key={idx} className="h-[150px] rounded-xl" />
       ))}
     </div>
   );
@@ -202,18 +199,16 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
 
   if (!formId) {
     return (
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600">
-        Finish Basics first to create the form.
-        <div className="mt-4">
-          <button
-            type="button"
-            onClick={() => onExit?.({ nextStep: "basics" })}
-            className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            Back to Basics
-          </button>
-        </div>
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription>
+          Finish Basics first to create the form.
+          <div className="mt-4">
+            <Button type="button" variant="outline" onClick={() => onExit?.({ nextStep: "basics" })}>
+              Back to Basics
+            </Button>
+          </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -221,22 +216,22 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4 md:p-5">
+      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-[18px] font-semibold leading-tight text-[#111827]">Campaign Objectives</h2>
-            <p className="mt-1 text-[13px] text-[#6B7280]">Select which objectives appear for donors in this form</p>
+            <h2 className="text-lg font-semibold leading-tight text-foreground">Campaign Objectives</h2>
+            <p className="mt-1 text-[13px] text-muted-foreground">Select which objectives appear for donors in this form</p>
           </div>
 
-          <div className="text-[13px] text-[#6B7280] sm:text-right">
-            <span className="text-[#111827] font-semibold">{selectedCount} Selected</span> Out of {objectives.length}
+          <div className="text-[13px] text-muted-foreground sm:text-right">
+            <span className="font-semibold text-foreground">{selectedCount} Selected</span> Out of {objectives.length}
           </div>
         </div>
 
         {loading ? (
           <SkeletonGrid />
         ) : objectives.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-[#6B7280]">No objectives available.</div>
+          <div className="py-10 text-center text-[13px] text-muted-foreground">No objectives available.</div>
         ) : (
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {objectives.map((obj) => {
@@ -249,54 +244,43 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
               const ramadanOnly = Boolean(obj?.ramadanOnly);
 
               return (
-                <button
+                <Button
                   key={id || name || desc}
                   type="button"
+                  variant="outline"
                   onClick={() => toggleObjective(obj)}
                   disabled={!selectable || saving}
-                  className={`hc-hover-lift relative w-full text-left rounded-2xl border p-4 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-red-600/40 focus-visible:ring-offset-2 ${
-                    selected ? "border-red-600/40 bg-red-600/5" : "border-[#E5E7EB] bg-[#F9FAFB] hover:bg-white"
-                  } ${!selectable || saving ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}
+                  className={`hc-hover-lift h-auto w-full flex-col items-stretch gap-0 whitespace-normal rounded-xl p-4 text-left ${
+                    selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
+                  }`}
                 >
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center justify-center h-9 w-9 rounded-xl bg-white border border-[#E5E7EB]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background">
                       <span className="text-[18px] leading-none">{emoji}</span>
                     </div>
 
                     <div
                       className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                        selected ? "border-[#111827] bg-[#111827]" : "border-[#D1D5DB] bg-white"
+                        selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
                       }`}
                       aria-hidden="true"
                     >
-                      {selected ? (
-                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
-                          <path
-                            d="M10 3.25L4.75 8.5L2 5.75"
-                            stroke="white"
-                            strokeWidth="1.6"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      ) : null}
+                      {selected ? <Check className="size-3" /> : null}
                     </div>
                   </div>
 
-                  <div className="mt-3 text-[14px] font-semibold text-[#111827]">{name || "Objective"}</div>
-                  {desc ? <div className="mt-1 text-[12px] leading-snug text-[#6B7280]">{desc}</div> : null}
+                  <div className="mt-3 text-[14px] font-semibold text-foreground">{name || "Objective"}</div>
+                  {desc ? <div className="mt-1 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
 
                   {ramadanOnly ? (
-                    <div className="mt-3 inline-flex items-center rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-[#111827] border border-[#E5E7EB]">
-                      Ramadan Only
-                    </div>
+                    <Badge variant="outline" className="mt-3 w-fit">Ramadan Only</Badge>
                   ) : null}
-                </button>
+                </Button>
               );
             })}
           </div>
         )}
-      </section>
+      </Card>
 
       <WizardFooterNav
         saving={saving}
