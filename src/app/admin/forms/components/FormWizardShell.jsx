@@ -7,7 +7,7 @@ import { humanizeFormError } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import {
   Sheet,
@@ -55,7 +55,7 @@ function StepRow({ index, label, active, completed, clickable, onSelect }) {
   const content = (
     <>
       <span
-        className={`grid size-6 shrink-0 place-items-center rounded-full text-[11px] font-semibold ${
+        className={`grid size-5 shrink-0 place-items-center rounded-full text-xs font-medium ${
           active
             ? "bg-primary text-primary-foreground"
             : completed
@@ -63,11 +63,11 @@ function StepRow({ index, label, active, completed, clickable, onSelect }) {
               : "bg-muted text-muted-foreground"
         }`}
       >
-        {completed ? <Check className="size-3.5" /> : index + 1}
+        {completed ? <Check className="size-3" /> : index + 1}
       </span>
       <span
-        className={`min-w-0 flex-1 truncate text-xs font-semibold ${
-          active ? "text-foreground" : completed ? "text-foreground" : "text-muted-foreground"
+        className={`min-w-0 flex-1 truncate text-sm ${
+          active ? "font-medium text-foreground" : completed ? "text-foreground" : "text-muted-foreground"
         }`}
       >
         {label}
@@ -83,7 +83,7 @@ function StepRow({ index, label, active, completed, clickable, onSelect }) {
         onClick={onSelect}
         aria-current={active ? "step" : undefined}
         title={lockedHint}
-        className="h-auto w-full justify-start gap-2.5 rounded-xl px-2.5 py-2 text-left"
+        className="h-auto w-full justify-start gap-2.5 rounded-md px-2 py-1.5 text-left"
       >
         {content}
       </Button>
@@ -94,7 +94,7 @@ function StepRow({ index, label, active, completed, clickable, onSelect }) {
     <div
       aria-current={active ? "step" : undefined}
       title={lockedHint}
-      className={`flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left ${active ? "bg-secondary" : ""}`}
+      className={`flex w-full items-center gap-2.5 rounded-md px-2 py-1.5 text-left ${active ? "bg-secondary" : ""}`}
     >
       {content}
     </div>
@@ -138,7 +138,7 @@ const FormWizardShell = ({
   return (
     <div className="min-w-0 p-3 sm:p-4 md:p-6">
       <div className="w-full space-y-4 md:space-y-6">
-        <header className="hc-animate-fade-up flex items-start justify-between gap-3">
+        <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{title}</h1>
@@ -174,10 +174,11 @@ const FormWizardShell = ({
 
         <div className="flex items-start gap-4 lg:gap-6">
           <aside className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] w-[220px] shrink-0 overflow-y-auto lg:block">
-            <Card className="gap-0 p-2.5">
-              <p className="px-2 pb-2 pt-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-                Form steps
-              </p>
+            <Card size="sm" className="gap-1 py-2">
+              <CardHeader className="px-3 pb-0">
+                <CardTitle className="text-xs font-medium text-muted-foreground">Form steps</CardTitle>
+              </CardHeader>
+              <CardContent className="px-1.5">
               <nav className="space-y-0.5" aria-label="Form steps">
                 {list.map((item, index) => {
                   const active = item.key === step;
@@ -197,16 +198,17 @@ const FormWizardShell = ({
                   );
                 })}
               </nav>
+              </CardContent>
             </Card>
           </aside>
 
           <div className="min-w-0 flex-1 space-y-3 sm:space-y-4 md:space-y-6">
-            <Card className="flex flex-row items-center gap-3 p-3 lg:hidden">
+            <Card size="sm" className="flex-row items-center gap-3 px-3 py-3 lg:hidden">
               <div className="min-w-0 flex-1">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   Step {currentIndex + 1} of {list.length}
                 </p>
-                <p className="truncate text-[13px] font-semibold text-foreground">{currentStep.label}</p>
+                <p className="truncate text-sm font-medium text-foreground">{currentStep.label}</p>
                 <Progress value={progress} className="mt-1.5 h-1" />
               </div>
               <Button type="button" variant="outline" size="sm" onClick={() => setStepsOpen(true)} aria-haspopup="dialog">

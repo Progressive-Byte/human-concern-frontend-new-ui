@@ -22,7 +22,7 @@ const SimpleFormControls = ({
   onDiscard,
 }) => {
   return (
-    <Card className="hc-animate-fade-up gap-3 p-4">
+    <Card className=" gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Status on the left, actions on the right, the same way the advanced form lays its bar out. */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -62,7 +62,7 @@ const SimpleFormControls = ({
       {message ? (
         <p
           role="status"
-          className={`rounded-lg px-4 py-3 text-[13px] ${
+          className={`rounded-lg px-4 py-3 text-sm ${
             messageTone === "bad"
               ? "border border-destructive/30 bg-destructive/10 text-destructive"
               : "bg-muted text-foreground"

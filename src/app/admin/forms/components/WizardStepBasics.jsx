@@ -594,7 +594,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
   if (loading) {
     return (
       <div className="space-y-4 md:space-y-6">
-        <Card className="gap-0 p-4 md:p-5">
+        <Card className="gap-4 p-4 md:p-5">
           <Skeleton className="h-6 w-1/3" />
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
             <Skeleton className="h-10 rounded-lg" />
@@ -603,7 +603,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
             <Skeleton className="h-10 rounded-lg" />
           </div>
         </Card>
-        <Card className="gap-0 p-4 md:p-5">
+        <Card className="gap-4 p-4 md:p-5">
           <Skeleton className="h-6 w-1/3" />
           <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
             <Skeleton className="h-10 rounded-lg" />
@@ -620,11 +620,11 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={[shownErrors, categoriesError]} />
 
-      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="mb-4 flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-foreground">Internal Basics</h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">Internal configuration used by the admin system.</p>
+            <h2 className="text-base font-medium text-foreground">Internal Basics</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Internal configuration used by the admin system.</p>
           </div>
           {formId ? <div className="text-xs text-muted-foreground">Form ID: {formId}</div> : null}
         </div>
@@ -718,10 +718,10 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
         </div>
       </Card>
 
-      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-foreground">Public Basics</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Public facing information for this form.</p>
+          <h2 className="text-base font-medium text-foreground">Public Basics</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Public facing information for this form.</p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
@@ -743,7 +743,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
             {similarForms.length > 0 ? (
               <Alert className="mt-3 border-amber-300 bg-amber-50">
                 <AlertDescription className="space-y-2 text-amber-900">
-                  <div className="text-[13px] font-semibold">
+                  <div className="text-sm font-semibold">
                     A similar form already exists: {similarForms[0].name}
                   </div>
                   <p className="text-xs">
@@ -787,10 +787,10 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
               <FieldError message={shownErrors["public.description"]} />
             </div>
 
-            <Card className="mt-4 gap-0 p-4">
+            <Card className="mt-4 gap-4 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-[13px] font-semibold text-foreground">Collaborating with</div>
+                  <div className="text-sm font-semibold text-foreground">Collaborating with</div>
                   <div className="mt-1 text-xs text-muted-foreground">Optionally show a partner organization on the donation form.</div>
                 </div>
                 <Switch
@@ -873,8 +873,8 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
           </div>
 
           <div className="space-y-4">
-            <Card className="gap-0 p-4">
-              <div className="mb-3 text-[13px] font-semibold text-foreground">
+            <Card className="gap-4 p-4">
+              <div className="mb-3 text-sm font-semibold text-foreground">
                 Campaign Type <span className="text-destructive">*</span>
               </div>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -886,11 +886,11 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                     setSpecialOpen(false);
                   }}
                   disabled={saving}
-                  className={`h-auto flex-col items-start gap-0 whitespace-normal rounded-xl px-4 py-3 text-left ${
+                  className={`h-auto flex-col items-start gap-4 whitespace-normal rounded-xl px-4 py-3 text-left ${
                     !isSpecialType ? "border-primary/30 bg-primary/10" : "bg-background hover:bg-muted/50"
                   }`}
                 >
-                  <div className="text-[13px] font-semibold text-foreground">Normal Campaign</div>
+                  <div className="text-sm font-semibold text-foreground">Normal Campaign</div>
                   <div className="mt-1 text-xs font-normal text-muted-foreground">A standard campaign — with or without an end date</div>
                 </Button>
                 <Button
@@ -901,11 +901,11 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                     if (!isSpecialType) setCampaignType("normal");
                   }}
                   disabled={saving}
-                  className={`h-auto flex-col items-start gap-0 whitespace-normal rounded-xl px-4 py-3 text-left ${
+                  className={`h-auto flex-col items-start gap-4 whitespace-normal rounded-xl px-4 py-3 text-left ${
                     isSpecialType ? "border-primary/30 bg-primary/10" : "bg-background hover:bg-muted/50"
                   }`}
                 >
-                  <div className="text-[13px] font-semibold text-foreground">Special Campaign</div>
+                  <div className="text-sm font-semibold text-foreground">Special Campaign</div>
                   <div className="mt-1 text-xs font-normal text-muted-foreground">Ramadan, Qurbani and other special campaigns</div>
                 </Button>
               </div>
@@ -925,7 +925,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                         }}
                         disabled={saving || type.disabled}
                         title={type.disabled ? "Not available yet" : undefined}
-                        className={`h-auto flex-col items-start gap-0 whitespace-normal rounded-lg px-3 py-2 text-left ${
+                        className={`h-auto flex-col items-start gap-4 whitespace-normal rounded-lg px-3 py-2 text-left ${
                           type.disabled
                             ? "opacity-60"
                             : campaignType === type.value
@@ -934,7 +934,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                         }`}
                       >
                         <div className="text-xs font-semibold text-foreground">{type.label}</div>
-                        <div className="mt-0.5 text-[11px] font-normal text-muted-foreground">{type.hint}</div>
+                        <div className="mt-0.5 text-xs font-normal text-muted-foreground">{type.hint}</div>
                       </Button>
                     ))}
                   </div>
@@ -944,7 +944,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
             </Card>
 
             <div>
-              <div className="mb-2 text-[13px] font-semibold text-foreground">
+              <div className="mb-2 text-sm font-semibold text-foreground">
                 Categories <span className="text-destructive">*</span>
               </div>
               <div className="rounded-xl border bg-background p-3">
@@ -961,9 +961,9 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
 
                 <div className="mt-3 max-h-55 overflow-auto rounded-lg border bg-background">
                   {categoriesLoading ? (
-                    <div className="px-3 py-3 text-[13px] text-muted-foreground">Loading categories...</div>
+                    <div className="px-3 py-3 text-sm text-muted-foreground">Loading categories...</div>
                   ) : filteredCategoryOptions.length === 0 ? (
-                    <div className="px-3 py-3 text-[13px] text-muted-foreground">No categories found</div>
+                    <div className="px-3 py-3 text-sm text-muted-foreground">No categories found</div>
                   ) : (
                     <div className="divide-y">
                       {filteredCategoryOptions.map((c) => {
@@ -975,7 +975,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
                         return (
                           <label
                             key={id}
-                            className="flex cursor-pointer items-center gap-3 px-3 py-2 text-[13px] text-foreground transition hover:bg-muted/50"
+                            className="flex cursor-pointer items-center gap-3 px-3 py-2 text-sm text-foreground transition hover:bg-muted/50"
                           >
                             <Checkbox
                               checked={checked}
@@ -1006,20 +1006,20 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
               <FieldError message={shownErrors["public.categoryIds"]} />
             </div>
 
-            <Card className="gap-0 p-4">
+            <Card className="gap-4 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-[13px] font-semibold text-foreground">Featured</div>
+                  <div className="text-sm font-semibold text-foreground">Featured</div>
                   <div className="mt-1 text-xs text-muted-foreground">Mark this form as featured (optional).</div>
                 </div>
                 <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
               </div>
             </Card>
 
-            <Card className="gap-0 p-4">
+            <Card className="gap-4 p-4">
               <div className="flex items-center justify-between gap-4">
                 <div>
-                  <div className="text-[13px] font-semibold text-foreground">Listed</div>
+                  <div className="text-sm font-semibold text-foreground">Listed</div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
                     only by direct link — the page stays live and can still take donations.

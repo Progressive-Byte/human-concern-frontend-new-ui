@@ -183,7 +183,7 @@ const ThankYouAppealsClient = () => {
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
-      <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className=" flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
           <h1 className="text-2xl font-semibold leading-tight text-foreground">Thank-you appeals</h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -211,10 +211,10 @@ const ThankYouAppealsClient = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
+      <Card className=" gap-4 p-4">
         <div className="flex items-center justify-between gap-4">
           <div>
-            <div className="text-[13px] font-semibold text-foreground">Show the section</div>
+            <div className="text-sm font-semibold text-foreground">Show the section</div>
             <div className="mt-1 text-xs text-muted-foreground">
               Off hides the whole section on the thank-you page. The picked list is kept.
             </div>
@@ -228,10 +228,10 @@ const ThankYouAppealsClient = () => {
         </div>
       </Card>
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
+      <Card className=" gap-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div className="text-[13px] font-semibold text-foreground">Forms in this section</div>
+            <div className="text-sm font-semibold text-foreground">Forms in this section</div>
             <div className="mt-1 text-xs text-muted-foreground">
               Shown top to bottom. Up to {MAX_PICKED}. Nothing picked means the section is hidden.
             </div>
@@ -250,15 +250,15 @@ const ThankYouAppealsClient = () => {
         {loading ? (
           <Skeleton className="mt-4 h-20 rounded-xl" />
         ) : picked.length === 0 ? (
-          <p className="mt-4 text-[13px] text-muted-foreground">No forms picked yet.</p>
+          <p className="mt-4 text-sm text-muted-foreground">No forms picked yet.</p>
         ) : (
           <ul className="mt-4 divide-y">
             {picked.map((f, index) => (
               <li key={f.id} className="flex items-center gap-3 py-3">
                 <span className="w-6 text-xs font-semibold text-muted-foreground">{index + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[13px] font-medium text-foreground">{f.name || "Untitled form"}</p>
-                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{f.status || "draft"}</p>
+                  <p className="truncate text-sm font-medium text-foreground">{f.name || "Untitled form"}</p>
+                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{f.status || "draft"}</p>
                 </div>
                 <div className="flex items-center gap-1">
                   <Button
@@ -314,7 +314,7 @@ const ThankYouAppealsClient = () => {
             {optionsLoading ? (
               <Skeleton className="h-20 rounded-xl" />
             ) : options.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-muted-foreground">No published forms found.</p>
+              <p className="py-6 text-center text-sm text-muted-foreground">No published forms found.</p>
             ) : (
               <ul className="divide-y">
                 {options.map((item) => {
@@ -323,7 +323,7 @@ const ThankYouAppealsClient = () => {
                   return (
                     <li key={id} className="flex items-center gap-3 py-2.5">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13px] font-medium text-foreground">{displayName(item)}</p>
+                        <p className="truncate text-sm font-medium text-foreground">{displayName(item)}</p>
                         <Badge variant="outline" className="mt-0.5">{statusOf(item)}</Badge>
                       </div>
                       <Button

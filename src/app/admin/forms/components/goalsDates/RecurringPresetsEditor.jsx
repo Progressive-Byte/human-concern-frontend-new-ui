@@ -166,11 +166,11 @@ function PresetTile({ label, hint, icon, onClick, disabled, active }) {
         active ? "border-primary bg-background" : "bg-background hover:bg-muted/50"
       }`}
     >
-      <span className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+      <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
         <span className="text-muted-foreground"><PresetIcon name={icon} /></span>
         {label}
       </span>
-      <span className="text-[11px] leading-4 font-normal text-muted-foreground">{hint}</span>
+      <span className="text-xs leading-4 font-normal text-muted-foreground">{hint}</span>
     </Button>
   );
 }
@@ -335,7 +335,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
       </div>
 
       {campaignWindowLabel(campaignStartDate, campaignEndDate) ? (
-        <div className="text-[11px] text-muted-foreground">{campaignWindowLabel(campaignStartDate, campaignEndDate)}</div>
+        <div className="text-xs text-muted-foreground">{campaignWindowLabel(campaignStartDate, campaignEndDate)}</div>
       ) : null}
 
       {showFrequencyControls ? (
@@ -383,7 +383,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
 
       {showWeekDays ? (
         <div>
-          <div className="mb-2 text-[13px] font-semibold text-foreground">
+          <div className="mb-2 text-sm font-semibold text-foreground">
             Day of the week <span className="text-destructive">*</span>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -408,7 +408,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
       ) : null}
 
       {showFrequencyControls && recurringFrequencyHint({ frequency, interval: intervalValue, daysOfWeek: days }) ? (
-        <div className="text-[11px] text-muted-foreground">
+        <div className="text-xs text-muted-foreground">
           {recurringFrequencyHint({ frequency, interval: intervalValue, daysOfWeek: days })}
         </div>
       ) : null}
@@ -459,7 +459,7 @@ function SpecificDatesEditor({ value, onChange, disabled, errors, campaignStartD
       />
 
       {campaignWindowLabel(campaignStartDate, campaignEndDate) ? (
-        <div className="text-[11px] text-muted-foreground">{campaignWindowLabel(campaignStartDate, campaignEndDate)}</div>
+        <div className="text-xs text-muted-foreground">{campaignWindowLabel(campaignStartDate, campaignEndDate)}</div>
       ) : null}
 
       {dates.length ? (
@@ -492,7 +492,7 @@ function SpecificDatesEditor({ value, onChange, disabled, errors, campaignStartD
           ) : null}
         </div>
       ) : (
-        <div className="rounded-xl border bg-background p-4 text-[13px] text-muted-foreground">
+        <div className="rounded-xl border bg-background p-4 text-sm text-muted-foreground">
           No dates selected.
         </div>
       )}
@@ -522,7 +522,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
   }
 
   return (
-    <Card ref={innerRef} className={`gap-0 transition ${open ? "" : "hover:bg-muted/40"}`}>
+    <Card ref={innerRef} className={`gap-4 transition ${open ? "" : "hover:bg-muted/40"}`}>
       <div className="flex items-center gap-2 px-4 py-3">
         <Button
           type="button"
@@ -533,7 +533,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
         >
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate text-[13px] font-semibold text-foreground">
+              <span className="truncate text-sm font-semibold text-foreground">
                 {String(v.name || "").trim() || "Untitled preset"}
               </span>
               {v.isDefault ? <Badge variant="secondary">Default</Badge> : null}
@@ -547,7 +547,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                 <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">Needs attention</Badge>
               ) : null}
             </div>
-            <div className="mt-0.5 truncate text-[11px] font-normal text-muted-foreground">{summary}</div>
+            <div className="mt-0.5 truncate text-xs font-normal text-muted-foreground">{summary}</div>
           </div>
           <span className="shrink-0 text-xs font-semibold text-muted-foreground">
             {open ? "Close" : "Edit"}
@@ -597,7 +597,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
             <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center justify-between gap-4 rounded-xl border bg-background p-4 md:flex-1">
                 <div>
-                  <div className="text-[13px] font-semibold text-foreground">Enabled</div>
+                  <div className="text-sm font-semibold text-foreground">Enabled</div>
                   <div className="mt-1 text-xs text-muted-foreground">Show this preset to donors</div>
                 </div>
                 <Switch
@@ -607,7 +607,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                 />
               </div>
               <div className="md:flex-1">
-                <div className="mb-2 text-[13px] font-semibold text-foreground">Default</div>
+                <div className="mb-2 text-sm font-semibold text-foreground">Default</div>
                 <RadioGroup
                   value={v.isDefault ? "default" : ""}
                   onValueChange={() => onSetDefault?.()}
@@ -622,7 +622,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               </div>
               {!isQuickPreset ? (
                 <div className="md:flex-1">
-                  <div className="mb-2 text-[13px] font-semibold text-foreground">Schedule Type</div>
+                  <div className="mb-2 text-sm font-semibold text-foreground">Schedule Type</div>
                   <ScheduleTypeSwitch
                     value={scheduleType}
                     onChange={(nextType) => {
@@ -639,7 +639,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
 
             <div className="mt-3 flex items-center justify-between gap-4 rounded-xl border bg-background p-4">
               <div>
-                <div className="text-[13px] font-semibold text-foreground">Allow make-up for missed dates</div>
+                <div className="text-sm font-semibold text-foreground">Allow make-up for missed dates</div>
                 <div className="mt-1 text-xs text-muted-foreground">
                   Let donors who start mid-period also pay the preset dates that already passed
                 </div>
@@ -825,10 +825,10 @@ const RecurringPresetsEditor = ({
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+    <Card className=" gap-4 p-4 md:p-5">
       <div className="mb-4">
         <h3 className="text-sm font-semibold text-foreground">Recurring Donations</h3>
-        <p className="mt-1 text-[13px] text-muted-foreground">Configure preset recurring schedules shown to donors</p>
+        <p className="mt-1 text-sm text-muted-foreground">Configure preset recurring schedules shown to donors</p>
       </div>
 
       {allowRecurringDonations && sectionError ? (
@@ -841,7 +841,7 @@ const RecurringPresetsEditor = ({
         <div className="rounded-xl border bg-background p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
-              <div className="text-[13px] font-semibold text-foreground">Allow Recurring Donations</div>
+              <div className="text-sm font-semibold text-foreground">Allow Recurring Donations</div>
               <div className="mt-1 text-xs text-muted-foreground">Let donors set up weekly, monthly, or custom schedules</div>
             </div>
             <Switch
@@ -858,7 +858,7 @@ const RecurringPresetsEditor = ({
             <div className="rounded-xl border bg-background p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-foreground">Let Donors Divide the Total</div>
+                  <div className="text-sm font-semibold text-foreground">Let Donors Divide the Total</div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     When off, donors can only pay the same amount on each scheduled date.
                   </div>
@@ -874,7 +874,7 @@ const RecurringPresetsEditor = ({
             <div className="rounded-xl border bg-background p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-foreground">Enable Flexible Recurring Schedule</div>
+                  <div className="text-sm font-semibold text-foreground">Enable Flexible Recurring Schedule</div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     Let donors change, skip, or edit payments after the schedule is created.
                   </div>
@@ -890,7 +890,7 @@ const RecurringPresetsEditor = ({
             <div className="rounded-xl border bg-background p-4">
               <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-foreground">Show Custom Recurring Option</div>
+                  <div className="text-sm font-semibold text-foreground">Show Custom Recurring Option</div>
                   <div className="mt-1 text-xs text-muted-foreground">
                     Let donors build their own recurring schedule instead of choosing a preset.
                   </div>
@@ -911,10 +911,10 @@ const RecurringPresetsEditor = ({
           <div className="rounded-xl border border-dashed bg-muted/30 p-4">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <div className="text-[13px] font-semibold text-foreground">Add a preset</div>
+                <div className="text-sm font-semibold text-foreground">Add a preset</div>
                 <div className="mt-0.5 text-xs text-muted-foreground">One-click schedule options shown to donors.</div>
               </div>
-              <div className="text-[11px] text-muted-foreground">
+              <div className="text-xs text-muted-foreground">
                 {formEnd ? (
                   <>
                     Presets must start before the form ends{" "}
@@ -1003,7 +1003,7 @@ const RecurringPresetsEditor = ({
                         className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
                       >
                         <span className="text-xs font-semibold text-foreground">{day.label}</span>
-                        <span className="text-[10px] font-normal text-muted-foreground">
+                        <span className="text-xs font-normal text-muted-foreground">
                           {blocked ? "After form end" : formatPresetDate(start)}
                         </span>
                       </Button>
@@ -1033,14 +1033,14 @@ const RecurringPresetsEditor = ({
                         className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
                       >
                         <span className="text-xs font-semibold text-foreground">{month.label}</span>
-                        <span className="text-[10px] font-normal text-muted-foreground">
+                        <span className="text-xs font-normal text-muted-foreground">
                           {blocked ? "After form end" : formatPresetDate(start)}
                         </span>
                       </Button>
                     );
                   })}
                 </div>
-                <div className="mt-2 text-[11px] text-muted-foreground">
+                <div className="mt-2 text-xs text-muted-foreground">
                   Starts on the 1st of that month and moves to next year if that date has already passed.
                 </div>
                 <Button type="button" variant="link" size="sm" onClick={() => setPendingAdd(null)} className="mt-2 h-auto px-0 text-xs">
@@ -1053,8 +1053,8 @@ const RecurringPresetsEditor = ({
           {presets.length ? (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
-                <div className="text-[13px] font-semibold text-foreground">Presets ({presets.length})</div>
-                <div className="text-[11px] text-muted-foreground">
+                <div className="text-sm font-semibold text-foreground">Presets ({presets.length})</div>
+                <div className="text-xs text-muted-foreground">
                   {presets.filter((p) => p?.enabled !== false).length} enabled
                 </div>
               </div>
@@ -1079,7 +1079,7 @@ const RecurringPresetsEditor = ({
             </div>
           ) : (
             <div className="rounded-xl border border-dashed bg-background px-5 py-8 text-center">
-              <div className="text-[13px] font-semibold text-foreground">No presets yet</div>
+              <div className="text-sm font-semibold text-foreground">No presets yet</div>
               <div className="mt-1 text-xs text-muted-foreground">
                 Pick an option above to add your first preset.
               </div>

@@ -240,12 +240,12 @@ function SimpleFormHost() {
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
-      <div className="hc-animate-fade-up flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className=" flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-xl font-semibold text-foreground">
             {initialFormId ? "Edit Simple Form" : "Create Simple Form"}
           </h1>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <p className="mt-1 text-sm text-muted-foreground">
             Save draft keeps your work without changing anything live. Publish is what makes it live.
           </p>
         </div>

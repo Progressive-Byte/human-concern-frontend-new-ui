@@ -37,7 +37,7 @@ const WizardFooterNav = ({
   const saveIsDisabled = Boolean(saveDisabled || saving || saveBlockedReason);
 
   return (
-    <div className="sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:rounded-2xl lg:border lg:px-4 lg:py-3">
+    <div className="sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:rounded-xl lg:border lg:px-4 lg:py-3">
       <div className="flex items-center justify-between gap-2">
         <Button
           type="button"

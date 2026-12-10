@@ -185,10 +185,10 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={shownErrors} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Unavailable Page</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+          <h2 className="text-base font-medium leading-snug text-foreground">Unavailable Page</h2>
+          <p className="mt-1 text-sm text-muted-foreground">
             Shown on the public page while this form is not published. Optional — sensible defaults are
             used when left empty.
           </p>

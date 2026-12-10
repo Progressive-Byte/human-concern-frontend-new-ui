@@ -5,7 +5,7 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import FieldError from "../FieldError";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,7 +22,7 @@ function CheckField({ label, checked, onChange, disabled }) {
   return (
     <div className="flex h-10 items-center gap-2 rounded-lg border bg-background px-3">
       <Checkbox checked={Boolean(checked)} onCheckedChange={onChange} disabled={disabled} />
-      <span className={`text-[13px] ${checked ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{label}</span>
+      <span className={`text-sm ${checked ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{label}</span>
     </div>
   );
 }
@@ -75,14 +75,15 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
-      <div className="mb-3">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        <CardDescription>
           Extra questions asked at checkout. Give it a label, pick an answer type, and you&apos;re done.
-        </p>
-      </div>
+        </CardDescription>
+      </CardHeader>
 
+      <CardContent>
       <div className="space-y-3">
         {notes.length ? (
           <div className="space-y-2">
@@ -171,7 +172,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                     <div className="mt-3 rounded-xl border bg-background p-3">
                       <div className="flex items-center justify-between gap-3">
                         <div>
-                          <div className="text-[13px] font-semibold text-foreground">Choices</div>
+                          <div className="text-sm font-semibold text-foreground">Choices</div>
                           <div className="mt-1 text-xs text-muted-foreground">Add at least two choices. Each choice value must be different.</div>
                         </div>
                         <Button type="button" variant="outline" size="sm" onClick={() => addOption(idx)} disabled={disabled}>
@@ -308,7 +309,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
             })}
           </div>
         ) : (
-          <div className="rounded-xl border bg-background p-4 text-[13px] text-muted-foreground">
+          <div className="rounded-xl border bg-background p-4 text-sm text-muted-foreground">
             No custom notes added.
           </div>
         )}
@@ -326,6 +327,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
           </Button>
         </div>
       </div>
+      </CardContent>
     </Card>
   );
 }

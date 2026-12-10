@@ -216,14 +216,14 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold leading-tight text-foreground">Campaign Objectives</h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">Select which objectives appear for donors in this form</p>
+            <h2 className="text-base font-medium leading-snug text-foreground">Campaign Objectives</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Select which objectives appear for donors in this form</p>
           </div>
 
-          <div className="text-[13px] text-muted-foreground sm:text-right">
+          <div className="text-sm text-muted-foreground sm:text-right">
             <span className="font-semibold text-foreground">{selectedCount} Selected</span> Out of {objectives.length}
           </div>
         </div>
@@ -231,7 +231,7 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
         {loading ? (
           <SkeletonGrid />
         ) : objectives.length === 0 ? (
-          <div className="py-10 text-center text-[13px] text-muted-foreground">No objectives available.</div>
+          <div className="py-10 text-center text-sm text-muted-foreground">No objectives available.</div>
         ) : (
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {objectives.map((obj) => {
@@ -250,13 +250,13 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
                   variant="outline"
                   onClick={() => toggleObjective(obj)}
                   disabled={!selectable || saving}
-                  className={`hc-hover-lift h-auto w-full flex-col items-stretch gap-0 whitespace-normal rounded-xl p-4 text-left ${
+                  className={` h-auto w-full flex-col items-stretch gap-4 whitespace-normal rounded-xl p-4 text-left ${
                     selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background">
-                      <span className="text-[18px] leading-none">{emoji}</span>
+                      <span className="text-base leading-none">{emoji}</span>
                     </div>
 
                     <div
@@ -269,7 +269,7 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
                     </div>
                   </div>
 
-                  <div className="mt-3 text-[14px] font-semibold text-foreground">{name || "Objective"}</div>
+                  <div className="mt-3 text-sm font-semibold text-foreground">{name || "Objective"}</div>
                   {desc ? <div className="mt-1 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
 
                   {ramadanOnly ? (

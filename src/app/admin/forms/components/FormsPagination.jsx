@@ -11,7 +11,7 @@ const FormsPagination = ({ pagination, onPrev, onNext }) => {
   const totalPages = Math.max(1, Math.ceil(total / Math.max(1, limit)));
 
   return (
-    <div className="flex items-center justify-between gap-4 border-t px-5 py-4">
+    <div className="flex items-center justify-between gap-4 border-t px-4 py-3">
       <div className="text-xs text-muted-foreground">
         Page <span className="font-semibold text-foreground">{page}</span> of{" "}
         <span className="font-semibold text-foreground">{totalPages}</span>

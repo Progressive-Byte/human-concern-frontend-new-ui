@@ -10,7 +10,7 @@ import WizardFooterNav from "./WizardFooterNav";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -33,7 +33,7 @@ function SwitchRow({ title, description, checked, onChange, disabled }) {
   return (
     <div className="flex items-center justify-between gap-4 px-3.5 py-3">
       <div>
-        <div className="text-[13px] font-semibold text-foreground">{title}</div>
+        <div className="text-sm font-semibold text-foreground">{title}</div>
         <div className="mt-1 text-xs text-muted-foreground">{description}</div>
       </div>
       <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
@@ -179,16 +179,17 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
-        <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Public Display</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+      <Card>
+        <CardHeader>
+          <CardTitle>Public Display</CardTitle>
+          <CardDescription>
             Choose what this form&apos;s public page shows. These are display settings only — they never
             change donation data or reporting.
-          </p>
-        </div>
+          </CardDescription>
+        </CardHeader>
 
-        <div className="mt-4 divide-y overflow-hidden rounded-lg border">
+        <CardContent>
+        <div className="divide-y overflow-hidden rounded-lg border">
           <SwitchRow
             title="Show Progress Bar"
             description="Render the fundraising progress bar"
@@ -237,17 +238,19 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
             shown anywhere.
           </div>
         </div>
+        </CardContent>
       </Card>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
-        <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Donate Button</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+      <Card>
+        <CardHeader>
+          <CardTitle>Donate Button</CardTitle>
+          <CardDescription>
             The label used on the Donate button, on this form&apos;s public page and in listings.
-          </p>
-        </div>
+          </CardDescription>
+        </CardHeader>
 
-        <div className="mt-4 space-y-1.5">
+        <CardContent>
+        <div className="space-y-1.5">
           <Label htmlFor="donate-button-label">Button text</Label>
           <Input
             id="donate-button-label"
@@ -262,17 +265,19 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
             {MAX_LABEL_LENGTH} characters.
           </div>
         </div>
+        </CardContent>
       </Card>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
-        <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Marketing Opt-in</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
+      <Card>
+        <CardHeader>
+          <CardTitle>Marketing Opt-in</CardTitle>
+          <CardDescription>
             The “email updates” checkbox on this form&apos;s donation form.
-          </p>
-        </div>
+          </CardDescription>
+        </CardHeader>
 
-        <div className="mt-4 max-w-md space-y-1.5">
+        <CardContent>
+        <div className="max-w-md space-y-1.5">
           <Label>Default state</Label>
           <AdminSelect
             value={marketingConsentMode}
@@ -289,6 +294,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
             stored with every donation.
           </div>
         </div>
+        </CardContent>
       </Card>
 
       <WizardFooterNav

@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react";
 import FieldError from "../FieldError";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -34,12 +34,13 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
-      <div className="mb-3">
-        <h3 className="text-sm font-semibold text-foreground">Suggested Amounts</h3>
-        <p className="mt-1 text-[13px] text-muted-foreground">Preset donation amounts shown to donors</p>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Suggested Amounts</CardTitle>
+        <CardDescription>Preset donation amounts shown to donors</CardDescription>
+      </CardHeader>
 
+      <CardContent>
       <div className="space-y-2">
         {items.length ? (
           <>
@@ -117,7 +118,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
             })}
           </>
         ) : (
-          <div className="rounded-xl border bg-background p-3 text-[13px] text-muted-foreground">
+          <div className="rounded-xl border bg-background p-3 text-sm text-muted-foreground">
             No suggested amounts added.
           </div>
         )}
@@ -128,6 +129,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
           </Button>
         </div>
       </div>
+      </CardContent>
     </Card>
   );
 }

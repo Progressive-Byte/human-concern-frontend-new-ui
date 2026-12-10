@@ -10,7 +10,7 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import CampaignPickerModal from "./components/CampaignPickerModal";
 import CampaignUpsertModal from "@/app/admin/campaigns/components/CampaignUpsertModal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -208,8 +208,9 @@ const FormsPageClient = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <FormsFilters
+      <Card>
+        <CardContent>
+          <FormsFilters
           q={filters.q}
           status={filters.status}
           formKind={filters.formKind}
@@ -238,6 +239,7 @@ const FormsPageClient = () => {
           onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
           onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
         />
+        </CardContent>
       </Card>
 
       <FormsTable

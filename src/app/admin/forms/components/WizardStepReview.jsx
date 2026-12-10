@@ -54,9 +54,9 @@ function Chip({ children }) {
 function SummaryCard({ label, onEdit, children, errors }) {
   const errorList = toArray(errors);
   return (
-    <Card className="gap-0 p-4">
+    <Card className="gap-4 p-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-[11px] tracking-wide text-muted-foreground uppercase">{label}</div>
+        <div className="text-xs tracking-wide text-muted-foreground uppercase">{label}</div>
         {onEdit ? (
           <Button type="button" variant="link" size="sm" onClick={onEdit} className="h-auto p-0 text-xs">
             Edit
@@ -216,10 +216,10 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={errorsBySection} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Review Campaign</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Review all details before publishing your form</p>
+          <h2 className="text-base font-medium leading-snug text-foreground">Review Campaign</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Review all details before publishing your form</p>
         </div>
 
         {loading ? (
@@ -239,7 +239,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
               onEdit={() => onExit?.({ nextStep: "basics" })}
               errors={errorsBySection?.basics}
             >
-              <div className="text-[14px] font-semibold text-foreground">{basics?.displayName || "—"}</div>
+              <div className="text-sm font-semibold text-foreground">{basics?.displayName || "—"}</div>
               {basics?.description ? (
                 <div className="mt-1 text-xs leading-snug text-muted-foreground">
                   {String(basics.description).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()}
@@ -261,7 +261,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
                   </div>
                 ) : null}
                 {goalsDates?.goalAmount ? (
-                  <div className="text-[14px] font-semibold text-foreground">
+                  <div className="text-sm font-semibold text-foreground">
                     {formatMoney(goalsDates.goalAmount, getGoalsDateCurrencies(goalsDates)[0] || goalsDates?.currency)} goal
                   </div>
                 ) : null}
@@ -342,7 +342,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
               label="Unavailable page"
               onEdit={() => onExit?.({ nextStep: "unavailable-page" })}
             >
-              <div className="text-[14px] font-semibold text-foreground">
+              <div className="text-sm font-semibold text-foreground">
                 {String(form?.unavailablePage?.title || "").trim() || "Default page"}
               </div>
               <div className="mt-1 text-xs text-muted-foreground">
@@ -360,7 +360,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
       ) : null}
 
       <div className="sticky bottom-0">
-        <Card className="gap-0 px-4 py-3">
+        <Card className="gap-4 px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Button
               type="button"

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getAdminCauses } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeItems(res) {
@@ -65,17 +65,18 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Donation Purposes</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">These come from your Causes list.</p>
-        </div>
-        <div className="text-[13px] text-muted-foreground sm:text-right">
-          <span className="font-semibold text-foreground">{selectedSet.size}</span> selected
-        </div>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Donation Purposes</CardTitle>
+        <CardDescription>These come from your Causes list.</CardDescription>
+        <CardAction>
+          <div className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{selectedSet.size}</span> selected
+          </div>
+        </CardAction>
+      </CardHeader>
 
+      <CardContent>
       {error ? (
         <Alert variant="destructive" className="mt-4">
           <AlertDescription>{error}</AlertDescription>
@@ -89,7 +90,7 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
           ))}
         </div>
       ) : causes.length === 0 ? (
-        <div className="py-10 text-center text-[13px] text-muted-foreground">No causes available.</div>
+        <div className="py-10 text-center text-sm text-muted-foreground">No causes available.</div>
       ) : (
         <div className="mt-5 flex flex-wrap gap-2">
           {causes.map((cause) => {
@@ -115,6 +116,7 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
           })}
         </div>
       )}
+      </CardContent>
     </Card>
   );
 }

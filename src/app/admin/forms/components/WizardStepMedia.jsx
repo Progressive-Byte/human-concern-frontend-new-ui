@@ -422,10 +422,10 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Campaign Media</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Add images and media to make your campaign stand out</p>
+          <h2 className="text-base font-medium leading-snug text-foreground">Campaign Media</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Add images and media to make your campaign stand out</p>
         </div>
 
         <div className="mt-5 space-y-6">
@@ -499,7 +499,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
             ) : (
               <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
                 {serverSliderPreviews.map((src, idx) => (
-                  <div key={`${src}-${idx}`} className="hc-hover-lift relative rounded-xl border bg-background p-2">
+                  <div key={`${src}-${idx}`} className=" relative rounded-xl border bg-background p-2">
                     <Button
                       type="button"
                       variant="secondary"
@@ -514,7 +514,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
                   </div>
                 ))}
                 {sliderPreviewUrls.map((src, idx) => (
-                  <div key={`${src}-${idx}`} className="hc-hover-lift relative rounded-xl border bg-background p-2">
+                  <div key={`${src}-${idx}`} className=" relative rounded-xl border bg-background p-2">
                     <Button
                       type="button"
                       variant="secondary"

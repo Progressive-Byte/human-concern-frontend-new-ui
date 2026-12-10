@@ -277,7 +277,7 @@ function SettingSwitch({ title, description, checked, onChange, error, disabled 
     <div className="rounded-lg border bg-background px-3.5 py-3">
       <div className="flex items-center justify-between gap-4">
         <div className="min-w-0">
-          <div className="text-[13px] font-semibold text-foreground">{title}</div>
+          <div className="text-sm font-semibold text-foreground">{title}</div>
           <div className="mt-1 text-xs text-muted-foreground">{description}</div>
         </div>
         <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
@@ -290,7 +290,7 @@ function SettingSwitch({ title, description, checked, onChange, error, disabled 
 function LoadingSkeleton() {
   return (
     <div className="space-y-4 md:space-y-6">
-      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <Skeleton className="h-6 w-1/3" />
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <Skeleton className="h-10 rounded-lg" />
@@ -300,7 +300,7 @@ function LoadingSkeleton() {
         </div>
       </Card>
 
-      <Card className="hc-animate-fade-up gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <Skeleton className="h-5 w-1/4" />
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <Skeleton className="h-10 rounded-lg" />
@@ -924,10 +924,10 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
         errors={[shownFieldErrors, shownSuggestedErrors, shownRecurringPresetsErrors, shownCustomNotesErrors]}
       />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-foreground">Fundraising Goals & Timeline</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">Set the target amount and campaign duration</p>
+          <h2 className="text-base font-medium text-foreground">Fundraising Goals & Timeline</h2>
+          <p className="mt-1 text-sm text-muted-foreground">Set the target amount and campaign duration</p>
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -959,7 +959,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
                   })}
                 </div>
               ) : (
-                <div className="text-[13px] text-muted-foreground">No exchange-rate currencies available. Add or sync currencies in admin settings first.</div>
+                <div className="text-sm text-muted-foreground">No exchange-rate currencies available. Add or sync currencies in admin settings first.</div>
               )}
             </div>
             <FieldError message={shownFieldErrors.currencies} />
@@ -1006,7 +1006,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
         </div>
       </Card>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="text-sm font-semibold text-foreground">Donation Settings</div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1102,7 +1102,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
       />
 
       <div className="mt-4">
-        <div className="mb-2 text-[13px] font-semibold text-foreground">Payment Methods</div>
+        <div className="mb-2 text-sm font-semibold text-foreground">Payment Methods</div>
         <div className="rounded-xl border bg-background p-3">
           {paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
@@ -1134,7 +1134,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
               })}
             </div>
           ) : (
-            <div className="text-[13px] text-muted-foreground">No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.</div>
+            <div className="text-sm text-muted-foreground">No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.</div>
           )}
         </div>
       </div>

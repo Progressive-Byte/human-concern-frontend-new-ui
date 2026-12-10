@@ -253,14 +253,14 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold leading-tight text-foreground">Allowed Donation Causes</h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">Select which donation causes apply to this form</p>
+            <h2 className="text-base font-medium leading-snug text-foreground">Allowed Donation Causes</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Select which donation causes apply to this form</p>
           </div>
 
-          <div className="text-[13px] text-muted-foreground sm:text-right">
+          <div className="text-sm text-muted-foreground sm:text-right">
             <span className="font-semibold text-foreground">{selectedCount} Selected</span> Out of {causes.length}
           </div>
         </div>
@@ -268,7 +268,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
         {loading ? (
           <SkeletonGrid />
         ) : causes.length === 0 ? (
-          <div className="py-8 text-center text-[13px] text-muted-foreground">No causes available.</div>
+          <div className="py-8 text-center text-sm text-muted-foreground">No causes available.</div>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {causes.map((cause) => {
@@ -287,13 +287,13 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
                   variant="outline"
                   onClick={() => toggleCauseId(cause)}
                   disabled={!selectable || saving}
-                  className={`hc-hover-lift h-auto w-full flex-col items-stretch gap-0 whitespace-normal rounded-xl p-3.5 text-left ${
+                  className={` h-auto w-full flex-col items-stretch gap-4 whitespace-normal rounded-xl p-3.5 text-left ${
                     selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex h-8 w-8 items-center justify-center rounded-lg border bg-background">
-                      <span className="text-[18px] leading-none">{emoji}</span>
+                      <span className="text-base leading-none">{emoji}</span>
                     </div>
 
                     <div
@@ -307,7 +307,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
                   </div>
 
                   <div className="mt-3 flex items-center gap-2">
-                    <span className="text-[14px] font-semibold text-foreground">{name || "Cause"}</span>
+                    <span className="text-sm font-semibold text-foreground">{name || "Cause"}</span>
                     {cause?.fundCode ? <Badge variant="secondary">{cause.fundCode}</Badge> : null}
                   </div>
                   {desc ? <div className="mt-1 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
@@ -322,16 +322,16 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
         )}
       </Card>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-4 md:p-5">
+      <Card className=" gap-4 p-4 md:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold leading-tight text-foreground">Designations</h2>
-            <p className="mt-1 text-[13px] text-muted-foreground">
+            <h2 className="text-base font-medium leading-snug text-foreground">Designations</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               Optional — select one or more designations. They are independent of the causes above.
             </p>
           </div>
 
-          <div className="text-[13px] text-muted-foreground sm:text-right">
+          <div className="text-sm text-muted-foreground sm:text-right">
             <span className="font-semibold text-foreground">{selectedDesignationCount} Selected</span> Out of {designations.length}
           </div>
         </div>
@@ -339,7 +339,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
         {loading ? (
           <SkeletonGrid />
         ) : designations.length === 0 ? (
-          <div className="py-8 text-center text-[13px] text-muted-foreground">No designations available.</div>
+          <div className="py-8 text-center text-sm text-muted-foreground">No designations available.</div>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {designations.map((designation) => {
@@ -355,7 +355,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
                   variant="outline"
                   onClick={() => toggleDesignationId(designation)}
                   disabled={!id || saving}
-                  className={`hc-hover-lift h-auto w-full flex-col items-stretch gap-0 whitespace-normal rounded-xl p-3.5 text-left ${
+                  className={` h-auto w-full flex-col items-stretch gap-4 whitespace-normal rounded-xl p-3.5 text-left ${
                     selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
                   }`}
                 >
@@ -374,7 +374,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
                     </div>
                   </div>
 
-                  <div className="mt-3 text-[14px] font-semibold text-foreground">{name || "Designation"}</div>
+                  <div className="mt-3 text-sm font-semibold text-foreground">{name || "Designation"}</div>
                 </Button>
               );
             })}

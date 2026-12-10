@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/utils/helpers";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -36,7 +36,7 @@ function formatDateTime(value) {
 
 function SkeletonRows() {
   return (
-    <div className="space-y-3 px-5 py-4">
+    <div className="space-y-3 px-4 py-4">
       <Skeleton className="h-10 rounded-lg" />
       <Skeleton className="h-10 rounded-lg" />
       <Skeleton className="h-10 rounded-lg" />
@@ -103,23 +103,21 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">All Forms</h2>
-      </div>
-
-      <div className="border-t" />
+    <Card className="gap-0 overflow-hidden p-0">
+      <CardHeader className="border-b px-4 py-4">
+        <CardTitle>All Forms</CardTitle>
+      </CardHeader>
 
       {loading ? (
         <SkeletonRows />
       ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-muted-foreground">No forms found</div>
+        <div className="px-4 py-10 text-center text-sm text-muted-foreground">No forms found</div>
       ) : (
         <div className="hc-table-scroll">
           <Table containerClassName="overflow-visible" className="min-w-[1450px]">
             <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Form</TableHead>
+              <TableRow className="text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-4">Form</TableHead>
                 <TableHead>Status</TableHead>
                 <TableHead>Type</TableHead>
                 <TableHead>Goal</TableHead>
@@ -128,7 +126,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
                 <TableHead>Cause Code</TableHead>
                 <TableHead>Designation</TableHead>
                 <TableHead>Published</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
+                <TableHead className="pr-4 text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
 
@@ -146,7 +144,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
 
                 return (
                   <TableRow key={id || safeDisplayName(item)}>
-                    <TableCell className="px-5 py-4 align-top">
+                    <TableCell className="px-4 align-top">
                       <Button
                         variant="link"
                         onClick={() => openForm(item)}
@@ -205,7 +203,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
                     <TableCell className="py-4 align-top">{String(designation)}</TableCell>
                     <TableCell className="py-4 align-top">{formatDateTime(publishedAt)}</TableCell>
 
-                    <TableCell className="py-4 pr-5 align-top text-right">
+                    <TableCell className="pr-4 text-right align-top">
                       <FormRowActions item={item} onRefresh={onRefresh} campaignIdFilter={campaignIdFilter} />
                     </TableCell>
                   </TableRow>

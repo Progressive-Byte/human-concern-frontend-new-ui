@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 
 const MAX_PRESETS = 12;
@@ -85,23 +85,24 @@ const PresetListEditor = ({
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 className="text-lg font-semibold leading-tight text-foreground">{title}</h2>
-          {hint ? <p className="mt-1 text-[13px] text-muted-foreground">{hint}</p> : null}
-        </div>
-        <div className="flex flex-wrap items-center gap-3 sm:justify-end">
-          {collapsed ? null : (
-            <div className="text-[13px] text-muted-foreground">
-              <span className="font-semibold text-foreground">{rows.length}</span> of {MAX_PRESETS}
-            </div>
-          )}
-          {toggle}
-        </div>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+        {hint ? <CardDescription>{hint}</CardDescription> : null}
+        <CardAction>
+          <div className="flex flex-wrap items-center justify-end gap-3">
+            {collapsed ? null : (
+              <div className="text-sm text-muted-foreground">
+                <span className="font-medium text-foreground">{rows.length}</span> of {MAX_PRESETS}
+              </div>
+            )}
+            {toggle}
+          </div>
+        </CardAction>
+      </CardHeader>
 
-      <div className="mt-4 space-y-3" hidden={collapsed}>
+      <CardContent>
+      <div className="space-y-3" hidden={collapsed}>
         {rows.map((row, index) => {
           const isDefault =
             Number(row?.amount) > 0 && String(defaultAmount) === String(row?.amount);
@@ -112,7 +113,7 @@ const PresetListEditor = ({
               className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3 sm:flex-row sm:items-center"
             >
               <div className="flex w-full items-center gap-1 rounded-lg border bg-background px-3 sm:w-[170px]">
-                <span aria-hidden="true" className="text-[13px] font-semibold text-muted-foreground">
+                <span aria-hidden="true" className="text-sm font-semibold text-muted-foreground">
                   $
                 </span>
                 <Input
@@ -173,6 +174,7 @@ const PresetListEditor = ({
           Add amount
         </Button>
       </div>
+      </CardContent>
     </Card>
   );
 }

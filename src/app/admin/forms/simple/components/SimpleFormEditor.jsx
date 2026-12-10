@@ -9,7 +9,7 @@ import PurposePicker from "./PurposePicker";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
 import AdminSelect from "@/app/admin/components/AdminSelect";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -340,13 +340,14 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
     <div className="space-y-6">
       {/* Name and fee are short fields, so they share one row instead of two tall cards. */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Form Name</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            This is the heading donors see on the form.
-          </p>
+        <Card>
+          <CardHeader>
+            <CardTitle>Form Name</CardTitle>
+            <CardDescription>This is the heading donors see on the form.</CardDescription>
+          </CardHeader>
 
-          <div className="mt-4">
+          <CardContent>
+          <div>
             <Input
               value={displayName}
               maxLength={MAX_LABEL_LENGTH}
@@ -358,18 +359,22 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
               placeholder="e.g. General Donation"
             />
           </div>
+          </CardContent>
         </Card>
 
-        <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-          <h2 className="text-lg font-semibold leading-tight text-foreground">Platform Fee</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            The fee slider. The donor can pick a percent between Min and Max, and Default is where
-            it starts. Leave all three empty to show no slider.
-          </p>
+        <Card>
+          <CardHeader>
+            <CardTitle>Platform Fee</CardTitle>
+            <CardDescription>
+              The fee slider. The donor can pick a percent between Min and Max, and Default is where
+              it starts. Leave all three empty to show no slider.
+            </CardDescription>
+          </CardHeader>
 
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <CardContent>
+          <div className="grid grid-cols-3 gap-2">
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Min %</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Min %</Label>
               <Input
                 value={feeMinPercent}
                 inputMode="numeric"
@@ -382,7 +387,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Max %</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Max %</Label>
               <Input
                 value={feeMaxPercent}
                 inputMode="numeric"
@@ -395,7 +400,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Default %</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Default %</Label>
               <Input
                 value={feePercent}
                 inputMode="numeric"
@@ -408,15 +413,20 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
               />
             </div>
           </div>
+          </CardContent>
         </Card>
       </div>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-        <h2 className="text-lg font-semibold leading-tight text-foreground">Form Goal</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          Optional target for this form. It appears in the forms list only.
-        </p>
-        <div className="mt-4 max-w-[260px]">
+      <Card>
+        <CardHeader>
+          <CardTitle>Form Goal</CardTitle>
+          <CardDescription>
+            Optional target for this form. It appears in the forms list only.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+        <div className="max-w-[260px]">
           <div className="flex items-center gap-1 rounded-lg border bg-background px-3">
             <span aria-hidden="true" className="text-xs font-semibold text-muted-foreground">
               {currencies[0] || "USD"}
@@ -434,21 +444,26 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
             />
           </div>
         </div>
+        </CardContent>
       </Card>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-        <h2 className="text-lg font-semibold leading-tight text-foreground">Currencies</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          Tick every currency this form offers. The first one is the base. The amounts below are
-          entered in the base currency and converted for the others using your saved rates.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Currencies</CardTitle>
+          <CardDescription>
+            Tick every currency this form offers. The first one is the base. The amounts below are
+            entered in the base currency and converted for the others using your saved rates.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+        <div className="flex flex-wrap gap-2">
           {currencyOptions.map((code) => {
             const checked = currencies.includes(code);
             return (
               <label
                 key={code}
-                className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-[13px] transition-colors ${
+                className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
                   checked ? "border-primary text-primary" : "border-border text-foreground"
                 }`}
               >
@@ -459,12 +474,13 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                 />
                 {code}
                 {currencies[0] === code ? (
-                  <span className="text-[11px] text-muted-foreground">base</span>
+                  <span className="text-xs text-muted-foreground">base</span>
                 ) : null}
               </label>
             );
           })}
         </div>
+        </CardContent>
       </Card>
 
       <PresetListEditor
@@ -491,7 +507,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
         disabled={busy}
         collapsed={!allowRecurring}
         toggle={
-          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-[13px] text-foreground">
+          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
             <Checkbox
               checked={allowRecurring}
               disabled={busy}
@@ -509,12 +525,16 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
 
       <PurposePicker selectedIds={causeIds} onChange={setCauseIds} onDirty={touch} disabled={busy} />
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-        <h2 className="text-lg font-semibold leading-tight text-foreground">Marketing Opt-in</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
-          How the “email updates” checkbox starts in this popup.
-        </p>
-        <div className="mt-4 max-w-md">
+      <Card>
+        <CardHeader>
+          <CardTitle>Marketing Opt-in</CardTitle>
+          <CardDescription>
+            How the “email updates” checkbox starts in this popup.
+          </CardDescription>
+        </CardHeader>
+
+        <CardContent>
+        <div className="max-w-md">
           <AdminSelect
             value={marketingConsentMode}
             onChange={(next) => {
@@ -530,19 +550,18 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
             className="w-full"
           />
         </div>
+        </CardContent>
       </Card>
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-lg font-semibold leading-tight text-foreground">Add-ons</h2>
-            <p className="mt-1 max-w-[60ch] text-[13px] text-muted-foreground">
-              Optional extras shown beside the amount. Pick them from the platform&apos;s add-ons;
-              their price and cause code stay there, so nothing is typed twice.
-            </p>
-          </div>
-
-          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-[13px] text-foreground">
+      <Card>
+        <CardHeader>
+          <CardTitle>Add-ons</CardTitle>
+          <CardDescription>
+            Optional extras shown beside the amount. Pick them from the platform&apos;s add-ons;
+            their price and cause code stay there, so nothing is typed twice.
+          </CardDescription>
+          <CardAction>
+          <label className="flex h-8 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
             <Checkbox
               checked={addonsEnabled}
               disabled={busy}
@@ -551,20 +570,22 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                 touch();
               }}
             />
-            <span className={addonsEnabled ? "font-semibold" : "text-muted-foreground"}>
+            <span className={addonsEnabled ? "font-medium" : "text-muted-foreground"}>
               Enable add-ons
             </span>
           </label>
-        </div>
+          </CardAction>
+        </CardHeader>
 
+        <CardContent>
         {addonsEnabled ? (
           <div className="mt-3 grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
             {addOnsLoading ? (
-              <p className="text-[13px] text-muted-foreground">Loading add-ons…</p>
+              <p className="text-sm text-muted-foreground">Loading add-ons…</p>
             ) : addOnsError ? (
-              <p className="text-[13px] text-destructive">{addOnsError}</p>
+              <p className="text-sm text-destructive">{addOnsError}</p>
             ) : availableAddOns.length === 0 ? (
-              <p className="text-[13px] text-muted-foreground">
+              <p className="text-sm text-muted-foreground">
                 No active add-ons yet. Create one under Add-ons first.
               </p>
             ) : (
@@ -592,7 +613,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                     />
                     <span className="min-w-0 flex-1">
                       <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-[13px] font-medium text-foreground">
+                        <span className="truncate text-sm font-medium text-foreground">
                           {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
                           {addOn.addonName}
                         </span>
@@ -601,7 +622,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
                         </span>
                       </span>
                       {addOn.shortDescription ? (
-                        <span className="block truncate text-[11px] text-muted-foreground">
+                        <span className="block truncate text-xs text-muted-foreground">
                           {addOn.shortDescription}
                         </span>
                       ) : null}
@@ -612,6 +633,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
             )}
           </div>
         ) : null}
+        </CardContent>
       </Card>
 
       <CustomNotesEditor
