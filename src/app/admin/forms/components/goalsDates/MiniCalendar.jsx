@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 
 const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
@@ -39,30 +42,32 @@ const MiniCalendar = ({ selectedDates, onToggleDate, disablePast = false, minDat
   const selected = Array.isArray(selectedDates) ? selectedDates : [];
 
   return (
-    <div className="select-none rounded-2xl border border-solid border-[#E5E7EB] bg-white px-3 py-3">
+    <Card className="select-none gap-0 px-3 py-3">
       <div className="mb-2 flex items-center justify-between px-1">
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={() => setViewDate(new Date(year, month - 1, 1))}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-xl text-[18px] leading-none text-[#6B7280] transition-colors hover:bg-[#F9FAFB]"
         >
-          ‹
-        </button>
-        <span className="text-[12px] font-semibold text-[#111827]">
+          <ChevronLeft />
+        </Button>
+        <span className="text-xs font-semibold text-foreground">
           {MONTH_NAMES[month]} {year}
         </span>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={() => setViewDate(new Date(year, month + 1, 1))}
-          className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-xl text-[18px] leading-none text-[#6B7280] transition-colors hover:bg-[#F9FAFB]"
         >
-          ›
-        </button>
+          <ChevronRight />
+        </Button>
       </div>
 
       <div className="mb-1 grid grid-cols-7">
         {DAY_LABELS.map((d) => (
-          <span key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
+          <span key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {d}
           </span>
         ))}
@@ -82,29 +87,23 @@ const MiniCalendar = ({ selectedDates, onToggleDate, disablePast = false, minDat
 
           return (
             <div key={i} className="flex items-center justify-center py-[3px]">
-              <button
+              <Button
                 type="button"
+                variant={isSel ? "default" : "ghost"}
+                size="icon-sm"
                 disabled={isDisabled}
                 onClick={() => onToggleDate?.(dateStr)}
-                className={[
-                  "flex h-8 w-8 items-center justify-center rounded-full text-[12px] font-semibold transition-all",
-                  isDisabled ? "cursor-not-allowed text-[#D1D5DB]" : "cursor-pointer",
-                  isSel
-                    ? "bg-[#111827] text-white"
-                    : isToday && !isDisabled
-                      ? "ring-1 ring-[#111827]/30 text-[#111827] hover:bg-[#F9FAFB]"
-                      : !isDisabled
-                        ? "text-[#111827] hover:bg-[#F9FAFB]"
-                        : "",
-                ].join(" ")}
+                className={`h-8 w-8 rounded-full text-xs font-semibold ${
+                  isToday && !isSel && !isDisabled ? "ring-1 ring-ring" : ""
+                }`}
               >
                 {day}
-              </button>
+              </Button>
             </div>
           );
         })}
       </div>
-    </div>
+    </Card>
   );
 };
 
