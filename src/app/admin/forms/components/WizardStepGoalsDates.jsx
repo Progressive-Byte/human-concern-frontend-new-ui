@@ -10,6 +10,7 @@ import WizardFooterNav from "./WizardFooterNav";
 import SuggestedAmountsEditor from "./goalsDates/SuggestedAmountsEditor";
 import CustomNotesEditor from "./goalsDates/CustomNotesEditor";
 import RecurringPresetsEditor from "./goalsDates/RecurringPresetsEditor";
+import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes, SUPPORTED_FORM_CURRENCY_OPTIONS } from "@/utils/currencies";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -981,11 +982,11 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
             <Label htmlFor="goals-start-at">
               Start Date <span className="text-destructive">*</span>
             </Label>
-            <Input
+            <AdminDatePicker
               id="goals-start-at"
-              type="date"
               value={startAt}
-              onChange={(e) => setStartAt(e.target.value)}
+              onChange={(next) => setStartAt(next)}
+              placeholder="Select a start date"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.startAt} />
@@ -993,11 +994,11 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
 
           <div className="space-y-1.5">
             <Label htmlFor="goals-end-at">End Date (Optional)</Label>
-            <Input
+            <AdminDatePicker
               id="goals-end-at"
-              type="date"
               value={endAt}
-              onChange={(e) => setEndAt(e.target.value)}
+              onChange={(next) => setEndAt(next)}
+              placeholder="Select an end date"
               disabled={disabled}
             />
             <FieldError message={shownFieldErrors.endAt} />

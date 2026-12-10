@@ -1,12 +1,9 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+"use client";
 
-const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const DAY_LABELS = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+import { useMemo } from "react";
+import { Calendar } from "@/components/ui/calendar";
 
-function toLocalMidnight(value) {
+function toLocalDate(value) {
   const s = String(value || "").trim();
   if (!s) return null;
   const t = Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(s) ? `${s}T00:00:00` : s);
@@ -16,94 +13,33 @@ function toLocalMidnight(value) {
   return d;
 }
 
+function toDateString(date) {
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
 const MiniCalendar = ({ selectedDates, onToggleDate, disablePast = false, minDate, maxDate, defaultMonth }) => {
+  const list = Array.isArray(selectedDates) ? selectedDates : [];
+  const selected = useMemo(() => list.map(toLocalDate).filter(Boolean), [list]);
+
   const today = new Date();
   today.setHours(0, 0, 0, 0);
+  const min = toLocalDate(minDate);
+  const max = toLocalDate(maxDate);
 
-  const min = toLocalMidnight(minDate);
-  const max = toLocalMidnight(maxDate);
-
-  const [viewDate, setViewDate] = useState(() => {
-    const initial = toLocalMidnight(defaultMonth) || today;
-    return new Date(initial.getFullYear(), initial.getMonth(), 1);
-  });
-
-  const year = viewDate.getFullYear();
-  const month = viewDate.getMonth();
-
-  const firstDayOfWeek = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const toDateStr = (d) => `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-
-  const cells = Array(firstDayOfWeek).fill(null);
-  for (let d = 1; d <= daysInMonth; d++) cells.push(d);
-
-  const selected = Array.isArray(selectedDates) ? selectedDates : [];
+  const matchers = [];
+  if (disablePast) matchers.push({ before: today });
+  if (min) matchers.push({ before: min });
+  if (max) matchers.push({ after: max });
 
   return (
-    <Card className="select-none gap-0 px-3 py-3">
-      <div className="mb-2 flex items-center justify-between px-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setViewDate(new Date(year, month - 1, 1))}
-        >
-          <ChevronLeft />
-        </Button>
-        <span className="text-xs font-semibold text-foreground">
-          {MONTH_NAMES[month]} {year}
-        </span>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          onClick={() => setViewDate(new Date(year, month + 1, 1))}
-        >
-          <ChevronRight />
-        </Button>
-      </div>
-
-      <div className="mb-1 grid grid-cols-7">
-        {DAY_LABELS.map((d) => (
-          <span key={d} className="text-center text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
-            {d}
-          </span>
-        ))}
-      </div>
-
-      <div className="grid grid-cols-7">
-        {cells.map((day, i) => {
-          if (!day) return <span key={i} />;
-          const dateStr = toDateStr(day);
-          const dateObj = new Date(year, month, day);
-          const isPast = disablePast ? dateObj < today : false;
-          const isBeforeMin = min ? dateObj < min : false;
-          const isAfterMax = max ? dateObj > max : false;
-          const isDisabled = isPast || isBeforeMin || isAfterMax;
-          const isSel = selected.includes(dateStr);
-          const isToday = dateObj.getTime() === today.getTime();
-
-          return (
-            <div key={i} className="flex items-center justify-center py-[3px]">
-              <Button
-                type="button"
-                variant={isSel ? "default" : "ghost"}
-                size="icon-sm"
-                disabled={isDisabled}
-                onClick={() => onToggleDate?.(dateStr)}
-                className={`h-8 w-8 rounded-full text-xs font-semibold ${
-                  isToday && !isSel && !isDisabled ? "ring-1 ring-ring" : ""
-                }`}
-              >
-                {day}
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-    </Card>
+    <Calendar
+      mode="multiple"
+      selected={selected}
+      onDayClick={(day) => onToggleDate?.(toDateString(day))}
+      disabled={matchers}
+      defaultMonth={toLocalDate(defaultMonth) || undefined}
+      className="p-0"
+    />
   );
 };
 
