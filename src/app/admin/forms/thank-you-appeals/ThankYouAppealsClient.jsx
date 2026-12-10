@@ -8,7 +8,7 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
   DialogContent,
@@ -211,42 +211,43 @@ const ThankYouAppealsClient = () => {
         </Alert>
       ) : null}
 
-      <Card className=" gap-4 p-4">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <div className="text-sm font-semibold text-foreground">Show the section</div>
-            <div className="mt-1 text-xs text-muted-foreground">
-              Off hides the whole section on the thank-you page. The picked list is kept.
-            </div>
-          </div>
-          <Switch
-            checked={enabled}
-            onCheckedChange={(next) => commit(Boolean(next), picked)}
-            disabled={loading}
-            aria-label="Show the thank-you appeals section"
-          />
-        </div>
+      <Card size="sm">
+        <CardHeader>
+          <CardTitle className="text-sm">Show the section</CardTitle>
+          <CardDescription>
+            Off hides the whole section on the thank-you page. The picked list is kept.
+          </CardDescription>
+          <CardAction>
+            <Switch
+              checked={enabled}
+              onCheckedChange={(next) => commit(Boolean(next), picked)}
+              disabled={loading}
+              aria-label="Show the thank-you appeals section"
+            />
+          </CardAction>
+        </CardHeader>
       </Card>
 
-      <Card className=" gap-4 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <div className="text-sm font-semibold text-foreground">Forms in this section</div>
-            <div className="mt-1 text-xs text-muted-foreground">
-              Shown top to bottom. Up to {MAX_PICKED}. Nothing picked means the section is hidden.
-            </div>
-          </div>
-          <Button
-            type="button"
-            onClick={() => { setQuery(""); setPickerOpen(true); }}
-            disabled={loading || atLimit}
-            className="gap-2"
-          >
-            <Plus />
-            Add form
-          </Button>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Forms in this section</CardTitle>
+          <CardDescription>
+            Shown top to bottom. Up to {MAX_PICKED}. Nothing picked means the section is hidden.
+          </CardDescription>
+          <CardAction>
+            <Button
+              type="button"
+              onClick={() => { setQuery(""); setPickerOpen(true); }}
+              disabled={loading || atLimit}
+              className="gap-2"
+            >
+              <Plus />
+              Add form
+            </Button>
+          </CardAction>
+        </CardHeader>
 
+        <CardContent>
         {loading ? (
           <Skeleton className="mt-4 h-20 rounded-xl" />
         ) : picked.length === 0 ? (
@@ -295,6 +296,7 @@ const ThankYouAppealsClient = () => {
             ))}
           </ul>
         )}
+        </CardContent>
       </Card>
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>

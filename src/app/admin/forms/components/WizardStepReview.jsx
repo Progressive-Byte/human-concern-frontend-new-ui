@@ -9,7 +9,7 @@ import StepErrorSummary from "./StepErrorSummary";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeReviewResponse(res) {
@@ -218,12 +218,13 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={errorsBySection} />
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div>
-          <h2 className="text-base font-medium leading-snug text-foreground">Review Campaign</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Review all details before publishing your form</p>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Review Campaign</CardTitle>
+          <CardDescription>Review all details before publishing your form</CardDescription>
+        </CardHeader>
 
+        <CardContent>
         {loading ? (
           <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
             {Array.from({ length: 4 }).map((_, idx) => (
@@ -353,6 +354,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
             </SummaryCard>
           </div>
         )}
+        </CardContent>
       </Card>
 
       {data && !canPublish ? (
