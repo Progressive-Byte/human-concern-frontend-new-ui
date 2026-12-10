@@ -15,6 +15,8 @@ import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepReview from "../components/WizardStepReview";
 import WizardStepPlaceholder from "../components/WizardStepPlaceholder";
 import { getAdminCategories, getAdminFormBasics, getAdminFormById } from "@/services/admin";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 
 function isActiveCategory(cat) {
   const status = String(cat?.status || "").trim().toLowerCase();
@@ -218,18 +220,16 @@ const WizardContent = () => {
   if (!campaignId) {
     return (
       <div className="min-w-0 p-4 md:p-6">
-        <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 p-5 text-sm text-red-600">
-          This form is not linked to a campaign. Go back and choose a campaign.
-          <div className="mt-4">
-            <button
-              type="button"
-              onClick={() => router.push("/admin/forms")}
-              className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-            >
-              Back to Forms
-            </button>
-          </div>
-        </div>
+        <Alert variant="destructive">
+          <AlertDescription>
+            This form is not linked to a campaign. Go back and choose a campaign.
+            <div className="mt-4">
+              <Button type="button" variant="outline" onClick={() => router.push("/admin/forms")}>
+                Back to Forms
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
       </div>
     );
   }

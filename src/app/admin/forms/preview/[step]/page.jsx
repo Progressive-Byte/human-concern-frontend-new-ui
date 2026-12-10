@@ -5,6 +5,8 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
 import { normalizeSuggestedData } from "@/utils/campaignData";
 import { getAdminFormGoalsDates, getAdminFormReview, getAdminSettingsGeneral } from "@/services/admin";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 import Step1Gift from "@/app/donate/steps/Step1Gift";
 import Step2Details from "@/app/donate/steps/Step2Details";
 import Step3Payment from "@/app/donate/steps/Step3Payment";
@@ -236,7 +238,7 @@ const AdminFormPreviewStepPage = () => {
   if (!StepComponent) {
     return (
       <PreviewFrame>
-        <div className="p-4 text-sm text-[#6B7280]">
+        <div className="p-4 text-sm text-muted-foreground">
           Invalid step.
         </div>
       </PreviewFrame>
@@ -246,7 +248,7 @@ const AdminFormPreviewStepPage = () => {
   if (loading) {
     return (
       <PreviewFrame>
-        <div className="p-4 text-sm text-[#6B7280]">Loading preview…</div>
+        <div className="p-4"><Skeleton className="h-6 w-40" /></div>
       </PreviewFrame>
     );
   }
@@ -254,8 +256,10 @@ const AdminFormPreviewStepPage = () => {
   if (error) {
     return (
       <PreviewFrame>
-        <div className="p-4 text-sm text-red-600">
-          {error}
+        <div className="p-4">
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         </div>
       </PreviewFrame>
     );
