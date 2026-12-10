@@ -18,7 +18,6 @@ export const ADMIN_NAV_ITEMS = [
   { href: "/admin/categories", label: "FC Categories", icon: "categories", permission: "categories.read" },
   { href: "/admin/causes", label: "Causes", icon: "causes", permission: "causes.read" },
   { href: "/admin/designations", label: "Designations", icon: "designations", permission: "designations.read" },
-  { href: "/admin/objectives", label: "Objectives", icon: "objectives", permission: "objectives.read" },
   { href: "/admin/add-ons", label: "Addons", icon: "addons", permission: "addons.read" },
   { href: "/admin/donors", label: "Donors", icon: "donors", permission: "donors.read" },
   { href: "/admin/donations", label: "Transactions", icon: "transactions", permission: "transactions.read" },
