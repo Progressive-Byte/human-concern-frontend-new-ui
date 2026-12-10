@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 
 const RANGE_PRESETS = [
   { value: "today", label: "Today" },
@@ -34,13 +34,13 @@ function FilterSelect({ label, value, onChange, options }) {
   return (
     <div className="space-y-1.5">
       <Label className="text-xs font-semibold text-muted-foreground">{label}</Label>
-      <NativeSelect value={value || ""} onChange={(e) => onChange(e.target.value)} className="w-full">
-        {options.map((o) => (
-          <NativeSelectOption key={o.value} value={o.value}>
-            {o.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+      <AdminSelect
+        value={value}
+        onChange={onChange}
+        options={options}
+        placeholder={label}
+        className="w-full"
+      />
     </div>
   );
 }

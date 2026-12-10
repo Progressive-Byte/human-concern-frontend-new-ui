@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 
 const CausesFilters = ({ q, status, onChangeQ, onChangeStatus }) => {
   return (
@@ -15,15 +15,16 @@ const CausesFilters = ({ q, status, onChangeQ, onChangeStatus }) => {
         />
       </div>
 
-      <NativeSelect
+      <AdminSelect
         value={status}
-        onChange={(e) => onChangeStatus?.(e.target.value)}
+        onChange={(next) => onChangeStatus?.(next)}
+        options={[
+          { value: "", label: "All Status" },
+          { value: "active", label: "Active" },
+          { value: "archived", label: "Archived" },
+        ]}
         className="w-full md:w-[180px]"
-      >
-        <NativeSelectOption value="">All Status</NativeSelectOption>
-        <NativeSelectOption value="active">Active</NativeSelectOption>
-        <NativeSelectOption value="archived">Archived</NativeSelectOption>
-      </NativeSelect>
+      />
     </div>
   );
 }
