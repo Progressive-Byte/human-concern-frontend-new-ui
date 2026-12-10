@@ -9,7 +9,7 @@ import StepErrorSummary from "./StepErrorSummary";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeReviewResponse(res) {
@@ -54,20 +54,21 @@ function Chip({ children }) {
 function SummaryCard({ label, onEdit, children, errors }) {
   const errorList = toArray(errors);
   return (
-    <Card className="gap-4 p-4">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-xs tracking-wide text-muted-foreground uppercase">{label}</div>
-        {onEdit ? (
-          <Button type="button" variant="link" size="sm" onClick={onEdit} className="h-auto p-0 text-xs">
-            Edit
-          </Button>
-        ) : (
-          <div />
-        )}
-      </div>
+    <Card size="sm" className="gap-3">
+      <CardHeader>
+        <CardTitle className="text-sm">{label}</CardTitle>
+        <CardAction>
+          {onEdit ? (
+            <Button type="button" variant="link" size="sm" onClick={onEdit} className="h-auto p-0 text-xs">
+              Edit
+            </Button>
+          ) : null}
+        </CardAction>
+      </CardHeader>
 
+      <CardContent>
       {errorList.length ? (
-        <Alert variant="destructive" className="mt-2">
+        <Alert variant="destructive">
           <AlertDescription>
             {errorList.map((e, idx) => (
               <div key={`${idx}-${String(e)}`}>{humanizeFormError(String(e))}</div>
@@ -76,7 +77,8 @@ function SummaryCard({ label, onEdit, children, errors }) {
         </Alert>
       ) : null}
 
-      <div className="mt-3">{children}</div>
+      <div>{children}</div>
+      </CardContent>
     </Card>
   );
 }

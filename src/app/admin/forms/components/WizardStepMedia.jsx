@@ -11,7 +11,7 @@ import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -422,13 +422,14 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div>
-          <h2 className="text-base font-medium leading-snug text-foreground">Campaign Media</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Add images and media to make your campaign stand out</p>
-        </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Campaign Media</CardTitle>
+          <CardDescription>Add images and media to make your campaign stand out</CardDescription>
+        </CardHeader>
 
-        <div className="mt-5 space-y-6">
+        <CardContent>
+        <div className="space-y-6">
           <div>
             <Label>
               Thumbnail Image <span className="text-destructive">*</span>
@@ -551,6 +552,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
             <div className="text-xs text-muted-foreground">Enter a valid video link.</div>
           </div>
         </div>
+        </CardContent>
       </Card>
 
       <WizardFooterNav

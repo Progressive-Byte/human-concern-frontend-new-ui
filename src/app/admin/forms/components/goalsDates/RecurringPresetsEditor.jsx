@@ -7,7 +7,7 @@ import MiniCalendar from "./MiniCalendar";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -825,12 +825,13 @@ const RecurringPresetsEditor = ({
   }
 
   return (
-    <Card className=" gap-4 p-4 md:p-5">
-      <div className="mb-4">
-        <h3 className="text-sm font-semibold text-foreground">Recurring Donations</h3>
-        <p className="mt-1 text-sm text-muted-foreground">Configure preset recurring schedules shown to donors</p>
-      </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Recurring Donations</CardTitle>
+        <CardDescription>Configure preset recurring schedules shown to donors</CardDescription>
+      </CardHeader>
 
+      <CardContent>
       {allowRecurringDonations && sectionError ? (
         <div className="mb-3 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2">
           <FieldError message={sectionError} />
@@ -1087,6 +1088,7 @@ const RecurringPresetsEditor = ({
           )}
         </div>
       ) : null}
+      </CardContent>
     </Card>
   );
 }

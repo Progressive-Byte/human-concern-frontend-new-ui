@@ -11,7 +11,7 @@ import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeItemsResponse(res) {
@@ -230,18 +230,18 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep }) => 
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div>
-            <h2 className="text-base font-medium leading-snug text-foreground">Optional Add-ons</h2>
-            <p className="mt-1 text-sm text-muted-foreground">Select which add-ons donors can include with this form</p>
-          </div>
+      <Card>
+        <CardHeader>
+          <CardTitle>Optional Add-ons</CardTitle>
+          <CardDescription>Select which add-ons donors can include with this form</CardDescription>
+          <CardAction>
+            <div className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{selectedCount} Selected</span> Out of {addons.length}
+            </div>
+          </CardAction>
+        </CardHeader>
 
-          <div className="text-sm text-muted-foreground sm:text-right">
-            <span className="font-semibold text-foreground">{selectedCount} Selected</span> Out of {addons.length}
-          </div>
-        </div>
-
+        <CardContent>
         {loading ? (
           <SkeletonGrid />
         ) : addons.length === 0 ? (
@@ -313,6 +313,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep }) => 
             })}
           </div>
         )}
+        </CardContent>
       </Card>
 
       <WizardFooterNav

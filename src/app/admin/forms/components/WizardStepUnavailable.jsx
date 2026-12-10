@@ -10,7 +10,7 @@ import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -185,16 +185,17 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={shownErrors} />
 
-      <Card className=" gap-4 p-4 md:p-5">
-        <div>
-          <h2 className="text-base font-medium leading-snug text-foreground">Unavailable Page</h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+      <Card>
+        <CardHeader>
+          <CardTitle>Unavailable Page</CardTitle>
+          <CardDescription>
             Shown on the public page while this form is not published. Optional — sensible defaults are
             used when left empty.
-          </p>
-        </div>
+          </CardDescription>
+        </CardHeader>
 
-        <div className="mt-5 space-y-5">
+        <CardContent>
+        <div className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="unavailable-title">Title</Label>
             <Input
@@ -278,6 +279,7 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
             Leave a button fully empty to hide it.
           </div>
         </div>
+        </CardContent>
       </Card>
 
       <WizardFooterNav
