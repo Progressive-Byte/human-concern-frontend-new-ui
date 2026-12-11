@@ -6,7 +6,6 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { getAdminSchedules } from "@/services/admin";
 import SchedulesHeader from "./components/SchedulesHeader";
-import SchedulesSummaryCards from "./components/SchedulesSummaryCards";
 import SchedulesFilters from "./components/SchedulesFilters";
 import SchedulesTable from "./components/SchedulesTable";
 
@@ -53,27 +52,6 @@ function normalizePagination(res) {
     hasPrev: p?.hasPrev ?? undefined,
     hasNext: p?.hasNext ?? undefined,
   };
-}
-
-function normalizeSummary(res) {
-  const s = res?.meta?.summary || res?.data?.meta?.summary || res?.summary || res?.data?.summary || null;
-  if (!s || typeof s !== "object") return null;
-  return {
-    totalSchedules: Number(s?.totalSchedules || 0),
-    activeSchedules: Number(s?.activeSchedules || 0),
-    uniqueDonors: Number(s?.uniqueDonors || 0),
-    estMonthlyValue: Number(s?.estMonthlyValue || 0),
-  };
-}
-
-/* Per-currency money rows from the API; the frontend must not add USD and CAD together. */
-function normalizeSummaryByCurrency(res) {
-  const rows = res?.meta?.summaryByCurrency || res?.data?.meta?.summaryByCurrency || [];
-  if (!Array.isArray(rows)) return [];
-  return rows.map((r) => ({
-    currency: String(r?.currency || "USD"),
-    estMonthlyValue: Number(r?.estMonthlyValue || 0),
-  }));
 }
 
 function normalizeScheduleRow(raw) {
@@ -125,8 +103,6 @@ const AdminSchedulesPage = () => {
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [summary, setSummary] = useState({ totalSchedules: 0, activeSchedules: 0, estMonthlyValue: 0, uniqueDonors: 0 });
-  const [summaryByCurrency, setSummaryByCurrency] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
 
   function refresh() {
@@ -155,24 +131,11 @@ const AdminSchedulesPage = () => {
         const normalized = (Array.isArray(rawItems) ? rawItems : []).map(normalizeScheduleRow);
         setItems(normalized);
         setPagination(normalizePagination(res));
-
-        const s = normalizeSummary(res);
-        setSummaryByCurrency(normalizeSummaryByCurrency(res));
-        if (s) setSummary(s);
-        else {
-          const activeSchedules = normalized.filter((x) => String(x?.scheduleStatus || "").toLowerCase() === "active").length;
-          const totalSchedules = Number(normalizePagination(res)?.total ?? normalized.length ?? 0);
-          const estMonthlyValue = normalized.reduce((acc, x) => acc + Number(x?.installmentAmount || 0), 0);
-          const uniqueDonors = new Set(normalized.map((x) => `${x?.donor?.label || ""}|${x?.donor?.email || ""}`)).size;
-          setSummary({ totalSchedules, activeSchedules, estMonthlyValue, uniqueDonors });
-        }
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load schedules.");
         setItems([]);
         setPagination(null);
-        setSummary({ totalSchedules: 0, activeSchedules: 0, estMonthlyValue: 0, uniqueDonors: 0 });
-        setSummaryByCurrency([]);
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -200,8 +163,6 @@ const AdminSchedulesPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <SchedulesSummaryCards summary={summary} summaryByCurrency={summaryByCurrency} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <SchedulesFilters

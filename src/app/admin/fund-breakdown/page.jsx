@@ -9,11 +9,8 @@ import { formatCurrency } from "@/utils/helpers";
 import { SUPPORTED_FORM_CURRENCY_OPTIONS } from "@/utils/currencies";
 import { getAdminCampaigns, getAdminForms, getAdminFundBreakdown } from "@/services/admin";
 import FundBreakdownHeader from "./components/FundBreakdownHeader";
-import FundBreakdownSummaryCards from "./components/FundBreakdownSummaryCards";
 import FundBreakdownFilters from "./components/FundBreakdownFilters";
 import FundBreakdownTable from "./components/FundBreakdownTable";
-
-const EMPTY_SUMMARY = { funds: 0, payments: 0, uniqueDonors: 0, totalsByCurrency: [] };
 
 const DEFAULT_FILTERS = {
   page: "1",
@@ -73,23 +70,6 @@ function normalizePagination(res) {
   };
 }
 
-function normalizeSummary(res) {
-  const s = res?.meta?.summary || res?.data?.meta?.summary || res?.summary || null;
-  if (!s || typeof s !== "object") return EMPTY_SUMMARY;
-
-  return {
-    funds: Number(s?.funds || 0),
-    payments: Number(s?.payments || 0),
-    uniqueDonors: Number(s?.uniqueDonors || 0),
-    totalsByCurrency: Array.isArray(s?.totalsByCurrency)
-      ? s.totalsByCurrency.map((item) => ({
-          currency: String(item?.currency || ""),
-          amount: Number(item?.amount || 0),
-        }))
-      : [],
-  };
-}
-
 function normalizeFundRow(raw) {
   const amountsByCurrency = Array.isArray(raw?.amountsByCurrency)
     ? raw.amountsByCurrency
@@ -124,7 +104,6 @@ const AdminFundBreakdownPage = () => {
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [summary, setSummary] = useState(EMPTY_SUMMARY);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [campaignOptions, setCampaignOptions] = useState([]);
@@ -192,13 +171,11 @@ const AdminFundBreakdownPage = () => {
 
         setItems(normalizeItemsResponse(res).map(normalizeFundRow));
         setPagination(normalizePagination(res));
-        setSummary(normalizeSummary(res));
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load the fund breakdown.");
         setItems([]);
         setPagination(null);
-        setSummary(EMPTY_SUMMARY);
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -270,8 +247,6 @@ const AdminFundBreakdownPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <FundBreakdownSummaryCards summary={summary} loading={loading} formatAmount={formatAmount} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <FundBreakdownFilters

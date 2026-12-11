@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
 import { getAdminTransactions, getAdminCampaigns, getAdminForms } from "@/services/admin";
 import DonationsHeader from "./components/DonationsHeader";
-import DonationsSummaryCards from "./components/DonationsSummaryCards";
 import DonationsFilters from "./components/DonationsFilters";
 import DonationsTable from "./components/DonationsTable";
 
@@ -90,17 +89,6 @@ function normalizePagination(res) {
     totalPages: Number.isFinite(totalPages) && totalPages > 0 ? totalPages : 1,
     hasPrev: p?.hasPrev ?? undefined,
     hasNext: p?.hasNext ?? undefined,
-  };
-}
-
-function normalizeSummary(res) {
-  const s = res?.meta?.summary || res?.data?.meta?.summary || res?.summary || res?.data?.summary || null;
-  if (!s || typeof s !== "object") return null;
-  return {
-    totalTransactions: Number(s?.totalTransactions || 0),
-    completedTransactions: Number(s?.completedTransactions || 0),
-    totalAmount: Number(s?.totalAmount || 0),
-    tipsCollected: Number(s?.tipsCollected || 0),
   };
 }
 
@@ -221,15 +209,7 @@ const AdminDonationsPage = () => {
   const [pagination, setPagination] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summary, setSummary] = useState({
-    totalTransactions: 0,
-    completedTransactions: 0,
-    totalAmount: 0,
-    tipsCollected: 0,
-    currency: "USD",
-  });
-  const [summaryByCurrency, setSummaryByCurrency] = useState([]);
+  const [summary, setSummary] = useState({ currency: "USD" });
 
   function refresh() {
     setRefreshKey((v) => v + 1);
@@ -288,7 +268,6 @@ const AdminDonationsPage = () => {
     async function load() {
       setLoading(true);
       setError("");
-      setSummaryLoading(true);
       try {
         const res = await getAdminTransactions({
           page: filters.page,
@@ -311,30 +290,17 @@ const AdminDonationsPage = () => {
         const p = normalizePagination(res);
         setPagination(p);
 
-        const s = normalizeSummary(res);
         const byCurrency = normalizeSummaryByCurrency(res);
-        setSummaryByCurrency(byCurrency);
-        if (s) {
-          setSummary({ ...s, currency: byCurrency[0]?.currency || "USD" });
-        } else {
-          const completed = normalized.filter((d) =>
-            ["completed", "succeeded"].includes(String(d?.statusLabel || d?.status || "").toLowerCase())
-          ).length;
-          const totalAmount = normalized.reduce((acc, d) => acc + Number(d?.amount || 0), 0);
-          const tipsCollected = normalized.reduce((acc, d) => acc + Number(d?.tipAmount || 0), 0);
-          const totalTransactions = Number(p?.total ?? normalized.length ?? 0);
-          setSummary({ totalTransactions, completedTransactions: completed, totalAmount, tipsCollected, currency: "USD" });
-        }
+        setSummary({ currency: byCurrency[0]?.currency || "USD" });
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load transactions.");
         setItems([]);
         setPagination(null);
-        setSummary({ totalTransactions: 0, completedTransactions: 0, totalAmount: 0, tipsCollected: 0, currency: "USD" });
+        setSummary({ currency: "USD" });
       } finally {
         if (!alive) return;
         setLoading(false);
-        setSummaryLoading(false);
       }
     }
 
@@ -376,8 +342,6 @@ const AdminDonationsPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <DonationsSummaryCards summary={summary} summaryByCurrency={summaryByCurrency} loading={summaryLoading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <DonationsFilters

@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { getAdminCampaigns } from "@/services/admin";
 import CampaignsHeader from "./components/CampaignsHeader";
-import CampaignsSummaryCards from "./components/CampaignsSummaryCards";
 import CampaignsFilters from "./components/CampaignsFilters";
 import CampaignsTable from "./components/CampaignsTable";
 import CampaignUpsertModal from "./components/CampaignUpsertModal";
@@ -96,8 +95,6 @@ const AdminCampaignsPage = () => {
   }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey]);
 
   const currency = useMemo(() => items?.find((i) => i?.currency)?.currency || "USD", [items]);
-  const summary = meta?.summary || {};
-  const summaryByCurrency = Array.isArray(meta?.summaryByCurrency) ? meta.summaryByCurrency : [];
   const pagination = meta?.pagination || null;
 
   function setPage(next) {
@@ -114,8 +111,6 @@ const AdminCampaignsPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       )}
-
-      <CampaignsSummaryCards summary={summary} summaryByCurrency={summaryByCurrency} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <CampaignsFilters

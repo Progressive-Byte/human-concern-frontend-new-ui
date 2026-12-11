@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -9,11 +9,9 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
   getAdminDonorSchedules,
   getAdminDonors,
-  getAdminDonorsSummary,
   updateAdminDonorStatus,
 } from "@/services/admin";
 import DonorsHeader from "./components/DonorsHeader";
-import DonorsSummaryCards from "./components/DonorsSummaryCards";
 import DonorsFilters from "./components/DonorsFilters";
 import DonorsTable from "./components/DonorsTable";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
@@ -93,8 +91,6 @@ const AdminDonorsPage = () => {
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [summaryLoading, setSummaryLoading] = useState(true);
-  const [summary, setSummary] = useState({ totalDonors: 0, activeDonors: 0, recurringDonors: 0, totalDonated: 0 });
   const [recurringByKey, setRecurringByKey] = useState({});
   const recurringRef = useRef({});
   const [refreshKey, setRefreshKey] = useState(0);
@@ -161,34 +157,6 @@ const AdminDonorsPage = () => {
   useEffect(() => {
     let alive = true;
 
-    async function loadSummary() {
-      setSummaryLoading(true);
-      try {
-        const res = await getAdminDonorsSummary();
-        if (!alive) return;
-        const totalDonors = Number(res?.totalDonors || 0);
-        const activeDonors = Number(res?.activeDonors || 0);
-        const totalDonated = Number(res?.totalDonated || 0);
-        const recurringDonors = res?.recurringDonors !== undefined && res?.recurringDonors !== null ? Number(res.recurringDonors || 0) : 0;
-        setSummary({ totalDonors, activeDonors, recurringDonors, totalDonated });
-      } catch (e) {
-        if (!alive) return;
-        setSummary({ totalDonors: 0, activeDonors: 0, recurringDonors: 0, totalDonated: 0 });
-      } finally {
-        if (!alive) return;
-        setSummaryLoading(false);
-      }
-    }
-
-    loadSummary();
-    return () => {
-      alive = false;
-    };
-  }, [refreshKey]);
-
-  useEffect(() => {
-    let alive = true;
-
     async function loadRecurring() {
       const keys = (Array.isArray(items) ? items : []).map((d) => String(d?.key || "")).filter(Boolean);
       if (keys.length === 0) return;
@@ -241,20 +209,6 @@ const AdminDonorsPage = () => {
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
 
-  const pageRecurringCount = useMemo(() => {
-    const keys = (Array.isArray(items) ? items : []).map((d) => String(d?.key || "")).filter(Boolean);
-    return keys.filter((k) => Boolean(recurringByKey?.[k]?.isRecurring)).length;
-  }, [items, recurringByKey]);
-
-  const summaryForCards = useMemo(() => {
-    return {
-      totalDonors: Number(summary?.totalDonors || 0),
-      activeDonors: Number(summary?.activeDonors || 0),
-      recurringDonors: Number(summary?.recurringDonors || 0) || pageRecurringCount,
-      totalDonated: Number(summary?.totalDonated || 0),
-    };
-  }, [summary, pageRecurringCount]);
-
   async function confirmToggleStatus() {
     const donor = confirmDonor;
     if (!donor?.key) return;
@@ -299,8 +253,6 @@ const AdminDonorsPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <DonorsSummaryCards summary={summaryForCards} loading={summaryLoading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <DonorsFilters

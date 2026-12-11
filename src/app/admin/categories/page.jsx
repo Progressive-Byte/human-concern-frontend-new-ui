@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { archiveAdminCategory, getAdminCategories, restoreAdminCategory } from "@/services/admin";
 import CategoriesHeader from "./components/CategoriesHeader";
-import CategoriesSummaryCards from "./components/CategoriesSummaryCards";
 import CategoriesFilters from "./components/CategoriesFilters";
 import CategoriesTable from "./components/CategoriesTable";
 import CategoryUpsertModal from "./components/CategoryUpsertModal";
@@ -146,13 +145,6 @@ const AdminCategoriesPage = () => {
     }
   }
 
-  const computedSummary = useMemo(() => {
-    const total = items.length;
-    const active = items.filter((c) => String(c.status).toLowerCase() === "active").length;
-    const archived = items.filter((c) => String(c.status).toLowerCase() === "archived").length;
-    return { total, active, archived };
-  }, [items]);
-
   const pagination = meta?.pagination || meta?.meta?.pagination || null;
 
   function setPage(next) {
@@ -174,8 +166,6 @@ const AdminCategoriesPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <CategoriesSummaryCards summary={meta?.summary || computedSummary} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <CategoriesFilters

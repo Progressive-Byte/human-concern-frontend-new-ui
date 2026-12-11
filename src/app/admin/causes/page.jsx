@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { archiveAdminCause, deleteAdminCause, getAdminCauses, restoreAdminCause, updateAdminCause } from "@/services/admin";
 import CausesHeader from "./components/CausesHeader";
-import CausesSummaryCards from "./components/CausesSummaryCards";
 import CausesFilters from "./components/CausesFilters";
 import CausesTable from "./components/CausesTable";
 import CauseUpsertModal from "./components/CauseUpsertModal";
@@ -57,7 +56,6 @@ const AdminCausesPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [upsertOpen, setUpsertOpen] = useState(false);
@@ -100,12 +98,10 @@ const AdminCausesPage = () => {
         const rawItems = normalizeItemsResponse(res);
         const normalized = (Array.isArray(rawItems) ? rawItems : []).map(normalizeCause);
         setItems(normalized);
-        setMeta(res?.meta || res?.data?.meta || res?.data?.data?.meta || null);
       } catch (err) {
         if (!alive) return;
         setError(err?.message || "Failed to load causes.");
         setItems([]);
-        setMeta(null);
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -171,13 +167,6 @@ const AdminCausesPage = () => {
     }
   }
 
-  const summary = useMemo(() => {
-    const total = items.length;
-    const enabled = items.filter((c) => c.enabled).length;
-    const zakatEligible = items.filter((c) => c.zakatEligible).length;
-    return { total, enabled, zakatEligible };
-  }, [items]);
-
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <CausesHeader onCreate={openCreate} />
@@ -188,8 +177,6 @@ const AdminCausesPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <CausesSummaryCards summary={meta?.summary || summary} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <CausesFilters

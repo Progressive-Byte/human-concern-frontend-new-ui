@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { ToastProvider } from "@/app/admin/campaigns/components/ToastProvider";
 import {
   getReconciliationReports } from "@/services/adminReconciliation";
 import ReconciliationHeader from "./components/ReconciliationHeader";
-import ReconciliationSummaryCards from "./components/ReconciliationSummaryCards";
 import ReconciliationFilters from "./components/ReconciliationFilters";
 import ReconciliationTable from "./components/ReconciliationTable";
 import ManualRunModal from "./components/ManualRunModal";
@@ -44,37 +43,6 @@ function normalizePagination(res) {
     totalPages: Number.isFinite(totalPages) && totalPages > 0 ? totalPages : 1,
     hasPrev: p?.hasPrev ?? undefined,
     hasNext: p?.hasNext ?? undefined,
-  };
-}
-
-function normalizeSummary(res, items) {
-  const s = res?.meta?.summary || res?.data?.meta?.summary || res?.summary || res?.data?.summary || null;
-  if (s && typeof s === "object") {
-    return {
-      totalReports: Number(s?.totalReports ?? s?.total ?? 0),
-      completedReports: Number(s?.completedReports ?? s?.completed ?? 0),
-      reportsWithMismatches: Number(s?.reportsWithMismatches ?? s?.withMismatches ?? 0),
-      activeReports: Number(s?.activeReports ?? s?.running ?? s?.queued ?? 0),
-    };
-  }
-
-  const rows = Array.isArray(items) ? items : [];
-  const completed = rows.filter((r) =>
-    ["completed", "completed_with_warnings"].includes(String(r?.status || "").toLowerCase())
-  ).length;
-  const mismatches = rows.filter((r) => {
-    const n = Number(r?.mismatchesTotal ?? r?.mismatchCount ?? 0);
-    return n > 0;
-  }).length;
-  const active = rows.filter((r) =>
-    ["queued", "running"].includes(String(r?.status || "").toLowerCase())
-  ).length;
-
-  return {
-    totalReports: rows.length,
-    completedReports: completed,
-    reportsWithMismatches: mismatches,
-    activeReports: active,
   };
 }
 
@@ -125,13 +93,6 @@ function ReportsPageClient() {
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [summary, setSummary] = useState({
-    totalReports: 0,
-    completedReports: 0,
-    reportsWithMismatches: 0,
-    activeReports: 0,
-  });
-  const [summaryLoading, setSummaryLoading] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [manualRunOpen, setManualRunOpen] = useState(false);
@@ -172,7 +133,6 @@ function ReportsPageClient() {
     async function load() {
       setLoading(true);
       setError("");
-      setSummaryLoading(true);
       try {
         const res = await getReconciliationReports({
           page: filters.page,
@@ -193,9 +153,6 @@ function ReportsPageClient() {
 
         const p = normalizePagination(res);
         setPagination(p);
-
-        const s = normalizeSummary(res, normalized);
-        setSummary(s);
 
         if (pollRef.current?.signature) {
           const match = normalized.find((item) => matchQueuedReport(pollRef.current.signature, item));
@@ -218,7 +175,6 @@ function ReportsPageClient() {
       } finally {
         if (!alive) return;
         setLoading(false);
-        setSummaryLoading(false);
       }
     }
 
@@ -271,8 +227,6 @@ function ReportsPageClient() {
           <div className="text-sm text-red-600">{error}</div>
         </div>
       ) : null}
-
-      <ReconciliationSummaryCards summary={summary} loading={summaryLoading} />
 
       <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
         <ReconciliationFilters

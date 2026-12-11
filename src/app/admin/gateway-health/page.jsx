@@ -18,7 +18,6 @@ import {
 } from "@/services/adminGatewayHealth";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import GatewayHealthHeader from "./components/GatewayHealthHeader";
-import GatewayHealthSummaryCards from "./components/GatewayHealthSummaryCards";
 import GatewayHealthFilters from "./components/GatewayHealthFilters";
 import GatewayHealthTable from "./components/GatewayHealthTable";
 import { SuccessRateChart, LatencyBarChart } from "./components/GatewayHealthCharts";
@@ -275,20 +274,6 @@ function normalizeProviders(res, items) {
     if (p) set.add(p);
   }
   return Array.from(set);
-}
-
-function normalizeMeta(res) {
-  const r = res || {};
-  const meta = r?.data?.meta ?? r?.meta ?? r?.data?.data?.meta ?? null;
-  if (meta && typeof meta === "object") {
-    return {
-      count: typeof meta.count === "number" ? meta.count : (Array.isArray(r?.data?.items) ? r.data.items.length : null),
-      providers: Array.isArray(meta.providers) ? meta.providers : null,
-      sinceMinutes: typeof meta.sinceMinutes === "number" ? meta.sinceMinutes : (typeof r?.sinceMinutes === "number" ? r.sinceMinutes : null),
-      generatedAt: meta.generatedAt ?? null,
-    };
-  }
-  return { count: null, providers: null, sinceMinutes: null, generatedAt: null };
 }
 
 function mockEmptyOverview() {
@@ -571,7 +556,6 @@ const AdminGatewayHealthPage = () => {
   const [latencyPoints, setLatencyPoints] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
   const [rawResponse, setRawResponse] = useState(null);
-  const [responseMeta, setResponseMeta] = useState({ count: null, providers: null, sinceMinutes: null, generatedAt: null });
 
   const [swapMetrics, setSwapMetrics] = useState(null);
   const [swapModalOpen, setSwapModalOpen] = useState(false);
@@ -617,7 +601,6 @@ const AdminGatewayHealthPage = () => {
         setProviders(normalizeProviders(res, rows));
         setSuccessSeries(normalizeSuccessSeries(res, rows));
         setLatencyPoints(normalizeLatencyPoints(res));
-        setResponseMeta(normalizeMeta(res));
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load gateway health overview.");
@@ -626,7 +609,6 @@ const AdminGatewayHealthPage = () => {
         setProviders(normalizeProviders(null, rows));
         setSuccessSeries(normalizeSuccessSeries(null, rows));
         setLatencyPoints([]);
-        setResponseMeta({ count: null, providers: null, sinceMinutes: null, generatedAt: null });
       } finally {
         if (alive) setLoading(false);
       }
@@ -949,8 +931,6 @@ const AdminGatewayHealthPage = () => {
           </div>
         </button>
       ) : null}
-
-      <GatewayHealthSummaryCards items={items} loading={loading} meta={responseMeta} windowMinutes={Number(filters.sinceMinutes) || 15} />
 
       <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
         <GatewayHealthFilters

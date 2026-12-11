@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { archiveAdminObjective, getAdminObjectives, restoreAdminObjective } from "@/services/admin";
 import ObjectivesHeader from "./components/ObjectivesHeader";
-import ObjectivesSummaryCards from "./components/ObjectivesSummaryCards";
 import ObjectivesFilters from "./components/ObjectivesFilters";
 import ObjectivesTable from "./components/ObjectivesTable";
 import ObjectiveUpsertModal from "./components/ObjectiveUpsertModal";
@@ -56,7 +55,6 @@ const AdminObjectivesPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [upsertOpen, setUpsertOpen] = useState(false);
@@ -100,12 +98,10 @@ const AdminObjectivesPage = () => {
         const rawItems = normalizeItemsResponse(res);
         const normalized = (Array.isArray(rawItems) ? rawItems : []).map(normalizeObjective);
         setItems(normalized);
-        setMeta(res?.meta || res?.data?.meta || res?.data?.data?.meta || null);
       } catch (err) {
         if (!alive) return;
         setError(err?.message || "Failed to load objectives.");
         setItems([]);
-        setMeta(null);
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -153,13 +149,6 @@ const AdminObjectivesPage = () => {
     }
   }
 
-  const summary = useMemo(() => {
-    const total = items.length;
-    const active = items.filter((i) => String(i.status).toLowerCase() === "active").length;
-    const ramadanOnly = items.filter((i) => i.ramadanOnly).length;
-    return { total, active, ramadanOnly };
-  }, [items]);
-
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <ObjectivesHeader onCreate={openCreate} />
@@ -170,8 +159,6 @@ const AdminObjectivesPage = () => {
           <div className="text-sm text-red-600">{error}</div>
         </div>
       ) : null}
-
-      <ObjectivesSummaryCards summary={meta?.summary || summary} loading={loading} />
 
       <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
         <ObjectivesFilters

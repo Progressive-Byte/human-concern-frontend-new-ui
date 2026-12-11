@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { archiveAdminDesignation, getAdminDesignations, restoreAdminDesignation } from "@/services/admin";
 import DesignationsHeader from "./components/DesignationsHeader";
-import DesignationsSummaryCards from "./components/DesignationsSummaryCards";
 import DesignationsFilters from "./components/DesignationsFilters";
 import DesignationsTable from "./components/DesignationsTable";
 import DesignationUpsertModal from "./components/DesignationUpsertModal";
@@ -53,7 +52,6 @@ const AdminDesignationsPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
-  const [meta, setMeta] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [upsertOpen, setUpsertOpen] = useState(false);
@@ -96,12 +94,10 @@ const AdminDesignationsPage = () => {
         const rawItems = normalizeItemsResponse(res);
         const normalized = (Array.isArray(rawItems) ? rawItems : []).map(normalizeDesignation);
         setItems(normalized);
-        setMeta(res?.meta || res?.data?.meta || res?.data?.data?.meta || null);
       } catch (err) {
         if (!alive) return;
         setError(err?.message || "Failed to load designations.");
         setItems([]);
-        setMeta(null);
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -140,13 +136,6 @@ const AdminDesignationsPage = () => {
     }
   }
 
-  const summary = useMemo(() => {
-    const total = items.length;
-    const active = items.filter((d) => String(d.status).toLowerCase() === "active").length;
-    const archived = items.filter((d) => String(d.status).toLowerCase() === "archived").length;
-    return { total, active, archived };
-  }, [items]);
-
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <DesignationsHeader onCreate={openCreate} />
@@ -157,8 +146,6 @@ const AdminDesignationsPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <DesignationsSummaryCards summary={meta?.summary || summary} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <DesignationsFilters

@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { archiveAdminAddOn, disableAdminAddOn, enableAdminAddOn, getAdminAddOns, restoreAdminAddOn } from "@/services/admin";
 import AddOnsHeader from "./components/AddOnsHeader";
-import AddOnsSummaryCards from "./components/AddOnsSummaryCards";
 import AddOnsFilters from "./components/AddOnsFilters";
 import AddOnsTable from "./components/AddOnsTable";
 import AddOnUpsertModal from "./components/AddOnUpsertModal";
@@ -180,13 +179,6 @@ const AdminAddOnsPage = () => {
     }
   }
 
-  const summary = useMemo(() => {
-    const total = items.length;
-    const enabled = items.filter((i) => i.enabled).length;
-    const archived = items.filter((i) => String(i.status).toLowerCase() === "archived").length;
-    return { total, enabled, archived };
-  }, [items]);
-
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
 
@@ -200,8 +192,6 @@ const AdminAddOnsPage = () => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
-
-      <AddOnsSummaryCards summary={summary} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <AddOnsFilters

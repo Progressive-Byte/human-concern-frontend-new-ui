@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import {
   getAdminRoles,
@@ -13,7 +13,6 @@ import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import UsersSummaryCards from "./UsersSummaryCards";
 import UsersFilters from "./UsersFilters";
 import UsersTable from "./UsersTable";
 import UserUpsertModal from "./UserUpsertModal";
@@ -189,13 +188,6 @@ const UsersTab = () => {
     }
   }
 
-  const computedSummary = useMemo(() => {
-    const total = items.length;
-    const active = items.filter((u) => String(u.status).toLowerCase() === "active").length;
-    const disabled = items.filter((u) => String(u.status).toLowerCase() === "disabled").length;
-    return { total, active, disabled };
-  }, [items]);
-
   const pagination = meta?.pagination || meta?.meta?.pagination || null;
 
   function setPage(next) {
@@ -229,8 +221,6 @@ const UsersTab = () => {
           <AlertDescription className="text-amber-800">{rolesError}</AlertDescription>
         </Alert>
       ) : null}
-
-      <UsersSummaryCards summary={meta?.summary || computedSummary} loading={loading} />
 
       <Card className="hc-animate-fade-up gap-0 p-4">
         <UsersFilters

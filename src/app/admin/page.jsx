@@ -1,14 +1,7 @@
-import { Suspense } from "react";
-import DashboardClient from "./DashboardClient";
+import { redirect } from "next/navigation";
 
-// useSearchParams() needs a Suspense boundary, so the interactive dashboard lives in its
-// own client component (same pattern as the Settings and Data Export admin pages).
-const AdminDashboardPage = () => {
-  return (
-    <Suspense fallback={null}>
-      <DashboardClient />
-    </Suspense>
-  );
+const AdminPage = () => {
+  redirect("/admin/campaigns");
 };
 
-export default AdminDashboardPage;
+export default AdminPage;
