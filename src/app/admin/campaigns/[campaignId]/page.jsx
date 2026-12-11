@@ -30,6 +30,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChevronLeft } from "lucide-react";
 
+const TAB_TRIGGER_CLASS =
+  "h-auto flex-none -mb-px rounded-none border-b-2 border-transparent bg-transparent px-0 pb-2.5 pt-0 text-sm font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground/70 data-active:border-b-foreground data-active:bg-transparent data-active:text-foreground dark:data-active:bg-transparent after:hidden";
+
 function actionForStatus(status) {
   const s = String(status || "").toLowerCase();
   if (s === "draft") return "publish";
@@ -190,11 +193,22 @@ const AdminCampaignDetailsPage = ({ params }) => {
       ) : null}
 
       <Tabs value={tab} onValueChange={setTab} className="w-full">
-        <TabsList className="w-max max-w-full overflow-x-auto">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="details">Details</TabsTrigger>
-          <TabsTrigger value="forms">Forms</TabsTrigger>
-          <TabsTrigger value="thank-you">Thank-you Appeals</TabsTrigger>
+        <TabsList
+          variant="line"
+          className="group-data-horizontal/tabs:h-auto w-full flex-wrap justify-start gap-x-6 gap-y-2 rounded-none border-b border-border bg-transparent p-0"
+        >
+          <TabsTrigger value="overview" className={TAB_TRIGGER_CLASS}>
+            Overview
+          </TabsTrigger>
+          <TabsTrigger value="details" className={TAB_TRIGGER_CLASS}>
+            Details
+          </TabsTrigger>
+          <TabsTrigger value="forms" className={TAB_TRIGGER_CLASS}>
+            Forms
+          </TabsTrigger>
+          <TabsTrigger value="thank-you" className={TAB_TRIGGER_CLASS}>
+            Thank-you Appeals
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-6 pt-2">
