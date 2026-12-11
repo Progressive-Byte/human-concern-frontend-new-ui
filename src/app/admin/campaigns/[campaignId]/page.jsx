@@ -27,11 +27,16 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { ChevronLeft } from "lucide-react";
 
-const TAB_TRIGGER_CLASS =
-  "h-auto flex-none -mb-px rounded-none border-b-2 border-transparent bg-transparent px-0 pb-2.5 pt-0 text-sm font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground/70 data-active:border-b-foreground data-active:bg-transparent data-active:text-foreground dark:data-active:bg-transparent after:hidden";
+const TABS = [
+  { value: "overview", label: "Overview" },
+  { value: "details", label: "Details" },
+  { value: "forms", label: "Forms" },
+  { value: "thank-you", label: "Thank-you Appeals" },
+];
 
 function actionForStatus(status) {
   const s = String(status || "").toLowerCase();
@@ -193,23 +198,12 @@ const AdminCampaignDetailsPage = ({ params }) => {
       ) : null}
 
       <Tabs value={tab} onValueChange={setTab} className="w-full">
-        <TabsList
-          variant="line"
-          className="group-data-horizontal/tabs:h-auto w-full flex-wrap justify-start gap-x-6 gap-y-2 rounded-none border-b border-border bg-transparent p-0"
-        >
-          <TabsTrigger value="overview" className={TAB_TRIGGER_CLASS}>
-            Overview
-          </TabsTrigger>
-          <TabsTrigger value="details" className={TAB_TRIGGER_CLASS}>
-            Details
-          </TabsTrigger>
-          <TabsTrigger value="forms" className={TAB_TRIGGER_CLASS}>
-            Forms
-          </TabsTrigger>
-          <TabsTrigger value="thank-you" className={TAB_TRIGGER_CLASS}>
-            Thank-you Appeals
-          </TabsTrigger>
-        </TabsList>
+        <AdminTabBar
+          ariaLabel="Campaign sections"
+          value={tab}
+          onChange={setTab}
+          items={TABS}
+        />
 
         <TabsContent value="overview" className="space-y-6 pt-2">
           <CampaignSummaryCards data={report} loading={reportLoading} />

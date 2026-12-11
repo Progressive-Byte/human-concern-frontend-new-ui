@@ -24,8 +24,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatCurrency, formatDate } from "@/utils/helpers";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 
 const STATUS_OPTIONS = [
   { key: "all", label: "All" },
@@ -141,15 +141,12 @@ const DonorSchedulesModal = ({ open, donorKey, onClose }) => {
           </div>
         ) : null}
 
-        <Tabs value={status} onValueChange={setStatus} className="w-full overflow-x-auto">
-          <TabsList className="w-max">
-            {STATUS_OPTIONS.map((option) => (
-              <TabsTrigger key={option.key} value={option.key}>
-                {option.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+        <AdminTabBar
+          ariaLabel="Schedule status"
+          value={status}
+          onChange={setStatus}
+          items={STATUS_OPTIONS.map((option) => ({ value: option.key, label: option.label }))}
+        />
 
         {loading ? (
           <div className="space-y-2">

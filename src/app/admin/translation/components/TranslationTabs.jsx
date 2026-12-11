@@ -1,6 +1,6 @@
 "use client";
 
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 
 const TABS = [
   { key: "languages", label: "Languages" },
@@ -10,15 +10,12 @@ const TABS = [
 
 const TranslationTabs = ({ value, onChange }) => {
   return (
-    <Tabs value={value} onValueChange={onChange} className="hc-animate-fade-up w-full overflow-x-auto">
-      <TabsList className="w-max">
-        {TABS.map((tab) => (
-          <TabsTrigger key={tab.key} value={tab.key}>
-            {tab.label}
-          </TabsTrigger>
-        ))}
-      </TabsList>
-    </Tabs>
+    <AdminTabBar
+      ariaLabel="Translation sections"
+      value={value}
+      onChange={onChange}
+      items={TABS.map((tab) => ({ value: tab.key, label: tab.label }))}
+    />
   );
 };
 

@@ -6,15 +6,13 @@ import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import AdminHeaderActions from "@/app/admin/components/AdminHeaderActions";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import DataExportLink from "@/app/admin/components/DataExportLink";
 import AdminDonationsPage from "@/app/admin/donations/page";
 import AdminSchedulesPage from "@/app/admin/schedules/page";
 import AdminFundBreakdownPage from "@/app/admin/fund-breakdown/page";
-
-const TAB_TRIGGER_CLASS =
-  "h-auto flex-none -mb-px rounded-none border-b-2 border-transparent bg-transparent px-0 pb-2.5 pt-0 text-sm font-medium text-muted-foreground shadow-none transition-colors hover:text-foreground/70 data-active:border-b-foreground data-active:bg-transparent data-active:text-foreground dark:data-active:bg-transparent after:hidden";
 
 const FINANCE_TABS = [
   {
@@ -84,16 +82,12 @@ const FinancePage = () => {
         </Alert>
       ) : (
         <Tabs value={activeTab} onValueChange={setSelectedTab} className="w-full">
-          <TabsList
-            variant="line"
-            className="group-data-horizontal/tabs:h-auto w-full flex-wrap justify-start gap-x-6 gap-y-2 rounded-none border-b border-border bg-transparent p-0"
-          >
-            {allowedTabs.map((tab) => (
-              <TabsTrigger key={tab.value} value={tab.value} className={TAB_TRIGGER_CLASS}>
-                {tab.label}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+          <AdminTabBar
+            ariaLabel="Finance sections"
+            value={activeTab}
+            onChange={setSelectedTab}
+            items={allowedTabs.map(({ value, label }) => ({ value, label }))}
+          />
 
           {allowedTabs.map(({ value, Component }) => (
             <TabsContent key={value} value={value} className="pt-2">

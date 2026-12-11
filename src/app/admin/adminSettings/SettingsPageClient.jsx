@@ -35,7 +35,8 @@ import {
   uploadAdminHomepageMedia,
 } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import SettingsTabs from "./components/SettingsTabs";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft } from "lucide-react";
 import GeneralTab from "./components/tabs/GeneralTab";
 import NotificationsTab from "./components/tabs/NotificationsTab";
 import SecurityTab from "./components/tabs/SecurityTab";
@@ -93,14 +94,6 @@ const SettingsPageClient = () => {
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
-
-  function setTab(next) {
-    const t = tabs.includes(next) ? next : "general";
-    setActiveTab(t);
-    const sp = new URLSearchParams(searchParams?.toString?.() || "");
-    sp.set("tab", t);
-    router.replace(`/admin/adminSettings?${sp.toString()}`);
-  }
 
   const [error, setError] = useState("");
 
@@ -683,6 +676,15 @@ const SettingsPageClient = () => {
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up flex items-start justify-between gap-4">
         <div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push("/admin/settings")}
+            className="mb-3 gap-2"
+          >
+            <ChevronLeft />
+            Back to Settings
+          </Button>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
           <p className="mt-1 text-sm text-muted-foreground">Manage your platform settings and preferences</p>
         </div>
@@ -690,8 +692,6 @@ const SettingsPageClient = () => {
           <AdminHeaderActions admin={admin} />
         </div>
       </div>
-
-      <SettingsTabs value={activeTab} onChange={setTab} />
 
       {error ? (
         <Alert variant="destructive">

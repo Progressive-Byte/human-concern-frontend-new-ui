@@ -3,8 +3,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import StatusBadge from "@/app/admin/components/StatusBadge";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 
 const STATUS_FILTERS = [
@@ -62,15 +62,12 @@ const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusCha
       <CardHeader className="px-5 py-4">
         <CardTitle className="text-lg">Recurring Schedules</CardTitle>
         <CardAction className="flex flex-wrap items-center justify-end gap-2">
-          <Tabs value={status} onValueChange={(next) => onStatusChange?.(next)}>
-            <TabsList>
-              {STATUS_FILTERS.map((f) => (
-                <TabsTrigger key={f.key} value={f.key}>
-                  {f.label}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </Tabs>
+          <AdminTabBar
+            ariaLabel="Schedule status"
+            value={status}
+            onChange={(next) => onStatusChange?.(next)}
+            items={STATUS_FILTERS.map((f) => ({ value: f.key, label: f.label }))}
+          />
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
             View All
           </Button>
