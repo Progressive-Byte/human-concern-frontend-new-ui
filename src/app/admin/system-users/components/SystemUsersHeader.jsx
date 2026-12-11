@@ -1,8 +1,8 @@
 "use client";
 
 import AdminHeaderActions from "@/app/admin/components/AdminHeaderActions";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { useAdminAuth } from "@/context/AdminAuthContext";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 const TABS = [
   { key: "users", label: "Users" },
@@ -28,15 +28,12 @@ const SystemUsersHeader = ({ tab, onTabChange, showRolesTab = true }) => {
         </div>
       </div>
 
-      <Tabs value={tab} onValueChange={onTabChange} className="w-full overflow-x-auto sm:w-auto">
-        <TabsList className="w-max">
-          {tabs.map((t) => (
-            <TabsTrigger key={t.key} value={t.key}>
-              {t.label}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <AdminTabBar
+        ariaLabel="System users sections"
+        value={tab}
+        onChange={onTabChange}
+        items={tabs.map((t) => ({ value: t.key, label: t.label }))}
+      />
     </div>
   );
 };

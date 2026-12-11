@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
+import AdminTabBar from "./AdminTabBar";
 
 const TABS = [
   { href: "/admin/campaigns", label: "Campaigns", permission: "campaigns.read" },
@@ -20,30 +20,16 @@ const FundraisingTabs = () => {
 
   if (!tabs.length) return null;
 
-  return (
-    <nav
-      aria-label="Fundraising sections"
-      className="flex flex-wrap gap-x-6 gap-y-3 border-b border-border"
-    >
-      {tabs.map((tab) => {
-        const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);
+  const activeHref = tabs.find(
+    (tab) => pathname === tab.href || pathname.startsWith(`${tab.href}/`)
+  )?.href;
 
-        return (
-          <Link
-            key={tab.href}
-            href={tab.href}
-            aria-current={active ? "page" : undefined}
-            className={`-mb-px shrink-0 whitespace-nowrap border-b-[3px] pb-3 text-sm font-semibold transition-colors ${
-              active
-                ? "border-foreground text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground"
-            }`}
-          >
-            {tab.label}
-          </Link>
-        );
-      })}
-    </nav>
+  return (
+    <AdminTabBar
+      ariaLabel="Fundraising sections"
+      value={activeHref}
+      items={tabs.map((tab) => ({ value: tab.href, label: tab.label, href: tab.href }))}
+    />
   );
 };
 
