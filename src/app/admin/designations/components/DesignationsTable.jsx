@@ -1,5 +1,4 @@
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -12,67 +11,65 @@ import {
 import DesignationRowActions from "./DesignationRowActions";
 import DesignationStatusPill from "./DesignationStatusPill";
 
-function SkeletonRows() {
-  return (
-    <div className="space-y-3 px-5 py-4">
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-    </div>
-  );
-}
-
 const DesignationsTable = ({ items, loading, onEdit, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">All Designations ({rows.length})</h2>
-      </div>
+    <Table className="min-w-[680px]">
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Designation Code</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Designation Name</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
+          <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent">
+            <span className="sr-only">Actions</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
 
-      <div className="border-t" />
+      <TableBody>
+        {loading ? (
+          [0, 1, 2, 3].map((row) => (
+            <TableRow key={row} className="hover:bg-transparent">
+              <TableCell colSpan={4} className="h-11 px-4 py-2">
+                <Skeleton className="h-6 w-full rounded-md" />
+              </TableCell>
+            </TableRow>
+          ))
+        ) : rows.length === 0 ? (
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={4} className="h-[240px] px-4 py-0 text-center">
+              <div className="flex flex-col items-center justify-center">
+                <p className="text-base font-semibold text-foreground">No designations found</p>
+                <p className="mt-1 text-sm text-muted-foreground">No designations match these filters.</p>
+              </div>
+            </TableCell>
+          </TableRow>
+        ) : (
+          rows.map((item) => (
+            <TableRow key={item?.id || item?.code} className="group hover:bg-muted/50">
+              <TableCell className="h-11 px-4 py-0">
+                <Badge variant="secondary">{item?.code || "—"}</Badge>
+              </TableCell>
 
-      {loading ? (
-        <SkeletonRows />
-      ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-muted-foreground">No designations found</div>
-      ) : (
-        <div className="hc-table-scroll">
-          <Table containerClassName="overflow-visible" className="min-w-200">
-            <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Designation Code</TableHead>
-                <TableHead>Designation Name</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+              <TableCell className="h-11 w-[360px] max-w-[360px] px-4 py-0">
+                <div className="truncate font-medium text-foreground" title={item?.name || ""}>
+                  {item?.name || "—"}
+                </div>
+              </TableCell>
 
-            <TableBody>
-              {rows.map((item) => (
-                <TableRow key={item?.id || item?.code}>
-                  <TableCell className="px-5 py-4 align-top">
-                    <Badge variant="secondary">{item?.code || "—"}</Badge>
-                  </TableCell>
+              <TableCell className="h-11 px-4 py-0">
+                <DesignationStatusPill status={item?.status} />
+              </TableCell>
 
-                  <TableCell className="py-4 align-top font-semibold text-foreground">{item?.name || "—"}</TableCell>
-
-                  <TableCell className="py-4 align-top">
-                    <DesignationStatusPill status={item?.status} />
-                  </TableCell>
-
-                  <TableCell className="py-4 pr-5 align-top text-right">
-                    <DesignationRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </Card>
+              <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 py-0 text-right group-hover:bg-muted/50 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent group-hover:before:from-muted/50">
+                <DesignationRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
   );
 };
 

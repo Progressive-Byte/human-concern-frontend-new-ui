@@ -9,7 +9,6 @@ import CauseUpsertModal from "./components/CauseUpsertModal";
 import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { AlertIcon } from "@/components/common/SvgIcon";
 
 function useDebouncedValue(value, delayMs) {
@@ -181,14 +180,12 @@ const AdminCausesPage = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <CausesFilters
-          q={filters.q}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          status={filters.status}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        />
-      </Card>
+      <CausesFilters
+        q={filters.q}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        status={filters.status}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+      />
 
       <CausesTable
         items={items}

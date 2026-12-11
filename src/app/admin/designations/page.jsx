@@ -9,7 +9,6 @@ import DesignationUpsertModal from "./components/DesignationUpsertModal";
 import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { AlertIcon } from "@/components/common/SvgIcon";
 
 function useDebouncedValue(value, delayMs) {
@@ -150,14 +149,12 @@ const AdminDesignationsPage = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <DesignationsFilters
-          q={filters.q}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          status={filters.status}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        />
-      </Card>
+      <DesignationsFilters
+        q={filters.q}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        status={filters.status}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+      />
 
       <DesignationsTable
         items={items}

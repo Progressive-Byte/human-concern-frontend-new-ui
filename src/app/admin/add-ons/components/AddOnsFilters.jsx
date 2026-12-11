@@ -1,32 +1,19 @@
-import { Search } from "lucide-react";
-import AdminSelect from "@/app/admin/components/AdminSelect";
-import { Input } from "@/components/ui/input";
+"use client";
 
-const AddOnsFilters = ({ q, status, onChangeQ, onChangeStatus }) => {
-  return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div className="relative flex-1">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => onChangeQ?.(e.target.value)}
-          placeholder="Search add-ons..."
-          className="pl-9"
-        />
-      </div>
+import AdminSearchStatusFilter from "@/app/admin/components/AdminSearchStatusFilter";
 
-      <AdminSelect
-        value={status}
-        onChange={(next) => onChangeStatus?.(next)}
-        options={[
-          { value: "", label: "All Status" },
-          { value: "active", label: "Active" },
-          { value: "archived", label: "Archived" },
-        ]}
-        className="w-full md:w-[160px]"
-      />
-    </div>
-  );
-}
+const STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "archived", label: "Archived" },
+];
+
+const AddOnsFilters = (props) => (
+  <AdminSearchStatusFilter
+    {...props}
+    options={STATUS_OPTIONS}
+    placeholder="Search add-ons..."
+    ariaLabel="Search add-ons"
+  />
+);
 
 export default AddOnsFilters;

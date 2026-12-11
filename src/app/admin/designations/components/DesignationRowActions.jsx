@@ -61,10 +61,14 @@ const DesignationRowActions = ({ item, onEdit, onArchive, onRestore }) => {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label="Row actions"
-          className={buttonVariants({ variant: "ghost", size: "icon" })}
+          aria-label={`Actions for ${item?.name || "designation"}`}
+          className={buttonVariants({
+            variant: "ghost",
+            size: "icon-sm",
+            className: "size-7 text-muted-foreground",
+          })}
         >
-          <MoreHorizontal />
+          <MoreHorizontal className="size-4" />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-[200px]">
           {menu.map((m) => (

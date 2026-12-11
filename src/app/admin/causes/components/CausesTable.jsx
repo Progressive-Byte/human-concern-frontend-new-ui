@@ -1,4 +1,3 @@
-import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -13,94 +12,91 @@ import {
 import CauseRowActions from "./CauseRowActions";
 import CauseStatusPill from "./CauseStatusPill";
 
-function SkeletonRows() {
-  return (
-    <div className="space-y-3 px-5 py-4">
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-    </div>
-  );
-}
-
 const CausesTable = ({ items, loading, onEdit, onToggleEnabled, onDelete, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">All Causes ({rows.length})</h2>
-      </div>
+    <Table className="min-w-[900px]">
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Cause</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Cause Code</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Description</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Zakat Eligible</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
+          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Enabled</TableHead>
+          <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent">
+            <span className="sr-only">Actions</span>
+          </TableHead>
+        </TableRow>
+      </TableHeader>
 
-      <div className="border-t" />
+      <TableBody>
+        {loading ? (
+          [0, 1, 2, 3].map((row) => (
+            <TableRow key={row} className="hover:bg-transparent">
+              <TableCell colSpan={7} className="h-12 px-4 py-2">
+                <Skeleton className="h-6 w-full rounded-md" />
+              </TableCell>
+            </TableRow>
+          ))
+        ) : rows.length === 0 ? (
+          <TableRow className="hover:bg-transparent">
+            <TableCell colSpan={7} className="h-[240px] px-4 py-0 text-center">
+              <div className="flex flex-col items-center justify-center">
+                <p className="text-base font-semibold text-foreground">No causes found</p>
+                <p className="mt-1 text-sm text-muted-foreground">No causes match these filters.</p>
+              </div>
+            </TableCell>
+          </TableRow>
+        ) : (
+          rows.map((item) => (
+            <TableRow key={item?.id || item?.name} className="group hover:bg-muted/50">
+              <TableCell className="h-12 w-[280px] max-w-[280px] px-4 py-0">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-lg">
+                    {item?.icon || "❤️"}
+                  </div>
+                  <div className="min-w-0 truncate font-medium text-foreground" title={item?.name || ""}>
+                    {item?.name || "—"}
+                  </div>
+                </div>
+              </TableCell>
 
-      {loading ? (
-        <SkeletonRows />
-      ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-muted-foreground">No causes found</div>
-      ) : (
-        <div className="hc-table-scroll">
-          <Table containerClassName="overflow-visible" className="min-w-245">
-            <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Cause</TableHead>
-                <TableHead>Cause Code</TableHead>
-                <TableHead>Description</TableHead>
-                <TableHead>Zakat Eligible</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Enabled</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
+              <TableCell className="h-12 px-4 py-0">
+                <Badge variant="secondary">{item?.fundCode || "—"}</Badge>
+              </TableCell>
 
-            <TableBody>
-              {rows.map((item) => (
-                <TableRow key={item?.id || item?.name}>
-                  <TableCell className="px-5 py-4 align-top">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-lg">
-                        {item?.icon || "❤️"}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-semibold text-foreground">{item?.name || "—"}</div>
-                      </div>
-                    </div>
-                  </TableCell>
+              <TableCell className="h-12 w-[320px] max-w-[320px] px-4 py-0 text-muted-foreground">
+                <div className="truncate" title={item?.description || ""}>
+                  {item?.description || "—"}
+                </div>
+              </TableCell>
 
-                  <TableCell className="py-4 align-top">
-                    <Badge variant="secondary">{item?.fundCode || "—"}</Badge>
-                  </TableCell>
+              <TableCell className="h-12 px-4 py-0">
+                {item?.zakatEligible ? <Badge variant="secondary">Yes</Badge> : <span className="text-muted-foreground">—</span>}
+              </TableCell>
 
-                  <TableCell className="py-4 align-top text-muted-foreground">
-                    <div className="max-w-130 truncate">{item?.description || "—"}</div>
-                  </TableCell>
+              <TableCell className="h-12 px-4 py-0">
+                <CauseStatusPill status={item?.status} />
+              </TableCell>
 
-                  <TableCell className="py-4 align-top">
-                    {item?.zakatEligible ? <Badge variant="secondary">Yes</Badge> : <span className="text-muted-foreground">—</span>}
-                  </TableCell>
+              <TableCell className="h-12 px-4 py-0">
+                <Switch
+                  checked={Boolean(item?.enabled)}
+                  onCheckedChange={(next) => onToggleEnabled?.(item?.id, next)}
+                />
+              </TableCell>
 
-                  <TableCell className="py-4 align-top">
-                    <CauseStatusPill status={item?.status} />
-                  </TableCell>
-
-                  <TableCell className="py-4 align-top">
-                    <Switch
-                      checked={Boolean(item?.enabled)}
-                      onCheckedChange={(next) => onToggleEnabled?.(item?.id, next)}
-                    />
-                  </TableCell>
-
-                  <TableCell className="py-4 pr-5 align-top text-right">
-                    <CauseRowActions item={item} onEdit={onEdit} onDelete={onDelete} onArchive={onArchive} onRestore={onRestore} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-    </Card>
+              <TableCell className="relative sticky right-0 z-10 h-12 w-10 min-w-[40px] max-w-[40px] bg-background px-1 py-0 text-right group-hover:bg-muted/50 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent group-hover:before:from-muted/50">
+                <CauseRowActions item={item} onEdit={onEdit} onDelete={onDelete} onArchive={onArchive} onRestore={onRestore} />
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
   );
-}
+};
+
 export default CausesTable;
