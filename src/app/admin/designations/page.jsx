@@ -6,6 +6,7 @@ import DesignationsHeader from "./components/DesignationsHeader";
 import DesignationsFilters from "./components/DesignationsFilters";
 import DesignationsTable from "./components/DesignationsTable";
 import DesignationUpsertModal from "./components/DesignationUpsertModal";
+import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -139,6 +140,8 @@ const AdminDesignationsPage = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <DesignationsHeader onCreate={openCreate} />
+
+      <FundraisingTabs />
 
       {error ? (
         <Alert variant="destructive">

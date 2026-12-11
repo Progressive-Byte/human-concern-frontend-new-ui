@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { formatCurrency } from "@/utils/helpers";
-import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -32,17 +30,6 @@ function formatDateTime(value) {
   }
 }
 
-function SkeletonRows() {
-  return (
-    <div className="space-y-3 px-5 py-4">
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-      <Skeleton className="h-10 rounded-lg" />
-    </div>
-  );
-}
-
 const CampaignsTable = ({
   items,
   currency = "USD",
@@ -56,109 +43,129 @@ const CampaignsTable = ({
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">All Campaigns</h2>
-      </div>
+    <div className="space-y-4">
+      <Table className="min-w-[1150px]">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className="h-11 w-[260px] max-w-[260px] px-4 text-xs font-semibold text-foreground">
+              Campaign
+            </TableHead>
+            <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
+            <TableHead className="h-11 px-4 text-right text-xs font-semibold text-foreground">Goal</TableHead>
+            <TableHead className="h-11 px-4 text-right text-xs font-semibold text-foreground">Form Goal</TableHead>
+            <TableHead className="h-11 px-4 text-right text-xs font-semibold text-foreground">Raised</TableHead>
+            <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Progress</TableHead>
+            <TableHead className="h-11 px-4 text-right text-xs font-semibold text-foreground">Donors</TableHead>
+            <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Published</TableHead>
+            <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
 
-      <div className="border-t" />
-
-      {loading ? (
-        <SkeletonRows />
-      ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-muted-foreground">No campaigns found</div>
-      ) : (
-        <div className="hc-table-scroll">
-          <Table containerClassName="overflow-visible" className="min-w-[1250px]">
-            <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Campaign</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Goal</TableHead>
-                <TableHead>Form Goal</TableHead>
-                <TableHead>Raised</TableHead>
-                <TableHead>Progress</TableHead>
-                <TableHead>Donors</TableHead>
-                <TableHead>Published</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
+        <TableBody>
+          {loading ? (
+            [0, 1, 2, 3].map((row) => (
+              <TableRow key={row} className="hover:bg-transparent">
+                <TableCell colSpan={9} className="h-11 px-4 py-2">
+                  <Skeleton className="h-6 w-full rounded-md" />
+                </TableCell>
               </TableRow>
-            </TableHeader>
+            ))
+          ) : rows.length === 0 ? (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={9} className="h-[260px] px-4 py-0 text-center">
+                <div className="flex flex-col items-center justify-center">
+                  <p className="text-base font-semibold text-foreground">No campaigns found</p>
+                  <p className="mt-1 text-sm text-muted-foreground">No campaigns match these filters.</p>
+                </div>
+              </TableCell>
+            </TableRow>
+          ) : (
+            rows.map((item) => {
+              const percent = item?.progressPercent;
+              const showPercent = percent === null || percent === undefined ? null : Number(percent);
+              const publishedAt = item?.publishedAt;
+              // Each campaign is formatted in its own currency; one CAD campaign must not relabel USD ones.
+              const rowCurrency = String(item?.currency || currency || "USD");
 
-            <TableBody>
-              {rows.map((item) => {
-                const percent = item?.progressPercent;
-                const showPercent = percent === null || percent === undefined ? null : Number(percent);
-                const publishedAt = item?.publishedAt;
-                // Each campaign is formatted in its own currency; one CAD campaign must not relabel USD ones.
-                const rowCurrency = String(item?.currency || currency || "USD");
+              return (
+                <TableRow key={item?.id || item?.slug || item?.name} className="group hover:bg-muted/50">
+                  <TableCell className="h-11 w-[260px] max-w-[260px] px-4 py-0">
+                    <Link
+                      href={`/admin/campaigns/${item?.id}`}
+                      title={item?.name || ""}
+                      className="block truncate text-sm font-normal text-foreground hover:underline"
+                    >
+                      {item?.name || "—"}
+                    </Link>
+                  </TableCell>
 
-                return (
-                  <TableRow key={item?.id || item?.slug || item?.name}>
-                    <TableCell className="px-5 py-4 align-top">
-                      <Link
-                        href={`/admin/campaigns/${item?.id}`}
-                        className={buttonVariants({ variant: "link", className: "h-auto justify-start p-0 font-medium" })}
-                      >
-                        {item?.name || "—"}
-                      </Link>
-                    </TableCell>
+                  <TableCell className="h-11 px-4 py-0">
+                    <div className="flex items-center gap-1.5">
+                      <StatusPill status={item?.status} />
+                      {item?.ended ? (
+                        <Badge variant="outline" className="border-border bg-muted text-muted-foreground">
+                          Ended
+                        </Badge>
+                      ) : null}
+                    </div>
+                  </TableCell>
 
-                    <TableCell className="py-4 align-top">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <StatusPill status={item?.status} />
-                        {item?.ended ? <Badge variant="outline" className="border-border bg-muted text-muted-foreground">Ended</Badge> : null}
-                      </div>
-                    </TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-right">
+                    {item?.goalAmount === null || item?.goalAmount === undefined || Number(item.goalAmount) <= 0 ? (
+                      <span className="text-muted-foreground">No target set</span>
+                    ) : (
+                      formatCurrency(item.goalAmount, rowCurrency)
+                    )}
+                  </TableCell>
 
-                    <TableCell className="py-4 align-top">
-                      {item?.goalAmount === null || item?.goalAmount === undefined || Number(item.goalAmount) <= 0 ? (
-                        <span className="text-muted-foreground">No target set</span>
-                      ) : (
-                        formatCurrency(item.goalAmount, rowCurrency)
-                      )}
-                    </TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-right">
+                    {item?.formGoal === null || item?.formGoal === undefined || Number(item.formGoal) <= 0 ? (
+                      <span className="text-muted-foreground">No target set</span>
+                    ) : (
+                      formatCurrency(item.formGoal, rowCurrency)
+                    )}
+                  </TableCell>
 
-                    <TableCell className="py-4 align-top">
-                      {item?.formGoal === null || item?.formGoal === undefined || Number(item.formGoal) <= 0 ? (
-                        <span className="text-muted-foreground">No target set</span>
-                      ) : (
-                        formatCurrency(item.formGoal, rowCurrency)
-                      )}
-                    </TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-right">
+                    {formatCurrency(item?.raisedAmount || 0, rowCurrency)}
+                  </TableCell>
 
-                    <TableCell className="py-4 align-top">{formatCurrency(item?.raisedAmount || 0, rowCurrency)}</TableCell>
-
-                    <TableCell className="py-4 align-top">
-                      {showPercent === null || Number.isNaN(showPercent) ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        <div className="flex items-center gap-3">
-                          <div className="w-[140px]">
-                            <ProgressBar value={showPercent} />
-                          </div>
-                          <div className="text-xs font-semibold text-foreground">{showPercent}%</div>
+                  <TableCell className="h-11 px-4 py-0">
+                    {showPercent === null || Number.isNaN(showPercent) ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <div className="flex items-center gap-3">
+                        <div className="w-[120px]">
+                          <ProgressBar value={showPercent} />
                         </div>
-                      )}
-                    </TableCell>
+                        <div className="text-xs font-semibold text-foreground">{showPercent}%</div>
+                      </div>
+                    )}
+                  </TableCell>
 
-                    <TableCell className="py-4 align-top">{Number(item?.donorsCount || 0).toLocaleString()}</TableCell>
-                    <TableCell className="py-4 align-top">{formatDateTime(publishedAt)}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-right">
+                    {Number(item?.donorsCount || 0).toLocaleString()}
+                  </TableCell>
 
-                    <TableCell className="py-4 pr-5 align-top text-right">
-                      <CampaignRowActions item={item} onEdit={onEdit} onRefresh={onRefresh} />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                  <TableCell className="h-11 px-4 py-0">{formatDateTime(publishedAt)}</TableCell>
+
+                  <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 py-0 text-right group-hover:bg-muted/50 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent group-hover:before:from-muted/50">
+                    <CampaignRowActions item={item} onEdit={onEdit} onRefresh={onRefresh} />
+                  </TableCell>
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
 
       {pagination ? (
         <CampaignsPagination pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} />
       ) : null}
-    </Card>
+    </div>
   );
-}
+};
+
 export default CampaignsTable;

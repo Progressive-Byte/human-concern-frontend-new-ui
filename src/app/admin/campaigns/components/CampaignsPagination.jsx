@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const CampaignsPagination = ({ pagination, onPrev, onNext }) => {
@@ -7,23 +8,48 @@ const CampaignsPagination = ({ pagination, onPrev, onNext }) => {
   const pages = Number(pagination?.pages || Math.max(1, Math.ceil(total / limit)));
   const hasPrev = typeof pagination?.hasPrev === "boolean" ? pagination.hasPrev : page > 1;
   const hasNext = typeof pagination?.hasNext === "boolean" ? pagination.hasNext : page < pages;
+  const start = total === 0 ? 0 : (page - 1) * limit + 1;
+  const end = Math.min(page * limit, total);
 
   return (
-    <div className="flex items-center justify-between gap-3 border-t px-5 py-4">
-      <Button variant="outline" size="sm" onClick={onPrev} disabled={!hasPrev}>
-        Previous
-      </Button>
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-2">
+        <span className="text-sm text-muted-foreground">
+          {start} - {end} of {total}
+        </span>
 
-      <div className="text-sm text-muted-foreground">
-        Page <span className="font-medium text-foreground">{page}</span> of{" "}
-        <span className="font-medium text-foreground">{pages}</span>
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon-xs"
+            className="size-7"
+            onClick={onPrev}
+            disabled={!hasPrev}
+            aria-label="Previous page"
+          >
+            <ChevronLeft />
+          </Button>
+
+          <span className="grid size-7 place-items-center rounded border border-border text-xs font-medium text-foreground">
+            {page}
+          </span>
+
+          <Button
+            variant="outline"
+            size="icon-xs"
+            className="size-7"
+            onClick={onNext}
+            disabled={!hasNext}
+            aria-label="Next page"
+          >
+            <ChevronRight />
+          </Button>
+        </div>
       </div>
 
-      <Button variant="outline" size="sm" onClick={onNext} disabled={!hasNext}>
-        Next
-      </Button>
+      <span className="text-sm text-muted-foreground">{limit} per page</span>
     </div>
   );
-}
+};
 
 export default CampaignsPagination;

@@ -6,8 +6,8 @@ import CampaignsHeader from "./components/CampaignsHeader";
 import CampaignsFilters from "./components/CampaignsFilters";
 import CampaignsTable from "./components/CampaignsTable";
 import CampaignUpsertModal from "./components/CampaignUpsertModal";
+import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { AlertIcon } from "@/components/common/SvgIcon";
 
 function useDebouncedValue(value, delayMs) {
@@ -105,6 +105,8 @@ const AdminCampaignsPage = () => {
     <main className="min-w-0 p-4 md:p-6 space-y-6">
       <CampaignsHeader onCreate={openCreate} />
 
+      <FundraisingTabs />
+
       {error && (
         <Alert variant="destructive">
           <AlertIcon size={16} />
@@ -112,14 +114,12 @@ const AdminCampaignsPage = () => {
         </Alert>
       )}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <CampaignsFilters
-          q={filters.q}
-          status={filters.status}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        />
-      </Card>
+      <CampaignsFilters
+        q={filters.q}
+        status={filters.status}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+      />
 
       <CampaignsTable
         items={items}

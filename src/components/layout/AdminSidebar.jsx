@@ -315,7 +315,8 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   const isActive = (href, item) => {
     if (!href) return false;
     if (href === "/admin") return pathname === href;
-    if (!pathname?.startsWith(href)) return false;
+    const matches = [href, ...(Array.isArray(item?.activeMatch) ? item.activeMatch : [])];
+    if (!matches.some((match) => pathname?.startsWith(match))) return false;
     const kids = Array.isArray(item?.children) ? item.children : [];
     return !kids.some((child) => child.href && pathname.startsWith(child.href));
   };

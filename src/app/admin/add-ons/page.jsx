@@ -6,6 +6,7 @@ import AddOnsHeader from "./components/AddOnsHeader";
 import AddOnsFilters from "./components/AddOnsFilters";
 import AddOnsTable from "./components/AddOnsTable";
 import AddOnUpsertModal from "./components/AddOnUpsertModal";
+import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -185,6 +186,8 @@ const AdminAddOnsPage = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <AddOnsHeader onCreate={openCreate} />
+
+      <FundraisingTabs />
 
       {error ? (
         <Alert variant="destructive">

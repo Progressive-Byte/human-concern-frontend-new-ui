@@ -8,16 +8,13 @@ import { adminHasPermission } from "./adminPermissions";
  * a placeholder with no page yet.
  */
 export const ADMIN_NAV_ITEMS = [
-  { href: "/admin/campaigns", label: "Fundraising Campaigns", icon: "campaigns", permission: "campaigns.read" },
+  { href: "/admin/campaigns", label: "Fundraising Campaigns", icon: "campaigns", permission: "campaigns.read",
+    activeMatch: ["/admin/categories", "/admin/causes", "/admin/designations", "/admin/add-ons"] },
   { href: "/admin/forms", label: "Forms", icon: "forms", permission: "forms.read",
     // Sub-item: rendered indented under Forms. Clicking Forms itself still opens the forms list.
     children: [
       { href: "/admin/forms/thank-you-appeals", label: "Thank-you Appeals", permission: "forms.read" },
     ] },
-  { href: "/admin/categories", label: "FC Categories", icon: "categories", permission: "categories.read" },
-  { href: "/admin/causes", label: "Causes", icon: "causes", permission: "causes.read" },
-  { href: "/admin/designations", label: "Designations", icon: "designations", permission: "designations.read" },
-  { href: "/admin/add-ons", label: "Addons", icon: "addons", permission: "addons.read" },
   { href: "/admin/donors", label: "Donors", icon: "donors", permission: "donors.read" },
   { href: "/admin/donations", label: "Transactions", icon: "transactions", permission: "transactions.read" },
   { href: "/admin/schedules", label: "Recurring Payments", icon: "schedules", permission: "schedules.read" },
