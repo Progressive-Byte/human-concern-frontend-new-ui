@@ -1,5 +1,12 @@
 "use client";
 
+import { Calendar, Mail } from "lucide-react";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import DonorStatusPill from "./DonorStatusPill";
+
 function initialsFrom(value) {
   const s = String(value || "").trim();
   if (!s) return "—";
@@ -19,67 +26,25 @@ function formatDate(value) {
   }
 }
 
-function StatusChip({ status }) {
-  const s = String(status || "").toLowerCase();
-  const label = s ? s.charAt(0).toUpperCase() + s.slice(1) : "—";
-  const cls =
-    s === "active"
-      ? "bg-[#ECFDF5] text-[#047857]"
-      : s === "inactive"
-        ? "bg-[#F3F4F6] text-[#6B7280]"
-        : "bg-[#F3F4F6] text-[#6B7280]";
+function HeaderSkeleton() {
   return (
-    <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-[12px] font-semibold ${cls}`}>
-      <span className={`h-2 w-2 rounded-full ${s === "active" ? "bg-[#10B981]" : s === "inactive" ? "bg-[#9CA3AF]" : "bg-[#9CA3AF]"}`} />
-      {label}
-    </span>
-  );
-}
-
-function MailIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-      <path d="M4 6h16v12H4V6z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M4 8l8 6 8-6" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function CalendarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-      <path d="M7 2v3M17 2v3" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M3 8h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path
-        d="M5 5h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
-function Skeleton() {
-  return (
-    <section className="hc-animate-fade-up relative overflow-hidden rounded-2xl bg-[#6B7280] p-6 text-white">
-      <div className="pointer-events-none absolute -right-24 top-1/2 h-[240px] w-[240px] -translate-y-1/2 rounded-full bg-black/10" />
-      <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-5">
-          <div className="h-16 w-16 animate-pulse rounded-full bg-white/15" />
+    <Card className="hc-animate-fade-up">
+      <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-4">
+          <Skeleton className="size-16 rounded-full" />
           <div className="min-w-0">
-            <div className="h-7 w-56 animate-pulse rounded bg-white/15" />
-            <div className="mt-2 h-4 w-40 animate-pulse rounded bg-white/15" />
+            <Skeleton className="h-7 w-56 rounded-md" />
+            <Skeleton className="mt-2 h-4 w-64 rounded-md" />
           </div>
         </div>
-        <div className="h-11 w-36 animate-pulse rounded-xl bg-white/15" />
-      </div>
-    </section>
+        <Skeleton className="h-8 w-32 rounded-lg" />
+      </CardContent>
+    </Card>
   );
 }
 
 const DonorDetailHeader = ({ donor, loading, onSendEmail }) => {
-  if (loading) return <Skeleton />;
+  if (loading) return <HeaderSkeleton />;
 
   const name =
     String(donor?.name || "").trim() ||
@@ -92,44 +57,38 @@ const DonorDetailHeader = ({ donor, loading, onSendEmail }) => {
   const emailOrPhone = email || phone || "—";
 
   return (
-    <section className="hc-animate-fade-up relative overflow-hidden rounded-2xl bg-[#6B7280] p-6 text-white">
-      <div className="pointer-events-none absolute -right-24 top-1/2 h-[240px] w-[240px] -translate-y-1/2 rounded-full bg-black/10" />
-
-      <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-5">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-white/30 bg-white/10 text-[22px] font-semibold">
-            {initialsFrom(name)}
-          </div>
+    <Card className="hc-animate-fade-up">
+      <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="flex items-center gap-4">
+          <Avatar className="size-16">
+            <AvatarFallback className="text-xl font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
+          </Avatar>
 
           <div className="min-w-0">
-            <div className="truncate text-[28px] font-semibold leading-none">{name}</div>
+            <h2 className="truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
 
-            <div className="mt-3 flex flex-wrap items-center gap-5 text-[13px] text-white/85">
-              <span className="inline-flex items-center gap-2">
-                <MailIcon />
+            <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              <span className="inline-flex min-w-0 items-center gap-1.5">
+                <Mail className="size-4 shrink-0" />
                 <span className="truncate">{emailOrPhone}</span>
               </span>
-              <span className="inline-flex items-center gap-2">
-                <CalendarIcon />
+              <span className="inline-flex items-center gap-1.5">
+                <Calendar className="size-4 shrink-0" />
                 <span>
-                  Member since <span className="font-semibold text-white">{formatDate(createdAt)}</span>
+                  Member since <span className="font-medium text-foreground">{formatDate(createdAt)}</span>
                 </span>
               </span>
-              <StatusChip status={donor?.status} />
+              <DonorStatusPill status={donor?.status} />
             </div>
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onSendEmail?.()}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/35 bg-transparent px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-white/10 md:self-center"
-        >
-          <MailIcon />
+        <Button variant="outline" onClick={() => onSendEmail?.()} className="gap-2 md:self-center">
+          <Mail className="size-4" />
           Send Email
-        </button>
-      </div>
-    </section>
+        </Button>
+      </CardContent>
+    </Card>
   );
-}
+};
 export default DonorDetailHeader;

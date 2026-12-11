@@ -1,4 +1,6 @@
-import Row from "@/components/ui/Row";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatDate } from "@/utils/helpers";
 import DonorStatusPill from "./DonorStatusPill";
 
@@ -14,25 +16,34 @@ function formatLocation(address) {
   return parts.length ? parts.join(", ") : "—";
 }
 
-function Skeleton() {
+function ProfileRow({ label, value, bold = false }) {
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <div className="flex items-start justify-between gap-4 py-2.5">
+      <span className="shrink-0 text-sm text-muted-foreground">{label}</span>
+      <span className={`text-right text-sm text-foreground ${bold ? "font-semibold" : "font-medium"}`}>{value}</span>
+    </div>
+  );
+}
+
+function SkeletonCard() {
+  return (
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
       <div className="px-5 py-4">
-        <div className="h-5 w-44 animate-pulse rounded bg-[#F3F4F6]" />
+        <Skeleton className="h-5 w-44 rounded-md" />
       </div>
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
-        <div className="h-4 w-full animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-4 w-4/5 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-4 w-3/5 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-4 w-2/3 animate-pulse rounded bg-[#F3F4F6]" />
+        <Skeleton className="h-4 w-full rounded-md" />
+        <Skeleton className="h-4 w-4/5 rounded-md" />
+        <Skeleton className="h-4 w-3/5 rounded-md" />
+        <Skeleton className="h-4 w-2/3 rounded-md" />
       </div>
-    </section>
+    </Card>
   );
 }
 
 const DonorProfileCard = ({ donor, stats, loading, onEdit }) => {
-  if (loading) return <Skeleton />;
+  if (loading) return <SkeletonCard />;
 
   const name =
     String(donor?.name || "").trim() || String([donor?.firstName, donor?.lastName].filter(Boolean).join(" ")).trim() || "—";
@@ -50,40 +61,38 @@ const DonorProfileCard = ({ donor, stats, loading, onEdit }) => {
   const lastDonationAt = stats?.lastDonationAt ? formatDate(stats.lastDonationAt) : "—";
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Personal Information</div>
-        <button
-          type="button"
-          onClick={onEdit}
-          disabled={!onEdit}
-          className="rounded-lg bg-[#F3F4F6] px-3 py-2 text-[12px] font-semibold text-[#111827] transition hover:bg-[#E5E7EB] disabled:opacity-60 disabled:hover:bg-[#F3F4F6]"
-        >
-          Edit
-        </button>
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
-      <div className="space-y-3 px-5 py-4">
-        <Row label="Full Name" value={name} bold />
-        <Row label="Email Address" value={email} />
-        <Row label="Phone Number" value={phone} />
-        <Row label="Organization" value={org} />
-        <Row label="Marketing Consent" value={donor?.marketingConsent ? "Yes" : "No"} />
-        <Row label="Country" value={country} />
-        <Row label="Address" value={location} />
-        <Row label="Donor Type" value={typeLabel} />
-        <Row label="Donor ID" value={shortId} />
-        <Row label="Registered" value={registeredAt} />
-        <Row label="First Donation" value={firstDonationAt} />
-        <Row label="Last Donation" value={lastDonationAt} />
-        <div className="flex items-start justify-between gap-3">
-          <div className="text-[13px] font-medium text-[#6B7280]">Account Status</div>
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-lg">Personal Information</CardTitle>
+        <CardAction>
+          <Button variant="secondary" size="sm" onClick={onEdit} disabled={!onEdit}>
+            Edit
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <div className="border-t" />
+
+      <CardContent className="divide-y px-5 py-2">
+        <ProfileRow label="Full Name" value={name} bold />
+        <ProfileRow label="Email Address" value={email} />
+        <ProfileRow label="Phone Number" value={phone} />
+        <ProfileRow label="Organization" value={org} />
+        <ProfileRow label="Marketing Consent" value={donor?.marketingConsent ? "Yes" : "No"} />
+        <ProfileRow label="Country" value={country} />
+        <ProfileRow label="Address" value={location} />
+        <ProfileRow label="Donor Type" value={typeLabel} />
+        <ProfileRow label="Donor ID" value={shortId} />
+        <ProfileRow label="Registered" value={registeredAt} />
+        <ProfileRow label="First Donation" value={firstDonationAt} />
+        <ProfileRow label="Last Donation" value={lastDonationAt} />
+        <div className="flex items-start justify-between gap-4 py-2.5">
+          <span className="text-sm text-muted-foreground">Account Status</span>
           <div className="shrink-0">
             <DonorStatusPill status={donor?.status} />
           </div>
         </div>
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 };
 export default DonorProfileCard;

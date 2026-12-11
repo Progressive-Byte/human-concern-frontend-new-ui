@@ -1,3 +1,17 @@
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import StatusBadge from "@/app/admin/components/StatusBadge";
 import DonorRowActions from "./DonorRowActions";
 import DonorStatusPill from "./DonorStatusPill";
 import { formatCurrency } from "@/utils/helpers";
@@ -5,46 +19,10 @@ import { formatCurrency } from "@/utils/helpers";
 function SkeletonRows() {
   return (
     <div className="space-y-3 px-5 py-4">
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-    </div>
-  );
-}
-
-function PaginationBar({ pagination, showingCount, onPrev, onNext }) {
-  if (!pagination) return null;
-
-  const page = Number(pagination?.page || 1);
-  const totalPages = Number(pagination?.totalPages || 1);
-  const total = Number(pagination?.total || 0);
-
-  return (
-    <div className="flex items-center justify-between border-t border-[#F3F4F6] px-5 py-4">
-      <div className="text-[12px] text-[#6B7280]">
-        Showing <span className="font-semibold text-[#111827]">{Number(showingCount || 0)}</span> of{" "}
-        <span className="font-semibold text-[#111827]">{total}</span> donors
-      </div>
-
-      <div className="flex items-center gap-2">
-        <button
-          type="button"
-          onClick={onPrev}
-          disabled={page <= 1}
-          className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-        >
-          Previous
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={page >= totalPages}
-          className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-        >
-          Next
-        </button>
-      </div>
+      <Skeleton className="h-10 rounded-lg" />
+      <Skeleton className="h-10 rounded-lg" />
+      <Skeleton className="h-10 rounded-lg" />
+      <Skeleton className="h-10 rounded-lg" />
     </div>
   );
 }
@@ -69,12 +47,8 @@ function initialsFrom(value) {
 }
 
 function RecurringPill({ value, loading }) {
-  if (loading) return <span className="text-[#9CA3AF]">—</span>;
-  return value ? (
-    <span className="inline-flex rounded-full bg-[#ECFDF5] px-2.5 py-1 text-[12px] font-semibold text-[#047857]">Yes</span>
-  ) : (
-    <span className="text-[#9CA3AF]">—</span>
-  );
+  if (loading) return <span className="text-muted-foreground">—</span>;
+  return value ? <StatusBadge tone="success">Yes</StatusBadge> : <span className="text-muted-foreground">—</span>;
 }
 
 const DonorsTable = ({
@@ -94,70 +68,73 @@ const DonorsTable = ({
   const titleCount = totalCount > 0 ? totalCount : rows.length;
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
       <div className="px-5 py-4">
-        <h2 className="text-[18px] font-semibold text-[#111827]">All Donors ({titleCount})</h2>
+        <h2 className="text-lg font-semibold text-foreground">All Donors ({titleCount})</h2>
       </div>
 
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
 
       {loading ? (
         <SkeletonRows />
       ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No donors found. Try a different search or filter.</div>
+        <Empty className="border-0 py-10">
+          <EmptyDescription>No donors found. Try a different search or filter.</EmptyDescription>
+        </Empty>
       ) : (
         <div className="hc-table-scroll">
-          <table className="w-full min-w-[1120px] border-collapse text-[13px] text-[#111827]">
-            <thead>
-              <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                <th className="px-5 py-3">Donor</th>
-                <th className="py-3 pr-4">Status</th>
-                <th className="py-3 pr-4">Total Donated</th>
-                <th className="py-3 pr-4">Donations</th>
-                <th className="py-3 pr-4">Last Donation</th>
-                <th className="py-3 pr-4">Recurring</th>
-                <th className="py-3 pr-5 text-right">Actions</th>
-              </tr>
-            </thead>
+          <Table containerClassName="overflow-visible" className="min-w-[1120px]">
+            <TableHeader>
+              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-5">Donor</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Total Donated</TableHead>
+                <TableHead>Donations</TableHead>
+                <TableHead>Last Donation</TableHead>
+                <TableHead>Recurring</TableHead>
+                <TableHead className="pr-5 text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
 
-            <tbody>
+            <TableBody>
               {rows.map((item) => (
-                <tr
-                  key={item?.key || item?.email || item?.name}
-                  className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB]"
-                >
-                  <td className="px-5 py-4 align-top">
+                <TableRow key={item?.key || item?.email || item?.name}>
+                  <TableCell className="px-5 py-4 align-top">
                     <div className="flex min-w-0 items-center gap-3">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111827]/5 text-[13px] font-semibold text-[#111827]">
-                        {initialsFrom(item?.name || item?.email)}
-                      </div>
+                      <Avatar className="size-10">
+                        <AvatarFallback className="text-sm font-semibold text-foreground">
+                          {initialsFrom(item?.name || item?.email)}
+                        </AvatarFallback>
+                      </Avatar>
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#111827]">{item?.name || "—"}</div>
-                        <div className="mt-1 truncate text-[13px] text-[#6B7280]">{item?.email || item?.phone || "—"}</div>
+                        <div className="font-semibold text-foreground">{item?.name || "—"}</div>
+                        <div className="mt-0.5 truncate text-sm text-muted-foreground">
+                          {item?.email || item?.phone || "—"}
+                        </div>
                       </div>
                     </div>
-                  </td>
+                  </TableCell>
 
-                  <td className="py-4 pr-4 align-top">
+                  <TableCell className="py-4 align-top">
                     <DonorStatusPill status={item?.status} />
-                  </td>
+                  </TableCell>
 
-                  <td className="py-4 pr-4 align-top text-[#111827]">
+                  <TableCell className="py-4 align-top text-foreground">
                     {formatCurrency(Number(item?.totalDonated || 0))}
-                  </td>
+                  </TableCell>
 
-                  <td className="py-4 pr-4 align-top text-[#111827]">{item?.donationCount ?? "—"}</td>
+                  <TableCell className="py-4 align-top text-foreground">{item?.donationCount ?? "—"}</TableCell>
 
-                  <td className="py-4 pr-4 align-top text-[#6B7280]">{formatDate(item?.lastDonationAt)}</td>
+                  <TableCell className="py-4 align-top text-muted-foreground">{formatDate(item?.lastDonationAt)}</TableCell>
 
-                  <td className="py-4 pr-4 align-top text-[#6B7280]">
+                  <TableCell className="py-4 align-top">
                     <RecurringPill
                       value={Boolean(recurringByKey?.[item?.key]?.isRecurring)}
                       loading={Boolean(recurringByKey?.[item?.key]?.loading)}
                     />
-                  </td>
+                  </TableCell>
 
-                  <td className="py-4 pr-5 align-top text-right">
+                  <TableCell className="py-4 pr-5 align-top text-right">
                     <DonorRowActions
                       donor={item}
                       onViewDetails={onViewDetails}
@@ -165,16 +142,29 @@ const DonorsTable = ({
                       onToggleStatus={onToggleStatus}
                       onSendEmail={onSendEmail}
                     />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
 
-      <PaginationBar pagination={pagination} showingCount={rows.length} onPrev={onPrevPage} onNext={onNextPage} />
-    </section>
+      {pagination ? (
+        <AdminTablePagination
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+          onPrev={onPrevPage}
+          onNext={onNextPage}
+          summary={
+            <>
+              Showing <span className="font-medium text-foreground">{Number(rows.length || 0)}</span> of{" "}
+              <span className="font-medium text-foreground">{Number(pagination?.total || 0)}</span> donors
+            </>
+          }
+        />
+      ) : null}
+    </Card>
   );
-}
+};
 export default DonorsTable;

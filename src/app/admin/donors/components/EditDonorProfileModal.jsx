@@ -4,6 +4,18 @@ import { useEffect, useMemo, useState } from "react";
 import { getAdminDonorByKey, getAdminDonors, updateAdminDonor } from "@/services/admin";
 import { register } from "@/services/authService";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 function normalizeStr(v) {
   const s = String(v ?? "").trim();
@@ -13,6 +25,51 @@ function normalizeStr(v) {
 function unwrapDonorObject(res) {
   const wrapped = res?.data && typeof res.data === "object" && !Array.isArray(res.data) ? res.data : res;
   return wrapped?.donor && typeof wrapped.donor === "object" ? wrapped.donor : wrapped;
+}
+
+function TextField({ id, label, value, onChange, type = "text", disabled = false }) {
+  return (
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <Input id={id} type={type} value={value} onChange={(e) => onChange(e.target.value)} disabled={disabled} />
+    </Field>
+  );
+}
+
+function AddressFields({
+  line1,
+  setLine1,
+  city,
+  setCity,
+  state,
+  setState,
+  postalCode,
+  setPostalCode,
+  streetName,
+  setStreetName,
+  country,
+  setCountry,
+  disabled,
+}) {
+  return (
+    <FieldSet>
+      <FieldLegend variant="label">Address</FieldLegend>
+      <FieldGroup>
+        <TextField id="donor-line1" label="Line 1" value={line1} onChange={setLine1} disabled={disabled} />
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+          <TextField id="donor-city" label="City" value={city} onChange={setCity} disabled={disabled} />
+          <TextField id="donor-state" label="State" value={state} onChange={setState} disabled={disabled} />
+          <TextField id="donor-postal" label="Postal Code" value={postalCode} onChange={setPostalCode} disabled={disabled} />
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <TextField id="donor-street" label="Street Name" value={streetName} onChange={setStreetName} disabled={disabled} />
+          <TextField id="donor-country" label="Country" value={country} onChange={setCountry} disabled={disabled} />
+        </div>
+      </FieldGroup>
+    </FieldSet>
+  );
 }
 
 const EditDonorProfileModal = ({ open, donorKey, donor, mode = "edit", onClose, onSaved }) => {
@@ -96,15 +153,6 @@ const EditDonorProfileModal = ({ open, donorKey, donor, mode = "edit", onClose, 
       alive = false;
     };
   }, [open, donorKey, isCreate]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e) {
-      if (e.key === "Escape") onClose?.();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
 
   async function handleSave(e) {
     e.preventDefault();
@@ -237,305 +285,111 @@ const EditDonorProfileModal = ({ open, donorKey, donor, mode = "edit", onClose, 
     }
   }
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center px-4">
-      <button type="button" aria-label="Close modal overlay" className="absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="hc-animate-dropdown relative w-full max-w-[760px] max-h-[calc(100vh-32px)] overflow-y-auto rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5 shadow-xl">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-[16px] font-semibold text-[#111827]">{isCreate ? "Add Donor" : "Edit Profile"}</div>
-            <div className="mt-1 text-[13px] text-[#6B7280]">{isCreate ? "Create a new donor account" : donorLabel}</div>
-          </div>
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-solid border-[#E5E7EB] text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
+      <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[760px]">
+        <DialogHeader>
+          <DialogTitle>{isCreate ? "Add Donor" : "Edit Profile"}</DialogTitle>
+          <DialogDescription>{isCreate ? "Create a new donor account" : donorLabel}</DialogDescription>
+        </DialogHeader>
 
-        <div className="mt-5">
-          {error ? (
-            <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
-          ) : null}
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
 
-          <form onSubmit={handleSave} className="space-y-4">
-            {isCreate ? (
-              <>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Full Name</div>
-                  <input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Organization</div>
-                  <input
+        <form onSubmit={handleSave} className="space-y-4">
+          {isCreate ? (
+            <>
+              <FieldGroup>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <TextField id="donor-name" label="Full Name" value={name} onChange={setName} disabled={loading} />
+                  <TextField
+                    id="donor-organization"
+                    label="Organization"
                     value={organization}
-                    onChange={(e) => setOrganization(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
+                    onChange={setOrganization}
                     disabled={loading}
                   />
+                  <TextField id="donor-phone" label="Phone" value={phone} onChange={setPhone} disabled={loading} />
+                  <TextField id="donor-email" label="Email" type="email" value={email} onChange={setEmail} disabled={loading} />
+                  <TextField id="donor-first-name" label="First Name" value={firstName} onChange={setFirstName} disabled={loading} />
+                  <TextField id="donor-last-name" label="Last Name" value={lastName} onChange={setLastName} disabled={loading} />
                 </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Phone</div>
-                  <input
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Email</div>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">First Name</div>
-                  <input
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Last Name</div>
-                  <input
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Password</div>
-                  <input
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-              <div className="pt-1 text-[13px] font-semibold text-[#111827]">Address</div>
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Line 1</div>
-                <input
-                  value={line1}
-                  onChange={(e) => setLine1(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
+                <TextField
+                  id="donor-password"
+                  label="Password"
+                  type="password"
+                  value={password}
+                  onChange={setPassword}
                   disabled={loading}
                 />
-              </div>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">City</div>
-                  <input
-                    value={city}
-                    onChange={(e) => setCity(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">State</div>
-                  <input
-                    value={state}
-                    onChange={(e) => setState(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Postal Code</div>
-                  <input
-                    value={postalCode}
-                    onChange={(e) => setPostalCode(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Street Name</div>
-                  <input
-                    value={streetName}
-                    onChange={(e) => setStreetName(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-                <div>
-                  <div className="mb-2 text-[13px] font-semibold text-[#111827]">Country</div>
-                  <input
-                    value={country}
-                    onChange={(e) => setCountry(e.target.value)}
-                    className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                    disabled={loading}
-                  />
-                </div>
-              </div>
-              </>
-            ) : null}
+              </FieldGroup>
 
-            {!isCreate ? (
-              <>
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Full Name</div>
-                <input
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                />
-              </div>
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Phone</div>
-                <input
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">First Name</div>
-                <input
-                  value={firstName}
-                  onChange={(e) => setFirstName(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Last Name</div>
-                <input
-                  value={lastName}
-                  onChange={(e) => setLastName(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Organization</div>
-              <input
-                value={organization}
-                onChange={(e) => setOrganization(e.target.value)}
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
+              <AddressFields
+                line1={line1}
+                setLine1={setLine1}
+                city={city}
+                setCity={setCity}
+                state={state}
+                setState={setState}
+                postalCode={postalCode}
+                setPostalCode={setPostalCode}
+                streetName={streetName}
+                setStreetName={setStreetName}
+                country={country}
+                setCountry={setCountry}
                 disabled={loading}
               />
-            </div>
+            </>
+          ) : (
+            <>
+              <FieldGroup>
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  <TextField id="donor-name" label="Full Name" value={name} onChange={setName} disabled={loading} />
+                  <TextField id="donor-phone" label="Phone" value={phone} onChange={setPhone} disabled={loading} />
+                  <TextField id="donor-first-name" label="First Name" value={firstName} onChange={setFirstName} disabled={loading} />
+                  <TextField id="donor-last-name" label="Last Name" value={lastName} onChange={setLastName} disabled={loading} />
+                </div>
+                <TextField
+                  id="donor-organization"
+                  label="Organization"
+                  value={organization}
+                  onChange={setOrganization}
+                  disabled={loading}
+                />
+              </FieldGroup>
 
-            <div className="pt-1 text-[13px] font-semibold text-[#111827]">Address</div>
-
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Line 1</div>
-              <input
-                value={line1}
-                onChange={(e) => setLine1(e.target.value)}
-                className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
+              <AddressFields
+                line1={line1}
+                setLine1={setLine1}
+                city={city}
+                setCity={setCity}
+                state={state}
+                setState={setState}
+                postalCode={postalCode}
+                setPostalCode={setPostalCode}
+                streetName={streetName}
+                setStreetName={setStreetName}
+                country={country}
+                setCountry={setCountry}
                 disabled={loading}
               />
-            </div>
+            </>
+          )}
 
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">City</div>
-                <input
-                  value={city}
-                  onChange={(e) => setCity(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">State</div>
-                <input
-                  value={state}
-                  onChange={(e) => setState(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Postal Code</div>
-                <input
-                  value={postalCode}
-                  onChange={(e) => setPostalCode(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Street Name</div>
-                <input
-                  value={streetName}
-                  onChange={(e) => setStreetName(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Country</div>
-                <input
-                  value={country}
-                  onChange={(e) => setCountry(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-                  disabled={loading}
-                />
-              </div>
-            </div>
-              </>
-            ) : null}
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={loading}
-                className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={loading}
-                className="rounded-xl bg-red-600 px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:opacity-60"
-              >
-                {loading ? (isCreate ? "Creating..." : "Saving...") : isCreate ? "Create Donor" : "Save Changes"}
-              </button>
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={loading}>
+              {loading ? (isCreate ? "Creating..." : "Saving...") : isCreate ? "Create Donor" : "Save Changes"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }
 export default EditDonorProfileModal;

@@ -1,3 +1,6 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 
 function formatDateTime(value) {
@@ -9,37 +12,40 @@ function formatDateTime(value) {
   }
 }
 
-function Skeleton() {
+function SkeletonCard() {
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
       <div className="px-5 py-4">
-        <div className="h-5 w-44 animate-pulse rounded bg-[#F3F4F6]" />
+        <Skeleton className="h-5 w-44 rounded-md" />
       </div>
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
-        <div className="h-12 animate-pulse rounded-xl bg-[#F3F4F6]" />
-        <div className="h-12 animate-pulse rounded-xl bg-[#F3F4F6]" />
-        <div className="h-12 animate-pulse rounded-xl bg-[#F3F4F6]" />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
       </div>
-    </section>
+    </Card>
   );
 }
 
 const DonorActivityTimeline = ({ activity, loading }) => {
-  if (loading) return <Skeleton />;
+  if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(activity?.data) ? activity.data : [];
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Activity Timeline</div>
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-lg">Activity Timeline</CardTitle>
+      </CardHeader>
+      <div className="border-t" />
+
       {rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No activity yet.</div>
+        <Empty className="border-0 py-10">
+          <EmptyDescription>No activity yet.</EmptyDescription>
+        </Empty>
       ) : (
-        <div className="px-5 py-4">
+        <CardContent className="px-5 py-4">
           <div className="space-y-4">
             {rows.map((ev, idx) => {
               const summary = String(ev?.summary || ev?.description || ev?.message || "Activity");
@@ -51,24 +57,26 @@ const DonorActivityTimeline = ({ activity, loading }) => {
               const showAmount = typeof amount === "number" && Number.isFinite(amount);
               return (
                 <div key={`${idx}-${summary}`} className="flex items-start gap-3">
-                  <div className="mt-1.5 flex h-3 w-3 items-center justify-center">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#111827]" />
+                  <div className="mt-3 flex size-3 shrink-0 items-center justify-center">
+                    <span className="size-2.5 rounded-full bg-foreground" />
                   </div>
-                  <div className="min-w-0 flex-1 rounded-xl bg-[#F9FAFB] px-4 py-3">
+                  <div className="min-w-0 flex-1 rounded-lg bg-muted/50 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="min-w-0 truncate text-[13px] font-semibold text-[#111827]">{summary}</div>
-                      <div className="shrink-0 text-[12px] text-[#6B7280]">{formatDateTime(ts)}</div>
+                      <div className="min-w-0 truncate text-sm font-semibold text-foreground">{summary}</div>
+                      <div className="shrink-0 text-xs text-muted-foreground">{formatDateTime(ts)}</div>
                     </div>
-                    {formName ? <div className="mt-1 text-[12px] text-[#6B7280]">{formName}</div> : null}
-                    {showAmount ? <div className="mt-1 text-[12px] font-semibold text-[#111827]">{formatCurrency(amount, currency)}</div> : null}
+                    {formName ? <div className="mt-1 text-xs text-muted-foreground">{formName}</div> : null}
+                    {showAmount ? (
+                      <div className="mt-1 text-xs font-semibold text-foreground">{formatCurrency(amount, currency)}</div>
+                    ) : null}
                   </div>
                 </div>
               );
             })}
           </div>
-        </div>
+        </CardContent>
       )}
-    </section>
+    </Card>
   );
-}
+};
 export default DonorActivityTimeline;

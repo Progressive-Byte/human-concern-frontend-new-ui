@@ -1,52 +1,58 @@
 "use client";
 
 import { Fragment, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import StatusBadge from "@/app/admin/components/StatusBadge";
 import { formatCurrency, formatDate } from "@/utils/helpers";
+
+function receiptTone(status) {
+  const s = String(status || "").toLowerCase();
+  if (s === "succeeded" || s === "completed") return "success";
+  if (s === "pending" || s === "requires_action") return "warning";
+  if (s === "processing") return "info";
+  if (s === "refunded") return "info";
+  if (s === "failed") return "danger";
+  return "muted";
+}
 
 function ReceiptStatusPill({ status }) {
   const s = String(status || "").toLowerCase();
-  const cls =
-    s === "succeeded" || s === "completed"
-      ? "bg-[#ECFDF5] text-[#047857]"
-      : s === "pending" || s === "processing" || s === "requires_action"
-        ? "bg-[#FEF3C7] text-[#92400E]"
-        : s === "refunded"
-          ? "bg-[#EFF6FF] text-[#1D4ED8]"
-          : s === "failed"
-            ? "bg-[#FEF2F2] text-[#991B1B]"
-            : "bg-[#F3F4F6] text-[#6B7280]";
   const label = s ? s.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase()) : "—";
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${cls}`}>{label}</span>;
+  return <StatusBadge tone={receiptTone(s)}>{label}</StatusBadge>;
 }
 
-function ChevronIcon({ open }) {
+function SkeletonCard() {
   return (
-    <svg viewBox="0 0 24 24" className={`h-4 w-4 transition-transform ${open ? "rotate-180" : ""}`} fill="none">
-      <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function Skeleton() {
-  return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
       <div className="px-5 py-4">
-        <div className="h-5 w-44 animate-pulse rounded bg-[#F3F4F6]" />
+        <Skeleton className="h-5 w-44 rounded-md" />
       </div>
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
-        <div className="h-12 animate-pulse rounded-xl bg-[#F3F4F6]" />
-        <div className="h-12 animate-pulse rounded-xl bg-[#F3F4F6]" />
-        <div className="h-12 animate-pulse rounded-xl bg-[#F3F4F6]" />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
       </div>
-    </section>
+    </Card>
   );
 }
 
 const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
   const [expanded, setExpanded] = useState(() => new Set());
 
-  if (loading) return <Skeleton />;
+  if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(donations?.data) ? donations.data : [];
 
@@ -60,38 +66,37 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
   };
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Receipt History</div>
-        <button
-          type="button"
-          onClick={onViewAll}
-          disabled={!onViewAll}
-          className="rounded-lg bg-[#F3F4F6] px-3 py-2 text-[12px] font-semibold text-[#111827] transition hover:bg-[#E5E7EB] disabled:opacity-60 disabled:hover:bg-[#F3F4F6]"
-        >
-          View All
-        </button>
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-lg">Receipt History</CardTitle>
+        <CardAction>
+          <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
+            View All
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <div className="border-t" />
 
       {rows.length === 0 ? (
-        <div className="px-5 py-8 text-center text-sm text-[#6B7280]">No receipts found.</div>
+        <Empty className="border-0 py-8">
+          <EmptyDescription>No receipts found.</EmptyDescription>
+        </Empty>
       ) : (
         <div className="hc-table-scroll px-5 py-4">
-          <table className="min-w-full text-left">
-            <thead>
-              <tr className="text-[11px] uppercase tracking-wide text-[#9CA3AF]">
-                <th className="px-3 py-2 font-semibold">Date</th>
-                <th className="px-3 py-2 font-semibold">Amount</th>
-                <th className="px-3 py-2 font-semibold">Type</th>
-                <th className="px-3 py-2 font-semibold">Campaign / Form</th>
-                <th className="px-3 py-2 font-semibold">Payment</th>
-                <th className="px-3 py-2 font-semibold">Status</th>
-                <th className="px-3 py-2 font-semibold">Receipt ID</th>
-                <th className="px-3 py-2 font-semibold" />
-              </tr>
-            </thead>
-            <tbody>
+          <Table containerClassName="overflow-visible" className="min-w-[980px]">
+            <TableHeader>
+              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-2">Date</TableHead>
+                <TableHead>Amount</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Campaign / Form</TableHead>
+                <TableHead>Payment</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Receipt ID</TableHead>
+                <TableHead />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((r, idx) => {
                 const id = String(r?.id || idx);
                 const isOpen = expanded.has(id);
@@ -101,78 +106,76 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
 
                 return (
                   <Fragment key={id}>
-                    <tr className="border-t border-[#F3F4F6] text-[13px] text-[#111827]">
-                      <td className="whitespace-nowrap px-3 py-3">{formatDate(r?.createdAt) || "—"}</td>
-                      <td className="whitespace-nowrap px-3 py-3 font-semibold">
+                    <TableRow>
+                      <TableCell className="whitespace-nowrap px-2 py-3">{formatDate(r?.createdAt) || "—"}</TableCell>
+                      <TableCell className="whitespace-nowrap py-3 font-semibold">
                         {formatCurrency(r?.totalAmount ?? r?.amount, String(r?.currency || "USD"))}
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3">
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap py-3">
                         {r?.donationType === "recurring" ? "Recurring" : "One-time"}
-                      </td>
-                      <td className="px-3 py-3">
-                        <div>{campaignForm || "—"}</div>
-                      </td>
-                      <td className="whitespace-nowrap px-3 py-3">{payment || "Card on file"}</td>
-                      <td className="whitespace-nowrap px-3 py-3">
+                      </TableCell>
+                      <TableCell className="whitespace-normal py-3">{campaignForm || "—"}</TableCell>
+                      <TableCell className="whitespace-nowrap py-3">{payment || "Card on file"}</TableCell>
+                      <TableCell className="whitespace-nowrap py-3">
                         <ReceiptStatusPill status={r?.transactionStatus || r?.status} />
-                      </td>
-                      <td className="max-w-[160px] truncate px-3 py-3 text-[12px] text-[#6B7280]">
+                      </TableCell>
+                      <TableCell className="max-w-[160px] truncate py-3 text-xs text-muted-foreground">
                         {r?.receiptId || "—"}
-                      </td>
-                      <td className="px-3 py-3">
-                        <button
-                          type="button"
+                      </TableCell>
+                      <TableCell className="py-3">
+                        <Button
+                          variant="secondary"
+                          size="sm"
                           onClick={() => toggle(id)}
                           disabled={lines.length === 0}
                           aria-label={isOpen ? "Hide line items" : "Show line items"}
-                          className="inline-flex items-center gap-1 rounded-lg bg-[#F3F4F6] px-2.5 py-1.5 text-[12px] font-semibold text-[#111827] transition hover:bg-[#E5E7EB] disabled:opacity-60 disabled:hover:bg-[#F3F4F6]"
+                          className="gap-1"
                         >
-                          <ChevronIcon open={isOpen} />
+                          <ChevronDown className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                           {lines.length}
-                        </button>
-                      </td>
-                    </tr>
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+
                     {isOpen ? (
-                      <tr className="border-t border-[#F3F4F6] bg-[#F9FAFB]">
-                        <td colSpan={8} className="px-3 py-3">
-                          <div className="rounded-xl bg-white px-4 py-3">
-                            <div className="text-[12px] font-semibold uppercase tracking-wide text-[#9CA3AF]">
-                              Line items
-                            </div>
-                            <table className="mt-2 min-w-full text-left">
-                              <thead>
-                                <tr className="text-[11px] uppercase tracking-wide text-[#9CA3AF]">
-                                  <th className="py-1.5 pr-4 font-semibold">Cause code</th>
-                                  <th className="py-1.5 pr-4 font-semibold">Designation</th>
-                                  <th className="py-1.5 pr-4 font-semibold">Description</th>
-                                  <th className="py-1.5 font-semibold">Amount</th>
-                                </tr>
-                              </thead>
-                              <tbody>
+                      <TableRow className="bg-muted/50 hover:bg-muted/50">
+                        <TableCell colSpan={8} className="p-3">
+                          <div className="rounded-lg bg-background px-4 py-3">
+                            <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Line items</div>
+                            <Table className="mt-2">
+                              <TableHeader>
+                                <TableRow className="text-left text-xs uppercase tracking-wide text-muted-foreground hover:bg-transparent">
+                                  <TableHead className="py-1.5 pl-0">Cause code</TableHead>
+                                  <TableHead className="py-1.5">Designation</TableHead>
+                                  <TableHead className="py-1.5">Description</TableHead>
+                                  <TableHead className="py-1.5">Amount</TableHead>
+                                </TableRow>
+                              </TableHeader>
+                              <TableBody>
                                 {lines.map((line, lineIdx) => (
-                                  <tr key={`${id}-line-${lineIdx}`} className="text-[13px] text-[#111827]">
-                                    <td className="py-1.5 pr-4">{line?.fundCode || "—"}</td>
-                                    <td className="py-1.5 pr-4">{line?.designationCode || "—"}</td>
-                                    <td className="py-1.5 pr-4">{line?.label || "—"}</td>
-                                    <td className="whitespace-nowrap py-1.5 font-semibold">
+                                  <TableRow key={`${id}-line-${lineIdx}`}>
+                                    <TableCell className="py-1.5 pl-0">{line?.fundCode || "—"}</TableCell>
+                                    <TableCell className="py-1.5">{line?.designationCode || "—"}</TableCell>
+                                    <TableCell className="whitespace-normal py-1.5">{line?.label || "—"}</TableCell>
+                                    <TableCell className="whitespace-nowrap py-1.5 font-semibold">
                                       {formatCurrency(line?.amount, String(r?.currency || "USD"))}
-                                    </td>
-                                  </tr>
+                                    </TableCell>
+                                  </TableRow>
                                 ))}
-                              </tbody>
-                            </table>
+                              </TableBody>
+                            </Table>
                           </div>
-                        </td>
-                      </tr>
+                        </TableCell>
+                      </TableRow>
                     ) : null}
                   </Fragment>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </div>
       )}
-    </section>
+    </Card>
   );
 };
 

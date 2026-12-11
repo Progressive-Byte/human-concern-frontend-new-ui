@@ -2,8 +2,28 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getAdminDonorDonations } from "@/services/admin";
-import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { AddOnList } from "@/components/common/AddOnList";
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import StatusBadge from "@/app/admin/components/StatusBadge";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { formatCurrency } from "@/utils/helpers";
 
 function formatDateTime(value) {
@@ -53,8 +73,17 @@ function unwrapSummary(res) {
   return res?.summary || res?.data?.summary || res?.data?.data?.summary || null;
 }
 
+function transactionTone(status) {
+  const s = String(status || "").toLowerCase();
+  if (s === "succeeded" || s === "completed") return "success";
+  if (s === "pending") return "warning";
+  if (s === "processing") return "info";
+  if (s === "failed") return "danger";
+  if (s === "refunded") return "info";
+  return "muted";
+}
+
 const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
-  const toast = useToast();
   const key = useMemo(() => String(donorKey || "").trim(), [donorKey]);
 
   const [loading, setLoading] = useState(false);
@@ -118,169 +147,129 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
     };
   }, [open, key, page, limit, status]);
 
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e) {
-      if (e.key === "Escape") onClose?.();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
   const totalPages = Number(pagination?.totalPages || 1);
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center px-4">
-      <button type="button" aria-label="Close modal overlay" className="absolute inset-0 bg-black/40" onClick={onClose} />
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
+      <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[920px]">
+        <DialogHeader>
+          <DialogTitle>All Transactions</DialogTitle>
+          <DialogDescription>{key || "—"}</DialogDescription>
+        </DialogHeader>
 
-      <div className="hc-animate-dropdown relative w-full max-w-[920px] max-h-[calc(100vh-32px)] overflow-y-auto rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5 shadow-xl">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-[16px] font-semibold text-[#111827]">All Transactions</div>
-            <div className="mt-1 text-[13px] text-[#6B7280]">{key || "—"}</div>
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+          <div className="flex flex-wrap items-center gap-3">
+            <AdminSelect
+              value={status}
+              onChange={(next) => {
+                setPage(1);
+                setStatus(next);
+              }}
+              options={[
+                { value: "", label: "All Status" },
+                { value: "pending", label: "Pending" },
+                { value: "succeeded", label: "Succeeded" },
+                { value: "failed", label: "Failed" },
+                { value: "refunded", label: "Refunded" },
+              ]}
+              className="w-[150px]"
+            />
+
+            <AdminSelect
+              value={String(limit)}
+              onChange={(next) => {
+                setPage(1);
+                setLimit(Number(next || 20));
+              }}
+              options={[
+                { value: "10", label: "10 / page" },
+                { value: "20", label: "20 / page" },
+                { value: "50", label: "50 / page" },
+              ]}
+              className="w-[130px]"
+            />
           </div>
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-solid border-[#E5E7EB] text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
 
-        <div className="mt-5">
-          {error ? (
-            <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+          {summary ? (
+            <div className="text-sm text-muted-foreground">
+              Total: <span className="font-medium text-foreground">{formatCurrency(Number(summary?.totalAmount || 0))}</span>
+            </div>
           ) : null}
-
-          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3">
-              <select
-                value={status}
-                onChange={(e) => {
-                  setPage(1);
-                  setStatus(e.target.value);
-                }}
-                className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-              >
-                <option value="">All Status</option>
-                <option value="pending">Pending</option>
-                <option value="succeeded">Succeeded</option>
-                <option value="failed">Failed</option>
-                <option value="refunded">Refunded</option>
-              </select>
-
-              <select
-                value={String(limit)}
-                onChange={(e) => {
-                  setPage(1);
-                  setLimit(Number(e.target.value || 20));
-                }}
-                className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-              >
-                <option value="10">10 / page</option>
-                <option value="20">20 / page</option>
-                <option value="50">50 / page</option>
-              </select>
-            </div>
-
-            {summary ? (
-              <div className="text-[12px] text-[#6B7280]">
-                Total: <span className="font-semibold text-[#111827]">{formatCurrency(Number(summary?.totalAmount || 0))}</span>
-              </div>
-            ) : null}
-          </div>
-
-          <div className="mt-4 hc-table-scroll rounded-2xl border border-solid border-[#E5E7EB]">
-            <table className="w-full min-w-[860px] border-collapse text-[13px] text-[#111827]">
-              <thead>
-                <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                  <th className="px-5 py-3">Cause</th>
-                  <th className="py-3 pr-4">Add-ons</th>
-                  <th className="py-3 pr-4">Amount</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3 pr-5 text-right">Created</th>
-                </tr>
-              </thead>
-              <tbody>
-                {loading ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-6 text-center text-sm text-[#6B7280]">
-                      Loading...
-                    </td>
-                  </tr>
-                ) : rows.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-6 text-center text-sm text-[#6B7280]">
-                      No transactions.
-                    </td>
-                  </tr>
-                ) : (
-                  rows.map((d) => {
-                    const id = String(d?.id || "");
-                    const causes = Array.isArray(d?.causes) ? d.causes : [];
-                    const causeName =
-                      typeof d?.cause?.name === "string" && d.cause.name.trim()
-                        ? d.cause.name.trim()
-                        : causes.length === 1 && typeof causes[0]?.name === "string"
-                          ? causes[0].name
-                          : causes.length > 1 && typeof causes[0]?.name === "string"
-                            ? `${causes[0].name} +${causes.length - 1}`
-                            : "—";
-                    const amount = Number(d?.amount || 0);
-                    const st = String(d?.status || "—");
-                    const createdAt = d?.createdAt || null;
-                    return (
-                      <tr key={id || `${causeName}-${createdAt}`} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB] transition-colors duration-200">
-                        <td className="px-5 py-4">{causeName}</td>
-                        <td className="py-4 pr-4">
-                          <AddOnList addons={d?.addons} currency={String(d?.currency || "USD")} max={3} />
-                          {!(Array.isArray(d?.addons) && d.addons.length) ? <span className="text-[#9CA3AF]">—</span> : null}
-                        </td>
-                        <td className="py-4 pr-4 font-semibold">{formatCurrency(amount)}</td>
-                        <td className="py-4 pr-4">{st}</td>
-                        <td className="py-4 pr-5 text-right text-[#6B7280]">{formatDateTime(createdAt)}</td>
-                      </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <div className="text-[12px] text-[#6B7280]">
-              Page <span className="font-semibold text-[#111827]">{page}</span> of{" "}
-              <span className="font-semibold text-[#111827]">{totalPages}</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={loading || page <= 1}
-                className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                disabled={loading || page >= totalPages}
-                className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-              >
-                Next
-              </button>
-            </div>
-          </div>
-
         </div>
-      </div>
-    </div>
+
+        {loading ? (
+          <div className="space-y-2">
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+          </div>
+        ) : rows.length === 0 ? (
+          <Empty className="border-0 py-6">
+            <EmptyDescription>No transactions.</EmptyDescription>
+          </Empty>
+        ) : (
+          <div className="rounded-lg border">
+            <Table className="min-w-[760px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-4">Cause</TableHead>
+                  <TableHead>Add-ons</TableHead>
+                  <TableHead>Amount</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead className="pr-4 text-right">Created</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {rows.map((d) => {
+                  const id = String(d?.id || "");
+                  const causes = Array.isArray(d?.causes) ? d.causes : [];
+                  const causeName =
+                    typeof d?.cause?.name === "string" && d.cause.name.trim()
+                      ? d.cause.name.trim()
+                      : causes.length === 1 && typeof causes[0]?.name === "string"
+                        ? causes[0].name
+                        : causes.length > 1 && typeof causes[0]?.name === "string"
+                          ? `${causes[0].name} +${causes.length - 1}`
+                          : "—";
+                  const amount = Number(d?.amount || 0);
+                  const st = String(d?.status || "—");
+                  const createdAt = d?.createdAt || null;
+                  return (
+                    <TableRow key={id || `${causeName}-${createdAt}`}>
+                      <TableCell className="px-4 py-3">{causeName}</TableCell>
+                      <TableCell className="py-3">
+                        <AddOnList addons={d?.addons} currency={String(d?.currency || "USD")} max={3} />
+                        {!(Array.isArray(d?.addons) && d.addons.length) ? <span className="text-muted-foreground">—</span> : null}
+                      </TableCell>
+                      <TableCell className="py-3 font-semibold">{formatCurrency(amount)}</TableCell>
+                      <TableCell className="py-3">
+                        <StatusBadge tone={transactionTone(st)}>{st}</StatusBadge>
+                      </TableCell>
+                      <TableCell className="pr-4 py-3 text-right text-muted-foreground">{formatDateTime(createdAt)}</TableCell>
+                    </TableRow>
+                  );
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+
+        <AdminTablePagination
+          className="px-0 pb-0"
+          page={page}
+          totalPages={totalPages}
+          onPrev={() => setPage((p) => Math.max(1, p - 1))}
+          onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+          disabled={loading}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }
 export default DonorTransactionsModal;

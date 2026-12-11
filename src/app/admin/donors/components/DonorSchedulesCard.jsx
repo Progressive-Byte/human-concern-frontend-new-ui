@@ -1,4 +1,10 @@
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import StatusBadge from "@/app/admin/components/StatusBadge";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 
 const STATUS_FILTERS = [
@@ -6,97 +12,93 @@ const STATUS_FILTERS = [
   { key: "all", label: "All" },
 ];
 
-function ScheduleStatusPill({ status }) {
+function scheduleTone(status) {
   const s = String(status || "").toLowerCase();
-  const cls =
-    s === "active"
-      ? "bg-[#ECFDF5] text-[#047857]"
-      : s === "paused"
-        ? "bg-[#FEF3C7] text-[#92400E]"
-        : s === "cancelled" || s === "canceled"
-          ? "bg-[#FEF2F2] text-[#991B1B]"
-          : s === "completed"
-            ? "bg-[#EFF6FF] text-[#1D4ED8]"
-            : "bg-[#F3F4F6] text-[#6B7280]";
-  const label = s ? s.charAt(0).toUpperCase() + s.slice(1) : "—";
-  return <span className={`inline-flex rounded-full px-2.5 py-1 text-[12px] font-semibold ${cls}`}>{label}</span>;
+  if (s === "active") return "success";
+  if (s === "paused") return "warning";
+  if (s === "cancelled" || s === "canceled") return "danger";
+  if (s === "completed") return "info";
+  return "muted";
 }
 
-function Skeleton() {
+function ScheduleStatusPill({ status }) {
+  const s = String(status || "").toLowerCase();
+  const label = s ? s.charAt(0).toUpperCase() + s.slice(1) : "—";
+  return <StatusBadge tone={scheduleTone(s)}>{label}</StatusBadge>;
+}
+
+function SkeletonCard() {
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
       <div className="px-5 py-4">
-        <div className="h-5 w-52 animate-pulse rounded bg-[#F3F4F6]" />
+        <Skeleton className="h-5 w-52 rounded-md" />
       </div>
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
-        <div className="h-16 animate-pulse rounded-xl bg-[#F3F4F6]" />
-        <div className="h-16 animate-pulse rounded-xl bg-[#F3F4F6]" />
+        <Skeleton className="h-16 rounded-lg" />
+        <Skeleton className="h-16 rounded-lg" />
       </div>
-    </section>
+    </Card>
   );
 }
 
 function MetaItem({ label, value }) {
   if (!value) return null;
   return (
-    <span className="text-[12px] text-[#6B7280]">
-      {label}: <span className="font-medium text-[#374151]">{value}</span>
+    <span className="text-xs text-muted-foreground">
+      {label}: <span className="font-medium text-foreground">{value}</span>
     </span>
   );
 }
 
 const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusChange, onViewAll }) => {
-  if (loading) return <Skeleton />;
+  if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(schedules?.data) ? schedules.data : [];
   const summary = schedules?.summary || null;
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Recurring Schedules</div>
-        <div className="flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-lg bg-[#F3F4F6] p-1">
-            {STATUS_FILTERS.map((f) => {
-              const active = status === f.key;
-              return (
-                <button
-                  key={f.key}
-                  type="button"
-                  onClick={() => onStatusChange?.(f.key)}
-                  className={`rounded-md px-3 py-1.5 text-[12px] font-semibold transition ${
-                    active ? "bg-white text-[#111827] shadow-sm" : "text-[#6B7280] hover:text-[#111827]"
-                  }`}
-                >
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-lg">Recurring Schedules</CardTitle>
+        <CardAction className="flex flex-wrap items-center justify-end gap-2">
+          <Tabs value={status} onValueChange={(next) => onStatusChange?.(next)}>
+            <TabsList>
+              {STATUS_FILTERS.map((f) => (
+                <TabsTrigger key={f.key} value={f.key}>
                   {f.label}
-                </button>
-              );
-            })}
-          </div>
-          <button
-            type="button"
-            onClick={onViewAll}
-            disabled={!onViewAll}
-            className="rounded-lg bg-[#F3F4F6] px-3 py-2 text-[12px] font-semibold text-[#111827] transition hover:bg-[#E5E7EB] disabled:opacity-60 disabled:hover:bg-[#F3F4F6]"
-          >
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </Tabs>
+          <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
             View All
-          </button>
-        </div>
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <div className="border-t" />
 
       {summary ? (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 text-[12px] text-[#6B7280]">
-          <span>Active: <span className="font-semibold text-[#111827]">{summary.activeSchedules ?? 0}</span></span>
-          <span>Paused: <span className="font-semibold text-[#111827]">{summary.pausedSchedules ?? 0}</span></span>
-          <span>Cancelled: <span className="font-semibold text-[#111827]">{summary.cancelledSchedules ?? 0}</span></span>
-          <span>Completed: <span className="font-semibold text-[#111827]">{summary.completedSchedules ?? 0}</span></span>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 text-xs text-muted-foreground">
+          <span>
+            Active: <span className="font-medium text-foreground">{summary.activeSchedules ?? 0}</span>
+          </span>
+          <span>
+            Paused: <span className="font-medium text-foreground">{summary.pausedSchedules ?? 0}</span>
+          </span>
+          <span>
+            Cancelled: <span className="font-medium text-foreground">{summary.cancelledSchedules ?? 0}</span>
+          </span>
+          <span>
+            Completed: <span className="font-medium text-foreground">{summary.completedSchedules ?? 0}</span>
+          </span>
         </div>
       ) : null}
 
       {rows.length === 0 ? (
-        <div className="px-5 py-8 text-center text-sm text-[#6B7280]">No schedules found.</div>
+        <Empty className="border-0 py-8">
+          <EmptyDescription>No schedules found.</EmptyDescription>
+        </Empty>
       ) : (
         <div className="space-y-3 px-5 py-4">
           {rows.map((sch, idx) => {
@@ -121,12 +123,12 @@ const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusCha
               <Wrapper
                 key={detailId || `${title}-${idx}`}
                 {...wrapperProps}
-                className="block rounded-xl bg-[#F9FAFB] px-4 py-3 transition-colors duration-200 hover:bg-[#F3F4F6]"
+                className="block rounded-lg bg-muted/50 px-4 py-3 transition-colors hover:bg-muted"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <div className="truncate text-[13px] font-semibold text-[#111827]">{title}</div>
-                    <div className="mt-1 text-[12px] text-[#6B7280]">
+                    <div className="truncate text-sm font-semibold text-foreground">{title}</div>
+                    <div className="mt-1 text-xs text-muted-foreground">
                       {formatCurrency(baseAmount, currency)} · {sch?.frequencyLabel || "Custom"}
                     </div>
                   </div>
@@ -151,23 +153,17 @@ const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusCha
                   <MetaItem label="Term" value={term} />
                   <MetaItem
                     label="Installments"
-                    value={
-                      sch?.installmentCount
-                        ? `${sch.paidCount || 0}/${sch.installmentCount} paid`
-                        : null
-                    }
+                    value={sch?.installmentCount ? `${sch.paidCount || 0}/${sch.installmentCount} paid` : null}
                   />
                 </div>
 
-                {href ? (
-                  <div className="mt-2 text-right text-[12px] font-semibold text-[#111827]">View details →</div>
-                ) : null}
+                {href ? <div className="mt-2 text-right text-xs font-semibold text-foreground">View details →</div> : null}
               </Wrapper>
             );
           })}
         </div>
       )}
-    </section>
+    </Card>
   );
 };
 
