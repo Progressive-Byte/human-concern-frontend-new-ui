@@ -4,13 +4,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { Search } from "lucide-react";
+import { Settings as SettingsIcon } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminBranding } from "@/app/admin/components/AdminBrandingProvider";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { ADMIN_NAV_ITEMS as navItems } from "@/utils/adminNav";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 
 function Icon({ name }) {
   if (name === "campaigns") {
@@ -176,21 +175,7 @@ function Icon({ name }) {
   }
 
   if (name === "settings") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-        <path
-          d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"
-          stroke="currentColor"
-          strokeWidth="2"
-        />
-        <path
-          d="M19.4 15a7.9 7.9 0 0 0 .1-2l2-1.2-2-3.5-2.3.6a7.7 7.7 0 0 0-1.7-1l-.3-2.4H11l-.3 2.4a7.7 7.7 0 0 0-1.7 1l-2.3-.6-2 3.5 2 1.2a7.9 7.9 0 0 0 .1 2l-2 1.2 2 3.5 2.3-.6c.5.4 1.1.8 1.7 1l.3 2.4h4l.3-2.4c.6-.2 1.2-.6 1.7-1l2.3.6 2-3.5-2-1.2z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
+    return <SettingsIcon className="h-5 w-5" />;
   }
 
   if (name === "forms") {
@@ -314,7 +299,6 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   const { admin, logout } = useAdminAuth();
   const { brandLogoUrl, organizationName } = useAdminBranding();
   const [collapsed, setCollapsed] = useState(false);
-  const [query, setQuery] = useState("");
   const navRef = useRef(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
   // Explicit open/closed choice per parent. `null`/absent means "follow the current page".
@@ -343,18 +327,6 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
       : item))
     .filter((item) => hasPermission(item.permission) && (!item.children || item.children.length > 0));
 
-  const normalizedQuery = query.trim().toLowerCase();
-  const shownNavItems = normalizedQuery
-    ? visibleNavItems.flatMap((item) => {
-        const selfMatches = item.label.toLowerCase().includes(normalizedQuery);
-        const childMatches = Array.isArray(item.children)
-          ? item.children.filter((child) => child.label.toLowerCase().includes(normalizedQuery))
-          : [];
-        if (!selfMatches && childMatches.length === 0) return [];
-        return [{ ...item, children: selfMatches ? item.children : childMatches }];
-      })
-    : visibleNavItems;
-
   const adminName = String(admin?.name || admin?.fullName || "Admin");
   const adminMeta = String(admin?.email || admin?.role || "Administrator");
   const adminInitials =
@@ -371,7 +343,6 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
     parent. A click overrides that until the next page change, which clears the overrides.
   */
   const isSectionOpen = (item) => {
-    if (normalizedQuery) return true;
     if (openSections[item.href] !== undefined) return openSections[item.href];
     if (!item.children) return false;
     return Boolean(pathname?.startsWith(`${item.href}/`));
@@ -385,7 +356,6 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   // Moving to another page restores the automatic "open the group I am in" behaviour.
   useEffect(() => {
     setOpenSections({});
-    setQuery("");
   }, [pathname]);
 
   useEffect(() => {
@@ -407,7 +377,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [collapsed, shownNavItems.length]);
+  }, [collapsed, visibleNavItems.length]);
 
   return (
     // Light chrome with a soft warm gradient; it does not follow the brand primary color.
@@ -440,10 +410,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           type="button"
           variant="outline"
           size="icon-xs"
-          onClick={() => {
-            setQuery("");
-            setCollapsed((prev) => !prev);
-          }}
+          onClick={() => setCollapsed((prev) => !prev)}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
@@ -461,27 +428,12 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
         </Button>
       ) : null}
 
-      {!collapsed ? (
-        <div className="px-3 pt-3">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search menu..."
-              aria-label="Search menu"
-              className="h-9 bg-white/80 pl-9"
-            />
-          </div>
-        </div>
-      ) : null}
-
       <div className="relative min-h-0 flex-1">
         <nav
           ref={navRef}
           className="flex h-full flex-col overflow-y-auto px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {shownNavItems.map((item) => {
+          {visibleNavItems.map((item) => {
           const hasChildren = Array.isArray(item.children) && item.children.length > 0;
           const active = isActive(item.href, item);
           const base = `flex cursor-pointer items-center rounded-2xl py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
@@ -574,9 +526,6 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           );
           })}
 
-          {shownNavItems.length === 0 ? (
-            <p className="px-3 py-6 text-center text-[13px] text-muted-foreground">No menu items found</p>
-          ) : null}
         </nav>
 
         <div

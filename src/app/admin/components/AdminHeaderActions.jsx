@@ -1,18 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import AdminAvatarMenu from "./AdminAvatarMenu";
 import AdminNotificationBell from "./AdminNotificationBell";
 import { buttonVariants } from "@/components/ui/button";
 
 /**
- * The top-right cluster shared by every admin page header: notifications, a link to the public
- * site, then the admin's avatar menu.
+ * The top-right cluster shared by every admin page header: notifications and a link to the
+ * public site.
  *
  * Kept in one place so the order stays consistent — every admin page used to hand-roll this
  * markup, which is how the bell ended up in the sidebar instead of here.
  */
-const AdminHeaderActions = ({ admin }) => {
+const AdminHeaderActions = () => {
   return (
     <div className="flex items-center gap-2">
       <AdminNotificationBell />
@@ -31,8 +30,6 @@ const AdminHeaderActions = ({ admin }) => {
           <path d="M5 10v10h14V10" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         </svg>
       </Link>
-
-      <AdminAvatarMenu admin={admin} />
     </div>
   );
 };
