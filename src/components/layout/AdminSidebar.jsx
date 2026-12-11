@@ -11,19 +11,6 @@ import { ADMIN_NAV_ITEMS as navItems } from "@/utils/adminNav";
 import { Button } from "@/components/ui/button";
 
 function Icon({ name }) {
-  if (name === "overview") {
-    return (
-      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-        <path
-          d="M4 4h7v7H4V4zm9 0h7v7h-7V4zM4 13h7v7H4v-7zm9 0h7v7h-7v-7z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      </svg>
-    );
-  }
-
   if (name === "campaigns") {
     return (
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">

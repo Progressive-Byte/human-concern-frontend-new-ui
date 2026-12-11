@@ -21,7 +21,7 @@ export function AdminAuthProvider({ children }) {
       const { admin, accessToken } = res.data;
       setCookie("adminToken", accessToken);
       setAdmin(admin);
-      // Land on the first page this role may actually open (Overview needs `dashboard.read`).
+      // Land on the first page this role may actually open.
       router.push(firstAllowedAdminHref(admin) || "/admin");
       return res;
     } finally {

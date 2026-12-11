@@ -8,8 +8,7 @@ import { adminHasPermission } from "./adminPermissions";
  * a placeholder with no page yet.
  */
 export const ADMIN_NAV_ITEMS = [
-  { href: "/admin", label: "Overview", icon: "overview", permission: "dashboard.read" },
-  { href: "/admin/campaigns", label: "Campaigns", icon: "campaigns", permission: "campaigns.read" },
+  { href: "/admin/campaigns", label: "Fundraising Campaigns", icon: "campaigns", permission: "campaigns.read" },
   { href: "/admin/forms", label: "Forms", icon: "forms", permission: "forms.read",
     // Sub-item: rendered indented under Forms. Clicking Forms itself still opens the forms list.
     children: [
