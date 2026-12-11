@@ -4,12 +4,17 @@ import { adminHasPermission } from "./adminPermissions";
  * One source of truth for the admin menu. `permission` is what the item's API requires, and it
  * drives BOTH the sidebar visibility and the page a user lands on after login.
  *
- * Abandonments is a placeholder with no page yet.
+ * Settings is the hub for every other admin area; it has no permission of its own because the
+ * cards inside it are filtered individually.
  */
 export const ADMIN_NAV_ITEMS = [
-  { href: "/admin/campaigns", label: "Fundraising Campaigns", icon: "campaigns", permission: "campaigns.read",
-    activeMatch: ["/admin/categories", "/admin/causes", "/admin/designations", "/admin/add-ons"] },
-  { href: "/admin/donors", label: "Donors", icon: "donors", permission: "donors.read" },
+  {
+    href: "/admin/campaigns",
+    label: "Fundraising Campaigns",
+    icon: "campaigns",
+    permission: "campaigns.read",
+    activeMatch: ["/admin/categories", "/admin/causes", "/admin/designations", "/admin/add-ons"],
+  },
   {
     href: "/admin/finance",
     label: "Finance",
@@ -17,12 +22,19 @@ export const ADMIN_NAV_ITEMS = [
     permission: ["transactions.read", "schedules.read"],
     activeMatch: ["/admin/donations", "/admin/schedules", "/admin/fund-breakdown"],
   },
-  { href: null, label: "Abandonments", icon: "abandonments", disabled: true },
-  { href: "/admin/logs", label: "Logs", icon: "logs", permission: "audit.read" },
-  { href: "/admin/translation", label: "Translation", icon: "translation", permission: "settings.read" },
-  { href: "/admin/data-export", label: "Data Export", icon: "data-export", permission: "data.export" },
+  { href: "/admin/donors", label: "Donors", icon: "donors", permission: "donors.read" },
   { href: "/admin/system-users", label: "System Users", icon: "users", permission: "users.read" },
-  { href: "/admin/adminSettings", label: "Settings", icon: "settings", permission: "settings.read" },
+  {
+    href: "/admin/settings",
+    label: "Settings",
+    icon: "settings",
+    activeMatch: [
+      "/admin/adminSettings",
+      "/admin/logs",
+      "/admin/translation",
+      "/admin/data-export",
+    ],
+  },
 ];
 
 /**

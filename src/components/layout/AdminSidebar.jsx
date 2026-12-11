@@ -479,7 +479,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
       <div className="relative min-h-0 flex-1">
         <nav
           ref={navRef}
-          className="h-full space-y-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+          className="flex h-full flex-col overflow-y-auto px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
           {shownNavItems.map((item) => {
           const hasChildren = Array.isArray(item.children) && item.children.length > 0;
@@ -502,7 +502,10 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           }
 
           return (
-            <div key={item.href}>
+            <div
+              key={item.href}
+              className={item.href === "/admin/settings" ? "mt-auto pt-2" : "mb-1"}
+            >
               {/* The wrapper carries the selected background so the chevron sits inside it. */}
               <div className={`flex items-center rounded-2xl ${active ? "bg-muted ring-1 ring-inset ring-border" : ""}`}>
                 <Link
