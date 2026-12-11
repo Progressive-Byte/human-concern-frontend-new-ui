@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { CreditCard, Plus, X } from "lucide-react";
 import SettingsSectionCard from "../SettingsSectionCard";
 import GatewayCard from "./gatewayCards/GatewayCard";
 import GatewayCardFormModal from "./gatewayCards/GatewayCardFormModal";
@@ -20,15 +21,12 @@ import {
   getAdminPaymentOrchestration,
   updateAdminPaymentOrchestration,
 } from "@/services/admin";
-
-function CreditCardIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-      <path d="M4 7h16v10H4V7z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M4 10h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 
 function normalizeGateways(value) {
   const rawGateways = Array.isArray(value?.gateways)
@@ -219,7 +217,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
-      throw e;
     } finally {
       setLocalBusy(false);
     }
@@ -238,7 +235,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
-      throw e;
     } finally {
       setLocalBusy(false);
     }
@@ -252,7 +248,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
-      throw e;
     } finally {
       setLocalBusy(false);
     }
@@ -276,7 +271,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
-      throw e;
     } finally {
       setLocalBusy(false);
     }
@@ -296,7 +290,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       if (typeof refresh === "function") refresh();
     } catch (e) {
       pushError(e?.message || String(e));
-      throw e;
     } finally {
       setLocalBusy(false);
     }
@@ -398,129 +391,110 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
   const selectedArr = Array.from(selected);
 
   return (
-    <SettingsSectionCard icon={<CreditCardIcon />} title="Payment" subtitle="Configure payment gateways with cards grid orchestration">
+    <SettingsSectionCard
+      icon={<CreditCard className="size-5" />}
+      title="Payment"
+      subtitle="Configure payment gateways with cards grid orchestration"
+    >
       {errors.length > 0 ? (
         <div className="mb-4 space-y-2">
           {errors.map((e) => (
-            <div
-              key={e.id}
-              className="flex items-center justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-[12px] text-red-800"
-            >
-              <span>⚠️ {e.msg}</span>
-              <button
-                type="button"
-                onClick={() => setErrors((prev) => prev.filter((x) => x.id !== e.id))}
-                className="text-red-700 hover:text-red-900"
-                aria-label="Dismiss error"
-              >
-                ×
-              </button>
-            </div>
+            <Alert key={e.id} variant="destructive">
+              <AlertDescription className="flex items-center justify-between gap-3">
+                <span>{e.msg}</span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  onClick={() => setErrors((prev) => prev.filter((x) => x.id !== e.id))}
+                  aria-label="Dismiss error"
+                >
+                  <X />
+                </Button>
+              </AlertDescription>
+            </Alert>
           ))}
         </div>
       ) : null}
 
-      <div className="mb-4 rounded-2xl border border-[#E5E7EB] bg-white p-4">
-        <div className="mb-3 text-[13px] font-semibold text-[#111827]">Cross-Provider Fallback</div>
-        <p className="mb-3 text-[12px] text-[#6B7280]">
+      <div className="mb-4 rounded-lg border p-4">
+        <div className="mb-3 text-sm font-semibold text-foreground">Cross-Provider Fallback</div>
+        <p className="mb-3 text-xs text-muted-foreground">
           Applies to one-time and split/recurring donations equally. When off, a donor&apos;s payment fails if their chosen provider has no healthy cards; it never switches to the other provider.
         </p>
         <div className="flex flex-col gap-3">
-          <label className="flex items-start justify-between gap-4">
-            <span className="flex flex-col">
-              <span className="text-[13px] font-medium text-[#111827]">Allow cross-provider failover</span>
-              <span className="text-[12px] text-[#6B7280]">If every card of the donor&apos;s provider is unhealthy, retry with the other provider.</span>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium text-foreground">Allow cross-provider failover</span>
+              <span className="text-xs text-muted-foreground">If every card of the donor&apos;s provider is unhealthy, retry with the other provider.</span>
+            </div>
+            <Switch
               aria-label="Allow cross-provider failover"
               checked={Boolean(orchestration.allowCrossProviderFallback)}
               disabled={orchestrationBusy}
-              onChange={(e) => handleOrchestrationToggle("allowCrossProviderFallback", e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#111827] disabled:opacity-50"
+              onCheckedChange={(next) => handleOrchestrationToggle("allowCrossProviderFallback", Boolean(next))}
             />
-          </label>
-          <label className="flex items-start justify-between gap-4">
-            <span className="flex flex-col">
-              <span className="text-[13px] font-medium text-[#111827]">Match region tags for cross-provider fallback</span>
-              <span className="text-[12px] text-[#6B7280]">Only switch when the alternate provider&apos;s region tags include the donor&apos;s country (or are global).</span>
-            </span>
-            <input
-              type="checkbox"
-              role="switch"
+          </div>
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex min-w-0 flex-col">
+              <span className="text-sm font-medium text-foreground">Match region tags for cross-provider fallback</span>
+              <span className="text-xs text-muted-foreground">Only switch when the alternate provider&apos;s region tags include the donor&apos;s country (or are global).</span>
+            </div>
+            <Switch
               aria-label="Match region tags for cross-provider fallback"
               checked={Boolean(orchestration.crossProviderFallbackOnlySameRegion)}
               disabled={orchestrationBusy}
-              onChange={(e) => handleOrchestrationToggle("crossProviderFallbackOnlySameRegion", e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-[#111827] disabled:opacity-50"
+              onCheckedChange={(next) => handleOrchestrationToggle("crossProviderFallbackOnlySameRegion", Boolean(next))}
             />
-          </label>
+          </div>
         </div>
       </div>
 
-      <div className="mb-4 rounded-2xl border border-[#E5E7EB] bg-white p-3">
+      <div className="mb-4 rounded-lg border p-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div>
-              <label className="sr-only" htmlFor="pf-prov">Provider</label>
-              <select
-                id="pf-prov"
-                value={providerFilter}
-                onChange={(e) => setProviderFilter(e.target.value)}
-                disabled={loading || localBusy}
-                className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-semibold text-[#111827] outline-none transition focus:border-[#111827]/30"
-              >
-                <option value="all">All Providers</option>
-                {PROVIDERS.map((p) => (
-                  <option key={p} value={p}>{getProviderLabel(p)}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label className="sr-only" htmlFor="pf-en">Enabled</label>
-              <select
-                id="pf-en"
-                value={enabledFilter}
-                onChange={(e) => setEnabledFilter(e.target.value)}
-                disabled={loading || localBusy}
-                className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-semibold text-[#111827] outline-none transition focus:border-[#111827]/30"
-              >
-                <option value="all">Active + Inactive</option>
-                <option value="active">Active only</option>
-                <option value="inactive">Inactive only</option>
-              </select>
-            </div>
-            <div>
-              <label className="sr-only" htmlFor="pf-env">Environment</label>
-              <select
-                id="pf-env"
-                value={envFilter}
-                onChange={(e) => setEnvFilter(e.target.value)}
-                disabled={loading || localBusy}
-                className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12.5px] font-semibold text-[#111827] outline-none transition focus:border-[#111827]/30"
-              >
-                <option value="all">Test + Live</option>
-                <option value="test">Test only</option>
-                <option value="live">Live only</option>
-              </select>
-            </div>
+            <AdminSelect
+              value={providerFilter}
+              onChange={setProviderFilter}
+              disabled={loading || localBusy}
+              options={[
+                { value: "all", label: "All Providers" },
+                ...PROVIDERS.map((p) => ({ value: p, label: getProviderLabel(p) })),
+              ]}
+              ariaLabel="Filter by provider"
+              className="w-[160px]"
+            />
+            <AdminSelect
+              value={enabledFilter}
+              onChange={setEnabledFilter}
+              disabled={loading || localBusy}
+              options={[
+                { value: "all", label: "Active + Inactive" },
+                { value: "active", label: "Active only" },
+                { value: "inactive", label: "Inactive only" },
+              ]}
+              ariaLabel="Filter by enabled state"
+              className="w-[160px]"
+            />
+            <AdminSelect
+              value={envFilter}
+              onChange={setEnvFilter}
+              disabled={loading || localBusy}
+              options={[
+                { value: "all", label: "Test + Live" },
+                { value: "test", label: "Test only" },
+                { value: "live", label: "Live only" },
+              ]}
+              ariaLabel="Filter by environment"
+              className="w-[140px]"
+            />
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => openAdd("stripe")}
-              disabled={loading || localBusy}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#111827] px-4 py-2 text-[12.5px] font-semibold text-white transition-colors duration-200 hover:bg-black disabled:opacity-60"
-            >
-              <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-white/10">
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-                  <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                </svg>
-              </span>
+            <Button type="button" onClick={() => openAdd("stripe")} disabled={loading || localBusy} className="gap-2">
+              <Plus />
               Add New Gateway Card
-            </button>
+            </Button>
           </div>
         </div>
 
@@ -567,39 +541,35 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
           })}
         </div>
       ) : loading ? (
-        <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-[#FCFCFD] px-4 py-10 text-center">
-          <div className="text-[13px] text-[#6B7280]">Loading gateway configurations...</div>
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
+          <Skeleton className="h-64 rounded-xl" />
         </div>
       ) : (
-        <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-[#FCFCFD] px-4 py-10 text-center">
-          <div className="mx-auto mb-3 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#111827]/5 text-2xl">
-            💳
+        <Card className="gap-0 py-10 text-center">
+          <div className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
+            <CreditCard className="size-6" />
           </div>
-          <div className="text-[14px] font-semibold text-[#111827]">No gateway cards match the current filters</div>
-          <div className="mt-1 text-[12px] text-[#6B7280]">
+          <div className="text-sm font-semibold text-foreground">No gateway cards match the current filters</div>
+          <div className="mt-1 text-xs text-muted-foreground">
             {allConfigs.length === 0
               ? "Add your first Stripe or PayPal gateway card to get started."
               : "Try changing the Provider, Enabled, or Environment filter."}
           </div>
           {allConfigs.length === 0 ? (
             <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <button
-                type="button"
-                onClick={() => openAdd("stripe")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
-              >
-                ⚡ + Stripe
-              </button>
-              <button
-                type="button"
-                onClick={() => openAdd("paypal")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-[12px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
-              >
-                🅿️ + PayPal
-              </button>
+              <Button type="button" variant="outline" size="sm" onClick={() => openAdd("stripe")} className="gap-1.5">
+                <Plus />
+                Stripe
+              </Button>
+              <Button type="button" variant="outline" size="sm" onClick={() => openAdd("paypal")} className="gap-1.5">
+                <Plus />
+                PayPal
+              </Button>
             </div>
           ) : null}
-        </div>
+        </Card>
       )}
 
       <GatewayCardFormModal

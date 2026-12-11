@@ -1,69 +1,21 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { ArrowDown, ArrowUp, Home, Plus, Save, X } from "lucide-react";
 import { siteUrl } from "@/utils/constants";
 import SettingsSectionCard from "../SettingsSectionCard";
-
-/* ── small primitives (mirrors the other settings tabs) ─────────────────── */
-
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <div className="mb-2 text-[13px] font-semibold text-[#111827]">{label}</div>
-      {children}
-    </label>
-  );
-}
-
-function TextInput(props) {
-  return (
-    <input
-      {...props}
-      className={`w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60 ${props.className || ""}`.trim()}
-    />
-  );
-}
-
-function TextArea(props) {
-  return (
-    <textarea
-      {...props}
-      className={`w-full min-h-[90px] rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60 ${props.className || ""}`.trim()}
-    />
-  );
-}
-
-function Toggle({ enabled, onChange, disabled }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={Boolean(enabled)}
-      disabled={disabled}
-      onClick={() => onChange?.(!enabled)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-60 ${
-        enabled ? "bg-red-600" : "bg-[#CCCCCC]"
-      }`}
-    >
-      <span
-        className={`absolute top-0.5 h-5 w-5 rounded-full bg-white transition-all ${enabled ? "left-[22px]" : "left-0.5"}`}
-      />
-    </button>
-  );
-}
-
-function SaveButton({ onClick, disabled }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-    >
-      Save Changes
-    </button>
-  );
-}
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 function imageSrc(path) {
   const p = String(path || "").trim();
@@ -88,38 +40,30 @@ function setIn(obj, path, value) {
   return clone;
 }
 
-function HomepageIcon() {
+function Group({ value, title, subtitle, children }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-      <path d="M3 10.5 12 3l9 7.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 9.5V21h14V9.5" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M10 21v-6h4v6" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function Group({ title, subtitle, children, defaultOpen = false }) {
-  return (
-    <details open={defaultOpen} className="rounded-2xl border border-[#E5E7EB] bg-white p-4">
-      <summary className="cursor-pointer list-none">
-        <span className="text-[13px] font-semibold text-[#111827]">{title}</span>
-        {subtitle ? <div className="mt-1 text-[12px] text-[#6B7280]">{subtitle}</div> : null}
-      </summary>
-      <div className="mt-4 space-y-4 border-t border-[#F3F4F6] pt-4">{children}</div>
-    </details>
+    <AccordionItem value={value} className="rounded-lg border px-4">
+      <AccordionTrigger>
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold text-foreground">{title}</span>
+          {subtitle ? <span className="mt-0.5 block text-xs font-normal text-muted-foreground">{subtitle}</span> : null}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent>
+        <div className="space-y-4 border-t pt-4">{children}</div>
+      </AccordionContent>
+    </AccordionItem>
   );
 }
 
 function EnabledRow({ enabled, onChange, disabled }) {
   return (
-    <div className="flex items-center justify-between gap-4 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] px-4 py-3">
-      <span className="text-[13px] font-semibold text-[#111827]">Show this section</span>
-      <Toggle enabled={enabled} onChange={onChange} disabled={disabled} />
+    <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-4 py-3">
+      <span className="text-sm font-semibold text-foreground">Show this section</span>
+      <Switch aria-label="Show this section" checked={enabled} onCheckedChange={onChange} disabled={disabled} />
     </div>
   );
 }
-
-/* ── image + list widgets ──────────────────────────────────────────────── */
 
 function ImageField({ label, path, disabled, onUpload, onClear }) {
   const fileRef = useRef(null);
@@ -143,10 +87,10 @@ function ImageField({ label, path, disabled, onUpload, onClear }) {
   }
 
   return (
-    <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-      <div className="mb-2 text-[12px] font-semibold text-[#111827]">{label}</div>
+    <div className="rounded-lg bg-muted/50 p-3">
+      <div className="mb-2 text-xs font-semibold text-foreground">{label}</div>
       <div className="flex items-center gap-3">
-        <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border border-[#E5E7EB] bg-white">
+        <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg border bg-white">
           {src ? <img src={src} alt="" className="h-full w-full object-cover" /> : null}
         </div>
         <input
@@ -156,26 +100,16 @@ function ImageField({ label, path, disabled, onUpload, onClear }) {
           className="hidden"
           onChange={(e) => pick(e.target.files?.[0])}
         />
-        <button
-          type="button"
-          onClick={() => fileRef.current?.click?.()}
-          disabled={disabled || busy}
-          className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-        >
+        <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click?.()} disabled={disabled || busy}>
           {busy ? "Uploading…" : "Upload"}
-        </button>
+        </Button>
         {path ? (
-          <button
-            type="button"
-            onClick={() => onClear?.("")}
-            disabled={disabled || busy}
-            className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-          >
+          <Button type="button" variant="outline" size="sm" onClick={() => onClear?.("")} disabled={disabled || busy}>
             Remove
-          </button>
+          </Button>
         ) : null}
       </div>
-      {error ? <div className="mt-2 text-[12px] text-red-600">{error}</div> : null}
+      {error ? <div className="mt-2 text-xs text-destructive">{error}</div> : null}
     </div>
   );
 }
@@ -194,16 +128,23 @@ function BadgeList({ items, disabled, onChange, max = 6 }) {
     <div className="space-y-2">
       {list.map((b, i) => (
         <div key={i} className="flex items-center gap-2">
-          <TextInput value={b} disabled={disabled} onChange={(e) => onChange(list.map((x, k) => (k === i ? e.target.value : x)))} />
-          <button type="button" disabled={disabled} onClick={() => move(i, -1)} className="rounded-lg border border-[#E5E7EB] px-2 py-2 text-[12px]">↑</button>
-          <button type="button" disabled={disabled} onClick={() => move(i, 1)} className="rounded-lg border border-[#E5E7EB] px-2 py-2 text-[12px]">↓</button>
-          <button type="button" disabled={disabled} onClick={() => onChange(list.filter((_, k) => k !== i))} className="rounded-lg border border-[#E5E7EB] px-2 py-2 text-[12px] text-red-600">✕</button>
+          <Input value={b} disabled={disabled} onChange={(e) => onChange(list.map((x, k) => (k === i ? e.target.value : x)))} />
+          <Button type="button" variant="outline" size="icon-xs" disabled={disabled} onClick={() => move(i, -1)} aria-label="Move up">
+            <ArrowUp />
+          </Button>
+          <Button type="button" variant="outline" size="icon-xs" disabled={disabled} onClick={() => move(i, 1)} aria-label="Move down">
+            <ArrowDown />
+          </Button>
+          <Button type="button" variant="outline" size="icon-xs" className="text-destructive" disabled={disabled} onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label="Remove">
+            <X />
+          </Button>
         </div>
       ))}
       {list.length < max ? (
-        <button type="button" disabled={disabled} onClick={() => onChange([...list, ""])} className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-semibold text-[#111827]">
-          + Add
-        </button>
+        <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => onChange([...list, ""])} className="gap-1">
+          <Plus />
+          Add
+        </Button>
       ) : null}
     </div>
   );
@@ -223,22 +164,29 @@ function ObjectList({ items, disabled, onChange, blank, addLabel, max, renderRow
   return (
     <div className="space-y-3">
       {list.map((row, i) => (
-        <div key={i} className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+        <div key={i} className="rounded-lg bg-muted/50 p-3">
           <div className="mb-2 flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[#6B7280]">#{i + 1}</span>
+            <span className="text-xs font-semibold text-muted-foreground">#{i + 1}</span>
             <div className="flex items-center gap-1">
-              <button type="button" disabled={disabled} onClick={() => move(i, -1)} className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-[12px]">↑</button>
-              <button type="button" disabled={disabled} onClick={() => move(i, 1)} className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-[12px]">↓</button>
-              <button type="button" disabled={disabled} onClick={() => onChange(list.filter((_, k) => k !== i))} className="rounded-lg border border-[#E5E7EB] bg-white px-2 py-1 text-[12px] text-red-600">✕</button>
+              <Button type="button" variant="outline" size="icon-xs" disabled={disabled} onClick={() => move(i, -1)} aria-label="Move up">
+                <ArrowUp />
+              </Button>
+              <Button type="button" variant="outline" size="icon-xs" disabled={disabled} onClick={() => move(i, 1)} aria-label="Move down">
+                <ArrowDown />
+              </Button>
+              <Button type="button" variant="outline" size="icon-xs" className="text-destructive" disabled={disabled} onClick={() => onChange(list.filter((_, k) => k !== i))} aria-label="Remove">
+                <X />
+              </Button>
             </div>
           </div>
           {renderRow(row, (patch) => setRow(i, patch), i)}
         </div>
       ))}
-      {(!max || list.length < max) ? (
-        <button type="button" disabled={disabled} onClick={() => onChange([...list, { ...blank }])} className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[12px] font-semibold text-[#111827]">
-          {addLabel || "+ Add"}
-        </button>
+      {!max || list.length < max ? (
+        <Button type="button" variant="outline" size="sm" disabled={disabled} onClick={() => onChange([...list, { ...blank }])} className="gap-1">
+          <Plus />
+          {addLabel || "Add"}
+        </Button>
       ) : null}
     </div>
   );
@@ -248,11 +196,13 @@ function ButtonFields({ prefix, button, onChange, disabled }) {
   const b = button || {};
   return (
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-      <Field label={`${prefix} label`}>
-        <TextInput value={b.label || ""} disabled={disabled} onChange={(e) => onChange({ label: e.target.value })} />
+      <Field>
+        <FieldLabel>{`${prefix} label`}</FieldLabel>
+        <Input value={b.label || ""} disabled={disabled} onChange={(e) => onChange({ label: e.target.value })} />
       </Field>
-      <Field label={`${prefix} link`}>
-        <TextInput value={b.href || ""} disabled={disabled} onChange={(e) => onChange({ href: e.target.value })} />
+      <Field>
+        <FieldLabel>{`${prefix} link`}</FieldLabel>
+        <Input value={b.href || ""} disabled={disabled} onChange={(e) => onChange({ href: e.target.value })} />
       </Field>
     </div>
   );
@@ -265,8 +215,6 @@ const STAT_ICONS = [
   { value: "country", label: "Countries" },
   { value: "impact", label: "Impact" },
 ];
-
-/* ── tab ───────────────────────────────────────────────────────────────── */
 
 const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }) => {
   const homepage = value && typeof value === "object" ? value : {};
@@ -291,88 +239,98 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
   });
 
   return (
-    <SettingsSectionCard icon={<HomepageIcon />} title="Homepage" subtitle="Edit the landing page content, images and layout">
-      <div className="space-y-4">
-        {/* ── Hero ── */}
-        <Group title="Hero" defaultOpen>
+    <SettingsSectionCard
+      icon={<Home className="size-5" />}
+      title="Homepage"
+      subtitle="Edit the landing page content, images and layout"
+    >
+      <Accordion multiple defaultValue={["hero"]} className="space-y-3">
+        <Group value="hero" title="Hero">
           <EnabledRow enabled={hero.enabled !== false} onChange={(v) => set("sections.hero.enabled", v)} disabled={loading} />
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field label="Title (start)">
-              <TextInput value={hero.title || ""} disabled={loading} onChange={(e) => set("sections.hero.title", e.target.value)} placeholder="Give with" />
+            <Field>
+              <FieldLabel htmlFor="hero-title">Title (start)</FieldLabel>
+              <Input id="hero-title" value={hero.title || ""} disabled={loading} onChange={(e) => set("sections.hero.title", e.target.value)} placeholder="Give with" />
             </Field>
-            <Field label="Title (accent, italic)">
-              <TextInput value={hero.titleAccent || ""} disabled={loading} onChange={(e) => set("sections.hero.titleAccent", e.target.value)} placeholder="Purpose. Transform" />
+            <Field>
+              <FieldLabel htmlFor="hero-title-accent">Title (accent, italic)</FieldLabel>
+              <Input id="hero-title-accent" value={hero.titleAccent || ""} disabled={loading} onChange={(e) => set("sections.hero.titleAccent", e.target.value)} placeholder="Purpose. Transform" />
             </Field>
           </div>
-          <Field label="Subtitle">
-            <TextArea value={hero.subtitle || ""} disabled={loading} onChange={(e) => set("sections.hero.subtitle", e.target.value)} />
+          <Field>
+            <FieldLabel htmlFor="hero-subtitle">Subtitle</FieldLabel>
+            <Textarea id="hero-subtitle" value={hero.subtitle || ""} disabled={loading} onChange={(e) => set("sections.hero.subtitle", e.target.value)} />
           </Field>
           <ButtonFields prefix="Primary button" button={hero.primaryButton} disabled={loading} onChange={(patch) => set("sections.hero.primaryButton", { ...(hero.primaryButton || {}), ...patch })} />
           <ButtonFields prefix="Secondary button" button={hero.secondaryButton} disabled={loading} onChange={(patch) => set("sections.hero.secondaryButton", { ...(hero.secondaryButton || {}), ...patch })} />
           <ImageField label="Background image" path={hero.backgroundImage?.path} {...imageProps("sections.hero.backgroundImage")} />
-          <Field label="Trust badges">
+          <Field>
+            <FieldLabel>Trust badges</FieldLabel>
             <BadgeList items={hero.trustBadges} disabled={loading} onChange={(next) => set("sections.hero.trustBadges", next)} />
           </Field>
-          <Field label="Video URL (YouTube)">
-            <TextInput value={hero.videoUrl || ""} disabled={loading} onChange={(e) => set("sections.hero.videoUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
+          <Field>
+            <FieldLabel htmlFor="hero-video">Video URL (YouTube)</FieldLabel>
+            <Input id="hero-video" value={hero.videoUrl || ""} disabled={loading} onChange={(e) => set("sections.hero.videoUrl", e.target.value)} placeholder="https://www.youtube.com/watch?v=..." />
           </Field>
         </Group>
 
-        {/* ── Stats ── */}
-        <Group title="Statistics">
+        <Group value="stats" title="Statistics">
           <EnabledRow enabled={stats.enabled !== false} onChange={(v) => set("sections.stats.enabled", v)} disabled={loading} />
           <ObjectList
             items={stats.items}
             disabled={loading}
             max={6}
             blank={{ value: "", label: "", icon: "" }}
-            addLabel="+ Add stat"
+            addLabel="Add stat"
             onChange={(next) => set("sections.stats.items", next)}
             renderRow={(row, setRow) => (
               <div className="grid grid-cols-1 gap-2 md:grid-cols-3">
-                <TextInput value={row.value || ""} disabled={loading} placeholder="$2.4M+" onChange={(e) => setRow({ value: e.target.value })} />
-                <TextInput value={row.label || ""} disabled={loading} placeholder="Active Donors" onChange={(e) => setRow({ label: e.target.value })} />
-                <select
+                <Input value={row.value || ""} disabled={loading} placeholder="$2.4M+" onChange={(e) => setRow({ value: e.target.value })} />
+                <Input value={row.label || ""} disabled={loading} placeholder="Active Donors" onChange={(e) => setRow({ label: e.target.value })} />
+                <AdminSelect
                   value={row.icon || ""}
-                  disabled={loading}
-                  onChange={(e) => setRow({ icon: e.target.value })}
-                  className="w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none"
-                >
-                  {STAT_ICONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-                </select>
+                  onChange={(next) => setRow({ icon: next })}
+                  options={STAT_ICONS}
+                  className="w-full"
+                  ariaLabel="Stat icon"
+                />
               </div>
             )}
           />
         </Group>
 
-        {/* ── Featured campaigns ── */}
-        <Group title="Featured Campaigns">
+        <Group value="featured" title="Featured Campaigns">
           <EnabledRow enabled={featured.enabled !== false} onChange={(v) => set("sections.featured.enabled", v)} disabled={loading} />
-          <Field label="Title">
-            <TextInput value={featured.title || ""} disabled={loading} onChange={(e) => set("sections.featured.title", e.target.value)} />
+          <Field>
+            <FieldLabel htmlFor="featured-title">Title</FieldLabel>
+            <Input id="featured-title" value={featured.title || ""} disabled={loading} onChange={(e) => set("sections.featured.title", e.target.value)} />
           </Field>
-          <Field label="Subtitle">
-            <TextArea value={featured.subtitle || ""} disabled={loading} onChange={(e) => set("sections.featured.subtitle", e.target.value)} />
+          <Field>
+            <FieldLabel htmlFor="featured-subtitle">Subtitle</FieldLabel>
+            <Textarea id="featured-subtitle" value={featured.subtitle || ""} disabled={loading} onChange={(e) => set("sections.featured.subtitle", e.target.value)} />
           </Field>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="Button label">
-              <TextInput value={featured.ctaLabel || ""} disabled={loading} onChange={(e) => set("sections.featured.ctaLabel", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="featured-cta-label">Button label</FieldLabel>
+              <Input id="featured-cta-label" value={featured.ctaLabel || ""} disabled={loading} onChange={(e) => set("sections.featured.ctaLabel", e.target.value)} />
             </Field>
-            <Field label="Button link">
-              <TextInput value={featured.ctaHref || ""} disabled={loading} onChange={(e) => set("sections.featured.ctaHref", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="featured-cta-href">Button link</FieldLabel>
+              <Input id="featured-cta-href" value={featured.ctaHref || ""} disabled={loading} onChange={(e) => set("sections.featured.ctaHref", e.target.value)} />
             </Field>
           </div>
         </Group>
 
-        {/* ── Shared love ── */}
-        <Group title="#Sharedlove collage">
+        <Group value="sharedLove" title="#Sharedlove collage">
           <EnabledRow enabled={sharedLove.enabled !== false} onChange={(v) => set("sections.sharedLove.enabled", v)} disabled={loading} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="Eyebrow">
-              <TextInput value={sharedLove.eyebrow || ""} disabled={loading} onChange={(e) => set("sections.sharedLove.eyebrow", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="shared-eyebrow">Eyebrow</FieldLabel>
+              <Input id="shared-eyebrow" value={sharedLove.eyebrow || ""} disabled={loading} onChange={(e) => set("sections.sharedLove.eyebrow", e.target.value)} />
             </Field>
-            <Field label="Title">
-              <TextInput value={sharedLove.title || ""} disabled={loading} onChange={(e) => set("sections.sharedLove.title", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="shared-title">Title</FieldLabel>
+              <Input id="shared-title" value={sharedLove.title || ""} disabled={loading} onChange={(e) => set("sections.sharedLove.title", e.target.value)} />
             </Field>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -390,20 +348,21 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
               );
             })}
           </div>
-          <div className="text-[12px] text-[#6B7280]">
+          <div className="text-xs text-muted-foreground">
             The collage always shows 9 photos; an empty slot falls back to the built-in image.
           </div>
         </Group>
 
-        {/* ── How it works ── */}
-        <Group title="How It Works">
+        <Group value="howItWorks" title="How It Works">
           <EnabledRow enabled={howItWorks.enabled !== false} onChange={(v) => set("sections.howItWorks.enabled", v)} disabled={loading} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="Title">
-              <TextInput value={howItWorks.title || ""} disabled={loading} onChange={(e) => set("sections.howItWorks.title", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="how-title">Title</FieldLabel>
+              <Input id="how-title" value={howItWorks.title || ""} disabled={loading} onChange={(e) => set("sections.howItWorks.title", e.target.value)} />
             </Field>
-            <Field label="Subtitle">
-              <TextInput value={howItWorks.subtitle || ""} disabled={loading} onChange={(e) => set("sections.howItWorks.subtitle", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="how-subtitle">Subtitle</FieldLabel>
+              <Input id="how-subtitle" value={howItWorks.subtitle || ""} disabled={loading} onChange={(e) => set("sections.howItWorks.subtitle", e.target.value)} />
             </Field>
           </div>
           <ImageField label="Section background" path={howItWorks.backgroundImage?.path} {...imageProps("sections.howItWorks.backgroundImage")} />
@@ -412,13 +371,13 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
             disabled={loading}
             max={6}
             blank={{ eyebrow: "", title: "", description: "", image: { path: "", alt: "" } }}
-            addLabel="+ Add step"
+            addLabel="Add step"
             onChange={(next) => set("sections.howItWorks.steps", next)}
             renderRow={(row, setRow) => (
               <div className="space-y-2">
-                <TextInput value={row.eyebrow || ""} disabled={loading} placeholder="Sign up &" onChange={(e) => setRow({ eyebrow: e.target.value })} />
-                <TextInput value={row.title || ""} disabled={loading} placeholder="Choose Your Cause" onChange={(e) => setRow({ title: e.target.value })} />
-                <TextArea value={row.description || ""} disabled={loading} onChange={(e) => setRow({ description: e.target.value })} />
+                <Input value={row.eyebrow || ""} disabled={loading} placeholder="Sign up &" onChange={(e) => setRow({ eyebrow: e.target.value })} />
+                <Input value={row.title || ""} disabled={loading} placeholder="Choose Your Cause" onChange={(e) => setRow({ title: e.target.value })} />
+                <Textarea value={row.description || ""} disabled={loading} onChange={(e) => setRow({ description: e.target.value })} />
                 <ImageField
                   label="Image"
                   path={row.image?.path}
@@ -431,15 +390,16 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
           />
         </Group>
 
-        {/* ── Ways to give ── */}
-        <Group title="Ways to Give">
+        <Group value="waysToGive" title="Ways to Give">
           <EnabledRow enabled={waysToGive.enabled !== false} onChange={(v) => set("sections.waysToGive.enabled", v)} disabled={loading} />
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="Title">
-              <TextInput value={waysToGive.title || ""} disabled={loading} onChange={(e) => set("sections.waysToGive.title", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="ways-title">Title</FieldLabel>
+              <Input id="ways-title" value={waysToGive.title || ""} disabled={loading} onChange={(e) => set("sections.waysToGive.title", e.target.value)} />
             </Field>
-            <Field label="Subtitle">
-              <TextInput value={waysToGive.subtitle || ""} disabled={loading} onChange={(e) => set("sections.waysToGive.subtitle", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="ways-subtitle">Subtitle</FieldLabel>
+              <Input id="ways-subtitle" value={waysToGive.subtitle || ""} disabled={loading} onChange={(e) => set("sections.waysToGive.subtitle", e.target.value)} />
             </Field>
           </div>
           <ObjectList
@@ -447,12 +407,12 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
             disabled={loading}
             max={6}
             blank={{ title: "", description: "", image: { path: "", alt: "" } }}
-            addLabel="+ Add card"
+            addLabel="Add card"
             onChange={(next) => set("sections.waysToGive.cards", next)}
             renderRow={(row, setRow) => (
               <div className="space-y-2">
-                <TextInput value={row.title || ""} disabled={loading} placeholder="Zakat" onChange={(e) => setRow({ title: e.target.value })} />
-                <TextArea value={row.description || ""} disabled={loading} onChange={(e) => setRow({ description: e.target.value })} />
+                <Input value={row.title || ""} disabled={loading} placeholder="Zakat" onChange={(e) => setRow({ title: e.target.value })} />
+                <Textarea value={row.description || ""} disabled={loading} onChange={(e) => setRow({ description: e.target.value })} />
                 <ImageField
                   label="Image"
                   path={row.image?.path}
@@ -465,58 +425,59 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
           />
         </Group>
 
-        {/* ── CTA banner ── */}
-        <Group title="CTA banner">
+        <Group value="ctaBanner" title="CTA banner">
           <EnabledRow enabled={ctaBanner.enabled !== false} onChange={(v) => set("sections.ctaBanner.enabled", v)} disabled={loading} />
-          <Field label="Title">
-            <TextInput value={ctaBanner.title || ""} disabled={loading} onChange={(e) => set("sections.ctaBanner.title", e.target.value)} />
+          <Field>
+            <FieldLabel htmlFor="cta-title">Title</FieldLabel>
+            <Input id="cta-title" value={ctaBanner.title || ""} disabled={loading} onChange={(e) => set("sections.ctaBanner.title", e.target.value)} />
           </Field>
-          <Field label="Description">
-            <TextArea value={ctaBanner.description || ""} disabled={loading} onChange={(e) => set("sections.ctaBanner.description", e.target.value)} />
+          <Field>
+            <FieldLabel htmlFor="cta-description">Description</FieldLabel>
+            <Textarea id="cta-description" value={ctaBanner.description || ""} disabled={loading} onChange={(e) => set("sections.ctaBanner.description", e.target.value)} />
           </Field>
           <ButtonFields prefix="Primary button" button={ctaBanner.primaryButton} disabled={loading} onChange={(patch) => set("sections.ctaBanner.primaryButton", { ...(ctaBanner.primaryButton || {}), ...patch })} />
           <ButtonFields prefix="Secondary button" button={ctaBanner.secondaryButton} disabled={loading} onChange={(patch) => set("sections.ctaBanner.secondaryButton", { ...(ctaBanner.secondaryButton || {}), ...patch })} />
           <ImageField label="Background image" path={ctaBanner.backgroundImage?.path} {...imageProps("sections.ctaBanner.backgroundImage")} />
         </Group>
 
-        {/* ── Header ── */}
-        <Group title="Header">
-          <Field label="Navigation links">
+        <Group value="header" title="Header">
+          <Field>
+            <FieldLabel>Navigation links</FieldLabel>
             <ObjectList
               items={header.navLinks}
               disabled={loading}
               max={10}
               blank={{ label: "", href: "" }}
-              addLabel="+ Add link"
+              addLabel="Add link"
               onChange={(next) => set("header.navLinks", next)}
               renderRow={(row, setRow) => (
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                  <TextInput value={row.label || ""} disabled={loading} placeholder="Campaigns" onChange={(e) => setRow({ label: e.target.value })} />
-                  <TextInput value={row.href || ""} disabled={loading} placeholder="/campaigns" onChange={(e) => setRow({ href: e.target.value })} />
+                  <Input value={row.label || ""} disabled={loading} placeholder="Campaigns" onChange={(e) => setRow({ label: e.target.value })} />
+                  <Input value={row.href || ""} disabled={loading} placeholder="/campaigns" onChange={(e) => setRow({ href: e.target.value })} />
                 </div>
               )}
             />
           </Field>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
-            <div className="mb-3 text-[13px] font-semibold text-[#111827]">Top promo bar</div>
+          <div className="rounded-lg bg-muted/50 p-3">
+            <div className="mb-3 text-sm font-semibold text-foreground">Top promo bar</div>
             <EnabledRow enabled={noticeBar.enabled !== false} onChange={(v) => set("header.noticeBar.enabled", v)} disabled={loading} />
             <div className="mt-3">
               <ImageField label="Background image" path={noticeBar.backgroundImage?.path} {...imageProps("header.noticeBar.backgroundImage")} />
             </div>
             <div className="mt-3">
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Chips</div>
+              <div className="mb-2 text-sm font-semibold text-foreground">Chips</div>
               <ObjectList
                 items={noticeBar.chips}
                 disabled={loading}
                 max={3}
                 blank={{ label: "", href: "" }}
-                addLabel="+ Add chip"
+                addLabel="Add chip"
                 onChange={(next) => set("header.noticeBar.chips", next)}
                 renderRow={(row, setRow) => (
                   <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    <TextInput value={row.label || ""} disabled={loading} placeholder="Ramadan Food Campaign 2026" onChange={(e) => setRow({ label: e.target.value })} />
-                    <TextInput value={row.href || ""} disabled={loading} placeholder="/campaigns" onChange={(e) => setRow({ href: e.target.value })} />
+                    <Input value={row.label || ""} disabled={loading} placeholder="Ramadan Food Campaign 2026" onChange={(e) => setRow({ label: e.target.value })} />
+                    <Input value={row.href || ""} disabled={loading} placeholder="/campaigns" onChange={(e) => setRow({ href: e.target.value })} />
                   </div>
                 )}
               />
@@ -524,60 +485,72 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
           </div>
         </Group>
 
-        {/* ── Footer ── */}
-        <Group title="Footer">
-          <Field label="Mission text">
-            <TextArea value={footer.mission || ""} disabled={loading} onChange={(e) => set("footer.mission", e.target.value)} />
+        <Group value="footer" title="Footer">
+          <Field>
+            <FieldLabel htmlFor="footer-mission">Mission text</FieldLabel>
+            <Textarea id="footer-mission" value={footer.mission || ""} disabled={loading} onChange={(e) => set("footer.mission", e.target.value)} />
           </Field>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field label="Contact email">
-              <TextInput value={footer.contact?.email || ""} disabled={loading} onChange={(e) => set("footer.contact.email", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="footer-email">Contact email</FieldLabel>
+              <Input id="footer-email" value={footer.contact?.email || ""} disabled={loading} onChange={(e) => set("footer.contact.email", e.target.value)} />
             </Field>
-            <Field label="Contact phone">
-              <TextInput value={footer.contact?.phone || ""} disabled={loading} onChange={(e) => set("footer.contact.phone", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="footer-phone">Contact phone</FieldLabel>
+              <Input id="footer-phone" value={footer.contact?.phone || ""} disabled={loading} onChange={(e) => set("footer.contact.phone", e.target.value)} />
             </Field>
-            <Field label="Address">
-              <TextInput value={footer.contact?.address || ""} disabled={loading} onChange={(e) => set("footer.contact.address", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="footer-address">Address</FieldLabel>
+              <Input id="footer-address" value={footer.contact?.address || ""} disabled={loading} onChange={(e) => set("footer.contact.address", e.target.value)} />
             </Field>
-            <Field label="Tax-exempt ID">
-              <TextInput value={footer.contact?.taxId || ""} disabled={loading} onChange={(e) => set("footer.contact.taxId", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="footer-tax-id">Tax-exempt ID</FieldLabel>
+              <Input id="footer-tax-id" value={footer.contact?.taxId || ""} disabled={loading} onChange={(e) => set("footer.contact.taxId", e.target.value)} />
             </Field>
           </div>
-          <Field label="Social links">
+          <Field>
+            <FieldLabel>Social links</FieldLabel>
             <ObjectList
               items={footer.socials}
               disabled={loading}
               max={10}
               blank={{ label: "", href: "" }}
-              addLabel="+ Add social"
+              addLabel="Add social"
               onChange={(next) => set("footer.socials", next)}
               renderRow={(row, setRow) => (
                 <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                  <TextInput value={row.label || ""} disabled={loading} placeholder="Facebook" onChange={(e) => setRow({ label: e.target.value })} />
-                  <TextInput value={row.href || ""} disabled={loading} placeholder="https://..." onChange={(e) => setRow({ href: e.target.value })} />
+                  <Input value={row.label || ""} disabled={loading} placeholder="Facebook" onChange={(e) => setRow({ label: e.target.value })} />
+                  <Input value={row.href || ""} disabled={loading} placeholder="https://..." onChange={(e) => setRow({ href: e.target.value })} />
                 </div>
               )}
             />
           </Field>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <Field label="Newsletter title">
-              <TextInput value={footer.newsletter?.title || ""} disabled={loading} onChange={(e) => set("footer.newsletter.title", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="newsletter-title">Newsletter title</FieldLabel>
+              <Input id="newsletter-title" value={footer.newsletter?.title || ""} disabled={loading} onChange={(e) => set("footer.newsletter.title", e.target.value)} />
             </Field>
-            <Field label="Newsletter subtitle">
-              <TextInput value={footer.newsletter?.subtitle || ""} disabled={loading} onChange={(e) => set("footer.newsletter.subtitle", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="newsletter-subtitle">Newsletter subtitle</FieldLabel>
+              <Input id="newsletter-subtitle" value={footer.newsletter?.subtitle || ""} disabled={loading} onChange={(e) => set("footer.newsletter.subtitle", e.target.value)} />
             </Field>
-            <Field label="Newsletter button">
-              <TextInput value={footer.newsletter?.buttonLabel || ""} disabled={loading} onChange={(e) => set("footer.newsletter.buttonLabel", e.target.value)} />
+            <Field>
+              <FieldLabel htmlFor="newsletter-button">Newsletter button</FieldLabel>
+              <Input id="newsletter-button" value={footer.newsletter?.buttonLabel || ""} disabled={loading} onChange={(e) => set("footer.newsletter.buttonLabel", e.target.value)} />
             </Field>
           </div>
-          <Field label="Copyright name">
-            <TextInput value={footer.copyrightName || ""} disabled={loading} onChange={(e) => set("footer.copyrightName", e.target.value)} placeholder="HC USA" />
+          <Field>
+            <FieldLabel htmlFor="footer-copyright">Copyright name</FieldLabel>
+            <Input id="footer-copyright" value={footer.copyrightName || ""} disabled={loading} onChange={(e) => set("footer.copyrightName", e.target.value)} placeholder="HC USA" />
           </Field>
         </Group>
+      </Accordion>
 
-        <div>
-          <SaveButton onClick={onSave} disabled={saving || loading} />
-        </div>
+      <div className="mt-6">
+        <Button onClick={onSave} disabled={saving || loading} className="gap-2">
+          <Save />
+          Save Changes
+        </Button>
       </div>
     </SettingsSectionCard>
   );

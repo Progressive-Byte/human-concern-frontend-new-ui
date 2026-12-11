@@ -34,6 +34,7 @@ import {
   deleteAdminBrandingFavicon,
   uploadAdminHomepageMedia,
 } from "@/services/admin";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import SettingsTabs from "./components/SettingsTabs";
 import GeneralTab from "./components/tabs/GeneralTab";
 import NotificationsTab from "./components/tabs/NotificationsTab";
@@ -682,8 +683,8 @@ const SettingsPageClient = () => {
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up flex items-start justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold leading-tight text-[#111827]">Settings</h1>
-          <p className="mt-1 text-[14px] text-[#6B7280]">Manage your platform settings and preferences</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Manage your platform settings and preferences</p>
         </div>
         <div className="flex items-center gap-2">
           <AdminHeaderActions admin={admin} />
@@ -693,10 +694,10 @@ const SettingsPageClient = () => {
       <SettingsTabs value={activeTab} onChange={setTab} />
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       {activeTab === "general" ? (

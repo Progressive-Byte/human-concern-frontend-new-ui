@@ -1,9 +1,13 @@
 "use client";
 
-export const GLOBAL_CAUSE_DROPDOWN_KEY = "global_cause_dropdown";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-const INPUT_CLASS =
-  "w-full rounded-lg border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60";
+export const GLOBAL_CAUSE_DROPDOWN_KEY = "global_cause_dropdown";
 
 function buildEmptyField() {
   return {
@@ -17,18 +21,6 @@ function buildEmptyField() {
       { label: "", value: "" },
     ],
   };
-}
-
-function TrashIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-      <path d="M4 7h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M10 11v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M14 11v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M6 7l1 14h10l1-14" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M9 7V4h6v3" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
 }
 
 export default function GlobalCauseDropdownEditor({ value = null, onChange, disabled = false }) {
@@ -60,106 +52,106 @@ export default function GlobalCauseDropdownEditor({ value = null, onChange, disa
 
   return (
     <div className="space-y-4">
-      <label className="flex items-center gap-2 text-[13px] text-[#111827]">
-        <input
-          type="checkbox"
+      <div className="flex items-center gap-2">
+        <Checkbox
+          id="global-cause-dropdown-enabled"
           checked={Boolean(field)}
-          onChange={(e) => replaceField(e.target.checked ? buildEmptyField() : null)}
           disabled={disabled}
-          className="h-4 w-4"
-          style={{ accentColor: "var(--admin-accent-600, #111827)" }}
+          onCheckedChange={(checked) => replaceField(checked ? buildEmptyField() : null)}
         />
-        Show this dropdown on every advanced donation form
-      </label>
+        <Label htmlFor="global-cause-dropdown-enabled">
+          Show this dropdown on every advanced donation form
+        </Label>
+      </div>
 
       {field ? (
-        <div className="space-y-3 rounded-xl border border-[#E5E7EB] bg-white p-4">
+        <div className="space-y-3 rounded-lg border p-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div>
-              <div className="mb-1 text-[13px] font-semibold text-[#111827]">Question</div>
-              <input
+            <Field>
+              <FieldLabel htmlFor="global-cause-question">Question</FieldLabel>
+              <Input
+                id="global-cause-question"
                 value={String(field.label || "")}
                 onChange={(e) => patchField({ label: e.target.value })}
                 placeholder="e.g. How did you hear about us?"
                 disabled={disabled}
-                className={INPUT_CLASS}
               />
-            </div>
+            </Field>
 
-            <div>
-              <div className="mb-1 text-[13px] font-semibold text-[#111827]">Helper text (optional)</div>
-              <input
+            <Field>
+              <FieldLabel htmlFor="global-cause-help">Helper text (optional)</FieldLabel>
+              <Input
+                id="global-cause-help"
                 value={String(field.helpText || "")}
                 onChange={(e) => patchField({ helpText: e.target.value })}
                 placeholder="Shown under the dropdown"
                 disabled={disabled}
-                className={INPUT_CLASS}
               />
-            </div>
+            </Field>
           </div>
 
-          <label className="flex items-center gap-2 text-[13px] text-[#111827]">
-            <input
-              type="checkbox"
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="global-cause-required"
               checked={field.required === true}
-              onChange={(e) => patchField({ required: e.target.checked })}
               disabled={disabled}
-              className="h-4 w-4"
-              style={{ accentColor: "var(--admin-accent-600, #111827)" }}
+              onCheckedChange={(checked) => patchField({ required: Boolean(checked) })}
             />
-            Donor must choose an option
-          </label>
+            <Label htmlFor="global-cause-required">Donor must choose an option</Label>
+          </div>
 
-          <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3">
+          <div className="rounded-lg bg-muted/50 p-3">
             <div className="flex items-center justify-between gap-3">
               <div>
-                <div className="text-[13px] font-semibold text-[#111827]">Dropdown options</div>
-                <div className="mt-1 text-[12px] text-[#6B7280]">Add at least two options.</div>
+                <div className="text-sm font-semibold text-foreground">Dropdown options</div>
+                <div className="mt-1 text-xs text-muted-foreground">Add at least two options.</div>
               </div>
-              <button
-                type="button"
-                onClick={addOption}
-                disabled={disabled}
-                className="rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-              >
+              <Button type="button" variant="outline" size="sm" onClick={addOption} disabled={disabled}>
                 Add option
-              </button>
+              </Button>
             </div>
 
             <div className="mt-3 space-y-2">
               {options.map((option, index) => (
                 <div key={option.id || index} className="grid grid-cols-1 gap-2 md:grid-cols-5">
                   <div className="md:col-span-2">
-                    <div className="mb-1 text-[13px] font-semibold text-[#111827]">Label</div>
-                    <input
-                      value={String(option.label || "")}
-                      onChange={(e) => setOption(index, { label: e.target.value })}
-                      placeholder="e.g. Social media"
-                      disabled={disabled}
-                      className={INPUT_CLASS}
-                    />
+                    <Field>
+                      <FieldLabel htmlFor={`global-cause-option-label-${index}`}>Label</FieldLabel>
+                      <Input
+                        id={`global-cause-option-label-${index}`}
+                        value={String(option.label || "")}
+                        onChange={(e) => setOption(index, { label: e.target.value })}
+                        placeholder="e.g. Social media"
+                        disabled={disabled}
+                      />
+                    </Field>
                   </div>
+
                   <div className="md:col-span-2">
-                    <div className="mb-1 text-[13px] font-semibold text-[#111827]">Value</div>
-                    <input
-                      value={String(option.value || "")}
-                      onChange={(e) => setOption(index, { value: e.target.value })}
-                      placeholder="e.g. social"
-                      disabled={disabled}
-                      className={INPUT_CLASS}
-                    />
+                    <Field>
+                      <FieldLabel htmlFor={`global-cause-option-value-${index}`}>Value</FieldLabel>
+                      <Input
+                        id={`global-cause-option-value-${index}`}
+                        value={String(option.value || "")}
+                        onChange={(e) => setOption(index, { value: e.target.value })}
+                        placeholder="e.g. social"
+                        disabled={disabled}
+                      />
+                    </Field>
                   </div>
-                  <div className="md:col-span-1">
-                    <div className="mb-1 text-[13px] font-semibold text-[#111827]">Remove</div>
-                    <button
+
+                  <div className="flex items-end md:col-span-1">
+                    <Button
                       type="button"
+                      variant="outline"
+                      size="icon"
                       onClick={() => removeOption(index)}
                       disabled={disabled}
                       aria-label="Remove option"
-                      className="inline-flex h-10 w-full items-center justify-center rounded-lg border border-[#E5E7EB] bg-white text-[#6B7280] transition hover:bg-[#F9FAFB] hover:text-[#111827] disabled:opacity-60"
+                      className="w-full md:w-9"
                     >
-                      <TrashIcon />
-                    </button>
+                      <Trash2 />
+                    </Button>
                   </div>
                 </div>
               ))}

@@ -1,21 +1,26 @@
 "use client";
 
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 const SettingsSectionCard = ({ icon, title, subtitle, children }) => {
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-6">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#111827]/5 text-[#111827]">
-          {icon}
-        </div>
-        <div className="min-w-0">
-          <div className="text-[18px] font-semibold text-[#111827]">{title}</div>
-          {subtitle ? <div className="mt-1 text-[13px] text-[#6B7280]">{subtitle}</div> : null}
-        </div>
-      </div>
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="flex items-center gap-3 text-lg">
+          {icon ? (
+            <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+              {icon}
+            </span>
+          ) : null}
+          <span className="min-w-0">{title}</span>
+        </CardTitle>
+        {subtitle ? <CardDescription>{subtitle}</CardDescription> : null}
+      </CardHeader>
+      <div className="border-t" />
 
-      <div className="mt-6">{children}</div>
-    </section>
+      <CardContent className="px-5 py-4">{children}</CardContent>
+    </Card>
   );
-}
+};
 
 export default SettingsSectionCard;

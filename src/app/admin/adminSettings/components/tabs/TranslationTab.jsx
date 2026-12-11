@@ -2,26 +2,21 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Languages } from "lucide-react";
 import SettingsSectionCard from "../SettingsSectionCard";
+import StatusBadge from "@/app/admin/components/StatusBadge";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { getAdminTranslationSettings, updateAdminTranslationSettings } from "@/services/admin";
-
-const inputClass =
-  "w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:opacity-60";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { buttonVariants, Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function normalizeObj(res) {
   if (res?.data && typeof res.data === "object" && !Array.isArray(res.data)) return res.data;
   if (res?.data?.data && typeof res.data.data === "object" && !Array.isArray(res.data.data)) return res.data.data;
   return res && typeof res === "object" ? res : {};
 }
-
-const TranslateIcon = (
-  <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-    <path d="M3 6h9M7.5 4v2c0 4-2 7-4.5 9" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M12 20l4-9 4 9M13.4 17h5.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
 
 // Google Translate API key. The key is write-only: it is stored encrypted, only its last 4
 // characters are ever returned, and the field is cleared after a successful save.
@@ -77,77 +72,72 @@ const TranslationTab = () => {
   return (
     <div className="space-y-5">
       <SettingsSectionCard
-        icon={TranslateIcon}
+        icon={<Languages className="size-5" />}
         title="Google Translate API key"
         subtitle="Used by the Translate button that fills a language in automatically. Stored encrypted — the key is never shown again after saving."
       >
         {error ? (
-          <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+          <Alert variant="destructive" className="mb-4">
             <AlertIcon size={16} />
-            <div className="text-sm text-red-600">{error}</div>
-          </div>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
-        <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          <span className="text-[#6B7280]">Status:</span>
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-muted-foreground">Status:</span>
           {loading ? (
-            <span className="text-[#6B7280]">Loading…</span>
+            <span className="text-muted-foreground">Loading…</span>
           ) : hasKey ? (
-            <span className="rounded-full bg-[#ECFDF5] px-2.5 py-0.5 font-semibold text-[#047857]">
-              Saved{last4 ? ` (••••${last4})` : ""}
-            </span>
+            <StatusBadge tone="success">Saved{last4 ? ` (••••${last4})` : ""}</StatusBadge>
           ) : (
-            <span className="rounded-full bg-[#FFF8EC] px-2.5 py-0.5 font-semibold text-[#B45309]">Not set</span>
+            <StatusBadge tone="warning">Not set</StatusBadge>
           )}
         </div>
 
         <div className="mt-4 space-y-3">
-          <input
+          <Input
             type="password"
             autoComplete="off"
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             placeholder="Paste your Google Translate API key"
+            aria-label="Google Translate API key"
             disabled={loading || saving}
-            className={inputClass}
           />
-          <p className="text-[12px] text-[#6B7280]">
+          <p className="text-xs text-muted-foreground">
             Google Cloud Translation v2 key (usually starts with <span className="font-mono">AIza</span>). Leave
             this empty to keep the key you already saved.
           </p>
 
           <div className="flex flex-wrap gap-2">
-            <button
+            <Button
               type="button"
               onClick={() => save({ googleApiKey: draft })}
               disabled={loading || saving || !draft.trim()}
-              className="cursor-pointer rounded-xl bg-red-600 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
             >
               {saving ? "Saving…" : "Save key"}
-            </button>
+            </Button>
             {hasKey ? (
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                className="text-destructive"
                 onClick={() => save({ clearGoogleApiKey: true })}
                 disabled={loading || saving}
-                className="cursor-pointer rounded-xl border border-[#E5E7EB] bg-white px-5 py-2.5 text-[13px] font-semibold text-red-600 transition hover:border-red-300 disabled:opacity-60"
               >
                 Clear key
-              </button>
+              </Button>
             ) : null}
           </div>
         </div>
       </SettingsSectionCard>
 
       <SettingsSectionCard
-        icon={TranslateIcon}
+        icon={<Languages className="size-5" />}
         title="Languages & website content"
         subtitle="Enable languages, translate the website and set up geo detection on the Translation page."
       >
-        <Link
-          href="/admin/translation"
-          className="inline-flex rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] no-underline transition hover:border-[#111827]/30"
-        >
+        <Link href="/admin/translation" className={buttonVariants({ variant: "outline" })}>
           Open Translation
         </Link>
       </SettingsSectionCard>

@@ -1,46 +1,14 @@
 "use client";
 
 import { useRef } from "react";
+import { Palette, Save, Upload } from "lucide-react";
 import { siteUrl } from "@/utils/constants";
 import SettingsSectionCard from "../SettingsSectionCard";
-import Toggle from "@/components/ui/Toggle";
-
-function BrandingIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-      <path
-        d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9z"
-        stroke="currentColor"
-        strokeWidth="2"
-      />
-      <path
-        d="M12 3a5 5 0 0 1 5 5c0 2.5-1.5 4.5-4 5"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-      <path d="M9 16h6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function Field({ label, children }) {
-  return (
-    <label className="block">
-      <div className="mb-2 text-[13px] font-semibold text-[#111827]">{label}</div>
-      {children}
-    </label>
-  );
-}
-
-function TextInput(props) {
-  return (
-    <input
-      {...props}
-      className={`w-full rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 ${props.className || ""}`.trim()}
-    />
-  );
-}
+import { Button } from "@/components/ui/button";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 function normalizeHex(value) {
   const v = String(value || "").trim();
@@ -58,9 +26,9 @@ function ColorPickerField({ label, value, onChange, disabled }) {
 
   return (
     <div>
-      <div className="mb-2 text-[13px] font-semibold text-[#111827]">{label}</div>
+      <div className="mb-2 text-sm font-medium text-foreground">{label}</div>
       <div className="flex items-center gap-3">
-        <div className="relative h-10 w-10 shrink-0 rounded-xl border border-[#E5E7EB]" style={{ backgroundColor: safeColor }}>
+        <div className="relative size-10 shrink-0 rounded-lg border" style={{ backgroundColor: safeColor }}>
           <input
             type="color"
             value={safeColor}
@@ -70,46 +38,15 @@ function ColorPickerField({ label, value, onChange, disabled }) {
             className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
           />
         </div>
-        <TextInput value={hex} onChange={(e) => onChange?.(e.target.value)} placeholder="#0ea5e9" disabled={disabled} />
+        <Input
+          value={hex}
+          onChange={(e) => onChange?.(e.target.value)}
+          placeholder="#0ea5e9"
+          disabled={disabled}
+          aria-label={`${label} value`}
+        />
       </div>
     </div>
-  );
-}
-
-function TextArea(props) {
-  return (
-    <textarea
-      {...props}
-      className={`w-full min-h-[120px] rounded-xl border border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 ${props.className || ""}`.trim()}
-    />
-  );
-}
-
-function SaveButton({ onClick, disabled }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-        <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M9 21V13h6v8" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M9 3v5h6" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
-      Save Changes
-    </button>
-  );
-}
-
-function UploadIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-      <path d="M12 16V4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M7 9l5-5 5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M5 20h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
   );
 }
 
@@ -141,11 +78,11 @@ function ImageUploadField({
   const src = resolveBrandingSrc(path);
   return (
     <div>
-      <div className="text-[13px] font-semibold text-[#111827]">{label}</div>
-      {hint ? <div className="mt-1 text-[12px] text-[#6B7280]">{hint}</div> : null}
+      <div className="text-sm font-semibold text-foreground">{label}</div>
+      {hint ? <div className="mt-1 text-xs text-muted-foreground">{hint}</div> : null}
       <div className="mt-3 flex flex-wrap items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#F3F4F6] text-[#6B7280]">
-          <UploadIcon />
+        <div className="flex size-12 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <Upload className="size-5" />
         </div>
 
         <input
@@ -160,24 +97,14 @@ function ImageUploadField({
           }}
         />
 
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click?.()}
-          disabled={disabled || busy}
-          className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-        >
+        <Button type="button" variant="outline" onClick={() => inputRef.current?.click?.()} disabled={disabled || busy}>
           {uploadLabel}
-        </button>
+        </Button>
 
         {path ? (
-          <button
-            type="button"
-            onClick={onRemove}
-            disabled={disabled || busy}
-            className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-          >
+          <Button type="button" variant="outline" onClick={onRemove} disabled={disabled || busy}>
             Remove
-          </button>
+          </Button>
         ) : null}
       </div>
 
@@ -186,7 +113,7 @@ function ImageUploadField({
           <img
             src={src}
             alt={previewAlt}
-            className={`w-auto rounded-lg border border-[#E5E7EB] bg-white p-2 ${previewSize}`}
+            className={`w-auto rounded-lg border bg-white p-2 ${previewSize}`}
           />
         </div>
       ) : null}
@@ -211,8 +138,22 @@ const BrandingTab = ({ value, onChange, loading, saving, logoBusy, onUploadLogo,
   const showStepIndicator = branding?.showStepIndicator !== false;
   const customCss = String(branding?.customCss || "");
 
+  function updateBranding(patch) {
+    onChange?.((prev) => {
+      const p = prev || {};
+      if (p?.branding && typeof p.branding === "object") {
+        return { ...p, branding: { ...p.branding, ...patch } };
+      }
+      return { ...p, ...patch };
+    });
+  }
+
   return (
-    <SettingsSectionCard icon={<BrandingIcon />} title="Branding" subtitle="Customize your platform appearance">
+    <SettingsSectionCard
+      icon={<Palette className="size-5" />}
+      title="Branding"
+      subtitle="Customize your platform appearance"
+    >
       <div className="space-y-6">
         <ImageUploadField
           label="Logo"
@@ -247,36 +188,20 @@ const BrandingTab = ({ value, onChange, loading, saving, logoBusy, onUploadLogo,
             label="Primary Color"
             value={primaryColor}
             disabled={loading}
-            onChange={(next) =>
-              onChange?.((prev) => {
-                const p = prev || {};
-                if (p?.branding && typeof p.branding === "object") {
-                  return { ...p, branding: { ...p.branding, primaryColor: next } };
-                }
-                return { ...p, primaryColor: next };
-              })
-            }
+            onChange={(next) => updateBranding({ primaryColor: next })}
           />
 
           <ColorPickerField
             label="Accent Color"
             value={accentColor}
             disabled={loading}
-            onChange={(next) =>
-              onChange?.((prev) => {
-                const p = prev || {};
-                if (p?.branding && typeof p.branding === "object") {
-                  return { ...p, branding: { ...p.branding, accentColor: next } };
-                }
-                return { ...p, accentColor: next };
-              })
-            }
+            onChange={(next) => updateBranding({ accentColor: next })}
           />
         </div>
 
-        <div className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4">
-          <div className="text-[13px] font-semibold text-[#111827]">Donation Form</div>
-          <p className="mt-1 text-[12px] text-[#6B7280]">
+        <div className="rounded-lg bg-muted/50 p-4">
+          <div className="text-sm font-semibold text-foreground">Donation Form</div>
+          <p className="mt-1 text-xs text-muted-foreground">
             Used only on the donation steps. Leave empty to use the Primary Color.
           </p>
           <div className="mt-3">
@@ -284,15 +209,7 @@ const BrandingTab = ({ value, onChange, loading, saving, logoBusy, onUploadLogo,
               label="Donation form primary color"
               value={donationPrimaryColor}
               disabled={loading}
-              onChange={(next) =>
-                onChange?.((prev) => {
-                  const p = prev || {};
-                  if (p?.branding && typeof p.branding === "object") {
-                    return { ...p, branding: { ...p.branding, donationPrimaryColor: next } };
-                  }
-                  return { ...p, donationPrimaryColor: next };
-                })
-              }
+              onChange={(next) => updateBranding({ donationPrimaryColor: next })}
             />
           </div>
 
@@ -301,92 +218,63 @@ const BrandingTab = ({ value, onChange, loading, saving, logoBusy, onUploadLogo,
               label="Header progress bar color"
               value={progressBarColor}
               disabled={loading}
-              onChange={(next) =>
-                onChange?.((prev) => {
-                  const p = prev || {};
-                  if (p?.branding && typeof p.branding === "object") {
-                    return { ...p, branding: { ...p.branding, progressBarColor: next } };
-                  }
-                  return { ...p, progressBarColor: next };
-                })
-              }
+              onChange={(next) => updateBranding({ progressBarColor: next })}
             />
-            <p className="mt-1.5 text-[12px] text-[#6B7280]">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               The fill of the sticky bar at the top of every donation step. Leave empty to use the
               donation form primary color.
             </p>
 
-            {/*
-              Hiding the track is independent of its colour: the form name and "N% complete" text
-              stay, so the donor still knows where they are. Kept here beside the colour so both
-              header-progress controls live together.
-            */}
-            <div className="mt-4 flex items-start justify-between gap-4 rounded-xl border border-[#E5E7EB] px-4 py-3">
+            <div className="mt-4 flex items-start justify-between gap-4 rounded-lg border px-4 py-3">
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-[#383838]">Show header progress bar</p>
-                <p className="mt-0.5 text-[12px] text-[#6B7280]">
+                <p className="text-sm font-medium text-foreground">Show header progress bar</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   Turn off to hide the bar on the donation form. The form name and the percentage
                   text stay visible.
                 </p>
               </div>
-              <Toggle
-                enabled={showProgressBar}
+              <Switch
+                aria-label="Show header progress bar"
+                checked={showProgressBar}
                 disabled={loading}
-                onChange={(next) =>
-                  onChange?.((prev) => {
-                    const p = prev || {};
-                    if (p?.branding && typeof p.branding === "object") {
-                      return { ...p, branding: { ...p.branding, showProgressBar: next } };
-                    }
-                    return { ...p, showProgressBar: next };
-                  })
-                }
+                onCheckedChange={(next) => updateBranding({ showProgressBar: next })}
               />
             </div>
 
-            <div className="mt-3 flex items-start justify-between gap-4 rounded-xl border border-[#E5E7EB] px-4 py-3">
+            <div className="mt-3 flex items-start justify-between gap-4 rounded-lg border px-4 py-3">
               <div className="min-w-0">
-                <p className="text-[13px] font-medium text-[#383838]">Show step indicator</p>
-                <p className="mt-0.5 text-[12px] text-[#6B7280]">
+                <p className="text-sm font-medium text-foreground">Show step indicator</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">
                   The numbered dots above the form. Turn off to hide them on the donation steps.
                 </p>
               </div>
-              <Toggle
-                enabled={showStepIndicator}
+              <Switch
+                aria-label="Show step indicator"
+                checked={showStepIndicator}
                 disabled={loading}
-                onChange={(next) =>
-                  onChange?.((prev) => {
-                    const p = prev || {};
-                    if (p?.branding && typeof p.branding === "object") {
-                      return { ...p, branding: { ...p.branding, showStepIndicator: next } };
-                    }
-                    return { ...p, showStepIndicator: next };
-                  })
-                }
+                onCheckedChange={(next) => updateBranding({ showStepIndicator: next })}
               />
             </div>
           </div>
         </div>
 
-        <Field label="Custom CSS">
-          <TextArea
+        <Field>
+          <FieldLabel htmlFor="branding-custom-css">Custom CSS</FieldLabel>
+          <Textarea
+            id="branding-custom-css"
             value={customCss}
-            onChange={(e) =>
-              onChange?.((prev) => {
-                const p = prev || {};
-                if (p?.branding && typeof p.branding === "object") {
-                  return { ...p, branding: { ...p.branding, customCss: e.target.value } };
-                }
-                return { ...p, customCss: e.target.value };
-              })
-            }
+            onChange={(e) => updateBranding({ customCss: e.target.value })}
             placeholder="/* Add custom CSS here */"
             disabled={loading}
+            className="min-h-[120px]"
           />
         </Field>
 
         <div>
-          <SaveButton onClick={onSave} disabled={saving || loading} />
+          <Button onClick={onSave} disabled={saving || loading} className="gap-2">
+            <Save />
+            Save Changes
+          </Button>
         </div>
       </div>
     </SettingsSectionCard>

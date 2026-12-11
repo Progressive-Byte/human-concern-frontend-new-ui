@@ -1,91 +1,12 @@
 "use client";
 
+import { CheckCircle2, Mail, Save, Send, XCircle } from "lucide-react";
 import SettingsSectionCard from "../SettingsSectionCard";
-
-function Field({ label, hint, error, children }) {
-  return (
-    <label className="block">
-      <div className="mb-2 text-[13px] font-semibold text-[#111827]">{label}</div>
-      {children}
-      {error ? (
-        <div className="mt-1.5 text-[12px] text-red-600">{error}</div>
-      ) : hint ? (
-        <div className="mt-1.5 text-[12px] text-[#6B7280]">{hint}</div>
-      ) : null}
-    </label>
-  );
-}
-
-function TextInput({ invalid, ...props }) {
-  return (
-    <input
-      {...props}
-      aria-invalid={invalid ? "true" : undefined}
-      className={`w-full rounded-xl border bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition disabled:bg-[#F9FAFB] disabled:text-[#9CA3AF] ${
-        invalid
-          ? "border-[#EA3335] focus:border-[#EA3335]"
-          : "border-[#E5E7EB] focus:border-[#111827]/30"
-      } ${props.className || ""}`.trim()}
-    />
-  );
-}
-
-function ToggleSwitch({ enabled, onChange, disabled }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={Boolean(enabled)}
-      disabled={disabled}
-      onClick={() => onChange?.(!enabled)}
-      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-60 ${
-        enabled ? "bg-[#111827]" : "bg-[#D1D5DB]"
-      }`}
-    >
-      <span
-        className={`absolute top-[3px] left-[3px] h-[18px] w-[18px] rounded-full bg-white shadow transition-transform duration-200 ${
-          enabled ? "translate-x-5" : "translate-x-0"
-        }`}
-      />
-    </button>
-  );
-}
-
-function SaveButton({ onClick, disabled, children }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      disabled={disabled}
-      className="inline-flex items-center gap-2 rounded-xl bg-red-600 px-5 py-2.5 text-[13px] font-semibold text-white transition hover:bg-red-700 disabled:opacity-60"
-    >
-      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-        <path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M9 21V13h6v8" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-        <path d="M9 3v5h6" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      </svg>
-      {children}
-    </button>
-  );
-}
-
-function MailIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-      <path d="M4 6h16v12H4V6z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M4 8l8 6 8-6" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function StatusIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none">
-      <path d="M12 21a9 9 0 1 0-9-9 9 9 0 0 0 9 9z" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 8v5M12 16h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 
 const SOURCE_LABEL = {
   admin: "Configured",
@@ -140,6 +61,16 @@ function formatDateTime(value) {
   }
 }
 
+function FormField({ id, label, hint, error, children }) {
+  return (
+    <Field data-invalid={Boolean(error)}>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      {children}
+      {error ? <FieldError>{error}</FieldError> : hint ? <FieldDescription>{hint}</FieldDescription> : null}
+    </Field>
+  );
+}
+
 const EmailTab = ({ value, resolved, testTo, onChangeTestTo, onChange, loading, saving, testing, onSave, onSendTest }) => {
   const email = value || {};
   const transport = resolved || {};
@@ -158,175 +89,202 @@ const EmailTab = ({ value, resolved, testTo, onChangeTestTo, onChange, loading, 
   return (
     <div className="space-y-6">
       <SettingsSectionCard
-        icon={<MailIcon />}
+        icon={<Mail className="size-5" />}
         title="SMTP Configuration"
         subtitle="The server this platform uses to send password resets, donation receipts and donor notifications"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field
+          <FormField
+            id="smtp-host"
             label="SMTP Host"
             hint="Required — email cannot be sent until a host and From Email are saved."
             error={errors.host}
           >
-            <TextInput
+            <Input
+              id="smtp-host"
               value={email.host || ""}
               onChange={(e) => onChange?.((prev) => ({ ...(prev || {}), host: e.target.value }))}
               placeholder="smtp.example.com"
-              invalid={Boolean(errors.host)}
+              aria-invalid={Boolean(errors.host)}
               disabled={loading}
             />
-          </Field>
+          </FormField>
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Port" error={errors.port}>
-              <TextInput
+            <FormField id="smtp-port" label="Port" error={errors.port}>
+              <Input
+                id="smtp-port"
                 type="number"
                 min={1}
                 max={65535}
                 value={email.port ?? 587}
                 onChange={(e) => onChange?.((prev) => ({ ...(prev || {}), port: e.target.value }))}
                 placeholder="587"
-                invalid={Boolean(errors.port)}
+                aria-invalid={Boolean(errors.port)}
                 disabled={loading}
               />
-            </Field>
+            </FormField>
             <div className="flex items-end pb-1">
-              <div className="flex w-full items-center justify-between gap-3 rounded-xl border border-[#E5E7EB] px-3 py-2.5">
-                <span className="text-[13px] text-[#111827]">TLS / SSL</span>
-                <ToggleSwitch
-                  enabled={Boolean(email.secure)}
-                  onChange={(next) => onChange?.((prev) => ({ ...(prev || {}), secure: Boolean(next) }))}
+              <div className="flex w-full items-center justify-between gap-3 rounded-lg border px-3 py-2">
+                <span className="text-sm text-foreground">TLS / SSL</span>
+                <Switch
+                  checked={Boolean(email.secure)}
                   disabled={loading}
+                  onCheckedChange={(next) => onChange?.((prev) => ({ ...(prev || {}), secure: Boolean(next) }))}
                 />
               </div>
             </div>
           </div>
 
-          <Field label="Username" hint="Leave blank for relays that authenticate by IP." error={errors.username}>
-            <TextInput
+          <FormField
+            id="smtp-username"
+            label="Username"
+            hint="Leave blank for relays that authenticate by IP."
+            error={errors.username}
+          >
+            <Input
+              id="smtp-username"
               value={email.username || ""}
               onChange={(e) => onChange?.((prev) => ({ ...(prev || {}), username: e.target.value }))}
               placeholder="mailer@example.com"
               autoComplete="off"
-              invalid={Boolean(errors.username)}
+              aria-invalid={Boolean(errors.username)}
               disabled={loading}
             />
-          </Field>
-          <Field
+          </FormField>
+
+          <FormField
+            id="smtp-password"
             label="Password"
             hint={passwordSet
               ? `A password is saved (••••${email.passwordLast4 || ""}). Leave blank to keep it.`
               : "Stored encrypted. Leave blank to keep the current value."}
             error={errors.password}
           >
-            <TextInput
+            <Input
+              id="smtp-password"
               type="password"
               value={email.password || ""}
               onChange={(e) => onChange?.((prev) => ({ ...(prev || {}), password: e.target.value }))}
               placeholder={passwordSet ? "••••••••" : "SMTP password"}
               autoComplete="new-password"
-              invalid={Boolean(errors.password)}
+              aria-invalid={Boolean(errors.password)}
               disabled={loading}
             />
-          </Field>
+          </FormField>
 
-          <Field
+          <FormField
+            id="smtp-from-name"
             label="From Name"
             hint="Defaults to your organization name from the General tab."
             error={errors.fromName}
           >
-            <TextInput
+            <Input
+              id="smtp-from-name"
               value={email.fromName || ""}
               onChange={(e) => onChange?.((prev) => ({ ...(prev || {}), fromName: e.target.value }))}
               placeholder="Helping Hands"
-              invalid={Boolean(errors.fromName)}
+              aria-invalid={Boolean(errors.fromName)}
               disabled={loading}
             />
-          </Field>
-          <Field
+          </FormField>
+
+          <FormField
+            id="smtp-from-email"
             label="From Email"
             hint="Required — this is the address donors see."
             error={errors.fromEmail}
           >
-            <TextInput
+            <Input
+              id="smtp-from-email"
               type="email"
               value={email.fromEmail || ""}
               onChange={(e) => onChange?.((prev) => ({ ...(prev || {}), fromEmail: e.target.value }))}
               placeholder="no-reply@example.com"
-              invalid={Boolean(errors.fromEmail)}
+              aria-invalid={Boolean(errors.fromEmail)}
               disabled={loading}
             />
-          </Field>
+          </FormField>
         </div>
 
         <div className="mt-6">
-          <SaveButton onClick={handleSave} disabled={saving || loading || hasErrors}>
+          <Button onClick={handleSave} disabled={saving || loading || hasErrors} className="gap-2">
+            <Save />
             Save Changes
-          </SaveButton>
+          </Button>
         </div>
       </SettingsSectionCard>
 
       <SettingsSectionCard
-        icon={<StatusIcon />}
+        icon={<CheckCircle2 className="size-5" />}
         title="Delivery status"
         subtitle="What the platform is actually using right now, and a way to verify it"
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-[#E5E7EB] px-4 py-3">
-            <div className="text-[12px] text-[#6B7280]">Source</div>
-            <div className="mt-1 text-[13px] font-semibold text-[#111827]">{SOURCE_LABEL[source] || source}</div>
+          <div className="rounded-lg border px-4 py-3">
+            <div className="text-xs text-muted-foreground">Source</div>
+            <div className="mt-1 text-sm font-semibold text-foreground">{SOURCE_LABEL[source] || source}</div>
           </div>
-          <div className="rounded-xl border border-[#E5E7EB] px-4 py-3">
-            <div className="text-[12px] text-[#6B7280]">Driver</div>
-            <div className="mt-1 text-[13px] font-semibold text-[#111827]">{transport.driver || "—"}</div>
+          <div className="rounded-lg border px-4 py-3">
+            <div className="text-xs text-muted-foreground">Driver</div>
+            <div className="mt-1 text-sm font-semibold text-foreground">{transport.driver || "—"}</div>
           </div>
-          <div className="rounded-xl border border-[#E5E7EB] px-4 py-3">
-            <div className="text-[12px] text-[#6B7280]">Server</div>
-            <div className="mt-1 text-[13px] font-semibold text-[#111827]">
+          <div className="rounded-lg border px-4 py-3">
+            <div className="text-xs text-muted-foreground">Server</div>
+            <div className="mt-1 text-sm font-semibold text-foreground">
               {transport.host ? `${transport.host}${transport.port ? `:${transport.port}` : ""}` : "—"}
             </div>
           </div>
-          <div className="rounded-xl border border-[#E5E7EB] px-4 py-3">
-            <div className="text-[12px] text-[#6B7280]">From</div>
-            <div className="mt-1 truncate text-[13px] font-semibold text-[#111827]" title={transport.from || ""}>
+          <div className="rounded-lg border px-4 py-3">
+            <div className="text-xs text-muted-foreground">From</div>
+            <div className="mt-1 truncate text-sm font-semibold text-foreground" title={transport.from || ""}>
               {transport.from || "—"}
             </div>
           </div>
         </div>
 
         {email.lastTestAt ? (
-          <div
-            className={`mt-4 rounded-xl border px-4 py-3 text-[13px] ${
-              email.lastTestOk
-                ? "border-emerald-500/30 bg-emerald-500/10 text-emerald-700"
-                : "border-red-500/30 bg-red-500/10 text-red-700"
-            }`}
-          >
-            {email.lastTestOk ? "Last test email sent successfully" : "Last test email failed"} to{" "}
-            {email.lastTestTo || "—"} on {formatDateTime(email.lastTestAt)}
-            {!email.lastTestOk && email.lastTestError ? <div className="mt-1">{email.lastTestError}</div> : null}
-          </div>
+          email.lastTestOk ? (
+            <Alert className="mt-4 border-emerald-500/30 bg-emerald-500/10 text-emerald-700">
+              <CheckCircle2 />
+              <AlertDescription className="text-emerald-700">
+                Last test email sent successfully to {email.lastTestTo || "—"} on {formatDateTime(email.lastTestAt)}
+              </AlertDescription>
+            </Alert>
+          ) : (
+            <Alert variant="destructive" className="mt-4">
+              <XCircle />
+              <AlertDescription>
+                Last test email failed to {email.lastTestTo || "—"} on {formatDateTime(email.lastTestAt)}
+                {email.lastTestError ? <div className="mt-1">{email.lastTestError}</div> : null}
+              </AlertDescription>
+            </Alert>
+          )
         ) : null}
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="flex-1">
-            <Field
+            <FormField
+              id="smtp-test-to"
               label="Send test to"
               hint="Leave blank to use the From Email / organization contact."
               error={testToError}
             >
-              <TextInput
+              <Input
+                id="smtp-test-to"
                 type="email"
                 value={testTo || ""}
                 onChange={(e) => onChangeTestTo?.(e.target.value)}
                 placeholder="you@example.com"
-                invalid={Boolean(testToError)}
+                aria-invalid={Boolean(testToError)}
                 disabled={loading || testing}
               />
-            </Field>
+            </FormField>
           </div>
-          <SaveButton onClick={onSendTest} disabled={testing || loading || Boolean(testToError)}>
+          <Button onClick={onSendTest} disabled={testing || loading || Boolean(testToError)} className="gap-2">
+            <Send />
             {testing ? "Sending…" : "Send test email"}
-          </SaveButton>
+          </Button>
         </div>
       </SettingsSectionCard>
     </div>
