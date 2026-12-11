@@ -4,17 +4,11 @@ import { adminHasPermission } from "./adminPermissions";
  * One source of truth for the admin menu. `permission` is what the item's API requires, and it
  * drives BOTH the sidebar visibility and the page a user lands on after login.
  *
- * Forms accepts either key (the backend allows both — see `requireAnyPermission`). Abandonments is
- * a placeholder with no page yet.
+ * Abandonments is a placeholder with no page yet.
  */
 export const ADMIN_NAV_ITEMS = [
   { href: "/admin/campaigns", label: "Fundraising Campaigns", icon: "campaigns", permission: "campaigns.read",
     activeMatch: ["/admin/categories", "/admin/causes", "/admin/designations", "/admin/add-ons"] },
-  { href: "/admin/forms", label: "Forms", icon: "forms", permission: "forms.read",
-    // Sub-item: rendered indented under Forms. Clicking Forms itself still opens the forms list.
-    children: [
-      { href: "/admin/forms/thank-you-appeals", label: "Thank-you Appeals", permission: "forms.read" },
-    ] },
   { href: "/admin/donors", label: "Donors", icon: "donors", permission: "donors.read" },
   { href: "/admin/donations", label: "Transactions", icon: "transactions", permission: "transactions.read" },
   { href: "/admin/schedules", label: "Recurring Payments", icon: "schedules", permission: "schedules.read" },

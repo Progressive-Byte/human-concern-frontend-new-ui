@@ -19,13 +19,15 @@ import CampaignGoalChart from "./components/CampaignGoalChart";
 import CampaignBreakdownsSection from "./components/CampaignBreakdownsSection";
 import CampaignPublicDisplaySection from "./components/CampaignPublicDisplaySection";
 import CampaignDonorsSection from "./components/CampaignDonorsSection";
+import CampaignFormsTab from "./components/CampaignFormsTab";
 import TrendChart from "@/app/admin/components/reports/TrendChart";
 import FundPerformanceSection from "@/app/admin/components/reports/FundPerformanceSection";
+import ThankYouAppealsClient from "@/app/admin/forms/thank-you-appeals/ThankYouAppealsClient";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChevronLeft } from "lucide-react";
 
 function actionForStatus(status) {
@@ -52,6 +54,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
   const [editOpen, setEditOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
+  const [tab, setTab] = useState("overview");
 
   const status = data?.status;
   const primaryAction = useMemo(() => actionForStatus(status), [status]);
@@ -139,18 +142,10 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
   const title = data?.name || "Campaign";
   const subtitle = data?.slug ? `/${data.slug}` : "Campaign details";
-  
-  const forms = Array.isArray(data?.forms)
-    ? data.forms
-    : Array.isArray(data?.campaignForms)
-      ? data.campaignForms
-      : Array.isArray(data?.formsPreview)
-        ? data.formsPreview
-        : [];
 
   return (
     <main className="min-w-0 p-4 md:p-6 space-y-6">
-      <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
           <Button
             type="button"
@@ -194,69 +189,76 @@ const AdminCampaignDetailsPage = ({ params }) => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-        {loading ? (
-          <div className="space-y-3">
-            <Skeleton className="h-6 w-1/3 rounded-lg" />
-            <Skeleton className="h-6 w-1/2 rounded-lg" />
-            <Skeleton className="h-28 rounded-lg" />
-          </div>
-        ) : data ? (
-          <div className="space-y-4 text-sm text-foreground">
-            <div>
-              <div className="text-xs font-medium text-muted-foreground">Campaign ID</div>
-              <div className="mt-1 break-all font-medium">{data?.id || campaignId}</div>
-            </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <div>
-                <div className="text-xs font-medium text-muted-foreground">Name</div>
-                <div className="mt-1 font-medium">{data?.name || "—"}</div>
-              </div>
-              <div>
-                <div className="text-xs font-medium text-muted-foreground">Slug</div>
-                <div className="mt-1 font-medium">{data?.slug || "—"}</div>
-              </div>
-            </div>
-            <div>
-              <div className="text-xs font-medium text-muted-foreground">Description</div>
-              <div className="mt-1 whitespace-pre-wrap text-foreground">{data?.description || "—"}</div>
-            </div>
-            <div>
-              <div className="text-xs font-medium text-muted-foreground">Forms</div>
-              {forms.length === 0 ? (
-                <div className="mt-1 text-muted-foreground">—</div>
-              ) : (
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {forms.map((f) => {
-                    const key = f?.formId || f?.id || f?._id || f?.name || Math.random().toString(16);
-                    const label = f?.name || f?.formName || "—";
+      <Tabs value={tab} onValueChange={setTab} className="w-full">
+        <TabsList className="w-max max-w-full overflow-x-auto">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="details">Details</TabsTrigger>
+          <TabsTrigger value="forms">Forms</TabsTrigger>
+          <TabsTrigger value="thank-you">Thank-you Appeals</TabsTrigger>
+        </TabsList>
 
-                    return (
-                      <Badge key={key} variant="secondary">
-                        {label}
-                      </Badge>
-                    );
-                  })}
+        <TabsContent value="overview" className="space-y-6 pt-2">
+          <CampaignSummaryCards data={report} loading={reportLoading} />
+          <CampaignGoalChart data={report} loading={reportLoading} />
+
+          {report ? (
+            <>
+              <TrendChart series={report.trend || []} bucket="month" />
+
+              <FundPerformanceSection
+                data={{
+                  currency: report.currency,
+                  total: report.fundsTotal || 0,
+                  items: report.funds || [],
+                }}
+                loading={reportLoading}
+              />
+
+              <CampaignBreakdownsSection data={report} loading={reportLoading} />
+              <CampaignPublicDisplaySection data={report} loading={reportLoading} />
+              <CampaignDonorsSection data={report} loading={reportLoading} />
+            </>
+          ) : null}
+        </TabsContent>
+
+        <TabsContent value="details" className="space-y-6 pt-2">
+          <Card className="gap-0 p-5">
+            <h2 className="mb-4 text-base font-semibold text-foreground">Campaign details</h2>
+
+            {loading ? (
+              <div className="space-y-3">
+                <Skeleton className="h-6 w-1/3 rounded-lg" />
+                <Skeleton className="h-6 w-1/2 rounded-lg" />
+                <Skeleton className="h-28 rounded-lg" />
+              </div>
+            ) : data ? (
+              <div className="space-y-4 text-sm text-foreground">
+                <div>
+                  <div className="text-xs font-medium text-muted-foreground">Campaign ID</div>
+                  <div className="mt-1 break-all font-medium">{data?.id || campaignId}</div>
                 </div>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="py-10 text-center text-sm text-muted-foreground">Campaign not found</div>
-        )}
-      </Card>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div>
+                    <div className="text-xs font-medium text-muted-foreground">Name</div>
+                    <div className="mt-1 font-medium">{data?.name || "—"}</div>
+                  </div>
+                  <div>
+                    <div className="text-xs font-medium text-muted-foreground">Slug</div>
+                    <div className="mt-1 font-medium">{data?.slug || "—"}</div>
+                  </div>
+                </div>
+                <div>
+                  <div className="text-xs font-medium text-muted-foreground">Description</div>
+                  <div className="mt-1 whitespace-pre-wrap text-foreground">{data?.description || "—"}</div>
+                </div>
+              </div>
+            ) : (
+              <div className="py-10 text-center text-sm text-muted-foreground">Campaign not found</div>
+            )}
+          </Card>
 
-      {/* Report — aggregated across every form of this campaign */}
-      <CampaignSummaryCards data={report} loading={reportLoading} />
-
-      <CampaignGoalChart data={report} loading={reportLoading} />
-
-      {report ? (
-        <>
-          <section className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <TrendChart series={report.trend || []} bucket="month" />
-
-            <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+          {report ? (
+            <Card className="gap-0 p-5">
               <h2 className="mb-4 text-base font-semibold text-foreground">Campaign overview</h2>
               <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
                 <div>
@@ -283,7 +285,17 @@ const AdminCampaignDetailsPage = ({ params }) => {
                 </div>
                 <div>
                   <dt className="text-xs font-medium text-muted-foreground">Forms</dt>
-                  <dd className="mt-1 font-medium">{Number(report.campaign?.formCount || 0)}</dd>
+                  <dd className="mt-1 flex items-center gap-2 font-medium">
+                    {Number(report.campaign?.formCount || 0)}
+                    <Button
+                      type="button"
+                      variant="link"
+                      className="h-auto p-0 text-xs"
+                      onClick={() => setTab("forms")}
+                    >
+                      Manage
+                    </Button>
+                  </dd>
                 </div>
                 <div>
                   <dt className="text-xs font-medium text-muted-foreground">Active subscriptions</dt>
@@ -291,22 +303,21 @@ const AdminCampaignDetailsPage = ({ params }) => {
                 </div>
               </dl>
             </Card>
-          </section>
+          ) : reportLoading ? (
+            <Card className="gap-0 p-5">
+              <Skeleton className="h-32 rounded-lg" />
+            </Card>
+          ) : null}
+        </TabsContent>
 
-          <FundPerformanceSection
-            data={{
-              currency: report.currency,
-              total: report.fundsTotal || 0,
-              items: report.funds || [],
-            }}
-            loading={reportLoading}
-          />
+        <TabsContent value="forms" className="pt-2">
+          <CampaignFormsTab campaignId={campaignId} />
+        </TabsContent>
 
-          <CampaignBreakdownsSection data={report} loading={reportLoading} />
-          <CampaignPublicDisplaySection data={report} loading={reportLoading} />
-          <CampaignDonorsSection data={report} loading={reportLoading} />
-        </>
-      ) : null}
+        <TabsContent value="thank-you" className="pt-2">
+          <ThankYouAppealsClient embedded />
+        </TabsContent>
+      </Tabs>
 
       <CampaignUpsertModal
         open={editOpen}

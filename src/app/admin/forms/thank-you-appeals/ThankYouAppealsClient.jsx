@@ -36,7 +36,7 @@ function idOf(item) {
   return String(item?.id || item?._id || "");
 }
 
-const ThankYouAppealsClient = () => {
+const ThankYouAppealsClient = ({ embedded = false }) => {
   const toast = useToast();
 
   const [enabled, setEnabled] = useState(true);
@@ -180,14 +180,24 @@ const ThankYouAppealsClient = () => {
   }
 
   const statusLabel = saving ? "Saving…" : "All changes saved";
+  const Wrapper = embedded ? "div" : "main";
 
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
-      <div className=" flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+    <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
+      <div
+        className={
+          embedded
+            ? "flex flex-wrap items-center justify-between gap-3"
+            : "flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
+        }
+      >
         <div>
-          <h1 className="text-2xl font-semibold leading-tight text-foreground">Thank-you appeals</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+          {!embedded ? (
+            <h1 className="text-2xl font-semibold leading-tight text-foreground">Thank-you appeals</h1>
+          ) : null}
+          <p className="text-sm text-muted-foreground">
             Choose the forms shown under “Support other urgent appeals!” on the donation thank-you page.
+            {embedded ? " This setting applies to the platform-wide thank-you page." : ""}
           </p>
         </div>
 
@@ -199,9 +209,11 @@ const ThankYouAppealsClient = () => {
             {saving ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
             {statusLabel}
           </span>
-          <Link href="/admin/forms" className={buttonVariants({ variant: "outline" })}>
-            Back to forms
-          </Link>
+          {!embedded ? (
+            <Link href="/admin/forms" className={buttonVariants({ variant: "outline" })}>
+              Back to forms
+            </Link>
+          ) : null}
         </div>
       </div>
 
@@ -353,7 +365,7 @@ const ThankYouAppealsClient = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
-    </main>
+    </Wrapper>
   );
 };
 
