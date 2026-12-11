@@ -932,15 +932,13 @@ const AdminGatewayHealthPage = () => {
         </button>
       ) : null}
 
-      <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-        <GatewayHealthFilters
-          provider={filters.provider}
-          providers={providerOptions}
-          sinceMinutes={filters.sinceMinutes}
-          onChangeProvider={(next) => setFilters((prev) => ({ ...prev, provider: next }))}
-          onChangeSinceMinutes={(next) => setFilters((prev) => ({ ...prev, sinceMinutes: String(next || "15") }))}
-        />
-      </div>
+      <GatewayHealthFilters
+        provider={filters.provider}
+        providers={providerOptions}
+        sinceMinutes={filters.sinceMinutes}
+        onChangeProvider={(next) => setFilters((prev) => ({ ...prev, provider: next, page: "1" }))}
+        onChangeSinceMinutes={(next) => setFilters((prev) => ({ ...prev, sinceMinutes: next, page: "1" }))}
+      />
 
       <GatewayHealthTable
         items={items}
@@ -1090,28 +1088,28 @@ const AdminGatewayHealthPage = () => {
               </button>
             </div>
             {Array.isArray(swapMetrics.items) && swapMetrics.items.length > 0 ? (
-              <table className="w-full text-left text-[13px]">
+              <table className="w-full border-collapse text-sm [&_th]:h-10 [&_th]:px-3 [&_th]:py-0 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:text-foreground [&_tbody_tr]:border-b [&_tbody_tr:hover]:bg-muted/50 [&_td]:px-3 [&_td]:py-2">
                 <thead>
-                  <tr className="text-[11px] uppercase tracking-wide text-[#6B7280]">
-                    <th className="py-2 pr-3">Donation</th>
-                    <th className="py-2 pr-3">From → To</th>
-                    <th className="py-2 pr-3">Amount</th>
-                    <th className="py-2 pr-3">Reason</th>
-                    <th className="py-2 pr-3">Donor</th>
-                    <th className="py-2">When</th>
+                  <tr>
+                    <th>Donation</th>
+                    <th>From → To</th>
+                    <th>Amount</th>
+                    <th>Reason</th>
+                    <th>Donor</th>
+                    <th>When</th>
                   </tr>
                 </thead>
                 <tbody>
                   {swapMetrics.items.map((it) => (
-                    <tr key={it.donationId || String(it.swappedAt)} className="border-t border-[#F3F4F6]">
-                      <td className="py-2 pr-3 font-mono text-[12px] text-[#111827]">
+                    <tr key={it.donationId || String(it.swappedAt)}>
+                      <td className="font-mono text-xs">
                         {String(it.donationId || "").slice(0, 10)}…
                       </td>
-                      <td className="py-2 pr-3 text-[#111827]">{it.fromProvider} → {it.toProvider}</td>
-                      <td className="py-2 pr-3 text-[#111827]">{it.currency} {Number(it.amount || 0).toFixed(2)}</td>
-                      <td className="py-2 pr-3 text-[#6B7280]">{it.reasonCode || "—"}</td>
-                      <td className="py-2 pr-3 text-[#6B7280]">{it.donorEmail || "—"}</td>
-                      <td className="py-2 text-[#6B7280]">{it.swappedAt ? new Date(it.swappedAt).toLocaleString() : "—"}</td>
+                      <td>{it.fromProvider} → {it.toProvider}</td>
+                      <td>{it.currency} {Number(it.amount || 0).toFixed(2)}</td>
+                      <td className="text-muted-foreground">{it.reasonCode || "—"}</td>
+                      <td className="text-muted-foreground">{it.donorEmail || "—"}</td>
+                      <td className="text-muted-foreground">{it.swappedAt ? new Date(it.swappedAt).toLocaleString() : "—"}</td>
                     </tr>
                   ))}
                 </tbody>

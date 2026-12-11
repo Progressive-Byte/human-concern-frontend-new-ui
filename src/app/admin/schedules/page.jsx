@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { getAdminSchedules } from "@/services/admin";
 import SchedulesHeader from "./components/SchedulesHeader";
 import SchedulesFilters from "./components/SchedulesFilters";
@@ -164,14 +163,12 @@ const AdminSchedulesPage = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <SchedulesFilters
-          q={filters.q}
-          status={filters.status}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        />
-      </Card>
+      <SchedulesFilters
+        q={filters.q}
+        status={filters.status}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+      />
 
       <SchedulesTable
         items={items}

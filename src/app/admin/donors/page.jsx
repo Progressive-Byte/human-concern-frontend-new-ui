@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
   getAdminDonorSchedules,
@@ -254,14 +253,12 @@ const AdminDonorsPage = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <DonorsFilters
-          q={filters.q}
-          status={filters.status}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        />
-      </Card>
+      <DonorsFilters
+        q={filters.q}
+        status={filters.status}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+      />
 
       <DonorsTable
         items={items}

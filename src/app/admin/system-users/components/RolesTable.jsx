@@ -3,17 +3,21 @@
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
+import {
+  AdminTableActionCell,
+  AdminTableActionHead,
+  AdminTableEmptyRow,
+  AdminTableSkeletonRows,
+  tableHeadClass,
+} from "@/app/admin/components/AdminTableParts";
 import { Badge } from "@/components/ui/badge";
 import { buttonVariants } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -40,87 +44,83 @@ const RolesTable = ({ items, loading, onEdit, onDelete }) => {
   }
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">All Roles</h2>
+    <div className="space-y-3">
+      <div>
+        <h2 className="text-base font-semibold text-foreground">Roles</h2>
         <p className="mt-1 text-sm text-muted-foreground">
           Role permissions decide which areas and actions each user can access.
         </p>
       </div>
 
-      <div className="border-t" />
+      <Table className="min-w-[760px]">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className={tableHeadClass}>Role</TableHead>
+            <TableHead className={tableHeadClass}>Key</TableHead>
+            <TableHead className={tableHeadClass}>Permissions</TableHead>
+            <TableHead className={tableHeadClass}>Type</TableHead>
+            <AdminTableActionHead />
+          </TableRow>
+        </TableHeader>
 
-      {loading ? (
-        <div className="space-y-3 px-5 py-4">
-          <Skeleton className="h-10 rounded-lg" />
-          <Skeleton className="h-10 rounded-lg" />
-          <Skeleton className="h-10 rounded-lg" />
-        </div>
-      ) : rows.length === 0 ? (
-        <Empty className="border-0 py-10">
-          <EmptyDescription>No roles found</EmptyDescription>
-        </Empty>
-      ) : (
-        <div className="hc-table-scroll">
-          <Table containerClassName="overflow-visible" className="min-w-[760px]">
-            <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Role</TableHead>
-                <TableHead>Key</TableHead>
-                <TableHead>Permissions</TableHead>
-                <TableHead>Type</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {rows.map((role) => (
-                <TableRow key={role?.id || role?.key}>
-                  <TableCell className="px-5 py-4 align-top">
-                    <div className="font-semibold text-foreground">{role?.name || "—"}</div>
-                  </TableCell>
-                  <TableCell className="py-4 align-top font-mono text-xs text-muted-foreground">{role?.key || "—"}</TableCell>
-                  <TableCell className="py-4 align-top text-muted-foreground">
-                    {Array.isArray(role?.permissionKeys) ? role.permissionKeys.length : 0}
-                  </TableCell>
-                  <TableCell className="py-4 align-top">
-                    <Badge
-                      variant="outline"
-                      className={
-                        role?.isSystem
-                          ? "border-red-200 bg-red-50 text-red-700"
-                          : "border-border bg-muted text-muted-foreground"
-                      }
+        <TableBody>
+          {loading ? (
+            <AdminTableSkeletonRows colSpan={5} />
+          ) : rows.length === 0 ? (
+            <AdminTableEmptyRow colSpan={5} title="No roles found" description="Create a role to get started." />
+          ) : (
+            rows.map((role) => (
+              <TableRow key={role?.id || role?.key} className="group hover:bg-muted/50">
+                <TableCell className="h-11 max-w-[260px] px-4 py-0">
+                  <div className="truncate font-medium text-foreground" title={role?.name || ""}>
+                    {role?.name || "—"}
+                  </div>
+                </TableCell>
+                <TableCell className="h-11 px-4 py-0 font-mono text-xs text-muted-foreground">{role?.key || "—"}</TableCell>
+                <TableCell className="h-11 px-4 py-0 text-muted-foreground">
+                  {Array.isArray(role?.permissionKeys) ? role.permissionKeys.length : 0}
+                </TableCell>
+                <TableCell className="h-11 px-4 py-0">
+                  <Badge
+                    variant="outline"
+                    className={
+                      role?.isSystem
+                        ? "border-red-200 bg-red-50 text-red-700"
+                        : "border-border bg-muted text-muted-foreground"
+                    }
+                  >
+                    {role?.isSystem ? "System" : "Custom"}
+                  </Badge>
+                </TableCell>
+                <AdminTableActionCell>
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      aria-label={`Actions for ${role?.name || "role"}`}
+                      className={buttonVariants({
+                        variant: "ghost",
+                        size: "icon-sm",
+                        className: "size-7 text-muted-foreground",
+                      })}
                     >
-                      {role?.isSystem ? "System" : "Custom"}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="py-4 pr-5 align-top text-right">
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        aria-label="Row actions"
-                        className={buttonVariants({ variant: "ghost", size: "icon" })}
-                      >
-                        <MoreHorizontal />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-[190px]">
-                        <DropdownMenuItem onClick={() => onEdit?.(role)}>
-                          {role?.isSystem ? "View" : "Edit"}
+                      <MoreHorizontal className="size-4" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-[190px]">
+                      <DropdownMenuItem onClick={() => onEdit?.(role)}>
+                        {role?.isSystem ? "View" : "Edit"}
+                      </DropdownMenuItem>
+                      {!role?.isSystem ? (
+                        <DropdownMenuItem variant="destructive" onClick={() => setConfirmRole(role)}>
+                          Delete
                         </DropdownMenuItem>
-                        {!role?.isSystem ? (
-                          <DropdownMenuItem variant="destructive" onClick={() => setConfirmRole(role)}>
-                            Delete
-                          </DropdownMenuItem>
-                        ) : null}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </AdminTableActionCell>
+              </TableRow>
+            ))
+          )}
+        </TableBody>
+      </Table>
 
       <ConfirmDialog
         open={Boolean(confirmRole)}
@@ -135,7 +135,7 @@ const RolesTable = ({ items, loading, onEdit, onDelete }) => {
         onClose={() => setConfirmRole(null)}
         onConfirm={runDelete}
       />
-    </Card>
+    </div>
   );
 };
 

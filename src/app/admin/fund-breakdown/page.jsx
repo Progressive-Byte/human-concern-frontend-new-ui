@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/helpers";
 import { SUPPORTED_FORM_CURRENCY_OPTIONS } from "@/utils/currencies";
 import { getAdminCampaigns, getAdminForms, getAdminFundBreakdown } from "@/services/admin";
@@ -248,25 +247,23 @@ const AdminFundBreakdownPage = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <FundBreakdownFilters
-          q={filters.q}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          from={filters.from}
-          onChangeFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", from: next }))}
-          to={filters.to}
-          onChangeTo={(next) => setFilters((prev) => ({ ...prev, page: "1", to: next }))}
-          currency={filters.currency}
-          currencies={currencyOptions}
-          onChangeCurrency={(next) => setFilters((prev) => ({ ...prev, page: "1", currency: next }))}
-          campaigns={campaignOptions}
-          campaignIds={filters.campaignIds}
-          onChangeCampaignIds={(next) => setFilters((prev) => ({ ...prev, page: "1", campaignIds: next }))}
-          forms={formOptions}
-          formIds={filters.formIds}
-          onChangeFormIds={(next) => setFilters((prev) => ({ ...prev, page: "1", formIds: next }))}
-        />
-      </Card>
+      <FundBreakdownFilters
+        q={filters.q}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        from={filters.from}
+        onChangeFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", from: next }))}
+        to={filters.to}
+        onChangeTo={(next) => setFilters((prev) => ({ ...prev, page: "1", to: next }))}
+        currency={filters.currency}
+        currencies={currencyOptions}
+        onChangeCurrency={(next) => setFilters((prev) => ({ ...prev, page: "1", currency: next }))}
+        campaigns={campaignOptions}
+        campaignIds={filters.campaignIds}
+        onChangeCampaignIds={(next) => setFilters((prev) => ({ ...prev, page: "1", campaignIds: next }))}
+        forms={formOptions}
+        formIds={filters.formIds}
+        onChangeFormIds={(next) => setFilters((prev) => ({ ...prev, page: "1", formIds: next }))}
+      />
 
       <FundBreakdownTable
         items={items}

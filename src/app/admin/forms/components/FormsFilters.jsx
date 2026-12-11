@@ -22,18 +22,19 @@ const FormsFilters = ({
   const campaignRows = Array.isArray(campaigns) ? campaigns : [];
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="relative">
+    <div className="space-y-3">
+      <div className="relative w-full sm:w-[300px]">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => onChangeQ(e.target.value)}
           placeholder="Search forms..."
-          className="pl-9"
+          aria-label="Search forms"
+          className="h-10 pl-9"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="flex flex-wrap items-center gap-2">
         <AdminSelect
           value={status}
           onChange={(next) => onChangeStatus(next)}
@@ -43,7 +44,7 @@ const FormsFilters = ({
             { value: "published", label: "Published" },
             { value: "archived", label: "Archived" },
           ]}
-          className="w-full"
+          className="h-8 w-full sm:w-[150px]"
         />
 
         <AdminSelect
@@ -54,7 +55,7 @@ const FormsFilters = ({
             { value: "complex", label: "Complex" },
             { value: "simple", label: "Simple" },
           ]}
-          className="w-full"
+          className="h-8 w-full sm:w-[140px]"
         />
 
         <AdminSelect
@@ -67,7 +68,7 @@ const FormsFilters = ({
               label: c?.name || c?.slug || "—",
             })),
           ]}
-          className="w-full"
+          className="h-8 w-full sm:w-[200px]"
         />
 
         <AdminSelect
@@ -78,7 +79,7 @@ const FormsFilters = ({
             { value: "name", label: "Sort: Name" },
             { value: "status", label: "Sort: Status" },
           ]}
-          className="w-full"
+          className="h-8 w-full sm:w-[160px]"
         />
 
         <AdminSelect
@@ -88,10 +89,11 @@ const FormsFilters = ({
             { value: "desc", label: "Order: Desc" },
             { value: "asc", label: "Order: Asc" },
           ]}
-          className="w-full"
+          className="h-8 w-full sm:w-[150px]"
         />
       </div>
     </div>
   );
-}
+};
+
 export default FormsFilters;

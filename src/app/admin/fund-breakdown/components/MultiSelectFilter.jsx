@@ -45,7 +45,7 @@ const MultiSelectFilter = ({
           id={id}
           type="button"
           disabled={disabled}
-          className={cn(buttonVariants({ variant: "outline", className: "w-full justify-between gap-2 font-normal" }))}
+          className={cn(buttonVariants({ variant: "outline", className: "h-8 w-full justify-between gap-2 text-xs font-normal" }))}
         >
           <span className="flex min-w-0 items-center gap-2">
             <Filter className="size-4 shrink-0 text-muted-foreground" />

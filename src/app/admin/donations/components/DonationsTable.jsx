@@ -4,11 +4,16 @@ import { useRouter } from "next/navigation";
 import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import {
+  AdminTableActionCell,
+  AdminTableActionHead,
+  AdminTableEmptyRow,
+  AdminTableSkeletonRows,
+  tableHeadClass,
+  tableHeadRightClass,
+} from "@/app/admin/components/AdminTableParts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -51,22 +56,6 @@ function causeNamesFor(row) {
   return Array.from(new Set(fallback.split(",").map((name) => name.trim()).filter(Boolean)));
 }
 
-function SkeletonCard() {
-  return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <Skeleton className="h-6 w-56 rounded-md" />
-      </div>
-      <div className="border-t" />
-      <div className="space-y-3 p-5">
-        <Skeleton className="h-12 rounded-lg" />
-        <Skeleton className="h-12 rounded-lg" />
-        <Skeleton className="h-12 rounded-lg" />
-      </div>
-    </Card>
-  );
-}
-
 const DonationsTable = ({
   items = [],
   loading = false,
@@ -84,8 +73,6 @@ const DonationsTable = ({
     if (id) router.push(`/admin/donations/${encodeURIComponent(id)}`);
   };
 
-  if (loading && (!Array.isArray(items) || items.length === 0)) return <SkeletonCard />;
-
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
   const page = Number(pagination?.page || 1);
@@ -97,144 +84,140 @@ const DonationsTable = ({
       : `Showing ${shown} of ${total || shown} transactions`;
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">All Transactions ({total})</h2>
-      </div>
+    <div className="space-y-4">
+      <Table className="min-w-[1200px]">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className={tableHeadClass}>Payment ID</TableHead>
+            <TableHead className={tableHeadClass}>Donor</TableHead>
+            <TableHead className={tableHeadClass}>Campaign</TableHead>
+            <TableHead className={tableHeadClass}>Source</TableHead>
+            <TableHead className={tableHeadClass}>Cause</TableHead>
+            <TableHead className={tableHeadRightClass}>Amount</TableHead>
+            <TableHead className={tableHeadRightClass}>Tip</TableHead>
+            <TableHead className={tableHeadRightClass}>Fee</TableHead>
+            <TableHead className={tableHeadRightClass}>Net</TableHead>
+            <TableHead className={tableHeadClass}>Date</TableHead>
+            <TableHead className={tableHeadClass}>Status</TableHead>
+            <AdminTableActionHead />
+          </TableRow>
+        </TableHeader>
 
-      <div className="border-t" />
+        <TableBody>
+          {loading ? (
+            <AdminTableSkeletonRows colSpan={12} height="h-16" />
+          ) : rows.length === 0 ? (
+            <AdminTableEmptyRow
+              colSpan={12}
+              title="No transactions found"
+              description="No transactions match these filters."
+            />
+          ) : (
+            rows.map((d, idx) => {
+              const id = String(d?.id || "");
+              const donorName = String(d?.donor?.name || "—");
+              const donorEmail = String(d?.donor?.email || "");
+              const campaignName = String(d?.campaignName || "—");
+              const formName = String(d?.formName || "—");
+              const causeNames = causeNamesFor(d);
+              const amount = Number(d?.amount || 0);
+              const tip = Number(d?.tipAmount || 0);
+              // Processor fee/net are recorded when the payment settles; "—" until then.
+              const fees = Number(d?.fees || 0);
+              const netAmount = Number(d?.netAmount || 0);
+              const status = String(d?.statusLabel || d?.status || "—");
+              const createdAt = d?.createdAt;
+              // Each payment is formatted in its OWN currency; one CAD row must not relabel USD ones.
+              const rowCurrency = String(d?.currency || currency || "USD");
+              const money = (v) => formatCurrency(Number(v || 0), rowCurrency);
 
-      {rows.length === 0 ? (
-        <Empty className="border-0 py-10">
-          <EmptyDescription>No transactions found.</EmptyDescription>
-        </Empty>
-      ) : (
-        <div className="hc-table-scroll">
-          <Table containerClassName="overflow-visible" className="min-w-[1200px]">
-            <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Payment ID</TableHead>
-                <TableHead>Donor</TableHead>
-                <TableHead>Campaign</TableHead>
-                <TableHead>Source</TableHead>
-                <TableHead>Cause</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead className="text-right">Tip</TableHead>
-                <TableHead className="text-right">Fee</TableHead>
-                <TableHead className="text-right">Net</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead className="pr-5 text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {rows.map((d, idx) => {
-                const id = String(d?.id || "");
-                const donorName = String(d?.donor?.name || "—");
-                const donorEmail = String(d?.donor?.email || "");
-                const campaignName = String(d?.campaignName || "—");
-                const formName = String(d?.formName || "—");
-                const causeNames = causeNamesFor(d);
-                const amount = Number(d?.amount || 0);
-                const tip = Number(d?.tipAmount || 0);
-                // Processor fee/net are recorded when the payment settles; "—" until then.
-                const fees = Number(d?.fees || 0);
-                const netAmount = Number(d?.netAmount || 0);
-                const status = String(d?.statusLabel || d?.status || "—");
-                const createdAt = d?.createdAt;
-                // Each payment is formatted in its OWN currency; one CAD row must not relabel USD ones.
-                const rowCurrency = String(d?.currency || currency || "USD");
-                const money = (v) => formatCurrency(Number(v || 0), rowCurrency);
-
-                return (
-                  <TableRow key={id || `${idx}-${donorEmail}-${createdAt}`}>
-                    <TableCell className="px-5 py-4">
-                      {d?.providerTransactionId ? (
-                        <div className="min-w-0">
-                          <div
-                            className="max-w-[180px] truncate font-mono text-xs font-semibold text-foreground"
-                            title={String(d.providerTransactionId)}
-                          >
-                            {String(d.providerTransactionId)}
-                          </div>
-                          <div className="mt-0.5 text-xs text-muted-foreground" title={id}>
-                            {shortTransactionId(id)}
-                          </div>
+              return (
+                <TableRow key={id || `${idx}-${donorEmail}-${createdAt}`} className="group hover:bg-muted/50">
+                  <TableCell className="h-16 px-4 py-0">
+                    {d?.providerTransactionId ? (
+                      <div className="min-w-0">
+                        <div
+                          className="max-w-[180px] truncate font-mono text-xs font-semibold text-foreground"
+                          title={String(d.providerTransactionId)}
+                        >
+                          {String(d.providerTransactionId)}
                         </div>
-                      ) : (
-                        <Badge variant="outline" className="font-semibold">
+                        <div className="text-xs text-muted-foreground" title={id}>
                           {shortTransactionId(id)}
+                        </div>
+                      </div>
+                    ) : (
+                      <Badge variant="outline" className="font-semibold">
+                        {shortTransactionId(id)}
+                      </Badge>
+                    )}
+                  </TableCell>
+
+                  <TableCell className="h-16 max-w-[220px] px-4 py-0">
+                    <div className="min-w-0">
+                      <div className="truncate font-medium text-foreground" title={donorName}>{donorName}</div>
+                      <div className="truncate text-xs text-muted-foreground" title={donorEmail || ""}>{donorEmail || "—"}</div>
+                    </div>
+                  </TableCell>
+
+                  <TableCell className="h-16 max-w-[260px] px-4 py-0">
+                    <div className="min-w-0">
+                      <div className="truncate text-foreground" title={campaignName}>{campaignName}</div>
+                      <div className="truncate text-xs text-muted-foreground" title={formName}>
+                        {formName && formName !== "—" ? `From: ${formName}` : "—"}
+                      </div>
+                      <AddOnList addons={d?.addons} currency={String(d?.currency || currency)} className="mt-1" max={2} />
+                    </div>
+                  </TableCell>
+
+                  <TableCell className="h-16 px-4 py-0">
+                    <SourceBadge source={d?.source} />
+                  </TableCell>
+
+                  <TableCell className="h-16 px-4 py-0">
+                    {causeNames.length === 0 ? (
+                      <span className="text-muted-foreground">—</span>
+                    ) : (
+                      <div className="flex max-w-[220px] items-center gap-1.5" title={causeNames.join(", ")}>
+                        <Badge variant="secondary" className="max-w-[180px]">
+                          <span className="truncate">{causeNames[0]}</span>
                         </Badge>
-                      )}
-                    </TableCell>
-
-                    <TableCell className="py-4">
-                      <div className="min-w-0">
-                        <div className="truncate font-semibold text-foreground">{donorName}</div>
-                        <div className="mt-1 truncate text-xs text-muted-foreground">{donorEmail || "—"}</div>
+                        {causeNames.length > 1 ? (
+                          <Badge variant="outline" className="shrink-0">+{causeNames.length - 1}</Badge>
+                        ) : null}
                       </div>
-                    </TableCell>
+                    )}
+                  </TableCell>
 
-                    <TableCell className="py-4">
-                      <div className="min-w-0">
-                        <div className="truncate text-foreground" title={campaignName}>{campaignName}</div>
-                        <div className="mt-0.5 truncate text-xs text-muted-foreground" title={formName}>
-                          {formName && formName !== "—" ? `From: ${formName}` : "—"}
-                        </div>
-                        <AddOnList addons={d?.addons} currency={String(d?.currency || currency)} className="mt-1.5" max={2} />
-                      </div>
-                    </TableCell>
+                  <TableCell className="h-16 px-4 py-0 text-right">
+                    <Button
+                      variant="link"
+                      onClick={() => openDetail(d)}
+                      title="View payment details"
+                      className="h-auto p-0 font-semibold"
+                    >
+                      {money(amount)}
+                    </Button>
+                  </TableCell>
 
-                    <TableCell className="py-4">
-                      <SourceBadge source={d?.source} />
-                    </TableCell>
-
-                    <TableCell className="py-4">
-                      {causeNames.length === 0 ? (
-                        <span className="text-muted-foreground">—</span>
-                      ) : (
-                        <div className="flex max-w-[220px] items-center gap-1.5" title={causeNames.join(", ")}>
-                          <Badge variant="secondary" className="max-w-[180px]">
-                            <span className="truncate">{causeNames[0]}</span>
-                          </Badge>
-                          {causeNames.length > 1 ? (
-                            <Badge variant="outline" className="shrink-0">+{causeNames.length - 1}</Badge>
-                          ) : null}
-                        </div>
-                      )}
-                    </TableCell>
-
-                    <TableCell className="py-4 text-right">
-                      <Button
-                        variant="link"
-                        onClick={() => openDetail(d)}
-                        title="View payment details"
-                        className="h-auto p-0 font-semibold"
-                      >
-                        {money(amount)}
-                      </Button>
-                    </TableCell>
-
-                    <TableCell className="py-4 text-right text-muted-foreground">{tip > 0 ? money(tip) : "—"}</TableCell>
-                    <TableCell className="py-4 text-right text-muted-foreground">{fees > 0 ? `-${money(fees)}` : "—"}</TableCell>
-                    <TableCell className="py-4 text-right text-muted-foreground">
-                      {fees > 0 ? money(netAmount > 0 ? netAmount : amount - fees) : "—"}
-                    </TableCell>
-                    <TableCell className="py-4 text-muted-foreground">{formatDate(createdAt)}</TableCell>
-                    <TableCell className="py-4">
-                      <DonationStatusPill status={status} />
-                    </TableCell>
-                    <TableCell className="py-4 pr-5 text-right">
-                      <DonationRowActions donation={d} />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">{tip > 0 ? money(tip) : "—"}</TableCell>
+                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">{fees > 0 ? `-${money(fees)}` : "—"}</TableCell>
+                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                    {fees > 0 ? money(netAmount > 0 ? netAmount : amount - fees) : "—"}
+                  </TableCell>
+                  <TableCell className="h-16 px-4 py-0 text-muted-foreground">{formatDate(createdAt)}</TableCell>
+                  <TableCell className="h-16 px-4 py-0">
+                    <DonationStatusPill status={status} />
+                  </TableCell>
+                  <AdminTableActionCell height="h-16">
+                    <DonationRowActions donation={d} />
+                  </AdminTableActionCell>
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
 
       <AdminTablePagination
         page={page}
@@ -245,7 +228,8 @@ const DonationsTable = ({
         onNext={onNextPage}
         summary={label}
       />
-    </Card>
+    </div>
   );
 };
+
 export default DonationsTable;

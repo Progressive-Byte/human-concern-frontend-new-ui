@@ -10,7 +10,6 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import CampaignPickerModal from "./components/CampaignPickerModal";
 import CampaignUpsertModal from "@/app/admin/campaigns/components/CampaignUpsertModal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card, CardContent } from "@/components/ui/card";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -208,39 +207,35 @@ const FormsPageClient = () => {
         </Alert>
       ) : null}
 
-      <Card>
-        <CardContent>
-          <FormsFilters
-          q={filters.q}
-          status={filters.status}
-          formKind={filters.formKind}
-          campaignId={filters.campaignId}
-          sort={filters.sort}
-          order={filters.order}
-          campaigns={campaignsLoading ? [] : campaigns}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeStatus={(next) =>
-            setFilters((prev) => ({
-              ...prev,
-              page: "1",
-              status: next,
-              campaignId: String(next || "").trim() ? "" : prev.campaignId,
-            }))
-          }
-          onChangeCampaignId={(next) =>
-            setFilters((prev) => ({
-              ...prev,
-              page: "1",
-              campaignId: next,
-              status: String(next || "").trim() ? "" : prev.status,
-            }))
-          }
-          onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
-          onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
-          onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
-        />
-        </CardContent>
-      </Card>
+      <FormsFilters
+        q={filters.q}
+        status={filters.status}
+        formKind={filters.formKind}
+        campaignId={filters.campaignId}
+        sort={filters.sort}
+        order={filters.order}
+        campaigns={campaignsLoading ? [] : campaigns}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeStatus={(next) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            status: next,
+            campaignId: String(next || "").trim() ? "" : prev.campaignId,
+          }))
+        }
+        onChangeCampaignId={(next) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            campaignId: next,
+            status: String(next || "").trim() ? "" : prev.status,
+          }))
+        }
+        onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
+        onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
+        onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
+      />
 
       <FormsTable
         items={items}

@@ -5,6 +5,7 @@ import { getAdminDonorDonations } from "@/services/admin";
 import { AddOnList } from "@/components/common/AddOnList";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -178,7 +179,7 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
                 { value: "failed", label: "Failed" },
                 { value: "refunded", label: "Refunded" },
               ]}
-              className="w-[150px]"
+              className="h-8 w-[150px]"
             />
 
             <AdminSelect
@@ -192,7 +193,7 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
                 { value: "20", label: "20 / page" },
                 { value: "50", label: "50 / page" },
               ]}
-              className="w-[130px]"
+              className="h-8 w-[130px]"
             />
           </div>
 
@@ -214,15 +215,15 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
             <EmptyDescription>No transactions.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="rounded-lg border">
+          <div className="w-full overflow-x-auto">
             <Table className="min-w-[760px]">
               <TableHeader>
-                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                  <TableHead className="px-4">Cause</TableHead>
-                  <TableHead>Add-ons</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="pr-4 text-right">Created</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className={tableHeadClass}>Cause</TableHead>
+                  <TableHead className={tableHeadClass}>Add-ons</TableHead>
+                  <TableHead className={tableHeadClass}>Amount</TableHead>
+                  <TableHead className={tableHeadClass}>Status</TableHead>
+                  <TableHead className={`${tableHeadClass} text-right`}>Created</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -241,7 +242,7 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
                   const st = String(d?.status || "—");
                   const createdAt = d?.createdAt || null;
                   return (
-                    <TableRow key={id || `${causeName}-${createdAt}`}>
+                    <TableRow key={id || `${causeName}-${createdAt}`} className="hover:bg-muted/50">
                       <TableCell className="px-4 py-3">{causeName}</TableCell>
                       <TableCell className="py-3">
                         <AddOnList addons={d?.addons} currency={String(d?.currency || "USD")} max={3} />

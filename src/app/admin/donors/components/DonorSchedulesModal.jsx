@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getAdminDonorSchedules } from "@/services/admin";
+import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
@@ -161,17 +162,17 @@ const DonorSchedulesModal = ({ open, donorKey, onClose }) => {
             <EmptyDescription>No schedules.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="rounded-lg border">
+          <div className="w-full overflow-x-auto">
             <Table className="min-w-[820px]">
               <TableHeader>
-                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                  <TableHead className="px-4">Fund</TableHead>
-                  <TableHead>Campaign / Form</TableHead>
-                  <TableHead>Base amount</TableHead>
-                  <TableHead>Frequency</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Payment</TableHead>
-                  <TableHead className="pr-4 text-right">Next charge</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className={tableHeadClass}>Fund</TableHead>
+                  <TableHead className={tableHeadClass}>Campaign / Form</TableHead>
+                  <TableHead className={tableHeadClass}>Base amount</TableHead>
+                  <TableHead className={tableHeadClass}>Frequency</TableHead>
+                  <TableHead className={tableHeadClass}>Status</TableHead>
+                  <TableHead className={tableHeadClass}>Payment</TableHead>
+                  <TableHead className={`${tableHeadClass} text-right`}>Next charge</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -192,7 +193,7 @@ const DonorSchedulesModal = ({ open, donorKey, onClose }) => {
                     <TableRow
                       key={id || idx}
                       onClick={openDetails}
-                      className={id ? "cursor-pointer" : ""}
+                      className={id ? "cursor-pointer hover:bg-muted/50" : "hover:bg-muted/50"}
                     >
                       <TableCell className="px-4 py-3">{fund}</TableCell>
                       <TableCell className="py-3 text-muted-foreground">{campaignForm}</TableCell>

@@ -228,20 +228,18 @@ function ReportsPageClient() {
         </div>
       ) : null}
 
-      <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-        <ReconciliationFilters
-          provider={filters.provider}
-          statuses={filters.statuses}
-          limit={filters.limit}
-          dateFrom={filters.dateFrom}
-          dateTo={filters.dateTo}
-          onChangeProvider={(next) => setFilters((prev) => ({ ...prev, page: "1", provider: next }))}
-          onChangeStatuses={(next) => setFilters((prev) => ({ ...prev, page: "1", statuses: next }))}
-          onChangeLimit={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
-          onChangeDateFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", dateFrom: next }))}
-          onChangeDateTo={(next) => setFilters((prev) => ({ ...prev, page: "1", dateTo: next }))}
-        />
-      </div>
+      <ReconciliationFilters
+        provider={filters.provider}
+        statuses={filters.statuses}
+        limit={filters.limit}
+        dateFrom={filters.dateFrom}
+        dateTo={filters.dateTo}
+        onChangeProvider={(next) => setFilters((prev) => ({ ...prev, page: "1", provider: next }))}
+        onChangeStatuses={(next) => setFilters((prev) => ({ ...prev, page: "1", statuses: next }))}
+        onChangeLimit={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
+        onChangeDateFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", dateFrom: next }))}
+        onChangeDateTo={(next) => setFilters((prev) => ({ ...prev, page: "1", dateTo: next }))}
+      />
 
       <ReconciliationTable
         items={items}

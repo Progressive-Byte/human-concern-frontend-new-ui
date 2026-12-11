@@ -139,7 +139,7 @@ const DonorActivityModal = ({ open, donorKey, onClose }) => {
               { value: "20", label: "20 / page" },
               { value: "50", label: "50 / page" },
             ]}
-            className="w-[130px]"
+            className="h-8 w-[130px]"
           />
         </div>
 

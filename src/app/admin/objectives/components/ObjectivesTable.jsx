@@ -1,91 +1,80 @@
+import {
+  AdminTableActionCell,
+  AdminTableActionHead,
+  AdminTableEmptyRow,
+  AdminTableSkeletonRows,
+  tableHeadClass,
+} from "@/app/admin/components/AdminTableParts";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import ObjectiveRowActions from "./ObjectiveRowActions";
 import ObjectiveStatusPill from "./ObjectiveStatusPill";
-
-function SkeletonRows() {
-  return (
-    <div className="space-y-3 px-5 py-4">
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-      <div className="h-10 animate-pulse rounded-lg bg-[#F3F4F6]" />
-    </div>
-  );
-}
-
-function yesPill(label) {
-  return (
-    <span className="inline-flex rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[12px] font-medium text-[#111827]">
-      {label}
-    </span>
-  );
-}
 
 const ObjectivesTable = ({ items, loading, onEdit, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="px-5 py-4">
-        <h2 className="text-[18px] font-semibold text-[#111827]">All Objectives</h2>
-      </div>
+    <Table className="min-w-[980px]">
+      <TableHeader>
+        <TableRow className="hover:bg-transparent">
+          <TableHead className={tableHeadClass}>Objective</TableHead>
+          <TableHead className={tableHeadClass}>Description</TableHead>
+          <TableHead className={tableHeadClass}>Ramadan Only</TableHead>
+          <TableHead className={tableHeadClass}>Status</TableHead>
+          <AdminTableActionHead />
+        </TableRow>
+      </TableHeader>
 
-      <div className="border-t border-[#F3F4F6]" />
-
-      {loading ? (
-        <SkeletonRows />
-      ) : rows.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No objectives found</div>
-      ) : (
-        <div className="hc-table-scroll">
-          <table className="w-full min-w-[980px] border-collapse">
-            <thead>
-              <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                <th className="px-5 py-3">Objective</th>
-                <th className="py-3 pr-4">Description</th>
-                <th className="py-3 pr-4">Ramadan Only</th>
-                <th className="py-3 pr-4">Status</th>
-                <th className="py-3 pr-5 text-right">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody className="text-[13px] text-[#111827]">
-              {rows.map((item) => (
-                <tr
-                  key={item?.id || item?.slug || item?.name}
-                  className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB]"
-                >
-                  <td className="px-5 py-4 align-top">
-                    <div className="flex items-center gap-3">
-                      <div className="hc-admin-brand-soft hc-admin-brand-text flex h-9 w-9 items-center justify-center rounded-full text-[18px]">
-                        {item?.iconEmoji || "🎯"}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="font-semibold text-[#111827]">{item?.name || "—"}</div>
-                        {item?.slug ? <div className="mt-1 text-[12px] text-[#6B7280]">{item.slug}</div> : null}
-                      </div>
+      <TableBody>
+        {loading ? (
+          <AdminTableSkeletonRows colSpan={5} height="h-14" />
+        ) : rows.length === 0 ? (
+          <AdminTableEmptyRow colSpan={5} title="No objectives found" description="No objectives match these filters." />
+        ) : (
+          rows.map((item) => (
+            <TableRow key={item?.id || item?.slug || item?.name} className="group hover:bg-muted/50">
+              <TableCell className="h-14 max-w-[280px] px-4 py-0">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-lg">
+                    {item?.iconEmoji || "🎯"}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="truncate font-medium text-foreground" title={item?.name || ""}>
+                      {item?.name || "—"}
                     </div>
-                  </td>
+                    {item?.slug ? <div className="truncate text-xs text-muted-foreground">{item.slug}</div> : null}
+                  </div>
+                </div>
+              </TableCell>
 
-                  <td className="py-4 pr-4 align-top text-[#6B7280]">
-                    <div className="max-w-[520px] truncate">{item?.description || "—"}</div>
-                  </td>
+              <TableCell className="h-14 max-w-[480px] px-4 py-0 text-muted-foreground">
+                <div className="truncate" title={item?.description || ""}>{item?.description || "—"}</div>
+              </TableCell>
 
-                  <td className="py-4 pr-4 align-top">{item?.ramadanOnly ? yesPill("Yes") : <span className="text-[#6B7280]">—</span>}</td>
+              <TableCell className="h-14 px-4 py-0">
+                {item?.ramadanOnly ? <Badge variant="secondary">Yes</Badge> : <span className="text-muted-foreground">—</span>}
+              </TableCell>
 
-                  <td className="py-4 pr-4 align-top">
-                    <ObjectiveStatusPill status={item?.status} />
-                  </td>
+              <TableCell className="h-14 px-4 py-0">
+                <ObjectiveStatusPill status={item?.status} />
+              </TableCell>
 
-                  <td className="py-4 pr-5 align-top text-right">
-                    <ObjectiveRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
+              <AdminTableActionCell height="h-14">
+                <ObjectiveRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
+              </AdminTableActionCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
   );
-}
+};
+
 export default ObjectivesTable;

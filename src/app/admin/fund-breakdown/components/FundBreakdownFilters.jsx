@@ -26,42 +26,40 @@ const FundBreakdownFilters = ({
 }) => {
   return (
     <div className="space-y-3">
-      <div className="relative">
+      <div className="relative w-full sm:w-[300px]">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => onChangeQ?.(e.target.value)}
-          placeholder="Search by cause code or name..."
+          placeholder="Search cause code or name..."
           aria-label="Search funds"
-          className="pl-9"
+          className="h-10 pl-9"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        <Field>
+      <div className="flex flex-wrap items-end gap-2">
+        <Field className="w-full sm:w-[170px]">
           <FieldLabel htmlFor="fund-from">First payment from</FieldLabel>
-          <AdminDatePicker id="fund-from" value={from} onChange={(next) => onChangeFrom?.(next)} maxDate={to} placeholder="Select date" />
+          <AdminDatePicker id="fund-from" value={from} onChange={(next) => onChangeFrom?.(next)} maxDate={to} placeholder="Select date" className="h-8" />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[170px]">
           <FieldLabel htmlFor="fund-to">First payment to</FieldLabel>
-          <AdminDatePicker id="fund-to" value={to} onChange={(next) => onChangeTo?.(next)} minDate={from} placeholder="Select date" />
+          <AdminDatePicker id="fund-to" value={to} onChange={(next) => onChangeTo?.(next)} minDate={from} placeholder="Select date" className="h-8" />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[150px]">
           <FieldLabel htmlFor="fund-currency">Currency</FieldLabel>
           <AdminSelect
             id="fund-currency"
             value={currency}
             onChange={(next) => onChangeCurrency?.(next)}
             options={[{ value: "", label: "All Currencies" }, ...currencies.map((code) => ({ value: code, label: code }))]}
-            className="w-full"
+            className="h-8 w-full"
           />
         </Field>
-      </div>
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-        <Field>
+        <Field className="w-full sm:w-[220px]">
           <FieldLabel htmlFor="fund-campaigns">Campaign</FieldLabel>
           <MultiSelectFilter
             id="fund-campaigns"
@@ -72,7 +70,7 @@ const FundBreakdownFilters = ({
           />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[220px]">
           <FieldLabel htmlFor="fund-forms">Form</FieldLabel>
           <MultiSelectFilter
             id="fund-forms"

@@ -1,10 +1,12 @@
 "use client";
 
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import {
+  AdminTableEmptyRow,
+  AdminTableSkeletonRows,
+  tableHeadClass,
+} from "@/app/admin/components/AdminTableParts";
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -33,65 +35,52 @@ const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNe
   const shown = Math.min(total || 0, page * limit);
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
-      <div className="px-5 py-4">
-        <h2 className="text-lg font-semibold text-foreground">Audit Logs</h2>
-        <p className="mt-1 text-sm text-muted-foreground">Track admin actions, targets, and request metadata.</p>
-      </div>
-      <div className="border-t" />
+    <div className="space-y-4">
+      <Table className="min-w-[980px]">
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            <TableHead className={tableHeadClass}>Time</TableHead>
+            <TableHead className={tableHeadClass}>Action</TableHead>
+            <TableHead className={tableHeadClass}>Actor</TableHead>
+            <TableHead className={tableHeadClass}>Target</TableHead>
+            <TableHead className={tableHeadClass}>IP</TableHead>
+          </TableRow>
+        </TableHeader>
 
-      {loading ? (
-        <div className="space-y-3 px-5 py-4">
-          <Skeleton className="h-10 rounded-lg" />
-          <Skeleton className="h-10 rounded-lg" />
-          <Skeleton className="h-10 rounded-lg" />
-          <Skeleton className="h-10 rounded-lg" />
-        </div>
-      ) : rows.length === 0 ? (
-        <Empty className="border-0 py-10">
-          <EmptyDescription>No logs found</EmptyDescription>
-        </Empty>
-      ) : (
-        <div className="hc-table-scroll">
-          <Table containerClassName="overflow-visible" className="min-w-[980px]">
-            <TableHeader>
-              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                <TableHead className="px-5">Time</TableHead>
-                <TableHead>Action</TableHead>
-                <TableHead>Actor</TableHead>
-                <TableHead>Target</TableHead>
-                <TableHead className="pr-5">IP</TableHead>
-              </TableRow>
-            </TableHeader>
+        <TableBody>
+          {loading ? (
+            <AdminTableSkeletonRows colSpan={5} />
+          ) : rows.length === 0 ? (
+            <AdminTableEmptyRow colSpan={5} title="No logs found" description="No logs match these filters." />
+          ) : (
+            rows.map((it, idx) => {
+              const createdAt = it?.createdAt || it?.at || it?.timestamp;
+              const action = String(it?.action || "").trim() || "—";
+              const actorEmail = String(it?.actorEmail || it?.actor?.email || "").trim() || "—";
+              const targetType = String(it?.targetType || it?.target?.type || "").trim();
+              const targetId = String(it?.targetId || it?.target?.id || "").trim();
+              const target = targetType || targetId ? `${targetType || "—"}${targetId ? `:${targetId}` : ""}` : "—";
+              const ip = String(it?.ip || "").trim() || "—";
 
-            <TableBody>
-              {rows.map((it, idx) => {
-                const createdAt = it?.createdAt || it?.at || it?.timestamp;
-                const action = String(it?.action || "").trim() || "—";
-                const actorEmail = String(it?.actorEmail || it?.actor?.email || "").trim() || "—";
-                const targetType = String(it?.targetType || it?.target?.type || "").trim();
-                const targetId = String(it?.targetId || it?.target?.id || "").trim();
-                const target = targetType || targetId ? `${targetType || "—"}${targetId ? `:${targetId}` : ""}` : "—";
-                const ip = String(it?.ip || "").trim() || "—";
-
-                return (
-                  <TableRow key={it?._id || it?.id || it?.requestId || idx}>
-                    <TableCell className="px-5 py-4 align-top text-muted-foreground">{formatDateTime(createdAt)}</TableCell>
-                    <TableCell className="py-4 align-top">
-                      <Badge variant="secondary">{action}</Badge>
-                    </TableCell>
-                    <TableCell className="py-4 align-top">{actorEmail}</TableCell>
-                    <TableCell className="py-4 align-top text-muted-foreground">
-                      <div className="max-w-[280px] truncate" title={target}>{target}</div>
-                    </TableCell>
-                    <TableCell className="py-4 pr-5 align-top text-muted-foreground">{ip}</TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </div>
-      )}
+              return (
+                <TableRow key={it?._id || it?.id || it?.requestId || idx} className="hover:bg-muted/50">
+                  <TableCell className="h-11 px-4 py-0 text-muted-foreground">{formatDateTime(createdAt)}</TableCell>
+                  <TableCell className="h-11 px-4 py-0">
+                    <Badge variant="secondary">{action}</Badge>
+                  </TableCell>
+                  <TableCell className="h-11 max-w-[240px] px-4 py-0">
+                    <div className="truncate" title={actorEmail}>{actorEmail}</div>
+                  </TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-muted-foreground">
+                    <div className="max-w-[320px] truncate" title={target}>{target}</div>
+                  </TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-muted-foreground">{ip}</TableCell>
+                </TableRow>
+              );
+            })
+          )}
+        </TableBody>
+      </Table>
 
       {pagination ? (
         <AdminTablePagination
@@ -107,7 +96,7 @@ const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNe
           }
         />
       ) : null}
-    </Card>
+    </div>
   );
 };
 

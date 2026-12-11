@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { ToastProvider } from "@/app/admin/campaigns/components/ToastProvider";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 import {
   getReconciliationReportDetail } from "@/services/adminReconciliation";
 import ReconciliationDetailHeader from "../components/ReconciliationDetailHeader";
@@ -176,32 +177,30 @@ function DetailPageClient({ paramsFromServer }) {
 
       <ReconciliationDetailKpis report={report} loading={loading} />
 
-      <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-        <div className="flex items-start justify-between gap-4 flex-col md:flex-row md:items-center">
-          <div>
-            <div className="text-[12px] font-semibold uppercase tracking-wider text-[#6B7280]">Filter by category</div>
-            <div className="mt-2">
-              <CategoryFilterBar
-                selected={filters.category || "ALL"}
-                onChange={(next) => setFilters((prev) => ({ ...prev, page: "1", category: next || "ALL" }))}
-                counts={counts}
-              />
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <select
-              value={String(filters.limit || "20")}
-              onChange={(e) => setFilters((prev) => ({ ...prev, page: "1", limit: e.target.value }))}
-              className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-            >
-              <option value="10">10 / page</option>
-              <option value="20">20 / page</option>
-              <option value="50">50 / page</option>
-              <option value="100">100 / page</option>
-            </select>
+      <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+        <div>
+          <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Filter by category</div>
+          <div className="mt-2">
+            <CategoryFilterBar
+              selected={filters.category || "ALL"}
+              onChange={(next) => setFilters((prev) => ({ ...prev, page: "1", category: next || "ALL" }))}
+              counts={counts}
+            />
           </div>
         </div>
+
+        <AdminSelect
+          value={String(filters.limit || "20")}
+          onChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
+          options={[
+            { value: "10", label: "10 / page" },
+            { value: "20", label: "20 / page" },
+            { value: "50", label: "50 / page" },
+            { value: "100", label: "100 / page" },
+          ]}
+          ariaLabel="Rows per page"
+          className="h-8 w-full sm:w-[130px]"
+        />
       </div>
 
       <DiscrepanciesTable

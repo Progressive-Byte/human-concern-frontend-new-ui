@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
-import { Card } from "@/components/ui/card";
+import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -37,43 +37,41 @@ const CampaignDonorsSection = ({ data, loading }) => {
         </p>
       </div>
 
-      <Card className="gap-0 overflow-hidden p-0">
-        {loading ? (
-          <div className="space-y-3 px-5 py-4">
-            <Skeleton className="h-10 rounded-lg" />
-            <Skeleton className="h-10 rounded-lg" />
-          </div>
-        ) : donors.length === 0 ? (
-          <Empty className="px-5 py-8">
-            <EmptyTitle>No donor list available (no donations yet, or you lack the donors permission).</EmptyTitle>
-          </Empty>
-        ) : (
-          <div className="hc-table-scroll">
-            <Table containerClassName="overflow-visible" className="min-w-[680px]">
-              <TableHeader>
-                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                  <TableHead className="px-5">Donor</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Donations</TableHead>
-                  <TableHead>Committed</TableHead>
-                  <TableHead className="pr-5">Last donation</TableHead>
+      {loading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
+        </div>
+      ) : donors.length === 0 ? (
+        <Empty className="px-5 py-8">
+          <EmptyTitle>No donor list available (no donations yet, or you lack the donors permission).</EmptyTitle>
+        </Empty>
+      ) : (
+        <div className="w-full overflow-x-auto">
+          <Table className="min-w-[680px]">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className={tableHeadClass}>Donor</TableHead>
+                <TableHead className={tableHeadClass}>Email</TableHead>
+                <TableHead className={tableHeadClass}>Donations</TableHead>
+                <TableHead className={tableHeadClass}>Committed</TableHead>
+                <TableHead className={tableHeadClass}>Last donation</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {donors.map((d) => (
+                <TableRow key={d.donorKey} className="hover:bg-muted/50">
+                  <TableCell className="h-11 px-4 py-0 font-medium">{d.name || "—"}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-muted-foreground">{d.email || "—"}</TableCell>
+                  <TableCell className="h-11 px-4 py-0">{Number(d.donations || 0).toLocaleString()}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 font-semibold">{formatCurrency(d.committed, currency)}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-muted-foreground">{formatDate(d.lastDonationAt)}</TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {donors.map((d) => (
-                  <TableRow key={d.donorKey}>
-                    <TableCell className="px-5 py-3 font-semibold">{d.name || "—"}</TableCell>
-                    <TableCell className="py-3 text-muted-foreground">{d.email || "—"}</TableCell>
-                    <TableCell className="py-3">{Number(d.donations || 0).toLocaleString()}</TableCell>
-                    <TableCell className="py-3 font-semibold">{formatCurrency(d.committed, currency)}</TableCell>
-                    <TableCell className="py-3 pr-5 text-muted-foreground">{formatDate(d.lastDonationAt)}</TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </Card>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
     </section>
   );
 };

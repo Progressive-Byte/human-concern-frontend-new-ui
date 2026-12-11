@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Card } from "@/components/ui/card";
 import { getAdminTransactions, getAdminCampaigns, getAdminForms } from "@/services/admin";
 import DonationsHeader from "./components/DonationsHeader";
 import DonationsFilters from "./components/DonationsFilters";
@@ -343,49 +342,47 @@ const AdminDonationsPage = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <DonationsFilters
-          q={filters.q}
-          status={filters.status}
-          limit={filters.limit}
-          datePreset={filters.datePreset}
-          from={filters.from}
-          to={filters.to}
-          campaignId={filters.campaignId}
-          formId={filters.formId}
-          campaigns={campaignOptions}
-          forms={visibleForms}
-          campaignsLoading={optionsLoading}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-          onChangeLimit={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
-          onChangeCampaign={(next) =>
-            setFilters((prev) => {
-              const campaignId = String(next || "");
-              const formStillValid = formOptions.some(
-                (f) => f.value === prev.formId && (!campaignId || f.campaignId === campaignId)
-              );
-              return { ...prev, page: "1", campaignId, formId: formStillValid ? prev.formId : "" };
-            })
+      <DonationsFilters
+        q={filters.q}
+        status={filters.status}
+        limit={filters.limit}
+        datePreset={filters.datePreset}
+        from={filters.from}
+        to={filters.to}
+        campaignId={filters.campaignId}
+        formId={filters.formId}
+        campaigns={campaignOptions}
+        forms={visibleForms}
+        campaignsLoading={optionsLoading}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        onChangeLimit={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
+        onChangeCampaign={(next) =>
+          setFilters((prev) => {
+            const campaignId = String(next || "");
+            const formStillValid = formOptions.some(
+              (f) => f.value === prev.formId && (!campaignId || f.campaignId === campaignId)
+            );
+            return { ...prev, page: "1", campaignId, formId: formStillValid ? prev.formId : "" };
+          })
+        }
+        onChangeForm={(next) => setFilters((prev) => ({ ...prev, page: "1", formId: String(next || "") }))}
+        onChangeDatePreset={(next) => {
+          const key = String(next || "all");
+          if (key === "custom") {
+            setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom" }));
+            return;
           }
-          onChangeForm={(next) => setFilters((prev) => ({ ...prev, page: "1", formId: String(next || "") }))}
-          onChangeDatePreset={(next) => {
-            const key = String(next || "all");
-            if (key === "custom") {
-              setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom" }));
-              return;
-            }
-            if (key === "all") {
-              setFilters((prev) => ({ ...prev, page: "1", datePreset: "all", from: "", to: "" }));
-              return;
-            }
-            const range = getPresetRange(key);
-            setFilters((prev) => ({ ...prev, page: "1", datePreset: key, from: range.from, to: range.to }));
-          }}
-          onChangeFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom", from: next }))}
-          onChangeTo={(next) => setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom", to: next }))}
-        />
-      </Card>
+          if (key === "all") {
+            setFilters((prev) => ({ ...prev, page: "1", datePreset: "all", from: "", to: "" }));
+            return;
+          }
+          const range = getPresetRange(key);
+          setFilters((prev) => ({ ...prev, page: "1", datePreset: key, from: range.from, to: range.to }));
+        }}
+        onChangeFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom", from: next }))}
+        onChangeTo={(next) => setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom", to: next }))}
+      />
 
       <DonationsTable
         items={items}

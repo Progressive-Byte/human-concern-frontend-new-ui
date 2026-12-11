@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { OrchestrationStatusBadge } from "@/components/common/OrchestrationStatusBadge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { stickyCellClass, stickyHeadClass } from "@/app/admin/components/AdminTableParts";
 import DonationStatusPill from "@/app/admin/donations/components/DonationStatusPill";
 import { formatCurrency } from "@/utils/helpers";
 import { DISCREPANCY_CATEGORIES } from "@/utils/errorMaps";
@@ -190,23 +192,6 @@ function ExpandableJsonPanels({ rawProviderSnapshot, rawLocalSnapshot }) {
   );
 }
 
-function Skeleton() {
-  return (
-    <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="h-6 w-56 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-9 w-24 animate-pulse rounded bg-[#F3F4F6]" />
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
-      <div className="p-5 space-y-3">
-        <div className="h-16 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-16 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-16 animate-pulse rounded bg-[#F3F4F6]" />
-      </div>
-    </div>
-  );
-}
-
 const DiscrepanciesTable = ({
   reportId,
   reportCurrency = "USD",
@@ -221,11 +206,20 @@ const DiscrepanciesTable = ({
 }) => {
   const [expanded, setExpanded] = useState(() => new Set());
 
-  if (loading && (!Array.isArray(items) || items.length === 0)) return <Skeleton />;
-
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
   const currency = reportCurrency || "USD";
+
+  if (loading && rows.length === 0) {
+    return (
+      <div className="space-y-2">
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
+      </div>
+    );
+  }
 
   function toggle(id) {
     setExpanded((prev) => {
@@ -237,15 +231,11 @@ const DiscrepanciesTable = ({
   }
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Discrepancies ({total})</div>
-      </div>
+    <div className="space-y-3">
+      <h2 className="text-base font-semibold text-foreground">Discrepancies ({total})</h2>
 
-      <div className="border-t border-[#F3F4F6]" />
-
-      <div className="hc-table-scroll">
-        <table className="w-full min-w-[1600px] border-collapse text-[13px] text-[#111827]">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[1600px] border-collapse text-sm [&_thead_tr]:border-b [&_th]:h-11 [&_th]:px-4 [&_th]:py-0 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:text-foreground [&_tbody_tr]:border-b [&_tbody_tr]:border-t-0 [&_tbody_tr:hover]:bg-muted/50 [&_td]:px-4 [&_td]:py-3">
           <thead>
             <tr className="text-left text-[12px] font-medium text-[#6B7280]">
               <th className="w-8 px-3 py-3"></th>
@@ -258,14 +248,19 @@ const DiscrepanciesTable = ({
               <th className="py-3 pr-4 text-right">Status</th>
               <th className="py-3 pr-4">Provider TS</th>
               <th className="py-3 pr-4">Local TS</th>
-              <th className="py-3 pr-5 text-right">Actions</th>
+              <th className={`${stickyHeadClass("h-11", "w-[120px] min-w-[120px] max-w-[120px]")} !px-1 !py-0`}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={11} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  No discrepancies match the current filter.
+                <td colSpan={11} className="!h-[240px] !px-4 !py-0 text-center">
+                  <div className="flex flex-col items-center justify-center">
+                    <p className="text-base font-semibold text-foreground">No discrepancies found</p>
+                    <p className="mt-1 text-sm text-muted-foreground">No discrepancies match the current filter.</p>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -360,7 +355,7 @@ const DiscrepanciesTable = ({
                     <td className="py-4 pr-4 align-top text-[12px] text-[#6B7280]">
                       {formatDateTime(localTs)}
                     </td>
-                    <td className="py-4 pr-5 text-right align-top">
+                    <td className={`${stickyCellClass("h-14", "w-[120px] min-w-[120px] max-w-[120px]")} !px-1 !py-0 text-right`}>
                       <DiscrepancyRowActions
                         reportId={reportId}
                         discrepancyId={id}
@@ -406,7 +401,7 @@ const DiscrepanciesTable = ({
         onNext={onNextPage}
         showingLabel={showingLabel}
       />
-    </section>
+    </div>
   );
 };
 

@@ -31,20 +31,20 @@ const DonationsFilters = ({
   const showCustom = preset === "custom";
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="relative">
+    <div className="space-y-3">
+      <div className="relative w-full sm:w-[300px]">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => onChangeQ?.(e.target.value)}
-          placeholder="Search by donor, email, campaign, form, donation ID, or payment reference..."
+          placeholder="Search donor, campaign, form, ID..."
           aria-label="Search transactions"
-          className="pl-9"
+          className="h-10 pl-9"
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
-        <Field>
+      <div className="flex flex-wrap items-end gap-2">
+        <Field className="w-full sm:w-[150px]">
           <FieldLabel htmlFor="txn-status">Status</FieldLabel>
           <AdminSelect
             id="txn-status"
@@ -57,11 +57,11 @@ const DonationsFilters = ({
               { value: "refunded", label: "Refunded" },
               { value: "processing", label: "Processing" },
             ]}
-            className="w-full"
+            className="h-8 w-full"
           />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[150px]">
           <FieldLabel htmlFor="txn-date">Date</FieldLabel>
           <AdminSelect
             id="txn-date"
@@ -75,11 +75,11 @@ const DonationsFilters = ({
               { value: "thisMonth", label: "This month" },
               { value: "custom", label: "Custom" },
             ]}
-            className="w-full"
+            className="h-8 w-full"
           />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[200px]">
           <FieldLabel htmlFor="txn-campaign">Campaign</FieldLabel>
           <AdminSelect
             id="txn-campaign"
@@ -87,11 +87,11 @@ const DonationsFilters = ({
             onChange={(next) => onChangeCampaign?.(next)}
             options={[{ value: "", label: "All Campaigns" }, ...campaigns]}
             disabled={campaignsLoading}
-            className="w-full"
+            className="h-8 w-full"
           />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[200px]">
           <FieldLabel htmlFor="txn-form">Form</FieldLabel>
           <AdminSelect
             id="txn-form"
@@ -99,11 +99,11 @@ const DonationsFilters = ({
             onChange={(next) => onChangeForm?.(next)}
             options={[{ value: "", label: "All Forms" }, ...forms]}
             disabled={campaignsLoading}
-            className="w-full"
+            className="h-8 w-full"
           />
         </Field>
 
-        <Field>
+        <Field className="w-full sm:w-[130px]">
           <FieldLabel htmlFor="txn-limit">Per page</FieldLabel>
           <AdminSelect
             id="txn-limit"
@@ -114,21 +114,21 @@ const DonationsFilters = ({
               { value: "20", label: "20 / page" },
               { value: "50", label: "50 / page" },
             ]}
-            className="w-full"
+            className="h-8 w-full"
           />
         </Field>
       </div>
 
       {showCustom ? (
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:w-[420px]">
-          <Field>
+        <div className="flex flex-wrap items-end gap-2">
+          <Field className="w-full sm:w-[170px]">
             <FieldLabel htmlFor="txn-from">From</FieldLabel>
-            <AdminDatePicker id="txn-from" value={from} onChange={(next) => onChangeFrom?.(next)} placeholder="Select date" />
+            <AdminDatePicker id="txn-from" value={from} onChange={(next) => onChangeFrom?.(next)} placeholder="Select date" className="h-8" />
           </Field>
 
-          <Field>
+          <Field className="w-full sm:w-[170px]">
             <FieldLabel htmlFor="txn-to">To</FieldLabel>
-            <AdminDatePicker id="txn-to" value={to} onChange={(next) => onChangeTo?.(next)} placeholder="Select date" />
+            <AdminDatePicker id="txn-to" value={to} onChange={(next) => onChangeTo?.(next)} placeholder="Select date" className="h-8" />
           </Field>
         </div>
       ) : null}

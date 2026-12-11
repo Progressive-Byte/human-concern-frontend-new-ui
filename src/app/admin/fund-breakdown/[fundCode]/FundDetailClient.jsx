@@ -8,6 +8,7 @@ import { formatCurrency } from "@/utils/helpers";
 import { getAdminFundDetail } from "@/services/admin";
 import KpiCard from "@/app/admin/components/KpiCard";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
 import DonationStatusPill from "@/app/admin/donations/components/DonationStatusPill";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -195,16 +196,16 @@ const FundDetailClient = () => {
             <EmptyDescription>No payments for this fund in the selected filters.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="hc-table-scroll">
-            <Table containerClassName="overflow-visible" className="min-w-[820px]">
+          <div className="w-full overflow-x-auto">
+            <Table className="min-w-[820px]">
               <TableHeader>
-                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                  <TableHead className="px-5">Date</TableHead>
-                  <TableHead>Donor</TableHead>
-                  <TableHead>Campaign / Form</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead>Payment</TableHead>
-                  <TableHead className="pr-5">Status</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className={tableHeadClass}>Date</TableHead>
+                  <TableHead className={tableHeadClass}>Donor</TableHead>
+                  <TableHead className={tableHeadClass}>Campaign / Form</TableHead>
+                  <TableHead className={tableHeadRightClass}>Amount</TableHead>
+                  <TableHead className={tableHeadClass}>Payment</TableHead>
+                  <TableHead className={tableHeadClass}>Status</TableHead>
                 </TableRow>
               </TableHeader>
 
@@ -212,15 +213,15 @@ const FundDetailClient = () => {
                 {items.map((row, idx) => {
                   const campaignForm = [row?.campaignName, row?.formName].filter(Boolean).join(" · ");
                   return (
-                    <TableRow key={`${row?.transactionId || idx}`}>
-                      <TableCell className="px-5 py-4 align-top text-muted-foreground">{formatDay(row?.paidAt)}</TableCell>
-                      <TableCell className="whitespace-normal py-4 align-top">{row?.donorName || "—"}</TableCell>
-                      <TableCell className="whitespace-normal py-4 align-top">
+                    <TableRow key={`${row?.transactionId || idx}`} className="hover:bg-muted/50">
+                      <TableCell className="h-14 px-4 py-0 text-muted-foreground">{formatDay(row?.paidAt)}</TableCell>
+                      <TableCell className="h-14 whitespace-normal px-4 py-0">{row?.donorName || "—"}</TableCell>
+                      <TableCell className="h-14 whitespace-normal px-4 py-0">
                         <div>{campaignForm || "—"}</div>
                         {row?.lineLabel ? <div className="text-xs text-muted-foreground">{row.lineLabel}</div> : null}
                       </TableCell>
-                      <TableCell className="py-4 text-right align-top font-semibold">{fmt(row?.amount, row?.currency)}</TableCell>
-                      <TableCell className="py-4 align-top">
+                      <TableCell className="h-14 px-4 py-0 text-right font-semibold">{fmt(row?.amount, row?.currency)}</TableCell>
+                      <TableCell className="h-14 px-4 py-0">
                         {row?.transactionId ? (
                           <Link
                             href={`/admin/donations/${encodeURIComponent(row.transactionId)}`}
@@ -232,7 +233,7 @@ const FundDetailClient = () => {
                           "—"
                         )}
                       </TableCell>
-                      <TableCell className="py-4 pr-5 align-top">
+                      <TableCell className="h-14 px-4 py-0">
                         <DonationStatusPill status={row?.status} />
                       </TableCell>
                     </TableRow>

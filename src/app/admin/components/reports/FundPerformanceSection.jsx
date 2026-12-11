@@ -2,8 +2,8 @@
 
 import { Fragment, useState } from "react";
 import { formatCurrency } from "@/utils/helpers";
+import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -38,79 +38,77 @@ const FundPerformanceSection = ({ data, loading }) => {
         </div>
       </div>
 
-      <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
-        {loading ? (
-          <div className="space-y-3 px-5 py-4">
-            <Skeleton className="h-10 rounded-lg" />
-            <Skeleton className="h-10 rounded-lg" />
-            <Skeleton className="h-10 rounded-lg" />
-          </div>
-        ) : items.length === 0 ? (
-          <div className="px-5 py-10 text-center text-sm text-muted-foreground">No fund donations in this period.</div>
-        ) : (
-          <div className="hc-table-scroll">
-            <Table containerClassName="overflow-visible" className="min-w-[900px]">
-              <TableHeader>
-                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                  <TableHead className="px-5">Cause code</TableHead>
-                  <TableHead>Fund / cause</TableHead>
-                  <TableHead>Donations</TableHead>
-                  <TableHead>Total</TableHead>
-                  <TableHead>One-time</TableHead>
-                  <TableHead>Recurring</TableHead>
-                  <TableHead className="pr-5">% of total</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {items.map((f, i) => {
-                  const key = `${f.fundCode}-${i}`;
-                  const hasDesignations = Array.isArray(f.designations) && f.designations.length > 0;
-                  return (
-                    <Fragment key={key}>
-                      <TableRow>
-                        <TableCell className="px-5 py-3 align-top font-mono text-xs">{f.fundCode || "—"}</TableCell>
-                        <TableCell className="py-3 align-top">
-                          <div className="font-semibold">{f.fundName}</div>
-                          {hasDesignations ? (
-                            <Button
-                              type="button"
-                              variant="link"
-                              size="sm"
-                              onClick={() => toggle(key)}
-                              className="mt-0.5 h-auto px-0 text-xs text-muted-foreground"
-                            >
-                              {expanded[key] ? "Hide" : "Show"} {f.designations.length} designation
-                              {f.designations.length !== 1 ? "s" : ""}
-                            </Button>
-                          ) : null}
-                        </TableCell>
-                        <TableCell className="py-3 align-top">{Number(f.donationCount || 0).toLocaleString()}</TableCell>
-                        <TableCell className="py-3 align-top font-semibold">{formatCurrency(f.amount, currency)}</TableCell>
-                        <TableCell className="py-3 align-top text-muted-foreground">{formatCurrency(f.oneTimeAmount, currency)}</TableCell>
-                        <TableCell className="py-3 align-top text-muted-foreground">{formatCurrency(f.recurringAmount, currency)}</TableCell>
-                        <TableCell className="py-3 pr-5 align-top">{f.percentOfTotal}%</TableCell>
-                      </TableRow>
-                      {expanded[key] && hasDesignations
-                        ? f.designations.map((d, di) => (
-                            <TableRow key={`${key}-d-${di}`} className="bg-muted/50">
-                              <TableCell className="px-5 py-2 align-top text-xs text-muted-foreground">↳</TableCell>
-                              <TableCell className="py-2 align-top text-xs text-muted-foreground">{d.designation}</TableCell>
-                              <TableCell className="py-2 align-top text-xs text-muted-foreground">{Number(d.donationCount || 0).toLocaleString()}</TableCell>
-                              <TableCell className="py-2 align-top text-xs text-muted-foreground">{formatCurrency(d.amount, currency)}</TableCell>
-                              <TableCell className="py-2 align-top" />
-                              <TableCell className="py-2 align-top" />
-                              <TableCell className="py-2 pr-5 align-top" />
-                            </TableRow>
-                          ))
-                        : null}
-                    </Fragment>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
-        )}
-      </Card>
+      {loading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
+          <Skeleton className="h-11 w-full rounded-md" />
+        </div>
+      ) : items.length === 0 ? (
+        <div className="py-10 text-center text-sm text-muted-foreground">No fund donations in this period.</div>
+      ) : (
+        <div className="w-full overflow-x-auto">
+          <Table className="min-w-[900px]">
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead className={tableHeadClass}>Cause code</TableHead>
+                <TableHead className={tableHeadClass}>Fund / cause</TableHead>
+                <TableHead className={tableHeadClass}>Donations</TableHead>
+                <TableHead className={tableHeadClass}>Total</TableHead>
+                <TableHead className={tableHeadClass}>One-time</TableHead>
+                <TableHead className={tableHeadClass}>Recurring</TableHead>
+                <TableHead className={tableHeadClass}>% of total</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {items.map((f, i) => {
+                const key = `${f.fundCode}-${i}`;
+                const hasDesignations = Array.isArray(f.designations) && f.designations.length > 0;
+                return (
+                  <Fragment key={key}>
+                    <TableRow className="hover:bg-muted/50">
+                      <TableCell className="h-12 px-4 py-0 font-mono text-xs">{f.fundCode || "—"}</TableCell>
+                      <TableCell className="h-12 px-4 py-0">
+                        <div className="font-medium">{f.fundName}</div>
+                        {hasDesignations ? (
+                          <Button
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            onClick={() => toggle(key)}
+                            className="mt-0.5 h-auto px-0 text-xs text-muted-foreground"
+                          >
+                            {expanded[key] ? "Hide" : "Show"} {f.designations.length} designation
+                            {f.designations.length !== 1 ? "s" : ""}
+                          </Button>
+                        ) : null}
+                      </TableCell>
+                      <TableCell className="h-12 px-4 py-0">{Number(f.donationCount || 0).toLocaleString()}</TableCell>
+                      <TableCell className="h-12 px-4 py-0 font-semibold">{formatCurrency(f.amount, currency)}</TableCell>
+                      <TableCell className="h-12 px-4 py-0 text-muted-foreground">{formatCurrency(f.oneTimeAmount, currency)}</TableCell>
+                      <TableCell className="h-12 px-4 py-0 text-muted-foreground">{formatCurrency(f.recurringAmount, currency)}</TableCell>
+                      <TableCell className="h-12 px-4 py-0">{f.percentOfTotal}%</TableCell>
+                    </TableRow>
+                    {expanded[key] && hasDesignations
+                      ? f.designations.map((d, di) => (
+                          <TableRow key={`${key}-d-${di}`} className="bg-muted/50">
+                            <TableCell className="h-10 px-4 py-0 text-xs text-muted-foreground">↳</TableCell>
+                            <TableCell className="h-10 px-4 py-0 text-xs text-muted-foreground">{d.designation}</TableCell>
+                            <TableCell className="h-10 px-4 py-0 text-xs text-muted-foreground">{Number(d.donationCount || 0).toLocaleString()}</TableCell>
+                            <TableCell className="h-10 px-4 py-0 text-xs text-muted-foreground">{formatCurrency(d.amount, currency)}</TableCell>
+                            <TableCell className="h-10 px-4 py-0" />
+                            <TableCell className="h-10 px-4 py-0" />
+                            <TableCell className="h-10 px-4 py-0" />
+                          </TableRow>
+                        ))
+                      : null}
+                  </Fragment>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
     </section>
   );
 };

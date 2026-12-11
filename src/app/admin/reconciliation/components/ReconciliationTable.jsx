@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { OrchestrationStatusBadge } from "@/components/common/OrchestrationStatusBadge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { stickyCellClass, stickyHeadClass } from "@/app/admin/components/AdminTableParts";
 import { formatCurrency } from "@/utils/helpers";
 import ReconciliationPagination from "./ReconciliationPagination";
 import ReconciliationRowActions from "./ReconciliationRowActions";
@@ -80,23 +81,6 @@ function StatSide({ total, count, currency, label }) {
   );
 }
 
-function Skeleton() {
-  return (
-    <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="h-6 w-56 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-9 w-24 animate-pulse rounded bg-[#F3F4F6]" />
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
-      <div className="p-5">
-        <div className="h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="mt-3 h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="mt-3 h-12 animate-pulse rounded bg-[#F3F4F6]" />
-      </div>
-    </div>
-  );
-}
-
 const ReconciliationTable = ({
   items = [],
   loading = false,
@@ -107,40 +91,50 @@ const ReconciliationTable = ({
   onRerun,
   onDownload,
 }) => {
-  if (loading && (!Array.isArray(items) || items.length === 0)) return <Skeleton />;
-
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
 
-  return (
-    <section className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">All Reports ({total})</div>
+  if (loading && rows.length === 0) {
+    return (
+      <div className="space-y-2">
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
+        <Skeleton className="h-11 w-full rounded-md" />
       </div>
+    );
+  }
 
-      <div className="border-t border-[#F3F4F6]" />
+  return (
+    <div className="space-y-3">
+      <h2 className="text-base font-semibold text-foreground">All Reports ({total})</h2>
 
-      <div className="hc-table-scroll">
-        <table className="w-full min-w-[1400px] border-collapse text-[13px] text-[#111827]">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[1400px] border-collapse text-sm">
           <thead>
-            <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-              <th className="px-5 py-3">Date Run</th>
-              <th className="py-3 pr-4">Provider</th>
-              <th className="py-3 pr-4">Config ID</th>
-              <th className="py-3 pr-4">Status</th>
-              <th className="py-3 pr-4">Provider Side</th>
-              <th className="py-3 pr-4">Local Side</th>
-              <th className="py-3 pr-4">Matched</th>
-              <th className="py-3 pr-4">Mismatches</th>
-              <th className="py-3 pr-4">Duration</th>
-              <th className="py-3 pr-5 text-right">Actions</th>
+            <tr className="border-b text-left text-xs font-semibold text-foreground">
+              <th className="h-11 px-4">Date Run</th>
+              <th className="h-11 px-4">Provider</th>
+              <th className="h-11 px-4">Config ID</th>
+              <th className="h-11 px-4">Status</th>
+              <th className="h-11 px-4">Provider Side</th>
+              <th className="h-11 px-4">Local Side</th>
+              <th className="h-11 px-4">Matched</th>
+              <th className="h-11 px-4">Mismatches</th>
+              <th className="h-11 px-4">Duration</th>
+              <th className={stickyHeadClass("h-11", "w-[230px] min-w-[230px] max-w-[230px]")}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={10} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  No reconciliation reports found.
+                <td colSpan={10} className="h-[240px] px-4 py-0 text-center">
+                  <div className="flex flex-col items-center justify-center">
+                    <p className="text-base font-semibold text-foreground">No reconciliation reports found</p>
+                    <p className="mt-1 text-sm text-muted-foreground">No reports match these filters.</p>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -167,55 +161,55 @@ const ReconciliationTable = ({
                 return (
                   <tr
                     key={id || `${idx}-${provider}-${startedAt || ""}`}
-                    className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB]"
+                    className="border-b transition-colors duration-200 hover:bg-muted/50"
                   >
-                    <td className="px-5 py-4">
-                      <div className="text-[13px] font-semibold text-[#111827]">{formatDateTime(startedAt)}</div>
+                    <td className="px-4 py-3">
+                      <div className="font-medium text-foreground">{formatDateTime(startedAt)}</div>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td className="px-4 py-3">
                       <div className="flex items-center gap-2.5">
                         <ProviderIconBadge provider={provider} />
-                        <span className="text-[13px] font-semibold text-[#111827] capitalize">
+                        <span className="font-medium capitalize text-foreground">
                           {provider || "—"}
                         </span>
                       </div>
                     </td>
-                    <td className="py-4 pr-4">
-                      <code className="rounded-lg bg-[#F3F4F6] px-2 py-1 text-[12px] font-mono text-[#111827]">
+                    <td className="px-4 py-3">
+                      <code className="rounded-md bg-muted px-2 py-1 font-mono text-xs text-foreground">
                         {configId}
                       </code>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td className="px-4 py-3">
                       <OrchestrationStatusBadge type="recon" value={status} />
                     </td>
-                    <td className="py-4 pr-4">
+                    <td className="px-4 py-3">
                       <StatSide total={providerTotal} count={providerCount} currency={currency} label="Provider" />
                     </td>
-                    <td className="py-4 pr-4">
+                    <td className="px-4 py-3">
                       <StatSide total={localTotal} count={localCount} currency={currency} label="Local" />
                     </td>
-                    <td className="py-4 pr-4">
+                    <td className="px-4 py-3">
                       <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
                         {matchedCount} matched
                       </span>
                     </td>
-                    <td className="py-4 pr-4">
+                    <td className="px-4 py-3">
                       {mismatchesTotal > 0 ? (
                         <span className="inline-flex items-center rounded-full bg-red-500/10 px-2.5 py-1 text-[11px] font-semibold text-red-700">
                           {mismatchesTotal} issues
                         </span>
                       ) : (
-                        <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-500">
+                        <span className="inline-flex items-center rounded-full bg-muted px-2.5 py-1 text-[11px] font-semibold text-muted-foreground">
                           0
                         </span>
                       )}
                     </td>
-                    <td className="py-4 pr-4">
-                      <span className="font-mono text-[12px] text-[#6B7280]">
+                    <td className="px-4 py-3">
+                      <span className="font-mono text-xs text-muted-foreground">
                         {formatDuration(duration)}
                       </span>
                     </td>
-                    <td className="py-4 pr-5 text-right">
+                    <td className={stickyCellClass("h-14", "w-[230px] min-w-[230px] max-w-[230px]")}>
                       <ReconciliationRowActions
                         reportId={id}
                         report={r}
@@ -237,7 +231,7 @@ const ReconciliationTable = ({
         onNext={onNextPage}
         showingLabel={showingLabel}
       />
-    </section>
+    </div>
   );
 };
 

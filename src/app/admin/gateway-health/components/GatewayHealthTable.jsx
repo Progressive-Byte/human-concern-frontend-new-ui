@@ -1,6 +1,7 @@
 "use client";
 
 import OrchestrationStatusBadge from "@/components/common/OrchestrationStatusBadge";
+import { stickyCellClass, stickyHeadClass } from "@/app/admin/components/AdminTableParts";
 import HealthScoreGauge from "./HealthScoreGauge";
 import GatewayRowActions from "./GatewayRowActions";
 import { ProviderIcon } from "./GatewayHealthFilters";
@@ -122,17 +123,11 @@ function statusBadge(status, toneOverride, labelOverride) {
 
 function Skeleton() {
   return (
-    <div className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="h-6 w-56 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-9 w-24 animate-pulse rounded bg-[#F3F4F6]" />
-      </div>
-      <div className="border-t border-[#F3F4F6]" />
-      <div className="p-5 space-y-3">
-        <div className="h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-12 animate-pulse rounded bg-[#F3F4F6]" />
-      </div>
+    <div className="space-y-2">
+      <div className="h-11 w-full animate-pulse rounded-md bg-muted" />
+      <div className="h-11 w-full animate-pulse rounded-md bg-muted" />
+      <div className="h-11 w-full animate-pulse rounded-md bg-muted" />
+      <div className="h-11 w-full animate-pulse rounded-md bg-muted" />
     </div>
   );
 }
@@ -152,15 +147,11 @@ const GatewayHealthTable = ({
   const total = rows.length;
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Gateway Configurations ({total})</div>
-      </div>
+    <div className="space-y-3">
+      <h2 className="text-base font-semibold text-foreground">Gateway Configurations ({total})</h2>
 
-      <div className="border-t border-[#F3F4F6]" />
-
-      <div className="hc-table-scroll">
-        <table className="w-full min-w-[1500px] border-collapse text-[13px] text-[#111827]">
+      <div className="w-full overflow-x-auto">
+        <table className="w-full min-w-[1500px] border-collapse text-sm [&_thead_tr]:border-b [&_th]:h-11 [&_th]:px-4 [&_th]:py-0 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:text-foreground [&_tbody_tr]:border-b [&_tbody_tr]:border-t-0 [&_tbody_tr:hover]:bg-muted/50 [&_td]:px-4 [&_td]:py-3">
           <thead>
             <tr className="text-left text-[12px] font-medium text-[#6B7280]">
               <th className="px-5 py-3">Provider</th>
@@ -175,14 +166,19 @@ const GatewayHealthTable = ({
               <th className="py-3 pr-4">Results</th>
               <th className="py-3 pr-4">Last Success / Failure</th>
               <th className="py-3 pr-4">Trip Reason</th>
-              <th className="py-3 pr-5 text-right">Actions</th>
+              <th className={`${stickyHeadClass("h-11", "w-[84px] min-w-[84px] max-w-[84px]")} !px-1 !py-0`}>
+                <span className="sr-only">Actions</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={13} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  No gateway configurations found.
+                <td colSpan={13} className="!h-[240px] !px-4 !py-0 text-center">
+                  <div className="flex flex-col items-center justify-center">
+                    <p className="text-base font-semibold text-foreground">No gateway configurations found</p>
+                    <p className="mt-1 text-sm text-muted-foreground">No configurations match these filters.</p>
+                  </div>
                 </td>
               </tr>
             ) : (
@@ -218,7 +214,15 @@ const GatewayHealthTable = ({
                   <tr
                     key={key}
                     onClick={() => onRowClick?.(row)}
-                    className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB] cursor-pointer"
+                    role={onRowClick ? "button" : undefined}
+                    tabIndex={onRowClick ? 0 : undefined}
+                    onKeyDown={(event) => {
+                      if (onRowClick && (event.key === "Enter" || event.key === " ")) {
+                        event.preventDefault();
+                        onRowClick(row);
+                      }
+                    }}
+                    className="group cursor-pointer border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     <td className="px-5 py-4">
                       <div className="flex items-center gap-2.5">
@@ -401,7 +405,7 @@ const GatewayHealthTable = ({
                         ) : null}
                       </div>
                     </td>
-                    <td className="py-4 pr-5 text-right" onClick={(e) => e.stopPropagation()}>
+                    <td className={`${stickyCellClass("h-14", "w-[84px] min-w-[84px] max-w-[84px]")} !px-1 !py-0 text-right`} onClick={(e) => e.stopPropagation()}>
                       <GatewayRowActions
                         row={row}
                         onViewDetail={onViewDetail}
@@ -417,7 +421,7 @@ const GatewayHealthTable = ({
           </tbody>
         </table>
       </div>
-    </section>
+    </div>
   );
 };
 

@@ -11,6 +11,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -228,18 +229,18 @@ const TransactionDetailClient = () => {
             {giftAllocations.length ? (
               <Table>
                 <TableHeader>
-                  <TableRow className="text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:bg-transparent">
-                    <TableHead className="pl-0">Cause code</TableHead>
-                    <TableHead>Cause</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className={tableHeadClass}>Cause code</TableHead>
+                    <TableHead className={tableHeadClass}>Cause</TableHead>
+                    <TableHead className={tableHeadRightClass}>Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {giftAllocations.map((a, i) => (
-                    <TableRow key={`${a?.causeId || "alloc"}-${i}`}>
-                      <TableCell className="py-2.5 pl-0 font-semibold">{a?.fundCode || "—"}</TableCell>
-                      <TableCell className="whitespace-normal py-2.5">{a?.label || "—"}</TableCell>
-                      <TableCell className="py-2.5 text-right tabular-nums">
+                    <TableRow key={`${a?.causeId || "alloc"}-${i}`} className="hover:bg-muted/50">
+                      <TableCell className="h-11 px-4 py-0 font-medium">{a?.fundCode || "—"}</TableCell>
+                      <TableCell className="h-11 whitespace-normal px-4 py-0">{a?.label || "—"}</TableCell>
+                      <TableCell className="h-11 px-4 py-0 text-right tabular-nums">
                         {money(Number(a?.amount || 0))}
                       </TableCell>
                     </TableRow>
@@ -255,16 +256,16 @@ const TransactionDetailClient = () => {
             {addons.length ? (
               <Table>
                 <TableHeader>
-                  <TableRow className="text-left text-xs font-medium uppercase tracking-wide text-muted-foreground hover:bg-transparent">
-                    <TableHead className="pl-0">Add-on</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                  <TableRow className="hover:bg-transparent">
+                    <TableHead className={tableHeadClass}>Add-on</TableHead>
+                    <TableHead className={tableHeadRightClass}>Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {addons.map((a, i) => (
-                    <TableRow key={`${a?.addOnId || "addon"}-${i}`}>
-                      <TableCell className="whitespace-normal py-2.5 pl-0">{a?.name || "Add-on"}</TableCell>
-                      <TableCell className="py-2.5 text-right tabular-nums">
+                    <TableRow key={`${a?.addOnId || "addon"}-${i}`} className="hover:bg-muted/50">
+                      <TableCell className="h-11 whitespace-normal px-4 py-0">{a?.name || "Add-on"}</TableCell>
+                      <TableCell className="h-11 px-4 py-0 text-right tabular-nums">
                         {money(Number(a?.amount || 0))}
                       </TableCell>
                     </TableRow>

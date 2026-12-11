@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getAdminDonorCauses } from "@/services/admin";
+import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -129,13 +130,13 @@ const DonorCausesModal = ({ open, donorKey, onClose }) => {
             <EmptyDescription>No causes.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="rounded-lg border">
+          <div className="w-full overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
-                  <TableHead className="px-4">Cause</TableHead>
-                  <TableHead>Total Donated</TableHead>
-                  <TableHead>Donations</TableHead>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className={tableHeadClass}>Cause</TableHead>
+                  <TableHead className={tableHeadClass}>Total Donated</TableHead>
+                  <TableHead className={tableHeadClass}>Donations</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -144,7 +145,7 @@ const DonorCausesModal = ({ open, donorKey, onClose }) => {
                   const total = Number(c?.totalDonated || 0);
                   const count = Number(c?.donationCount || 0);
                   return (
-                    <TableRow key={`${causeName}-${idx}`}>
+                    <TableRow key={`${causeName}-${idx}`} className="hover:bg-muted/50">
                       <TableCell className="px-4 py-3">{causeName}</TableCell>
                       <TableCell className="py-3 font-semibold">{formatCurrency(total, c?.currency || "USD")}</TableCell>
                       <TableCell className="py-3 text-muted-foreground">{count}</TableCell>

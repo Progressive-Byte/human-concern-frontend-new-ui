@@ -160,16 +160,14 @@ const AdminObjectivesPage = () => {
         </div>
       ) : null}
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
-        <ObjectivesFilters
-          q={filters.q}
-          status={filters.status}
-          ramadanOnly={filters.ramadanOnly}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-          onChangeRamadanOnly={(next) => setFilters((prev) => ({ ...prev, page: "1", ramadanOnly: next }))}
-        />
-      </div>
+      <ObjectivesFilters
+        q={filters.q}
+        status={filters.status}
+        ramadanOnly={filters.ramadanOnly}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        onChangeRamadanOnly={(next) => setFilters((prev) => ({ ...prev, page: "1", ramadanOnly: next }))}
+      />
 
       <ObjectivesTable
         items={items}

@@ -8,15 +8,15 @@ const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onC
   const roleOptions = Array.isArray(roles) ? roles : [];
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:gap-3">
-      <div className="relative flex-1">
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="relative w-full sm:w-[300px]">
         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
         <Input
           value={q}
           onChange={(e) => onChangeQ?.(e.target.value)}
           placeholder="Search by name or email..."
           aria-label="Search users"
-          className="pl-9"
+          className="h-10 pl-9"
         />
       </div>
 
@@ -28,7 +28,7 @@ const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onC
           ...roleOptions.map((role) => ({ value: role.id, label: role.name || role.key })),
         ]}
         ariaLabel="Filter by role"
-        className="w-full md:w-[200px]"
+        className="h-8 w-full sm:w-[180px]"
       />
 
       <AdminSelect
@@ -40,7 +40,7 @@ const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onC
           { value: "disabled", label: "Disabled" },
         ]}
         ariaLabel="Filter by status"
-        className="w-full md:w-[180px]"
+        className="h-8 w-full sm:w-[160px]"
       />
     </div>
   );

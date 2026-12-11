@@ -1,5 +1,7 @@
 "use client";
 
+import AdminSelect from "@/app/admin/components/AdminSelect";
+
 function ProviderIcon({ name }) {
   const n = String(name || "").toLowerCase();
   if (n.includes("stripe")) {
@@ -45,63 +47,35 @@ function ProviderIcon({ name }) {
   );
 }
 
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 7v5l3 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 const GatewayHealthFilters = ({ provider, providers = [], sinceMinutes, onChangeProvider, onChangeSinceMinutes }) => {
   const providerList = Array.isArray(providers) ? providers : [];
   const uniqueProviders = Array.from(new Set(["all", ...providerList]));
 
   return (
-    <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-      <div className="relative w-full md:w-[220px]">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-            <path
-              d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15z"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-            <path d="M21 21l-4.35-4.35" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-        </span>
-        <select
-          value={provider}
-          onChange={(e) => onChangeProvider?.(e.target.value)}
-          className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white py-3 pl-9 pr-3 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-        >
-          {uniqueProviders.map((p) => (
-            <option key={p} value={p === "all" ? "" : p}>
-              {p === "all" ? "All Providers" : p}
-            </option>
-          ))}
-        </select>
-      </div>
+    <div className="flex flex-wrap items-center gap-2">
+      <AdminSelect
+        value={provider}
+        onChange={(next) => onChangeProvider?.(next)}
+        options={uniqueProviders.map((p) => ({
+          value: p === "all" ? "" : p,
+          label: p === "all" ? "All Providers" : p,
+        }))}
+        ariaLabel="Filter by provider"
+        className="h-8 w-full sm:w-[180px]"
+      />
 
-      <div className="flex items-center gap-3">
-        <div className="relative w-full md:w-[220px]">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]">
-            <ClockIcon />
-          </span>
-          <select
-            value={String(sinceMinutes || "15")}
-            onChange={(e) => onChangeSinceMinutes?.(e.target.value)}
-            className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white py-3 pl-9 pr-3 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-          >
-            <option value="15">Last 15 minutes</option>
-            <option value="60">Last 60 minutes</option>
-            <option value="360">Last 6 hours</option>
-            <option value="1440">Last 24 hours</option>
-          </select>
-        </div>
-      </div>
+      <AdminSelect
+        value={String(sinceMinutes || "15")}
+        onChange={(next) => onChangeSinceMinutes?.(next)}
+        options={[
+          { value: "15", label: "Last 15 minutes" },
+          { value: "60", label: "Last 60 minutes" },
+          { value: "360", label: "Last 6 hours" },
+          { value: "1440", label: "Last 24 hours" },
+        ]}
+        ariaLabel="Time window"
+        className="h-8 w-full sm:w-[180px]"
+      />
     </div>
   );
 };

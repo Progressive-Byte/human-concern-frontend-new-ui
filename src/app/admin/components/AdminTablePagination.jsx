@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const AdminTablePagination = ({
@@ -17,23 +18,44 @@ const AdminTablePagination = ({
   const canGoNext = typeof hasNext === "boolean" ? hasNext : currentPage < pages;
 
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-3 border-t px-5 py-4 ${className}`}>
-      <div className="text-sm text-muted-foreground">
-        {summary || (
-          <>
-            Page <span className="font-medium text-foreground">{currentPage}</span> of{" "}
-            <span className="font-medium text-foreground">{pages}</span>
-          </>
-        )}
-      </div>
-
+    <div className={`flex flex-wrap items-center justify-between gap-3 ${className}`}>
       <div className="flex items-center gap-2">
-        <Button variant="outline" size="sm" onClick={onPrev} disabled={disabled || !canGoPrev}>
-          Previous
-        </Button>
-        <Button variant="outline" size="sm" onClick={onNext} disabled={disabled || !canGoNext}>
-          Next
-        </Button>
+        <div className="text-sm text-muted-foreground">
+          {summary || (
+            <>
+              Page <span className="font-medium text-foreground">{currentPage}</span> of{" "}
+              <span className="font-medium text-foreground">{pages}</span>
+            </>
+          )}
+        </div>
+
+        <div className="flex items-center gap-1">
+          <Button
+            variant="outline"
+            size="icon-xs"
+            className="size-7"
+            onClick={onPrev}
+            disabled={disabled || !canGoPrev}
+            aria-label="Previous page"
+          >
+            <ChevronLeft />
+          </Button>
+
+          <span className="grid size-7 place-items-center rounded border border-border text-xs font-medium text-foreground">
+            {currentPage}
+          </span>
+
+          <Button
+            variant="outline"
+            size="icon-xs"
+            className="size-7"
+            onClick={onNext}
+            disabled={disabled || !canGoNext}
+            aria-label="Next page"
+          >
+            <ChevronRight />
+          </Button>
+        </div>
       </div>
     </div>
   );

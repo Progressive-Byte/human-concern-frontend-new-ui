@@ -12,7 +12,6 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import UsersFilters from "./UsersFilters";
 import UsersTable from "./UsersTable";
 import UserUpsertModal from "./UserUpsertModal";
@@ -222,17 +221,15 @@ const UsersTab = () => {
         </Alert>
       ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 p-4">
-        <UsersFilters
-          q={filters.q}
-          roleId={filters.roleId}
-          status={filters.status}
-          roles={roles}
-          onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-          onChangeRoleId={(next) => setFilters((prev) => ({ ...prev, page: "1", roleId: next }))}
-          onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        />
-      </Card>
+      <UsersFilters
+        q={filters.q}
+        roleId={filters.roleId}
+        status={filters.status}
+        roles={roles}
+        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+        onChangeRoleId={(next) => setFilters((prev) => ({ ...prev, page: "1", roleId: next }))}
+        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+      />
 
       <UsersTable
         items={items}
