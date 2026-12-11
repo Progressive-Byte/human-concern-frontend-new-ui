@@ -382,9 +382,9 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   }, [collapsed, visibleNavItems.length]);
 
   return (
-    // Light chrome: the sidebar stays neutral and does not follow the brand primary color.
+    // Light chrome with a soft neutral gradient; it does not follow the brand primary color.
     <aside
-      className={`relative flex h-full shrink-0 flex-col border-r border-border bg-white text-foreground transition-[width] duration-200 ${
+      className={`relative flex h-full shrink-0 flex-col border-r border-border bg-gradient-to-b from-white via-[#FBFBFC] to-[#F1F2F4] text-foreground transition-[width] duration-200 ${
         collapsed ? "w-20" : "w-65"
       }`}
     >
@@ -528,11 +528,11 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
 
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-white via-white/80 to-transparent pb-1 transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-[#F1F2F4] via-[#F1F2F4]/80 to-transparent pb-1 transition-opacity duration-200 ${
             hasMoreBelow ? "opacity-100" : "opacity-0"
           }`}
         >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/80 text-muted-foreground ring-1 ring-border">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
               <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

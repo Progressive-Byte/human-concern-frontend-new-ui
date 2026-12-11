@@ -44,7 +44,7 @@ const AdminSearchStatusFilter = ({
           onChange={(event) => onChangeQ?.(event.target.value)}
           placeholder={placeholder}
           aria-label={ariaLabel}
-          className="h-10 pl-9"
+          className="h-8 pl-9"
         />
       </div>
 

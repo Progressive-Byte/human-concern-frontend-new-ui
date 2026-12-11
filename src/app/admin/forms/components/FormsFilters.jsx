@@ -31,7 +31,7 @@ const FormsFilters = ({
           onChange={(e) => onChangeQ(e.target.value)}
           placeholder="Search forms..."
           aria-label="Search forms"
-          className="h-10 pl-9"
+          className="h-8 pl-9"
         />
       </div>
       <AdminSelect

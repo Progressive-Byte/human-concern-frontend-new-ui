@@ -22,6 +22,7 @@ const MultiSelectFilter = ({
   disabled = false,
   placeholder = "All",
   allOptionLabel = "",
+  ariaLabel,
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -45,6 +46,7 @@ const MultiSelectFilter = ({
           id={id}
           type="button"
           disabled={disabled}
+          aria-label={ariaLabel}
           className={cn(buttonVariants({ variant: "outline", className: "h-8 w-full justify-between gap-2 text-xs font-normal" }))}
         >
           <span className="flex min-w-0 items-center gap-2">
