@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import SystemUsersHeader from "./components/SystemUsersHeader";
 import UsersTab from "./components/UsersTab";
 import RolesTab from "./components/RolesTab";
@@ -19,15 +20,15 @@ const AdminSystemUsersPage = () => {
     return (
       <main className="min-w-0 space-y-6 p-4 md:p-6">
         <div className="hc-animate-fade-up">
-          <h1 className="text-[24px] font-semibold leading-tight text-[#111827]">System Users</h1>
-          <p className="mt-1 text-[14px] text-[#6B7280]">Permission required to view this page.</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">System Users</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Permission required to view this page.</p>
         </div>
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+        <Alert className="border-amber-200 bg-amber-50 text-amber-800">
           <AlertIcon size={16} />
-          <div className="text-sm text-amber-800">
+          <AlertDescription className="text-amber-800">
             You do not have the `users.read` permission to access this area.
-          </div>
-        </div>
+          </AlertDescription>
+        </Alert>
       </main>
     );
   }

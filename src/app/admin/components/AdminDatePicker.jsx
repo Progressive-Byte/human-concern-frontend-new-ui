@@ -31,6 +31,7 @@ const AdminDatePicker = ({
   minDate,
   maxDate,
   disablePast = false,
+  ariaLabel,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -51,6 +52,7 @@ const AdminDatePicker = ({
         id={id}
         type="button"
         disabled={disabled}
+        aria-label={ariaLabel}
         className={cn(buttonVariants({ variant: "outline", className: "w-full justify-start gap-2 font-normal" }), className)}
       >
         <CalendarIcon className="size-4 text-muted-foreground" />

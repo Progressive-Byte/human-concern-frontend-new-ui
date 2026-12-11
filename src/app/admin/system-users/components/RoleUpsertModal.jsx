@@ -3,6 +3,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { createAdminRole, updateAdminRole } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 import PermissionMatrix from "./PermissionMatrix";
 
 function slugify(input) {
@@ -35,15 +47,6 @@ const RoleUpsertModal = ({ open, mode, role, permissionGroups, onClose, onSucces
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
     setError("");
     setLoading(false);
 
@@ -58,15 +61,6 @@ const RoleUpsertModal = ({ open, mode, role, permissionGroups, onClose, onSucces
     setKey(String(role?.key || ""));
     setPermissionKeys(Array.isArray(role?.permissionKeys) ? [...role.permissionKeys] : []);
   }, [open, isEdit, role]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onKeyDown(e) {
-      if (e.key === "Escape") onClose?.();
-    }
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -105,102 +99,79 @@ const RoleUpsertModal = ({ open, mode, role, permissionGroups, onClose, onSucces
     }
   }
 
-  if (!open) return null;
-
   return (
-    <div className="fixed inset-0 z-[80] flex items-center justify-center px-4">
-      <button type="button" aria-label="Close modal overlay" className="absolute inset-0 bg-black/40" onClick={onClose} />
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
+      <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[880px]">
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>
+            Tick the permissions this role can access. Users get the combined permissions of all their roles.
+          </DialogDescription>
+        </DialogHeader>
 
-      <div className="hc-animate-dropdown relative max-h-[calc(100vh-32px)] w-full max-w-[880px] overflow-y-auto rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5 shadow-xl">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="text-[16px] font-semibold text-[#111827]">{title}</div>
-            <div className="mt-1 text-[13px] text-[#6B7280]">
-              Tick the permissions this role can access. Users get the combined permissions of all their roles.
-            </div>
-          </div>
-          <button
-            type="button"
-            aria-label="Close modal"
-            onClick={onClose}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-solid border-[#E5E7EB] text-[#111827] transition hover:bg-[#F9FAFB]"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
 
-        <div className="mt-5">
-          {error ? (
-            <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
-          ) : null}
-
-          {readOnly ? (
-            <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-[13px] text-amber-800">
+        {readOnly ? (
+          <Alert className="border-amber-200 bg-amber-50 text-amber-800">
+            <AlertDescription className="text-amber-800">
               System roles are managed automatically and cannot be changed.
-            </div>
-          ) : null}
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Role Name</div>
-                <input
-                  value={name}
-                  disabled={readOnly}
-                  onChange={(e) => setName(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:cursor-not-allowed disabled:opacity-60"
-                  placeholder="e.g. Content Editor"
-                />
-              </div>
-
-              <div>
-                <div className="mb-2 text-[13px] font-semibold text-[#111827]">Key</div>
-                <input
-                  value={key}
-                  disabled={readOnly || isEdit}
-                  onChange={(e) => setKey(e.target.value)}
-                  className="w-full rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2.5 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:cursor-not-allowed disabled:opacity-60"
-                  placeholder="auto from name"
-                />
-                <div className="mt-1 text-[12px] text-[#6B7280]">Lowercase id used by the API. Fixed after creation.</div>
-              </div>
-            </div>
-
-            <div>
-              <div className="mb-2 text-[13px] font-semibold text-[#111827]">Permissions</div>
-              <PermissionMatrix
-                groups={permissionGroups}
-                value={permissionKeys}
-                onChange={setPermissionKeys}
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <Field>
+              <FieldLabel htmlFor="role-name">Role Name</FieldLabel>
+              <Input
+                id="role-name"
+                value={name}
                 disabled={readOnly}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Content Editor"
               />
-            </div>
+            </Field>
 
-            <div className="flex items-center justify-end gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onClose}
-                disabled={loading}
-                className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:opacity-60"
-              >
-                {readOnly ? "Close" : "Cancel"}
-              </button>
-              {!readOnly ? (
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="cursor-pointer rounded-xl bg-red-600 px-4 py-2 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-red-700 disabled:opacity-60"
-                >
-                  {loading ? "Saving..." : primaryLabel}
-                </button>
-              ) : null}
-            </div>
-          </form>
-        </div>
-      </div>
-    </div>
+            <Field>
+              <FieldLabel htmlFor="role-key">Key</FieldLabel>
+              <Input
+                id="role-key"
+                value={key}
+                disabled={readOnly || isEdit}
+                onChange={(e) => setKey(e.target.value)}
+                placeholder="auto from name"
+              />
+              <p className="text-xs text-muted-foreground">Lowercase id used by the API. Fixed after creation.</p>
+            </Field>
+          </div>
+
+          <div>
+            <div className="mb-2 text-sm font-medium text-foreground">Permissions</div>
+            <PermissionMatrix
+              groups={permissionGroups}
+              value={permissionKeys}
+              onChange={setPermissionKeys}
+              disabled={readOnly}
+            />
+          </div>
+
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+              {readOnly ? "Close" : "Cancel"}
+            </Button>
+            {!readOnly ? (
+              <Button type="submit" disabled={loading}>
+                {loading ? "Saving..." : primaryLabel}
+              </Button>
+            ) : null}
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 };
 

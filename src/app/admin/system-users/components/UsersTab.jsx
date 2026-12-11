@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 import {
   getAdminRoles,
   getAdminSystemUsers,
@@ -9,6 +10,9 @@ import {
 } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import UsersSummaryCards from "./UsersSummaryCards";
 import UsersFilters from "./UsersFilters";
 import UsersTable from "./UsersTable";
@@ -206,37 +210,29 @@ const UsersTab = () => {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-end">
-        <button
-          type="button"
-          onClick={openCreate}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-[13px] font-semibold text-white transition-colors duration-200 hover:bg-red-700"
-        >
-          <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-white/10">
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-              <path d="M12 5v14M5 12h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </span>
+        <Button onClick={openCreate} className="gap-2">
+          <Plus />
           Create User
-        </button>
+        </Button>
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       {rolesError ? (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+        <Alert className="border-amber-200 bg-amber-50 text-amber-800">
           <AlertIcon size={16} />
-          <div className="text-sm text-amber-800">{rolesError}</div>
-        </div>
+          <AlertDescription className="text-amber-800">{rolesError}</AlertDescription>
+        </Alert>
       ) : null}
 
       <UsersSummaryCards summary={meta?.summary || computedSummary} loading={loading} />
 
-      <div className="hc-animate-fade-up rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+      <Card className="hc-animate-fade-up gap-0 p-4">
         <UsersFilters
           q={filters.q}
           roleId={filters.roleId}
@@ -246,7 +242,7 @@ const UsersTab = () => {
           onChangeRoleId={(next) => setFilters((prev) => ({ ...prev, page: "1", roleId: next }))}
           onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         />
-      </div>
+      </Card>
 
       <UsersTable
         items={items}

@@ -1,6 +1,12 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const GROUP_LABELS = {
   dashboard: "Dashboard",
@@ -93,66 +99,61 @@ const PermissionMatrix = ({ groups, value, onChange, disabled = false }) => {
   }
 
   if (list.length === 0) {
-    return <div className="text-[13px] text-[#6B7280]">No permissions available.</div>;
+    return <div className="text-sm text-muted-foreground">No permissions available.</div>;
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-solid border-[#E5E7EB]">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-solid border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2.5">
-        <input
+    <div className="overflow-hidden rounded-lg border">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 border-b bg-muted/50 px-3 py-2.5">
+        <Input
           value={query}
           disabled={disabled}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search permissions…"
-          className="w-full max-w-[220px] rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[12px] text-[#111827] outline-none transition focus:border-[#111827]/30 disabled:cursor-not-allowed disabled:opacity-60"
+          aria-label="Search permissions"
+          className="w-full max-w-[220px]"
         />
-        <span className="text-[12px] font-semibold text-[#111827]">
+        <span className="text-xs font-semibold text-foreground">
           {selected.length} of {totalCount} selected
         </span>
         {query.trim() ? (
-          <span className="text-[12px] text-[#6B7280]">{matchedCount} match{matchedCount === 1 ? "" : "es"}</span>
+          <span className="text-xs text-muted-foreground">
+            {matchedCount} match{matchedCount === 1 ? "" : "es"}
+          </span>
         ) : null}
         {!disabled && selected.length > 0 ? (
-          <button
-            type="button"
-            onClick={() => setKeys([])}
-            className="ml-auto cursor-pointer text-[12px] font-semibold text-red-600 hover:underline"
-          >
+          <Button variant="link" size="sm" className="ml-auto h-auto p-0" onClick={() => setKeys([])}>
             Clear all
-          </button>
+          </Button>
         ) : null}
       </div>
 
       {selected.length > 0 ? (
-        <div className="flex flex-wrap items-center gap-1.5 border-b border-solid border-[#E5E7EB] px-3 py-2">
+        <div className="flex flex-wrap items-center gap-1.5 border-b px-3 py-2">
           {selected.slice(0, VISIBLE_CHIPS).map((key) => (
-            <span
-              key={key}
-              className="inline-flex max-w-[220px] items-center gap-1.5 rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-medium text-[#383838]"
-              title={key}
-            >
+            <Badge key={key} variant="secondary" className="max-w-[220px] gap-1 pr-1" title={key}>
               <span className="truncate">{labelByKey.get(key) || key}</span>
               {!disabled ? (
                 <button
                   type="button"
                   onClick={() => toggle(key)}
                   aria-label={`Remove ${key}`}
-                  className="cursor-pointer text-[#9CA3AF] transition hover:text-red-600"
+                  className="inline-flex size-4 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
                 >
-                  ×
+                  <X className="size-3" />
                 </button>
               ) : null}
-            </span>
+            </Badge>
           ))}
           {selected.length > VISIBLE_CHIPS ? (
-            <span className="text-[11px] text-[#6B7280]">+{selected.length - VISIBLE_CHIPS} more</span>
+            <span className="text-xs text-muted-foreground">+{selected.length - VISIBLE_CHIPS} more</span>
           ) : null}
         </div>
       ) : null}
 
       <div className="max-h-[52vh] space-y-0.5 overflow-y-auto p-2">
         {filtered.length === 0 ? (
-          <div className="px-3 py-8 text-center text-[13px] text-[#6B7280]">
+          <div className="px-3 py-8 text-center text-sm text-muted-foreground">
             No permissions match “{query.trim()}”.
           </div>
         ) : null}
@@ -167,45 +168,53 @@ const PermissionMatrix = ({ groups, value, onChange, disabled = false }) => {
           return (
             <div key={group.prefix} className="rounded-lg px-1 py-1">
               <div className="flex items-center justify-between gap-2 px-2 py-1">
-                <span className="text-[11px] font-semibold uppercase tracking-wide text-[#6B7280]">
+                <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   {groupLabel(group.prefix)}
-                  <span className="ml-1.5 font-normal normal-case tracking-normal text-[#9CA3AF]">
+                  <span className="ml-1.5 font-normal normal-case tracking-normal text-muted-foreground/70">
                     {picked}/{keys.length}
                     {notBuilt ? " · not built yet" : ""}
                   </span>
                 </span>
                 {!disabled ? (
-                  <button
-                    type="button"
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="h-auto p-0"
                     onClick={() => setGroup(keys, !allSelected)}
-                    className="cursor-pointer text-[11px] font-semibold text-red-600 hover:underline"
                   >
                     {allSelected ? "None" : "Select all"}
-                  </button>
+                  </Button>
                 ) : null}
               </div>
 
               <div className="grid grid-cols-1 gap-0.5 sm:grid-cols-2">
-                {perms.map((perm) => (
-                  <label
-                    key={perm.key}
-                    title={perm.key}
-                    className={`flex items-center gap-2 rounded-lg px-2 py-1.5 text-[12.5px] transition ${
-                      disabled
-                        ? "cursor-not-allowed text-[#9CA3AF]"
-                        : "cursor-pointer text-[#111827] hover:bg-[#F9FAFB]"
-                    }`}
-                  >
-                    <input
-                      type="checkbox"
-                      disabled={disabled}
-                      checked={selected.includes(perm.key)}
-                      onChange={() => toggle(perm.key)}
-                      className="h-4 w-4 shrink-0 accent-red-600"
-                    />
-                    <span className="min-w-0 truncate">{perm.description || perm.key}</span>
-                  </label>
-                ))}
+                {perms.map((perm) => {
+                  const id = `perm-${perm.key}`;
+                  return (
+                    <div
+                      key={perm.key}
+                      title={perm.key}
+                      className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${
+                        disabled ? "text-muted-foreground" : "hover:bg-muted/50"
+                      }`}
+                    >
+                      <Checkbox
+                        id={id}
+                        disabled={disabled}
+                        checked={selected.includes(perm.key)}
+                        onCheckedChange={() => toggle(perm.key)}
+                      />
+                      <Label
+                        htmlFor={id}
+                        className={`min-w-0 truncate text-xs font-normal ${
+                          disabled ? "cursor-not-allowed text-muted-foreground" : "cursor-pointer text-foreground"
+                        }`}
+                      >
+                        {perm.description || perm.key}
+                      </Label>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           );
