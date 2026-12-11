@@ -4,11 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { Search } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { useAdminBranding } from "@/app/admin/components/AdminBrandingProvider";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { ADMIN_NAV_ITEMS as navItems } from "@/utils/adminNav";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 function Icon({ name }) {
   if (name === "campaigns") {
@@ -312,6 +314,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   const { admin, logout } = useAdminAuth();
   const { brandLogoUrl, organizationName } = useAdminBranding();
   const [collapsed, setCollapsed] = useState(false);
+  const [query, setQuery] = useState("");
   const navRef = useRef(null);
   const [hasMoreBelow, setHasMoreBelow] = useState(false);
   // Explicit open/closed choice per parent. `null`/absent means "follow the current page".
@@ -340,11 +343,35 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
       : item))
     .filter((item) => hasPermission(item.permission) && (!item.children || item.children.length > 0));
 
+  const normalizedQuery = query.trim().toLowerCase();
+  const shownNavItems = normalizedQuery
+    ? visibleNavItems.flatMap((item) => {
+        const selfMatches = item.label.toLowerCase().includes(normalizedQuery);
+        const childMatches = Array.isArray(item.children)
+          ? item.children.filter((child) => child.label.toLowerCase().includes(normalizedQuery))
+          : [];
+        if (!selfMatches && childMatches.length === 0) return [];
+        return [{ ...item, children: selfMatches ? item.children : childMatches }];
+      })
+    : visibleNavItems;
+
+  const adminName = String(admin?.name || admin?.fullName || "Admin");
+  const adminMeta = String(admin?.email || admin?.role || "Administrator");
+  const adminInitials =
+    adminName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0])
+      .join("")
+      .toUpperCase() || "A";
+
   /*
     A group opens by itself while you are inside it, so a page is never hidden behind a closed
     parent. A click overrides that until the next page change, which clears the overrides.
   */
   const isSectionOpen = (item) => {
+    if (normalizedQuery) return true;
     if (openSections[item.href] !== undefined) return openSections[item.href];
     if (!item.children) return false;
     return Boolean(pathname?.startsWith(`${item.href}/`));
@@ -358,6 +385,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   // Moving to another page restores the automatic "open the group I am in" behaviour.
   useEffect(() => {
     setOpenSections({});
+    setQuery("");
   }, [pathname]);
 
   useEffect(() => {
@@ -379,12 +407,12 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
       observer.disconnect();
       window.removeEventListener("resize", update);
     };
-  }, [collapsed, visibleNavItems.length]);
+  }, [collapsed, shownNavItems.length]);
 
   return (
-    // Light chrome with a soft neutral gradient; it does not follow the brand primary color.
+    // Light chrome with a soft warm gradient; it does not follow the brand primary color.
     <aside
-      className={`relative flex h-full shrink-0 flex-col border-r border-border bg-gradient-to-b from-white via-[#FBFBFC] to-[#F1F2F4] text-foreground transition-[width] duration-200 ${
+      className={`relative flex h-full shrink-0 flex-col border-r border-border bg-gradient-to-b from-[#FFF8F8] via-[#FCFCFD] to-[#F0F2F5] text-foreground transition-[width] duration-200 ${
         collapsed ? "w-20" : "w-65"
       }`}
     >
@@ -412,7 +440,10 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           type="button"
           variant="outline"
           size="icon-xs"
-          onClick={() => setCollapsed((prev) => !prev)}
+          onClick={() => {
+            setQuery("");
+            setCollapsed((prev) => !prev);
+          }}
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
@@ -430,12 +461,27 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
         </Button>
       ) : null}
 
+      {!collapsed ? (
+        <div className="px-3 pt-3">
+          <div className="relative">
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search menu..."
+              aria-label="Search menu"
+              className="h-9 bg-white/80 pl-9"
+            />
+          </div>
+        </div>
+      ) : null}
+
       <div className="relative min-h-0 flex-1">
         <nav
           ref={navRef}
           className="h-full space-y-1 overflow-y-auto px-3 py-4 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
         >
-          {visibleNavItems.map((item) => {
+          {shownNavItems.map((item) => {
           const hasChildren = Array.isArray(item.children) && item.children.length > 0;
           const active = isActive(item.href, item);
           const base = `flex cursor-pointer items-center rounded-2xl py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
@@ -524,11 +570,15 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
             </div>
           );
           })}
+
+          {shownNavItems.length === 0 ? (
+            <p className="px-3 py-6 text-center text-[13px] text-muted-foreground">No menu items found</p>
+          ) : null}
         </nav>
 
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-[#F1F2F4] via-[#F1F2F4]/80 to-transparent pb-1 transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-[#F0F2F5] via-[#F0F2F5]/80 to-transparent pb-1 transition-opacity duration-200 ${
             hasMoreBelow ? "opacity-100" : "opacity-0"
           }`}
         >
@@ -541,6 +591,21 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
       </div>
 
       <div className="border-t border-border px-3 py-4">
+        <div className={`mb-2 flex items-center rounded-2xl py-2 ${collapsed ? "justify-center" : "gap-3 px-2"}`}>
+          <span
+            title={collapsed ? adminName : undefined}
+            className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#EA3335]/10 text-xs font-semibold text-[#EA3335]"
+          >
+            {adminInitials}
+          </span>
+          {!collapsed ? (
+            <div className="min-w-0 flex-1 leading-tight">
+              <div className="truncate text-[13px] font-semibold text-foreground">{adminName}</div>
+              <div className="truncate text-[11px] text-muted-foreground">{adminMeta}</div>
+            </div>
+          ) : null}
+        </div>
+
         <Button
           type="button"
           variant="ghost"
