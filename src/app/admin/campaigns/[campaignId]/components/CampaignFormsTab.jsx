@@ -144,6 +144,8 @@ const CampaignFormsTab = ({ campaignId }) => {
         q={filters.q}
         status={filters.status}
         formKind={filters.formKind}
+        sort={filters.sort}
+        order={filters.order}
         campaigns={[]}
         showCampaignFilter={false}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
