@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/helpers";
 import { SUPPORTED_FORM_CURRENCY_OPTIONS } from "@/utils/currencies";
 import { getAdminCampaigns, getAdminForms, getAdminFundBreakdown } from "@/services/admin";
@@ -263,18 +265,15 @@ const AdminFundBreakdownPage = () => {
       <FundBreakdownHeader onRefresh={refresh} refreshing={loading} />
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <FundBreakdownSummaryCards summary={summary} loading={loading} formatAmount={formatAmount} />
 
-      {/* z-20: hc-hover-lift sets will-change:transform, which makes both this card and the
-          table card stacking contexts. Without a z-index here the later (table) card paints over
-          this one and traps the multi-select panels underneath it. */}
-      <div className="relative z-20 hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+      <Card className="hc-animate-fade-up gap-0 p-4">
         <FundBreakdownFilters
           q={filters.q}
           onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
@@ -292,7 +291,7 @@ const AdminFundBreakdownPage = () => {
           formIds={filters.formIds}
           onChangeFormIds={(next) => setFilters((prev) => ({ ...prev, page: "1", formIds: next }))}
         />
-      </div>
+      </Card>
 
       <FundBreakdownTable
         items={items}

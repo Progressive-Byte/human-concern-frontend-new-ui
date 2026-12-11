@@ -3,12 +3,26 @@
 import { useEffect, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { AlertIcon } from "@/components/common/SvgIcon";
+import { ChevronLeft, Clock, CreditCard, DollarSign, Tag, Users } from "lucide-react";
 import { formatCurrency } from "@/utils/helpers";
 import { getAdminFundDetail } from "@/services/admin";
 import KpiCard from "@/app/admin/components/KpiCard";
+import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import DonationStatusPill from "@/app/admin/donations/components/DonationStatusPill";
-import FundBreakdownPagination from "../components/FundBreakdownPagination";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const PAGE_LIMIT = "20";
 
@@ -106,9 +120,11 @@ const FundDetailClient = () => {
   }, [fundCode, currency, from, to, campaignIds, formIds, page]);
 
   const fmt = (value, curr) => formatCurrency(Number(value || 0), String(curr || currency || "USD"));
-  const backHref = "/admin/fund-breakdown";
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.pages || pagination?.totalPages || 1);
+  const total = Number(pagination?.total || items.length || 0);
+  const limit = Number(pagination?.limit || PAGE_LIMIT);
+  const shown = Math.min(total || 0, currentPage * limit);
 
   const amountParts = (() => {
     const rows = Array.isArray(summary?.amountsByCurrency) ? summary.amountsByCurrency : [];
@@ -119,158 +135,131 @@ const FundDetailClient = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up">
-        <Link href={backHref} className="text-[12px] font-medium text-[#6B7280] hover:text-[#111827]">
-          ← Fund Breakdown
+        <Link
+          href="/admin/fund-breakdown"
+          className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
+        >
+          <ChevronLeft />
+          Fund Breakdown
         </Link>
         <div className="mt-1.5 flex flex-wrap items-center gap-3">
-          <h1 className="text-[24px] font-semibold leading-tight text-[#111827]">
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Fund {fundCode || "Unassigned"}
           </h1>
-          {currency ? (
-            <span className="rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[12px] font-semibold text-[#111827]">
-              {currency}
-            </span>
-          ) : null}
+          {currency ? <Badge variant="outline">{currency}</Badge> : null}
         </div>
-        <p className="mt-1 text-[13px] text-[#6B7280]">
+        <p className="mt-1 text-sm text-muted-foreground">
           Payments received for this cause code
           {from || to ? ` · ${from || "start"} → ${to || "today"}` : ""}
         </p>
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
-          <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+        <Alert variant="destructive">
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
-      <section className="hc-kpi-grid">
-        <KpiCard label="Amount" value={loading ? "…" : amountParts} icon={<DollarIcon />} iconPosition="left" />
-        <KpiCard label="Payments" value={loading ? "…" : Number(summary?.payments || 0)} icon={<CardIcon />} iconPosition="left" />
-        <KpiCard label="Donations" value={loading ? "…" : Number(summary?.donationCount || 0)} icon={<TagIcon />} iconPosition="left" />
-        <KpiCard label="Donors" value={loading ? "…" : Number(summary?.uniqueDonors || 0)} icon={<UsersIcon />} iconPosition="left" />
-        <KpiCard label="Last payment" value={loading ? "…" : formatDay(summary?.lastPaymentAt)} icon={<ClockIcon />} iconPosition="left" />
-      </section>
+      {loading && !summary ? (
+        <section className="hc-kpi-grid">
+          <Skeleton className="h-[82px] rounded-xl" />
+          <Skeleton className="h-[82px] rounded-xl" />
+          <Skeleton className="h-[82px] rounded-xl" />
+          <Skeleton className="h-[82px] rounded-xl" />
+          <Skeleton className="h-[82px] rounded-xl" />
+        </section>
+      ) : (
+        <section className="hc-kpi-grid">
+          <KpiCard label="Amount" value={amountParts} icon={<DollarSign className="size-5" />} iconPosition="left" />
+          <KpiCard label="Payments" value={Number(summary?.payments || 0)} icon={<CreditCard className="size-5" />} iconPosition="left" />
+          <KpiCard label="Donations" value={Number(summary?.donationCount || 0)} icon={<Tag className="size-5" />} iconPosition="left" />
+          <KpiCard label="Donors" value={Number(summary?.uniqueDonors || 0)} icon={<Users className="size-5" />} iconPosition="left" />
+          <KpiCard label="Last payment" value={formatDay(summary?.lastPaymentAt)} icon={<Clock className="size-5" />} iconPosition="left" />
+        </section>
+      )}
 
-      <section className="overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-        <div className="px-5 py-4 text-[18px] font-semibold text-[#111827]">Payments</div>
-        <div className="border-t border-[#F3F4F6]" />
+      <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+        <div className="px-5 py-4">
+          <h2 className="text-lg font-semibold text-foreground">Payments</h2>
+        </div>
+        <div className="border-t" />
 
-        <div className="hc-table-scroll">
-          <table className="w-full min-w-[820px] border-collapse text-[13px] text-[#111827]">
-            <thead>
-              <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-                <th className="px-5 py-3">Date</th>
-                <th className="py-3 pr-4">Donor</th>
-                <th className="py-3 pr-4">Campaign / Form</th>
-                <th className="py-3 pr-4 text-right">Amount</th>
-                <th className="py-3 pr-4">Payment</th>
-                <th className="py-3 pr-5">Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading && items.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-sm text-[#6B7280]">Loading…</td>
-                </tr>
-              ) : items.length === 0 ? (
-                <tr>
-                  <td colSpan={6} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                    No payments for this fund in the selected filters.
-                  </td>
-                </tr>
-              ) : (
-                items.map((row, idx) => {
+        {loading && items.length === 0 ? (
+          <div className="space-y-2 p-5">
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+          </div>
+        ) : items.length === 0 ? (
+          <Empty className="border-0 py-10">
+            <EmptyDescription>No payments for this fund in the selected filters.</EmptyDescription>
+          </Empty>
+        ) : (
+          <div className="hc-table-scroll">
+            <Table containerClassName="overflow-visible" className="min-w-[820px]">
+              <TableHeader>
+                <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                  <TableHead className="px-5">Date</TableHead>
+                  <TableHead>Donor</TableHead>
+                  <TableHead>Campaign / Form</TableHead>
+                  <TableHead className="text-right">Amount</TableHead>
+                  <TableHead>Payment</TableHead>
+                  <TableHead className="pr-5">Status</TableHead>
+                </TableRow>
+              </TableHeader>
+
+              <TableBody>
+                {items.map((row, idx) => {
                   const campaignForm = [row?.campaignName, row?.formName].filter(Boolean).join(" · ");
                   return (
-                    <tr key={`${row?.transactionId || idx}`} className="border-t border-[#F3F4F6] hover:bg-[#F9FAFB]">
-                      <td className="px-5 py-4 align-top text-[#6B7280]">{formatDay(row?.paidAt)}</td>
-                      <td className="py-4 pr-4 align-top">{row?.donorName || "—"}</td>
-                      <td className="py-4 pr-4 align-top">
+                    <TableRow key={`${row?.transactionId || idx}`}>
+                      <TableCell className="px-5 py-4 align-top text-muted-foreground">{formatDay(row?.paidAt)}</TableCell>
+                      <TableCell className="whitespace-normal py-4 align-top">{row?.donorName || "—"}</TableCell>
+                      <TableCell className="whitespace-normal py-4 align-top">
                         <div>{campaignForm || "—"}</div>
-                        {row?.lineLabel ? <div className="text-[12px] text-[#6B7280]">{row.lineLabel}</div> : null}
-                      </td>
-                      <td className="py-4 pr-4 align-top text-right font-semibold">{fmt(row?.amount, row?.currency)}</td>
-                      <td className="py-4 pr-4 align-top">
+                        {row?.lineLabel ? <div className="text-xs text-muted-foreground">{row.lineLabel}</div> : null}
+                      </TableCell>
+                      <TableCell className="py-4 text-right align-top font-semibold">{fmt(row?.amount, row?.currency)}</TableCell>
+                      <TableCell className="py-4 align-top">
                         {row?.transactionId ? (
                           <Link
                             href={`/admin/donations/${encodeURIComponent(row.transactionId)}`}
-                            className="font-mono text-[12px] text-[#111827] underline decoration-[#E5E7EB] underline-offset-2 hover:decoration-[#111827]"
+                            className={buttonVariants({ variant: "link", className: "h-auto p-0 font-mono text-xs" })}
                           >
                             {row?.providerTransactionId || row.transactionId.slice(-8)}
                           </Link>
                         ) : (
                           "—"
                         )}
-                      </td>
-                      <td className="py-4 pr-5 align-top">
+                      </TableCell>
+                      <TableCell className="py-4 pr-5 align-top">
                         <DonationStatusPill status={row?.status} />
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
+                })}
+              </TableBody>
+            </Table>
+          </div>
+        )}
 
-        <FundBreakdownPagination
-          pagination={pagination}
-          noun="payments"
+        <AdminTablePagination
+          page={currentPage}
+          totalPages={totalPages}
+          hasPrev={pagination?.hasPrev}
+          hasNext={pagination?.hasNext}
           onPrev={() => setPage(String(Math.max(1, currentPage - 1)))}
           onNext={() => setPage(String(Math.min(totalPages, currentPage + 1)))}
+          summary={
+            <>
+              Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
+              <span className="font-medium text-foreground">{total || shown}</span> payments
+            </>
+          }
         />
-      </section>
+      </Card>
     </main>
   );
 };
-
-function TagIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-      <path d="M20 13l-7 7-11-11V2h7L20 13z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M7.5 7.5h.01" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CardIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-      <path d="M4 7h16v10H4V7z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-      <path d="M4 10h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function DollarIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-      <path d="M12 1v22" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7H14a3.5 3.5 0 0 1 0 7H6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function UsersIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M22 21v-2a4 4 0 0 0-3-3.87" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      <path d="M16 3.13a4 4 0 0 1 0 7.75" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ClockIcon() {
-  return (
-    <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-      <path d="M12 20a8 8 0 1 0-8-8 8 8 0 0 0 8 8z" stroke="currentColor" strokeWidth="2" />
-      <path d="M12 8v4l2 2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 export default FundDetailClient;

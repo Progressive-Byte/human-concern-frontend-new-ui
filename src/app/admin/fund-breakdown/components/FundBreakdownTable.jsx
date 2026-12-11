@@ -1,6 +1,27 @@
 "use client";
 
-import FundBreakdownPagination from "./FundBreakdownPagination";
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
+const SORT_OPTIONS = [
+  { value: "amount:desc", label: "Amount (high → low)" },
+  { value: "amount:asc", label: "Amount (low → high)" },
+  { value: "fundCode:asc", label: "Cause code (A → Z)" },
+  { value: "payments:desc", label: "Payments (high → low)" },
+  { value: "lastPaymentAt:desc", label: "Last payment (newest)" },
+];
 
 function formatDay(value) {
   if (!value) return "—";
@@ -11,20 +32,20 @@ function formatDay(value) {
   }
 }
 
-function Skeleton() {
+function SkeletonCard() {
   return (
-    <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
       <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="h-6 w-52 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-9 w-40 animate-pulse rounded bg-[#F3F4F6]" />
+        <Skeleton className="h-6 w-52 rounded-md" />
+        <Skeleton className="h-8 w-40 rounded-lg" />
       </div>
-      <div className="border-t border-[#F3F4F6]" />
-      <div className="p-5">
-        <div className="h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="mt-3 h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="mt-3 h-12 animate-pulse rounded bg-[#F3F4F6]" />
+      <div className="border-t" />
+      <div className="space-y-3 p-5">
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -40,59 +61,57 @@ const FundBreakdownTable = ({
   onNextPage,
   onOpen,
 }) => {
-  if (loading && (!Array.isArray(items) || items.length === 0)) return <Skeleton />;
+  if (loading && (!Array.isArray(items) || items.length === 0)) return <SkeletonCard />;
 
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
+  const page = Number(pagination?.page || 1);
+  const limit = Number(pagination?.limit || 20);
+  const shown = Math.min(total || 0, page * limit);
   const amt = typeof formatAmount === "function" ? formatAmount : (v) => String(v ?? "");
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">All Funds ({total})</div>
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+        <h2 className="text-lg font-semibold text-foreground">All Funds ({total})</h2>
 
-        <select
+        <AdminSelect
           value={`${sort}:${order}`}
-          onChange={(event) => {
-            const [nextSort, nextOrder] = event.target.value.split(":");
+          onChange={(next) => {
+            const [nextSort, nextOrder] = String(next || "").split(":");
             onChangeSort?.(nextSort, nextOrder);
           }}
-          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] outline-none transition focus:border-[#111827]/30"
-        >
-          <option value="amount:desc">Amount (high → low)</option>
-          <option value="amount:asc">Amount (low → high)</option>
-          <option value="fundCode:asc">Cause code (A → Z)</option>
-          <option value="payments:desc">Payments (high → low)</option>
-          <option value="lastPaymentAt:desc">Last payment (newest)</option>
-        </select>
+          options={SORT_OPTIONS}
+          ariaLabel="Sort funds"
+          className="w-full sm:w-[230px]"
+        />
       </div>
 
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
 
-      <div className="hc-table-scroll">
-        <table className="w-full min-w-250 border-collapse text-[13px] text-[#111827]">
-          <thead>
-            <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-              <th className="px-5 py-3">Cause Code</th>
-              <th className="py-3 pr-4 text-right">Amount</th>
-              <th className="py-3 pr-4 text-right">Payments</th>
-              <th className="py-3 pr-4 text-right">Donations</th>
-              <th className="py-3 pr-4 text-right">Donors</th>
-              <th className="py-3 pr-4 text-right">Forms</th>
-              <th className="py-3 pr-4 text-right">Campaigns</th>
-              <th className="py-3 pr-5">Last Payment</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={8} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  No funds found.
-                </td>
-              </tr>
-            ) : (
-              rows.map((row, idx) => (
-                <tr
+      {rows.length === 0 ? (
+        <Empty className="border-0 py-10">
+          <EmptyDescription>No funds found.</EmptyDescription>
+        </Empty>
+      ) : (
+        <div className="hc-table-scroll">
+          <Table containerClassName="overflow-visible" className="min-w-[1000px]">
+            <TableHeader>
+              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-5">Cause Code</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="text-right">Payments</TableHead>
+                <TableHead className="text-right">Donations</TableHead>
+                <TableHead className="text-right">Donors</TableHead>
+                <TableHead className="text-right">Forms</TableHead>
+                <TableHead className="text-right">Campaigns</TableHead>
+                <TableHead className="pr-5">Last Payment</TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {rows.map((row, idx) => (
+                <TableRow
                   key={`${row?.fundCode || "unassigned"}-${idx}`}
                   onClick={() => onOpen?.(row)}
                   onKeyDown={(event) => {
@@ -103,19 +122,20 @@ const FundBreakdownTable = ({
                   }}
                   role={onOpen ? "button" : undefined}
                   tabIndex={onOpen ? 0 : undefined}
-                  className={`border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB] ${onOpen ? "cursor-pointer" : ""}`}
+                  className={onOpen ? "cursor-pointer" : ""}
                 >
-                  <td className="px-5 py-4 align-top">
+                  <TableCell className="px-5 py-4 align-top">
                     <div className="flex flex-col gap-1">
-                      <span className="inline-flex w-fit rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[12px] font-semibold text-[#111827]">
+                      <Badge variant="secondary" className="w-fit">
                         {row?.fundCode || "Unassigned"}
-                      </span>
+                      </Badge>
                       {row?.causes?.length ? (
-                        <span className="text-[12px] text-[#6B7280]">{row.causes.join(", ")}</span>
+                        <span className="whitespace-normal text-xs text-muted-foreground">{row.causes.join(", ")}</span>
                       ) : null}
                     </div>
-                  </td>
-                  <td className="py-4 pr-4 align-top text-right font-semibold">
+                  </TableCell>
+
+                  <TableCell className="py-4 text-right align-top font-semibold">
                     {Array.isArray(row?.amountsByCurrency) && row.amountsByCurrency.length ? (
                       <div className="flex flex-col gap-0.5">
                         {row.amountsByCurrency.map((item) => (
@@ -125,22 +145,36 @@ const FundBreakdownTable = ({
                     ) : (
                       amt(row?.amount, row?.currency)
                     )}
-                  </td>
-                  <td className="py-4 pr-4 align-top text-right">{Number(row?.payments || 0)}</td>
-                  <td className="py-4 pr-4 align-top text-right">{Number(row?.donationCount || 0)}</td>
-                  <td className="py-4 pr-4 align-top text-right">{Number(row?.uniqueDonors || 0)}</td>
-                  <td className="py-4 pr-4 align-top text-right">{Number(row?.formsCount || 0)}</td>
-                  <td className="py-4 pr-4 align-top text-right">{Number(row?.campaignsCount || 0)}</td>
-                  <td className="py-4 pr-5 align-top text-[#6B7280]">{formatDay(row?.lastPaymentAt)}</td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+                  </TableCell>
 
-      <FundBreakdownPagination pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} />
-    </section>
+                  <TableCell className="py-4 text-right align-top">{Number(row?.payments || 0)}</TableCell>
+                  <TableCell className="py-4 text-right align-top">{Number(row?.donationCount || 0)}</TableCell>
+                  <TableCell className="py-4 text-right align-top">{Number(row?.uniqueDonors || 0)}</TableCell>
+                  <TableCell className="py-4 text-right align-top">{Number(row?.formsCount || 0)}</TableCell>
+                  <TableCell className="py-4 text-right align-top">{Number(row?.campaignsCount || 0)}</TableCell>
+                  <TableCell className="py-4 pr-5 align-top text-muted-foreground">{formatDay(row?.lastPaymentAt)}</TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <AdminTablePagination
+        page={page}
+        totalPages={pagination?.totalPages}
+        hasPrev={pagination?.hasPrev}
+        hasNext={pagination?.hasNext}
+        onPrev={onPrevPage}
+        onNext={onNextPage}
+        summary={
+          <>
+            Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
+            <span className="font-medium text-foreground">{total || shown}</span> funds
+          </>
+        }
+      />
+    </Card>
   );
 };
 
