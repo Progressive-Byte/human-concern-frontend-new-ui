@@ -1,12 +1,25 @@
 "use client";
 
-import DonationRowActions from "./DonationRowActions";
-import DonationStatusPill from "./DonationStatusPill";
-import DonationsPagination from "./DonationsPagination";
+import { useRouter } from "next/navigation";
 import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
+import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { formatCurrency } from "@/utils/helpers";
-import { useRouter } from "next/navigation";
+import DonationRowActions from "./DonationRowActions";
+import DonationStatusPill from "./DonationStatusPill";
 
 function formatDate(value) {
   if (!value) return "—";
@@ -38,20 +51,19 @@ function causeNamesFor(row) {
   return Array.from(new Set(fallback.split(",").map((name) => name.trim()).filter(Boolean)));
 }
 
-function Skeleton() {
+function SkeletonCard() {
   return (
-    <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-      <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="h-6 w-56 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="h-9 w-24 animate-pulse rounded bg-[#F3F4F6]" />
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
+      <div className="px-5 py-4">
+        <Skeleton className="h-6 w-56 rounded-md" />
       </div>
-      <div className="border-t border-[#F3F4F6]" />
-      <div className="p-5">
-        <div className="h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="mt-3 h-12 animate-pulse rounded bg-[#F3F4F6]" />
-        <div className="mt-3 h-12 animate-pulse rounded bg-[#F3F4F6]" />
+      <div className="border-t" />
+      <div className="space-y-3 p-5">
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
+        <Skeleton className="h-12 rounded-lg" />
       </div>
-    </div>
+    </Card>
   );
 }
 
@@ -72,46 +84,52 @@ const DonationsTable = ({
     if (id) router.push(`/admin/donations/${encodeURIComponent(id)}`);
   };
 
-  if (loading && (!Array.isArray(items) || items.length === 0)) return <Skeleton />;
+  if (loading && (!Array.isArray(items) || items.length === 0)) return <SkeletonCard />;
 
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
+  const page = Number(pagination?.page || 1);
+  const limit = Number(pagination?.limit || 20);
+  const shown = Math.min(total || 0, page * limit);
+  const label =
+    typeof showingLabel === "function"
+      ? showingLabel(shown, total || shown)
+      : `Showing ${shown} of ${total || shown} transactions`;
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
       <div className="flex items-center justify-between gap-3 px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">All Transactions ({total})</div>
+        <h2 className="text-lg font-semibold text-foreground">All Transactions ({total})</h2>
       </div>
 
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
 
-      <div className="hc-table-scroll">
-        <table className="w-full min-w-[1200px] border-collapse text-[13px] text-[#111827]">
-          <thead>
-            <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-              <th className="px-5 py-3">Payment ID</th>
-              <th className="py-3 pr-4">Donor</th>
-              <th className="py-3 pr-4">Campaign</th>
-              <th className="py-3 pr-4">Source</th>
-              <th className="py-3 pr-4">Cause</th>
-              <th className="py-3 pr-4 text-right">Amount</th>
-              <th className="py-3 pr-4 text-right">Tip</th>
-              <th className="py-3 pr-4 text-right">Fee</th>
-              <th className="py-3 pr-4 text-right">Net</th>
-              <th className="py-3 pr-4">Date</th>
-              <th className="py-3 pr-4">Status</th>
-              <th className="py-3 pr-5 text-right">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.length === 0 ? (
-              <tr>
-                <td colSpan={12} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  No transactions found.
-                </td>
-              </tr>
-            ) : (
-              rows.map((d, idx) => {
+      {rows.length === 0 ? (
+        <Empty className="border-0 py-10">
+          <EmptyDescription>No transactions found.</EmptyDescription>
+        </Empty>
+      ) : (
+        <div className="hc-table-scroll">
+          <Table containerClassName="overflow-visible" className="min-w-[1200px]">
+            <TableHeader>
+              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-5">Payment ID</TableHead>
+                <TableHead>Donor</TableHead>
+                <TableHead>Campaign</TableHead>
+                <TableHead>Source</TableHead>
+                <TableHead>Cause</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead className="text-right">Tip</TableHead>
+                <TableHead className="text-right">Fee</TableHead>
+                <TableHead className="text-right">Net</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="pr-5 text-right">Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {rows.map((d, idx) => {
                 const id = String(d?.id || "");
                 const donorName = String(d?.donor?.name || "—");
                 const donorEmail = String(d?.donor?.email || "");
@@ -130,98 +148,104 @@ const DonationsTable = ({
                 const money = (v) => formatCurrency(Number(v || 0), rowCurrency);
 
                 return (
-                  <tr
-                    key={id || `${idx}-${donorEmail}-${createdAt}`}
-                    className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB]"
-                  >
-                    <td className="px-5 py-4">
+                  <TableRow key={id || `${idx}-${donorEmail}-${createdAt}`}>
+                    <TableCell className="px-5 py-4">
                       {d?.providerTransactionId ? (
                         <div className="min-w-0">
                           <div
-                            className="max-w-[180px] truncate font-mono text-[12px] font-semibold text-[#111827]"
+                            className="max-w-[180px] truncate font-mono text-xs font-semibold text-foreground"
                             title={String(d.providerTransactionId)}
                           >
                             {String(d.providerTransactionId)}
                           </div>
-                          <div className="mt-0.5 text-[11px] text-[#6B7280]" title={id}>
+                          <div className="mt-0.5 text-xs text-muted-foreground" title={id}>
                             {shortTransactionId(id)}
                           </div>
                         </div>
                       ) : (
-                        <span className="inline-flex rounded-lg bg-[#F3F4F6] px-2.5 py-1 text-[12px] font-semibold text-[#111827]">
+                        <Badge variant="outline" className="font-semibold">
                           {shortTransactionId(id)}
-                        </span>
+                        </Badge>
                       )}
-                    </td>
-                    <td className="py-4 pr-4">
+                    </TableCell>
+
+                    <TableCell className="py-4">
                       <div className="min-w-0">
-                        <div className="truncate font-semibold text-[#111827]">{donorName}</div>
-                        <div className="mt-1 truncate text-[12px] text-[#6B7280]">{donorEmail || "—"}</div>
+                        <div className="truncate font-semibold text-foreground">{donorName}</div>
+                        <div className="mt-1 truncate text-xs text-muted-foreground">{donorEmail || "—"}</div>
                       </div>
-                    </td>
-                    <td className="py-4 pr-4">
+                    </TableCell>
+
+                    <TableCell className="py-4">
                       <div className="min-w-0">
-                        <div className="truncate text-[#111827]" title={campaignName}>{campaignName}</div>
-                        <div className="mt-0.5 truncate text-[11px] text-[#6B7280]" title={formName}>
+                        <div className="truncate text-foreground" title={campaignName}>{campaignName}</div>
+                        <div className="mt-0.5 truncate text-xs text-muted-foreground" title={formName}>
                           {formName && formName !== "—" ? `From: ${formName}` : "—"}
                         </div>
                         <AddOnList addons={d?.addons} currency={String(d?.currency || currency)} className="mt-1.5" max={2} />
                       </div>
-                    </td>
-                    <td className="py-4 pr-4">
+                    </TableCell>
+
+                    <TableCell className="py-4">
                       <SourceBadge source={d?.source} />
-                    </td>
-                    <td className="py-4 pr-4">
+                    </TableCell>
+
+                    <TableCell className="py-4">
                       {causeNames.length === 0 ? (
-                        <span className="text-[#9CA3AF]">—</span>
+                        <span className="text-muted-foreground">—</span>
                       ) : (
-                        <div
-                          className="flex max-w-[220px] items-center gap-1.5"
-                          title={causeNames.join(", ")}
-                        >
-                          <span className="min-w-0 truncate whitespace-nowrap rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#6B7280]">
-                            {causeNames[0]}
-                          </span>
+                        <div className="flex max-w-[220px] items-center gap-1.5" title={causeNames.join(", ")}>
+                          <Badge variant="secondary" className="max-w-[180px]">
+                            <span className="truncate">{causeNames[0]}</span>
+                          </Badge>
                           {causeNames.length > 1 ? (
-                            <span className="shrink-0 whitespace-nowrap rounded-full bg-[#E5E7EB] px-2 py-1 text-[11px] font-semibold text-[#4B5563]">
-                              +{causeNames.length - 1}
-                            </span>
+                            <Badge variant="outline" className="shrink-0">+{causeNames.length - 1}</Badge>
                           ) : null}
                         </div>
                       )}
-                    </td>
-                    <td className="py-4 pr-4 text-right font-semibold">
-                      <button
-                        type="button"
+                    </TableCell>
+
+                    <TableCell className="py-4 text-right">
+                      <Button
+                        variant="link"
                         onClick={() => openDetail(d)}
                         title="View payment details"
-                        className="cursor-pointer rounded-lg px-2 py-1 font-semibold text-[#111827] underline decoration-dotted decoration-[#9CA3AF] underline-offset-4 transition hover:bg-[#F3F4F6]"
+                        className="h-auto p-0 font-semibold"
                       >
                         {money(amount)}
-                      </button>
-                    </td>
-                    <td className="py-4 pr-4 text-right text-[#6B7280]">{tip > 0 ? money(tip) : "—"}</td>
-                    <td className="py-4 pr-4 text-right text-[#6B7280]">{fees > 0 ? `-${money(fees)}` : "—"}</td>
-                    <td className="py-4 pr-4 text-right text-[#6B7280]">
-                      {fees > 0 ? money(netAmount > 0 ? netAmount : amount - fees) : "—"}
-                    </td>
-                    <td className="py-4 pr-4 text-[#6B7280]">{formatDate(createdAt)}</td>
-                    <td className="py-4 pr-4">
-                      <DonationStatusPill status={status} />
-                    </td>
-                    <td className="py-4 pr-5 text-right">
-                      <DonationRowActions donation={d} onViewBreakdown={() => openDetail(d)} />
-                    </td>
-                  </tr>
-                );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+                      </Button>
+                    </TableCell>
 
-      <DonationsPagination pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} showingLabel={showingLabel} />
-    </section>
+                    <TableCell className="py-4 text-right text-muted-foreground">{tip > 0 ? money(tip) : "—"}</TableCell>
+                    <TableCell className="py-4 text-right text-muted-foreground">{fees > 0 ? `-${money(fees)}` : "—"}</TableCell>
+                    <TableCell className="py-4 text-right text-muted-foreground">
+                      {fees > 0 ? money(netAmount > 0 ? netAmount : amount - fees) : "—"}
+                    </TableCell>
+                    <TableCell className="py-4 text-muted-foreground">{formatDate(createdAt)}</TableCell>
+                    <TableCell className="py-4">
+                      <DonationStatusPill status={status} />
+                    </TableCell>
+                    <TableCell className="py-4 pr-5 text-right">
+                      <DonationRowActions donation={d} />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
+
+      <AdminTablePagination
+        page={page}
+        totalPages={pagination?.totalPages}
+        hasPrev={pagination?.hasPrev}
+        hasNext={pagination?.hasNext}
+        onPrev={onPrevPage}
+        onNext={onNextPage}
+        summary={label}
+      />
+    </Card>
   );
-}
+};
 export default DonationsTable;

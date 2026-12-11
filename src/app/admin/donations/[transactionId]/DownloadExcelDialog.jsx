@@ -1,9 +1,23 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { createPortal } from "react-dom";
 import { downloadAdminTransactionExport, getAdminTransactionExportFields } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Remember the last selection so the admin does not re-tick the same fields every time.
 const STORAGE_KEY = "hc_txn_export_fields";
@@ -76,16 +90,6 @@ const DownloadExcelDialog = ({ open, onClose, transactionId }) => {
     };
   }, [open]);
 
-  // Close on Escape, like the other admin dialogs.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onKeyDown = (e) => {
-      if (e.key === "Escape") onClose?.();
-    };
-    document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [open, onClose]);
-
   const selectedSet = useMemo(() => new Set(selected), [selected]);
   const totalFields = groups.reduce((sum, g) => sum + g.fields.length, 0);
 
@@ -117,47 +121,30 @@ const DownloadExcelDialog = ({ open, onClose, transactionId }) => {
     }
   }
 
-  if (!open || typeof document === "undefined") return null;
+  return (
+    <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
+      <DialogContent className="max-h-[88vh] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden sm:max-w-2xl">
+        <DialogHeader className="-mx-4 gap-1 border-b px-4 pb-4 pr-10">
+          <DialogTitle>Download Excel</DialogTitle>
+          <DialogDescription>Choose what this file should contain. One worksheet per section.</DialogDescription>
+        </DialogHeader>
 
-  const dialog = (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4" onClick={onClose} role="presentation">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Download Excel"
-        onClick={(e) => e.stopPropagation()}
-        className="hc-animate-fade-up flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl"
-      >
-        <div className="flex items-start justify-between gap-4 border-b border-[#E5E7EB] px-6 py-4">
-          <div>
-            <h2 className="text-[16px] font-semibold text-[#111827]">Download Excel</h2>
-            <p className="mt-0.5 text-[12px] text-[#6B7280]">
-              Choose what this file should contain. One worksheet per section.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#6B7280] transition hover:bg-[#F3F4F6] hover:text-[#111827]"
-          >
-            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-              <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-            </svg>
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">
+        <div className="min-h-0 overflow-y-auto py-4">
           {error ? (
-            <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-[13px] text-red-600">
-              {error}
-            </div>
+            <Alert variant="destructive" className="mb-3">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           ) : null}
 
           {loading ? (
-            <div className="h-32 animate-pulse rounded-xl bg-[#F3F4F6]" />
+            <div className="space-y-3">
+              <Skeleton className="h-24 rounded-xl" />
+              <Skeleton className="h-24 rounded-xl" />
+            </div>
           ) : groups.length === 0 ? (
-            <p className="py-6 text-center text-[13px] text-[#6B7280]">No exportable fields.</p>
+            <Empty className="border-0 py-6">
+              <EmptyDescription>No exportable fields.</EmptyDescription>
+            </Empty>
           ) : (
             <div className="space-y-4">
               {groups.map((group) => {
@@ -166,67 +153,61 @@ const DownloadExcelDialog = ({ open, onClose, transactionId }) => {
                 const allOn = count === keys.length;
 
                 return (
-                  <div key={group.group} className="rounded-xl border border-solid border-[#E5E7EB]">
-                    <div className="flex items-center justify-between gap-3 border-b border-[#F3F4F6] px-4 py-2.5">
-                      <div className="text-[13px] font-semibold text-[#111827]">{group.group}</div>
-                      <button
-                        type="button"
+                  <Card key={group.group} size="sm" className="gap-0 py-0">
+                    <div className="flex items-center justify-between gap-3 border-b px-4 py-2.5">
+                      <div className="text-sm font-semibold text-foreground">{group.group}</div>
+                      <Button
+                        variant="link"
+                        size="sm"
                         onClick={() => toggleGroup(group)}
-                        className="cursor-pointer text-[12px] font-medium text-[#EA3335] hover:underline"
+                        className="h-auto p-0"
                       >
                         {allOn ? "Clear all" : "Select all"}
-                      </button>
+                      </Button>
                     </div>
                     <div className="grid grid-cols-1 gap-1.5 px-4 py-3 sm:grid-cols-2">
-                      {group.fields.map((field) => (
-                        <label
-                          key={field.key}
-                          className="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-1 text-[13px] text-[#111827] hover:bg-[#F9FAFB]"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={selectedSet.has(field.key)}
-                            onChange={() => toggle(field.key)}
-                            className="h-4 w-4 cursor-pointer accent-[#EA3335]"
-                          />
-                          <span className="truncate">{field.label}</span>
-                        </label>
-                      ))}
+                      {group.fields.map((field) => {
+                        const fieldId = `export-field-${field.key}`;
+                        return (
+                          <div
+                            key={field.key}
+                            className="flex items-center gap-2 rounded-md px-1 py-1 hover:bg-muted/50"
+                          >
+                            <Checkbox
+                              id={fieldId}
+                              checked={selectedSet.has(field.key)}
+                              onCheckedChange={() => toggle(field.key)}
+                            />
+                            <Label htmlFor={fieldId} className="min-w-0 flex-1 cursor-pointer truncate font-normal">
+                              {field.label}
+                            </Label>
+                          </div>
+                        );
+                      })}
                     </div>
-                  </div>
+                  </Card>
                 );
               })}
             </div>
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-3 border-t border-[#E5E7EB] px-6 py-4">
-          <span className="text-[12px] text-[#6B7280]">
+        <DialogFooter className="sm:justify-between">
+          <span className="text-sm text-muted-foreground">
             {selected.length} of {totalFields} fields selected
           </span>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] px-4 py-2.5 text-[13px] font-semibold text-[#111827] hover:bg-[#F9FAFB]"
-            >
+            <Button variant="outline" onClick={onClose}>
               Cancel
-            </button>
-            <button
-              type="button"
-              onClick={download}
-              disabled={downloading || selected.length === 0}
-              className="cursor-pointer rounded-xl bg-red-600 px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            </Button>
+            <Button onClick={download} disabled={downloading || selected.length === 0}>
               {downloading ? "Preparing…" : "Download"}
-            </button>
+            </Button>
           </div>
-        </div>
-      </div>
-    </div>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
-
-  return createPortal(dialog, document.body);
 };
 
 export default DownloadExcelDialog;

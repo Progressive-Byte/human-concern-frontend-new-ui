@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 import { getAdminTransactions, getAdminCampaigns, getAdminForms } from "@/services/admin";
 import DonationsHeader from "./components/DonationsHeader";
 import DonationsSummaryCards from "./components/DonationsSummaryCards";
@@ -369,15 +371,15 @@ const AdminDonationsPage = () => {
       <DonationsHeader onRefresh={refresh} refreshing={loading} />
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <DonationsSummaryCards summary={summary} summaryByCurrency={summaryByCurrency} loading={summaryLoading} />
 
-      <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+      <Card className="hc-animate-fade-up gap-0 p-4">
         <DonationsFilters
           q={filters.q}
           status={filters.status}
@@ -419,7 +421,7 @@ const AdminDonationsPage = () => {
           onChangeFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom", from: next }))}
           onChangeTo={(next) => setFilters((prev) => ({ ...prev, page: "1", datePreset: "custom", to: next }))}
         />
-      </div>
+      </Card>
 
       <DonationsTable
         items={items}

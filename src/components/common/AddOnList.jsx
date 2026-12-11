@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { formatCurrency } from "@/utils/helpers";
 
 /**
@@ -23,29 +24,30 @@ export function AddOnList({ addons, currency = "USD", className = "", max = 0, t
 
   const chipClass =
     tone === "dark"
-      ? "bg-white/10 text-white/90"
-      : "bg-[#F3F4F6] text-[#4B5563]";
+      ? "border-0 bg-white/10 text-white/90"
+      : "border-0 bg-muted text-muted-foreground";
 
   return (
     <div className={`flex flex-wrap items-center gap-1.5 ${className}`.trim()}>
-      <span className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">Add-ons</span>
+      <span className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Add-ons</span>
       {shown.map((a, idx) => {
         const name = String(a?.name || "").trim() || "Add-on";
         const amount = Number(a?.amount || 0);
         return (
-          <span
+          <Badge
             key={String(a?.addOnId || "") || `addon-${idx}`}
-            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${chipClass}`}
+            variant="outline"
+            className={`gap-1 font-medium ${chipClass}`}
           >
             <span className="max-w-[160px] truncate">{name}</span>
             {amount > 0 ? <span className="opacity-70">· {formatCurrency(amount, cur)}</span> : null}
-          </span>
+          </Badge>
         );
       })}
       {hiddenCount > 0 ? (
-        <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${chipClass}`}>
+        <Badge variant="outline" className={`font-medium ${chipClass}`}>
           +{hiddenCount} more
-        </span>
+        </Badge>
       ) : null}
     </div>
   );
