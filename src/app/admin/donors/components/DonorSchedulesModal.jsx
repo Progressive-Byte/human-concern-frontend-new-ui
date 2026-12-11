@@ -162,7 +162,7 @@ const DonorSchedulesModal = ({ open, donorKey, onClose }) => {
             <EmptyDescription>No schedules.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table className="min-w-[820px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

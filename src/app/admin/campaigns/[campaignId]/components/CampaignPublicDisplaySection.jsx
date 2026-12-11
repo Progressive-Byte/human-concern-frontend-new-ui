@@ -56,7 +56,7 @@ const CampaignPublicDisplaySection = ({ data, loading }) => {
             <EmptyTitle>This campaign has no forms yet.</EmptyTitle>
           </Empty>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table className="min-w-[720px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

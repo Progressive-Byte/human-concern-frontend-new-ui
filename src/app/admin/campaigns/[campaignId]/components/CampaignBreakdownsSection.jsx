@@ -56,7 +56,7 @@ const CampaignBreakdownsSection = ({ data, loading }) => {
         {addons.length === 0 ? (
           <EmptyState>No add-ons were selected.</EmptyState>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table className="min-w-[640px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
@@ -85,7 +85,7 @@ const CampaignBreakdownsSection = ({ data, loading }) => {
         {forms.length === 0 ? (
           <EmptyState>No forms in this campaign yet.</EmptyState>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table className="min-w-[900px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

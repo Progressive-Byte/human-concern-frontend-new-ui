@@ -18,6 +18,7 @@ const FormsFilters = ({
   onChangeCampaignId,
   onChangeSort,
   onChangeOrder,
+  showCampaignFilter = true,
 }) => {
   const campaignRows = Array.isArray(campaigns) ? campaigns : [];
 
@@ -58,18 +59,20 @@ const FormsFilters = ({
           className="h-8 w-full sm:w-[140px]"
         />
 
-        <AdminSelect
-          value={campaignId}
-          onChange={(next) => onChangeCampaignId(next)}
-          options={[
-            { value: "", label: "All Campaigns" },
-            ...campaignRows.map((c) => ({
-              value: c?.id || c?._id || "",
-              label: c?.name || c?.slug || "—",
-            })),
-          ]}
-          className="h-8 w-full sm:w-[200px]"
-        />
+        {showCampaignFilter ? (
+          <AdminSelect
+            value={campaignId}
+            onChange={(next) => onChangeCampaignId(next)}
+            options={[
+              { value: "", label: "All Campaigns" },
+              ...campaignRows.map((c) => ({
+                value: c?.id || c?._id || "",
+                label: c?.name || c?.slug || "—",
+              })),
+            ]}
+            className="h-8 w-full sm:w-[200px]"
+          />
+        ) : null}
 
         <AdminSelect
           value={sort}

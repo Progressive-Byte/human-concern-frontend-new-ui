@@ -234,7 +234,7 @@ const DiscrepanciesTable = ({
     <div className="space-y-3">
       <h2 className="text-base font-semibold text-foreground">Discrepancies ({total})</h2>
 
-      <div className="w-full overflow-x-auto">
+      <div className="w-full overflow-x-auto overflow-y-hidden">
         <table className="w-full min-w-[1600px] border-collapse text-sm [&_thead_tr]:border-b [&_th]:h-11 [&_th]:px-4 [&_th]:py-0 [&_th]:text-left [&_th]:text-xs [&_th]:font-semibold [&_th]:text-foreground [&_tbody_tr]:border-b [&_tbody_tr]:border-t-0 [&_tbody_tr:hover]:bg-muted/50 [&_td]:px-4 [&_td]:py-3">
           <thead>
             <tr className="text-left text-[12px] font-medium text-[#6B7280]">

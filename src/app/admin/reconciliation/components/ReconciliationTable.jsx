@@ -109,7 +109,7 @@ const ReconciliationTable = ({
     <div className="space-y-3">
       <h2 className="text-base font-semibold text-foreground">All Reports ({total})</h2>
 
-      <div className="w-full overflow-x-auto">
+      <div className="w-full overflow-x-auto overflow-y-hidden">
         <table className="w-full min-w-[1400px] border-collapse text-sm">
           <thead>
             <tr className="border-b text-left text-xs font-semibold text-foreground">

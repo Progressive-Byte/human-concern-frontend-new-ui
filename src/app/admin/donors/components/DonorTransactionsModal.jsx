@@ -215,7 +215,7 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
             <EmptyDescription>No transactions.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table className="min-w-[760px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

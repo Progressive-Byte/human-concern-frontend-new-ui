@@ -11,6 +11,7 @@ import StatusBadge from "@/app/admin/components/StatusBadge";
 import {
   Table,
   TableBody,
+  TableCell,
   TableHead,
   TableHeader,
   TableRow,

@@ -47,7 +47,7 @@ const FundPerformanceSection = ({ data, loading }) => {
       ) : items.length === 0 ? (
         <div className="py-10 text-center text-sm text-muted-foreground">No fund donations in this period.</div>
       ) : (
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto overflow-y-hidden">
           <Table className="min-w-[900px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">

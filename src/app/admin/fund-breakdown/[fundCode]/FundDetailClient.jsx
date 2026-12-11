@@ -196,7 +196,7 @@ const FundDetailClient = () => {
             <EmptyDescription>No payments for this fund in the selected filters.</EmptyDescription>
           </Empty>
         ) : (
-          <div className="w-full overflow-x-auto">
+          <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table className="min-w-[820px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">

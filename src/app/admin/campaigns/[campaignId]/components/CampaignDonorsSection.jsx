@@ -47,7 +47,7 @@ const CampaignDonorsSection = ({ data, loading }) => {
           <EmptyTitle>No donor list available (no donations yet, or you lack the donors permission).</EmptyTitle>
         </Empty>
       ) : (
-        <div className="w-full overflow-x-auto">
+        <div className="w-full overflow-x-auto overflow-y-hidden">
           <Table className="min-w-[680px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
