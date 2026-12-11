@@ -11,6 +11,8 @@ const CampaignsPagination = ({ pagination, onPrev, onNext }) => {
   const start = total === 0 ? 0 : (page - 1) * limit + 1;
   const end = Math.min(page * limit, total);
 
+  if (total === 0) return null;
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-2">

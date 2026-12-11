@@ -23,7 +23,7 @@ const FundraisingTabs = () => {
   return (
     <nav
       aria-label="Fundraising sections"
-      className="flex gap-6 overflow-x-auto border-b border-border [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex flex-wrap gap-x-6 gap-y-3 border-b border-border"
     >
       {tabs.map((tab) => {
         const active = pathname === tab.href || pathname.startsWith(`${tab.href}/`);

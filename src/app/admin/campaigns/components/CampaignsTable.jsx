@@ -44,7 +44,7 @@ const CampaignsTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className="min-w-[1150px]">
+      <Table className="min-w-[900px]">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-11 w-[260px] max-w-[260px] px-4 text-xs font-semibold text-foreground">

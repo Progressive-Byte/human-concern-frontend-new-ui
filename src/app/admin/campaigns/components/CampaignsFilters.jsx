@@ -49,7 +49,7 @@ const CampaignsFilters = ({ q, status, onChangeQ, onChangeStatus }) => {
 
       <div
         className={`inline-flex h-8 items-center rounded-md border-[1.5px] transition-colors ${
-          hasStatus ? "border-solid border-border bg-muted/40" : "border-dashed border-border"
+          hasStatus ? "border-solid border-foreground/30 bg-muted/50" : "border-dashed border-border"
         }`}
       >
         <Popover open={open} onOpenChange={handleOpenChange}>
