@@ -1,46 +1,51 @@
 "use client";
 
+import { Heart } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+
 const ScheduleAllocatedCausesCard = ({ allocatedCauses, loading = false }) => {
   const causes = Array.isArray(allocatedCauses?.causes) ? allocatedCauses.causes : Array.isArray(allocatedCauses?.items) ? allocatedCauses.items : [];
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#111827]">
-        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#6B7280]" fill="none">
-          <path
-            d="M12 21s-7-4.35-7-10a4 4 0 0 1 7-2.65A4 4 0 0 1 19 11c0 5.65-7 10-7 10z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        </svg>
-        Allocated Causes
-      </div>
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+          <Heart className="size-4 text-muted-foreground" />
+          Allocated Causes
+        </CardTitle>
+      </CardHeader>
+      <div className="border-t" />
 
-      <div className="mt-4 overflow-hidden rounded-2xl border border-[#F3F4F6]">
+      <CardContent className="px-5 py-2">
         {loading ? (
-          <div className="px-4 py-4 text-sm text-[#6B7280]">Loading...</div>
+          <div className="space-y-2 py-2">
+            <Skeleton className="h-10 rounded-lg" />
+            <Skeleton className="h-10 rounded-lg" />
+          </div>
         ) : causes.length === 0 ? (
-          <div className="px-4 py-4 text-sm text-[#6B7280]">No causes.</div>
+          <Empty className="border-0 py-6">
+            <EmptyDescription>No causes.</EmptyDescription>
+          </Empty>
         ) : (
-          <div className="divide-y divide-[#F3F4F6]">
+          <div className="divide-y">
             {causes.map((c, idx) => {
               const name = String(c?.name || c?.label || "—");
               const type = c?.causeType ? String(c.causeType) : "";
               return (
-                <div key={`${idx}-${name}`} className="flex items-center justify-between gap-3 px-4 py-3">
+                <div key={`${idx}-${name}`} className="flex items-center justify-between gap-3 py-3">
                   <div className="min-w-0">
-                    <div className="truncate text-[13px] font-semibold text-[#111827]">{name}</div>
-                    {type ? <div className="mt-1 text-[12px] text-[#6B7280]">{type}</div> : null}
+                    <div className="truncate text-sm font-semibold text-foreground">{name}</div>
+                    {type ? <div className="mt-1 text-xs text-muted-foreground">{type}</div> : null}
                   </div>
                 </div>
               );
             })}
           </div>
         )}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }
 

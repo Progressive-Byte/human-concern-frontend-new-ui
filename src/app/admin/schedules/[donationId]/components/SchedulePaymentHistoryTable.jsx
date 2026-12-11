@@ -3,6 +3,20 @@
 import { useState } from "react";
 import { formatCurrency } from "@/utils/helpers";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
+import StatusBadge from "@/app/admin/components/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 function formatDate(value) {
   if (!value) return "—";
@@ -20,46 +34,31 @@ function shortId(id) {
   return `#${tail}`;
 }
 
-function StatusChip({ tone = "gray", children }) {
-  const tones = {
-    gray: "bg-[#F3F4F6] text-[#6B7280]",
-    green: "bg-emerald-50 text-emerald-700",
-    red: "bg-red-500/10 text-red-600",
-    amber: "bg-amber-50 text-amber-700",
-    blue: "bg-blue-50 text-blue-700",
-  };
-  return (
-    <span className={`inline-flex rounded-full px-3 py-1 text-[11px] font-semibold ${tones[tone] || tones.gray}`}>
-      {children}
-    </span>
-  );
-}
-
 function statusTone(status) {
-  const s = String(status || "");
-  if (s === "completed" || s === "succeeded") return "green";
-  if (s === "failed") return "red";
-  if (s === "processing" || s === "requires_action") return "blue";
-  return "gray";
+  const s = String(status || "").toLowerCase();
+  if (s === "completed" || s === "succeeded") return "success";
+  if (s === "failed") return "danger";
+  if (s === "processing" || s === "requires_action") return "info";
+  return "muted";
 }
 
 function RowChips({ row }) {
   const chips = [];
 
-  if (row?.displayState === "skipped") chips.push(<StatusChip key="skipped" tone="gray">Skipped</StatusChip>);
-  else if (row?.scheduled) chips.push(<StatusChip key="scheduled" tone="blue">Scheduled</StatusChip>);
+  if (row?.displayState === "skipped") chips.push(<StatusBadge key="skipped">Skipped</StatusBadge>);
+  else if (row?.scheduled) chips.push(<StatusBadge key="scheduled" tone="info">Scheduled</StatusBadge>);
 
-  if (row?.isMakeUp) chips.push(<StatusChip key="makeup" tone="amber">Make-up</StatusChip>);
-  if (row?.missed) chips.push(<StatusChip key="missed" tone="amber">Missed</StatusChip>);
+  if (row?.isMakeUp) chips.push(<StatusBadge key="makeup" tone="warning">Make-up</StatusBadge>);
+  if (row?.missed) chips.push(<StatusBadge key="missed" tone="warning">Missed</StatusBadge>);
 
   if (row?.retried) {
     const label = row.retrying ? `Retried ×${row.retryCount} · retrying` : `Retried ×${row.retryCount}`;
     chips.push(
-      <StatusChip key="retried" tone={row.retrying ? "blue" : "gray"}>
+      <StatusBadge key="retried" tone={row.retrying ? "info" : "muted"}>
         {label}
-      </StatusChip>,
+      </StatusBadge>,
     );
-    if (row.retriesExhausted) chips.push(<StatusChip key="exhausted" tone="red">Retries exhausted</StatusChip>);
+    if (row.retriesExhausted) chips.push(<StatusBadge key="exhausted" tone="danger">Retries exhausted</StatusBadge>);
   }
 
   return chips.length ? <div className="flex flex-wrap gap-1.5">{chips}</div> : null;
@@ -92,45 +91,44 @@ const SchedulePaymentHistoryTable = ({
   }
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift overflow-hidden rounded-2xl border border-solid border-[#E5E7EB] bg-white">
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0 overflow-hidden p-0">
       <div className="px-5 py-4">
-        <div className="text-[18px] font-semibold text-[#111827]">Payment History</div>
+        <h2 className="text-lg font-semibold text-foreground">Payment History</h2>
         {openEnded ? (
-          <p className="mt-1 text-[12px] text-[#6B7280]">
+          <p className="mt-1 text-sm text-muted-foreground">
             This is an open-ended recurring payment. It keeps charging every period until cancelled, so only
             completed payments and the next scheduled one are shown.
           </p>
         ) : null}
       </div>
-      <div className="border-t border-[#F3F4F6]" />
+      <div className="border-t" />
 
-      <div className="hc-table-scroll">
-        <table className="w-full min-w-[1000px] border-collapse text-[13px] text-[#111827]">
-          <thead>
-            <tr className="text-left text-[12px] font-medium text-[#6B7280]">
-              <th className="px-5 py-3">Transaction ID</th>
-              <th className="py-3 pr-4">Date</th>
-              <th className="py-3 pr-4 text-right">Amount</th>
-              <th className="py-3 pr-4">Cause</th>
-              <th className="py-3 pr-4">Status</th>
-              <th className="py-3 pr-5 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  Loading...
-                </td>
-              </tr>
-            ) : rows.length === 0 ? (
-              <tr>
-                <td colSpan={6} className="px-5 py-10 text-center text-sm text-[#6B7280]">
-                  No payments.
-                </td>
-              </tr>
-            ) : (
-              rows.map((t, idx) => {
+      {loading ? (
+        <div className="space-y-2 p-5">
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg" />
+          <Skeleton className="h-10 rounded-lg" />
+        </div>
+      ) : rows.length === 0 ? (
+        <Empty className="border-0 py-10">
+          <EmptyDescription>No payments.</EmptyDescription>
+        </Empty>
+      ) : (
+        <div className="hc-table-scroll">
+          <Table containerClassName="overflow-visible" className="min-w-[1000px]">
+            <TableHeader>
+              <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">
+                <TableHead className="px-5">Transaction ID</TableHead>
+                <TableHead>Date</TableHead>
+                <TableHead className="text-right">Amount</TableHead>
+                <TableHead>Cause</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead className="pr-5 text-right">Action</TableHead>
+              </TableRow>
+            </TableHeader>
+
+            <TableBody>
+              {rows.map((t, idx) => {
                 const id = String(t?.id || t?.transactionId || "");
                 const date = t?.createdAt || t?.at || t?.dueDate || null;
                 const amount = Number(t?.amount || t?.installmentAmount || 0);
@@ -141,42 +139,37 @@ const SchedulePaymentHistoryTable = ({
                 const showRetry = canRetry && t?.canRetry;
 
                 return (
-                  <tr key={id || `${idx}-${date}`} className="border-t border-[#F3F4F6] transition-colors duration-200 hover:bg-[#F9FAFB]">
-                    <td className="px-5 py-4">
-                      <span className="inline-flex rounded-full bg-[#F3F4F6] px-3 py-1 text-[11px] font-semibold text-[#6B7280]">
+                  <TableRow key={id || `${idx}-${date}`}>
+                    <TableCell className="px-5 py-4">
+                      <Badge variant="outline" className="font-semibold">
                         {shortId(id)}
-                      </span>
-                    </td>
-                    <td className="py-4 pr-4 text-[#6B7280]">{formatDate(date)}</td>
-                    <td className="py-4 pr-4 text-right font-semibold">{formatCurrency(amount, cur)}</td>
-                    <td className="py-4 pr-4">{cause}</td>
-                    <td className="py-4 pr-4">
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="py-4 text-muted-foreground">{formatDate(date)}</TableCell>
+                    <TableCell className="py-4 text-right font-semibold">{formatCurrency(amount, cur)}</TableCell>
+                    <TableCell className="whitespace-normal py-4">{cause}</TableCell>
+                    <TableCell className="py-4">
                       <div className="flex flex-col items-start gap-1.5">
-                        <StatusChip tone={statusTone(status)}>{String(status || "—")}</StatusChip>
+                        <StatusBadge tone={statusTone(status)}>{status}</StatusBadge>
                         <RowChips row={t} />
                       </div>
-                    </td>
-                    <td className="py-4 pr-5 text-right">
+                    </TableCell>
+                    <TableCell className="py-4 pr-5 text-right">
                       {showRetry ? (
-                        <button
-                          type="button"
-                          disabled={busy}
-                          onClick={() => setConfirmRow(t)}
-                          className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-1.5 text-[12px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-60"
-                        >
+                        <Button variant="outline" size="sm" disabled={busy} onClick={() => setConfirmRow(t)}>
                           {busy ? "Queuing..." : "Retry"}
-                        </button>
+                        </Button>
                       ) : (
-                        <span className="text-[12px] text-[#9CA3AF]">—</span>
+                        <span className="text-xs text-muted-foreground">—</span>
                       )}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 );
-              })
-            )}
-          </tbody>
-        </table>
-      </div>
+              })}
+            </TableBody>
+          </Table>
+        </div>
+      )}
 
       <ConfirmDialog
         open={Boolean(confirmRow)}
@@ -187,7 +180,7 @@ const SchedulePaymentHistoryTable = ({
         onClose={() => setConfirmRow(null)}
         onConfirm={handleConfirm}
       />
-    </section>
+    </Card>
   );
 };
 

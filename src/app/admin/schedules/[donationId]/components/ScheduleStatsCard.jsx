@@ -1,10 +1,13 @@
 "use client";
 
+import { ChartColumn } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
 function StatBox({ label, value, dark = false }) {
   return (
-    <div className={`${dark ? "bg-[#111827] text-white" : "bg-[#F9FAFB] text-[#111827]"} rounded-xl p-4`}>
-      <div className={`${dark ? "text-white/60" : "text-[#6B7280]"} text-[11px] font-semibold`}>{label}</div>
-      <div className="mt-2 text-[18px] font-semibold">{value}</div>
+    <div className={`rounded-lg p-4 ${dark ? "bg-foreground text-background" : "bg-muted/50 text-foreground"}`}>
+      <div className={`text-xs font-medium ${dark ? "text-background/60" : "text-muted-foreground"}`}>{label}</div>
+      <div className="mt-2 text-lg font-semibold">{value}</div>
     </div>
   );
 }
@@ -19,25 +22,26 @@ const ScheduleStatsCard = ({ stats, loading = false }) => {
   const skipCount = Number(s?.skipCount ?? 0);
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#111827]">
-        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#6B7280]" fill="none">
-          <path d="M4 19V5M4 19h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M8 17V9M12 17V7M16 17v-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        </svg>
-        Statistics
-      </div>
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+          <ChartColumn className="size-4 text-muted-foreground" />
+          Statistics
+        </CardTitle>
+      </CardHeader>
+      <div className="border-t" />
 
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <StatBox label="Success Rate" value={loading ? "—" : successRate} dark />
-        <StatBox label="Failed Payments" value={loading ? "—" : String(failedPayments)} />
-        <StatBox label="Missed Payments" value={loading ? "—" : String(missedPayments)} />
-        <StatBox label="Pause Count" value={loading ? "—" : String(pauseCount)} />
-        <StatBox label="Skip Count" value={loading ? "—" : String(skipCount)} />
-      </div>
-    </section>
+      <CardContent className="px-5 py-4">
+        <div className="grid grid-cols-2 gap-3">
+          <StatBox label="Success Rate" value={loading ? "—" : successRate} dark />
+          <StatBox label="Failed Payments" value={loading ? "—" : String(failedPayments)} />
+          <StatBox label="Missed Payments" value={loading ? "—" : String(missedPayments)} />
+          <StatBox label="Pause Count" value={loading ? "—" : String(pauseCount)} />
+          <StatBox label="Skip Count" value={loading ? "—" : String(skipCount)} />
+        </div>
+      </CardContent>
+    </Card>
   );
-}
-
+};
 
 export default ScheduleStatsCard;

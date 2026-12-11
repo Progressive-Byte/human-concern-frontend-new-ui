@@ -2,6 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
 import { getAdminSchedules } from "@/services/admin";
 import SchedulesHeader from "./components/SchedulesHeader";
 import SchedulesSummaryCards from "./components/SchedulesSummaryCards";
@@ -193,22 +195,22 @@ const AdminSchedulesPage = () => {
       <SchedulesHeader onRefresh={refresh} refreshing={loading} />
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <SchedulesSummaryCards summary={summary} summaryByCurrency={summaryByCurrency} loading={loading} />
 
-      <div className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-4">
+      <Card className="hc-animate-fade-up gap-0 p-4">
         <SchedulesFilters
           q={filters.q}
           status={filters.status}
           onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
           onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         />
-      </div>
+      </Card>
 
       <SchedulesTable
         items={items}

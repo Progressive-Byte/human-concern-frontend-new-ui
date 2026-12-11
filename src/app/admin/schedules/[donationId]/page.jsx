@@ -3,6 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ChevronLeft } from "lucide-react";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { cancelAdminSchedule, getAdminScheduleByDonationId, retryAdminScheduleInstallment } from "@/services/admin";
@@ -137,23 +140,17 @@ const AdminScheduleDetailPage = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={() => router.push("/admin/schedules")}
-          className="inline-flex items-center gap-2 rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] font-semibold text-[#111827] transition hover:bg-[#F9FAFB]"
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none">
-            <path d="M15 18l-6-6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
+        <Button variant="outline" onClick={() => router.push("/admin/schedules")} className="gap-2">
+          <ChevronLeft />
           Back to Recurring Payments
-        </button>
+        </Button>
       </div>
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <ScheduleDetailHeader schedule={schedule} donationId={donationId} loading={loading} />

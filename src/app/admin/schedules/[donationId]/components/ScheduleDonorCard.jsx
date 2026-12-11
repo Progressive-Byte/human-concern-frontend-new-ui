@@ -1,6 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const ScheduleDonorCard = ({ schedule, loading = false }) => {
   const donorDisplay = schedule?.donorDisplay && typeof schedule.donorDisplay === "object" ? schedule.donorDisplay : null;
@@ -17,33 +21,46 @@ const ScheduleDonorCard = ({ schedule, loading = false }) => {
     .join("")
     .toUpperCase();
 
-  return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex min-w-0 items-center gap-3">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#111827]/10 text-[12px] font-semibold text-[#111827]">
-            {loading ? "—" : initials || "—"}
+  if (loading) {
+    return (
+      <Card className="hc-animate-fade-up hc-hover-lift">
+        <CardContent className="flex items-center gap-3">
+          <Skeleton className="size-10 rounded-full" />
+          <div className="min-w-0 flex-1">
+            <Skeleton className="h-4 w-40 rounded-md" />
+            <Skeleton className="mt-2 h-3 w-56 rounded-md" />
           </div>
+          <Skeleton className="h-4 w-24 rounded-md" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="hc-animate-fade-up hc-hover-lift">
+      <CardContent className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 items-center gap-3">
+          <Avatar className="size-10">
+            <AvatarFallback className="text-sm font-semibold text-foreground">{initials || "—"}</AvatarFallback>
+          </Avatar>
           <div className="min-w-0">
-            <div className="truncate text-[13px] font-semibold text-[#111827]">{loading ? "Loading..." : label}</div>
-            <div className="mt-1 truncate text-[12px] text-[#6B7280]">{loading ? "—" : email || "—"}</div>
-            {!loading && organization ? (
-              <div className="mt-1 truncate text-[12px] text-[#6B7280]">{organization}</div>
-            ) : null}
+            <div className="truncate text-sm font-semibold text-foreground">{label}</div>
+            <div className="mt-1 truncate text-xs text-muted-foreground">{email || "—"}</div>
+            {organization ? <div className="mt-1 truncate text-xs text-muted-foreground">{organization}</div> : null}
           </div>
         </div>
 
-        <div className="text-right text-[12px] text-[#6B7280]">
-          {!loading && donorDisplay ? (
+        <div className="shrink-0 text-right text-xs text-muted-foreground">
+          {donorDisplay ? (
             <div>
               Marketing consent:{" "}
-              <span className="font-semibold text-[#111827]">{marketingConsent ? "Yes" : "No"}</span>
+              <span className="font-semibold text-foreground">{marketingConsent ? "Yes" : "No"}</span>
             </div>
           ) : null}
           {donorKey ? (
             <Link
               href={`/admin/donors/${encodeURIComponent(donorKey)}`}
-              className="mt-1 inline-block text-[#111827] underline decoration-[#E5E7EB] underline-offset-2 hover:decoration-[#111827]"
+              className={buttonVariants({ variant: "link", size: "sm", className: "mt-1 h-auto p-0" })}
             >
               View Full Profile
             </Link>
@@ -51,9 +68,9 @@ const ScheduleDonorCard = ({ schedule, loading = false }) => {
             <div className="mt-1">View Full Profile</div>
           )}
         </div>
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
-}
+};
 
 export default ScheduleDonorCard;

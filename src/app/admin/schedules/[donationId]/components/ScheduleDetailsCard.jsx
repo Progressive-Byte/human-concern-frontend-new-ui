@@ -1,5 +1,7 @@
 "use client";
 
+import { CalendarDays } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/helpers";
 
 function formatDate(value) {
@@ -14,8 +16,8 @@ function formatDate(value) {
 function Row({ label, value }) {
   return (
     <div>
-      <div className="text-[10px] font-semibold uppercase tracking-wide text-[#9CA3AF]">{label}</div>
-      <div className="mt-1 text-[13px] font-semibold text-[#111827]">{value}</div>
+      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
+      <div className="mt-1 text-sm font-semibold text-foreground">{value}</div>
     </div>
   );
 }
@@ -38,31 +40,27 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
         : `${paymentsMade} / ${installmentCount}`;
 
   return (
-    <section className="hc-animate-fade-up hc-hover-lift rounded-2xl border border-solid border-[#E5E7EB] bg-white p-5">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-[#111827]">
-        <svg viewBox="0 0 24 24" className="h-4 w-4 text-[#6B7280]" fill="none">
-          <path d="M8 2v4M16 2v4" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path d="M3 10h18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          <path
-            d="M5 6h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="round"
-          />
-        </svg>
-        Recurring Details
-      </div>
+    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
+          <CalendarDays className="size-4 text-muted-foreground" />
+          Recurring Details
+        </CardTitle>
+      </CardHeader>
+      <div className="border-t" />
 
-      <div className="mt-4 grid grid-cols-2 gap-5">
-        <Row label="Frequency" value={loading ? "—" : frequency} />
-        <Row label="Next Donation Amount" value={loading ? "—" : amount} />
-        <Row label="Next Donation Date" value={loading ? "—" : nextDue} />
-        <Row label="Donated on This Plan" value={loading ? "—" : totalContributed} />
-        <Row label="Payments Made" value={loading ? "—" : paymentsMadeLabel} />
-        <Row label="Primary Cause" value={loading ? "—" : String(schedule?.primaryCauseLabel || "—")} />
-        <Row label="Created On" value={loading ? "—" : createdAt} />
-      </div>
-    </section>
+      <CardContent className="px-5 py-4">
+        <div className="grid grid-cols-2 gap-5">
+          <Row label="Frequency" value={loading ? "—" : frequency} />
+          <Row label="Next Donation Amount" value={loading ? "—" : amount} />
+          <Row label="Next Donation Date" value={loading ? "—" : nextDue} />
+          <Row label="Donated on This Plan" value={loading ? "—" : totalContributed} />
+          <Row label="Payments Made" value={loading ? "—" : paymentsMadeLabel} />
+          <Row label="Primary Cause" value={loading ? "—" : String(schedule?.primaryCauseLabel || "—")} />
+          <Row label="Created On" value={loading ? "—" : createdAt} />
+        </div>
+      </CardContent>
+    </Card>
   );
-}
+};
 export default ScheduleDetailsCard;

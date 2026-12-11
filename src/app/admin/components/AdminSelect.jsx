@@ -18,7 +18,7 @@ function fromSelectValue(value) {
   return value === ALL_VALUE ? "" : value;
 }
 
-const AdminSelect = ({ value, onChange, options = [], placeholder = "Select", className, id, disabled = false }) => {
+const AdminSelect = ({ value, onChange, options = [], placeholder = "Select", className, id, disabled = false, ariaLabel }) => {
   const items = options.map((option) => ({
     value: toSelectValue(option.value),
     label: option.label,
@@ -31,7 +31,7 @@ const AdminSelect = ({ value, onChange, options = [], placeholder = "Select", cl
       onValueChange={(next) => onChange?.(fromSelectValue(next))}
       disabled={disabled}
     >
-      <SelectTrigger id={id} className={className} disabled={disabled}>
+      <SelectTrigger id={id} className={className} disabled={disabled} aria-label={ariaLabel}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent align="start" sideOffset={0}>
