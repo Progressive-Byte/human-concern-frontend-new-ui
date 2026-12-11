@@ -264,6 +264,16 @@ function Icon({ name }) {
     );
   }
 
+  if (name === "finance") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+        <path d="M3 7h18v12H3V7z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
+        <path d="M3 11h18M16 15h2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M6 4h12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   if (name === "fund-breakdown") {
     return (
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
@@ -372,28 +382,27 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   }, [collapsed, visibleNavItems.length]);
 
   return (
-    // Static, non-branded chrome: the sidebar deliberately uses fixed colors rather
-    // than the Settings > Branding primary, so changing the brand never recolors it.
+    // Light chrome: the sidebar stays neutral and does not follow the brand primary color.
     <aside
-      className={`relative flex h-full shrink-0 flex-col bg-[#171717] text-white transition-[width] duration-200 ${
+      className={`relative flex h-full shrink-0 flex-col border-r border-border bg-white text-foreground transition-[width] duration-200 ${
         collapsed ? "w-20" : "w-65"
       }`}
     >
       <div
-        className={`flex items-center border-b border-white/10 py-5 ${
+        className={`flex items-center border-b border-border py-5 ${
           collapsed ? "justify-center px-3" : "gap-3 px-4"
         }`}
       >
         <div
           title={collapsed ? organizationName : undefined}
-          className="flex items-center justify-center rounded-full bg-white/10"
+          className="flex items-center justify-center rounded-full bg-muted"
         >
-          <Image src={brandLogoUrl || "/icons/hcu-icon-light.png"} alt="Human Concern USA" width={30} height={30} />
+          <Image src={brandLogoUrl || "/icons/hcu-icon.png"} alt="Human Concern USA" width={30} height={30} />
         </div>
         {!collapsed ? (
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate text-[15px] font-semibold">{organizationName}</div>
-            <div className="text-[12px] text-white/60">Admin Panel</div>
+            <div className="text-[12px] text-muted-foreground">Admin Panel</div>
           </div>
         ) : null}
       </div>
@@ -407,7 +416,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           aria-expanded={!collapsed}
-          className="absolute -right-3 top-6 z-20 h-6 w-6 cursor-pointer rounded-full border-[#E5E7EB] bg-white text-[#171717] shadow-sm hover:bg-[#F9FAFB] hover:text-[#EA3335] focus-visible:ring-2 focus-visible:ring-[#EA3335]/40"
+          className="absolute -right-3 top-6 z-20 h-6 w-6 cursor-pointer rounded-full border-border bg-white text-foreground shadow-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring/40"
         >
           <svg viewBox="0 0 24 24" className="size-3.5" fill="none">
             <path
@@ -429,7 +438,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           {visibleNavItems.map((item) => {
           const hasChildren = Array.isArray(item.children) && item.children.length > 0;
           const active = isActive(item.href, item);
-          const base = `flex cursor-pointer items-center rounded-2xl py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 ${
+          const base = `flex cursor-pointer items-center rounded-2xl py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
             collapsed ? "justify-center px-3" : "gap-3 px-3"
           }`;
 
@@ -438,9 +447,9 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
               <div
                 key={item.label}
                 title={collapsed ? item.label : undefined}
-                className={`${base} cursor-not-allowed text-white/40`}
+                className={`${base} cursor-not-allowed text-muted-foreground/60`}
               >
-                <NavIcon name={item.icon} className="text-white/35" />
+                <NavIcon name={item.icon} className="text-muted-foreground/40" />
                 {!collapsed ? <span>{item.label}</span> : null}
               </div>
             );
@@ -449,7 +458,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           return (
             <div key={item.href}>
               {/* The wrapper carries the selected background so the chevron sits inside it. */}
-              <div className={`flex items-center rounded-2xl ${active ? "bg-white/10 ring-1 ring-inset ring-white/15" : ""}`}>
+              <div className={`flex items-center rounded-2xl ${active ? "bg-muted ring-1 ring-inset ring-border" : ""}`}>
                 <Link
                   href={item.href}
                   onClick={() => onNavigate?.()}
@@ -457,10 +466,10 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
                   aria-label={item.label}
                   aria-current={active ? "page" : undefined}
                   className={`${base} min-w-0 flex-1 ${
-                    active ? "text-white" : "text-white/70 hover:bg-white/5 hover:text-white"
+                    active ? "text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
-                  <NavIcon name={item.icon} className={active ? "text-white" : "text-white/60"} />
+                  <NavIcon name={item.icon} className={active ? "text-foreground" : "text-muted-foreground"} />
                   {!collapsed ? <span className="truncate">{item.label}</span> : null}
                 </Link>
 
@@ -473,7 +482,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
                     onClick={() => toggleSection(item)}
                     aria-expanded={isSectionOpen(item)}
                     aria-label={`${isSectionOpen(item) ? "Collapse" : "Expand"} ${item.label}`}
-                    className="mr-2 h-7 w-7 shrink-0 rounded-lg text-white/45 hover:bg-white/5 hover:text-white"
+                    className="mr-2 h-7 w-7 shrink-0 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
                   >
                     <svg viewBox="0 0 24 24" className="size-3.5" fill="none">
                       <path
@@ -502,8 +511,8 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
                         aria-current={childActive ? "page" : undefined}
                         className={`flex items-center rounded-xl px-3 py-2 text-[13px] transition-colors ${
                           childActive
-                            ? "bg-white/10 font-medium text-white"
-                            : "font-normal text-white/55 hover:bg-white/5 hover:text-white"
+                            ? "bg-muted font-medium text-foreground"
+                            : "font-normal text-muted-foreground hover:bg-muted hover:text-foreground"
                         }`}
                       >
                         <span className="truncate">{child.label}</span>
@@ -519,11 +528,11 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
 
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-[#171717] via-[#171717]/80 to-transparent pb-1 transition-opacity duration-200 ${
+          className={`pointer-events-none absolute inset-x-0 bottom-0 flex h-14 items-end justify-center bg-gradient-to-t from-white via-white/80 to-transparent pb-1 transition-opacity duration-200 ${
             hasMoreBelow ? "opacity-100" : "opacity-0"
           }`}
         >
-          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-white/10 text-white/60">
+          <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none">
               <path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
@@ -531,17 +540,17 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
         </div>
       </div>
 
-      <div className="border-t border-white/10 px-3 py-4">
+      <div className="border-t border-border px-3 py-4">
         <Button
           type="button"
           variant="ghost"
           onClick={logout}
           title={collapsed ? "Sign Out" : undefined}
-          className={`h-auto w-full cursor-pointer justify-start rounded-2xl py-3 text-[14px] font-medium text-white/70 hover:bg-white/5 hover:text-white focus-visible:ring-2 focus-visible:ring-white/40 ${
+          className={`h-auto w-full cursor-pointer justify-start rounded-2xl py-3 text-[14px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/40 ${
             collapsed ? "justify-center px-3" : "gap-3 px-3"
           }`}
         >
-          <span className="inline-flex h-5 w-5 items-center justify-center text-white/60">
+          <span className="inline-flex h-5 w-5 items-center justify-center text-muted-foreground">
             <svg viewBox="0 0 24 24" fill="none" className="size-5">
               <path
                 d="M10 17l-1 0a3 3 0 0 1-3-3V10a3 3 0 0 1 3-3h1"

@@ -86,7 +86,7 @@ function normalizeScheduleRow(raw) {
   };
 }
 
-const AdminSchedulesPage = () => {
+const AdminSchedulesPage = ({ embedded = false }) => {
   const [filters, setFilters] = useState({
     page: "1",
     limit: "20",
@@ -152,8 +152,10 @@ const AdminSchedulesPage = () => {
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
       <SchedulesHeader onRefresh={refresh} refreshing={loading} />
 
       {error ? (
@@ -178,7 +180,7 @@ const AdminSchedulesPage = () => {
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
       />
-    </main>
+    </Wrapper>
   );
 }
 

@@ -181,7 +181,7 @@ function normalizeDonation(raw) {
   };
 }
 
-const AdminDonationsPage = () => {
+const AdminDonationsPage = ({ embedded = false }) => {
   const [filters, setFilters] = useState({
     page: "1",
     limit: "20",
@@ -331,8 +331,10 @@ const AdminDonationsPage = () => {
     ? formOptions.filter((f) => f.campaignId === filters.campaignId)
     : formOptions;
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
       <DonationsHeader onRefresh={refresh} refreshing={loading} />
 
       {error ? (
@@ -393,7 +395,7 @@ const AdminDonationsPage = () => {
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         showingLabel={(shown, total) => `Showing ${shown} of ${total} transactions`}
       />
-    </main>
+    </Wrapper>
   );
 }
 export default AdminDonationsPage;

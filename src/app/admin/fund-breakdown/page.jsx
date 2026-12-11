@@ -94,7 +94,7 @@ function normalizeFundRow(raw) {
   };
 }
 
-const AdminFundBreakdownPage = () => {
+const AdminFundBreakdownPage = ({ embedded = false }) => {
   const router = useRouter();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const debouncedQ = useDebouncedValue(filters.q, 300);
@@ -236,8 +236,10 @@ const AdminFundBreakdownPage = () => {
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
 
+  const Wrapper = embedded ? "div" : "main";
+
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
       <FundBreakdownHeader onRefresh={refresh} refreshing={loading} />
 
       {error ? (
@@ -279,7 +281,7 @@ const AdminFundBreakdownPage = () => {
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onOpen={openFund}
       />
-    </main>
+    </Wrapper>
   );
 };
 
