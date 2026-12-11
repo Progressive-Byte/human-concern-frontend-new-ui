@@ -32,18 +32,17 @@ const DonationsFilters = ({
 
   return (
     <div className="space-y-3">
-      <div className="relative w-full sm:w-[300px]">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          value={q}
-          onChange={(e) => onChangeQ?.(e.target.value)}
-          placeholder="Search donor, campaign, form, ID..."
-          aria-label="Search transactions"
-          className="h-10 pl-9"
-        />
-      </div>
-
       <div className="flex flex-wrap items-end gap-2">
+        <div className="relative w-full sm:w-[300px]">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(e) => onChangeQ?.(e.target.value)}
+            placeholder="Search donor, campaign, form, ID..."
+            aria-label="Search transactions"
+            className="h-10 pl-9"
+          />
+        </div>
         <Field className="w-full sm:w-[150px]">
           <FieldLabel htmlFor="txn-status">Status</FieldLabel>
           <AdminSelect

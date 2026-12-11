@@ -181,7 +181,7 @@ function normalizeDonation(raw) {
   };
 }
 
-const AdminDonationsPage = ({ embedded = false }) => {
+const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
   const [filters, setFilters] = useState({
     page: "1",
     limit: "20",
@@ -319,6 +319,7 @@ const AdminDonationsPage = ({ embedded = false }) => {
     filters.to,
     debouncedQ,
     refreshKey,
+    refreshSignal,
   ]);
 
   const currency = String(summary?.currency || "USD");
@@ -335,7 +336,7 @@ const AdminDonationsPage = ({ embedded = false }) => {
 
   return (
     <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
-      <DonationsHeader onRefresh={refresh} refreshing={loading} />
+      {embedded ? null : <DonationsHeader onRefresh={refresh} refreshing={loading} />}
 
       {error ? (
         <Alert variant="destructive">

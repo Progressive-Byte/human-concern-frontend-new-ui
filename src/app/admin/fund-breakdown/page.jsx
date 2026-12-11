@@ -94,7 +94,7 @@ function normalizeFundRow(raw) {
   };
 }
 
-const AdminFundBreakdownPage = ({ embedded = false }) => {
+const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
   const router = useRouter();
   const [filters, setFilters] = useState(DEFAULT_FILTERS);
   const debouncedQ = useDebouncedValue(filters.q, 300);
@@ -197,6 +197,7 @@ const AdminFundBreakdownPage = ({ embedded = false }) => {
     filters.to,
     debouncedQ,
     refreshKey,
+    refreshSignal,
   ]);
 
   const formOptions = useMemo(() => {
@@ -240,7 +241,7 @@ const AdminFundBreakdownPage = ({ embedded = false }) => {
 
   return (
     <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
-      <FundBreakdownHeader onRefresh={refresh} refreshing={loading} />
+      {embedded ? null : <FundBreakdownHeader onRefresh={refresh} refreshing={loading} />}
 
       {error ? (
         <Alert variant="destructive">
@@ -265,6 +266,11 @@ const AdminFundBreakdownPage = ({ embedded = false }) => {
         forms={formOptions}
         formIds={filters.formIds}
         onChangeFormIds={(next) => setFilters((prev) => ({ ...prev, page: "1", formIds: next }))}
+        sort={filters.sort}
+        order={filters.order}
+        onChangeSort={(nextSort, nextOrder) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: nextSort, order: nextOrder }))
+        }
       />
 
       <FundBreakdownTable
@@ -272,11 +278,6 @@ const AdminFundBreakdownPage = ({ embedded = false }) => {
         loading={loading}
         pagination={pagination}
         formatAmount={formatAmount}
-        sort={filters.sort}
-        order={filters.order}
-        onChangeSort={(nextSort, nextOrder) =>
-          setFilters((prev) => ({ ...prev, page: "1", sort: nextSort, order: nextOrder }))
-        }
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onOpen={openFund}

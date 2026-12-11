@@ -86,7 +86,7 @@ function normalizeScheduleRow(raw) {
   };
 }
 
-const AdminSchedulesPage = ({ embedded = false }) => {
+const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
   const [filters, setFilters] = useState({
     page: "1",
     limit: "20",
@@ -145,7 +145,7 @@ const AdminSchedulesPage = ({ embedded = false }) => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey]);
+  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey, refreshSignal]);
 
   const currency = useMemo(() => String(items?.[0]?.currency || "USD"), [items]);
 
@@ -156,7 +156,7 @@ const AdminSchedulesPage = ({ embedded = false }) => {
 
   return (
     <Wrapper className={embedded ? "space-y-6" : "min-w-0 space-y-6 p-4 md:p-6"}>
-      <SchedulesHeader onRefresh={refresh} refreshing={loading} />
+      {embedded ? null : <SchedulesHeader onRefresh={refresh} refreshing={loading} />}
 
       {error ? (
         <Alert variant="destructive">

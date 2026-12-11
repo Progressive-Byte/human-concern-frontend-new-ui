@@ -1,6 +1,5 @@
 "use client";
 
-import AdminSelect from "@/app/admin/components/AdminSelect";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableEmptyRow,
@@ -18,14 +17,6 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-const SORT_OPTIONS = [
-  { value: "amount:desc", label: "Amount (high → low)" },
-  { value: "amount:asc", label: "Amount (low → high)" },
-  { value: "fundCode:asc", label: "Cause code (A → Z)" },
-  { value: "payments:desc", label: "Payments (high → low)" },
-  { value: "lastPaymentAt:desc", label: "Last payment (newest)" },
-];
-
 function formatDay(value) {
   if (!value) return "—";
   try {
@@ -40,9 +31,6 @@ const FundBreakdownTable = ({
   loading = false,
   pagination = null,
   formatAmount,
-  sort,
-  order,
-  onChangeSort,
   onPrevPage,
   onNextPage,
   onOpen,
@@ -56,20 +44,6 @@ const FundBreakdownTable = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">All Funds ({total})</h2>
-        <AdminSelect
-          value={`${sort}:${order}`}
-          onChange={(next) => {
-            const [nextSort, nextOrder] = String(next || "").split(":");
-            onChangeSort?.(nextSort, nextOrder);
-          }}
-          options={SORT_OPTIONS}
-          ariaLabel="Sort funds"
-          className="h-8 w-full sm:w-[230px]"
-        />
-      </div>
-
       <Table className="min-w-[1000px]">
         <TableHeader>
           <TableRow className="hover:bg-transparent">

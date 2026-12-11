@@ -1,10 +1,14 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import AdminHeaderActions from "@/app/admin/components/AdminHeaderActions";
+import DataExportLink from "@/app/admin/components/DataExportLink";
 import AdminDonationsPage from "@/app/admin/donations/page";
 import AdminSchedulesPage from "@/app/admin/schedules/page";
 import AdminFundBreakdownPage from "@/app/admin/fund-breakdown/page";
@@ -17,18 +21,21 @@ const FINANCE_TABS = [
     value: "transactions",
     label: "Transactions",
     permission: "transactions.read",
+    exportTables: "donations,transactions",
     Component: AdminDonationsPage,
   },
   {
     value: "recurring-payments",
     label: "Recurring Payments",
     permission: "schedules.read",
+    exportTables: "schedule_revisions,transactions",
     Component: AdminSchedulesPage,
   },
   {
     value: "fund-breakdown",
     label: "Fund Breakdown",
     permission: "transactions.read",
+    exportTables: "fund_breakdown",
     Component: AdminFundBreakdownPage,
   },
 ];
@@ -36,6 +43,7 @@ const FINANCE_TABS = [
 const FinancePage = () => {
   const { admin } = useAdminAuth();
   const [selectedTab, setSelectedTab] = useState("transactions");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const allowedTabs = useMemo(
     () => FINANCE_TABS.filter((tab) => adminHasPermission(admin, tab.permission)),
@@ -46,13 +54,28 @@ const FinancePage = () => {
     ? selectedTab
     : allowedTabs[0]?.value || "";
 
+  const activeTabConfig = allowedTabs.find((tab) => tab.value === activeTab);
+
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Finance</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Transactions, recurring payments, and fund breakdowns in one place.
-        </p>
+      <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground">Finance</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Transactions, recurring payments, and fund breakdowns in one place.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <DataExportLink tables={activeTabConfig?.exportTables} />
+
+          <Button variant="outline" onClick={() => setRefreshKey((key) => key + 1)} className="gap-2">
+            <RefreshCw />
+            Refresh
+          </Button>
+
+          <AdminHeaderActions admin={admin} />
+        </div>
       </div>
 
       {allowedTabs.length === 0 ? (
@@ -74,7 +97,7 @@ const FinancePage = () => {
 
           {allowedTabs.map(({ value, Component }) => (
             <TabsContent key={value} value={value} className="pt-2">
-              <Component embedded />
+              <Component embedded refreshSignal={refreshKey} />
             </TabsContent>
           ))}
         </Tabs>
