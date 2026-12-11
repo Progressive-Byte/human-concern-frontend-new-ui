@@ -436,7 +436,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
           {visibleNavItems.map((item) => {
           const hasChildren = Array.isArray(item.children) && item.children.length > 0;
           const active = isActive(item.href, item);
-          const base = `flex cursor-pointer items-center rounded-2xl py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
+          const base = `relative flex cursor-pointer items-center rounded-xl py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 ${
             collapsed ? "justify-center px-3" : "gap-3 px-3"
           }`;
 
@@ -459,7 +459,7 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
               className={item.href === "/admin/settings" ? "mt-auto pt-2" : "mb-1"}
             >
               {/* The wrapper carries the selected background so the chevron sits inside it. */}
-              <div className={`flex items-center rounded-2xl ${active ? "bg-muted ring-1 ring-inset ring-border" : ""}`}>
+              <div className={`flex items-center rounded-xl ${active ? "bg-muted" : ""}`}>
                 <Link
                   href={item.href}
                   onClick={() => onNavigate?.()}
@@ -467,7 +467,9 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
                   aria-label={item.label}
                   aria-current={active ? "page" : undefined}
                   className={`${base} min-w-0 flex-1 ${
-                    active ? "text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    active
+                      ? "font-semibold text-foreground before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-[#EA3335]"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground"
                   }`}
                 >
                   <NavIcon name={item.icon} className={active ? "text-foreground" : "text-muted-foreground"} />

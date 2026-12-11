@@ -78,7 +78,7 @@ const CategoriesTable = ({ items, loading, pagination, onPrevPage, onNextPage, o
               Category
             </TableHead>
             <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
-            <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent">
+            <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
               <span className="sr-only">Actions</span>
             </TableHead>
           </TableRow>
@@ -115,7 +115,7 @@ const CategoriesTable = ({ items, loading, pagination, onPrevPage, onNextPage, o
                   <CategoryStatusPill status={item?.status} />
                 </TableCell>
 
-                <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 py-0 text-right group-hover:bg-muted/50 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent group-hover:before:from-muted/50">
+                <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted/50">
                   <CategoryRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
                 </TableCell>
               </TableRow>

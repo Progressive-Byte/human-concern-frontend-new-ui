@@ -274,6 +274,29 @@
     background-color: #9ca3af;
   }
 
+  /* Sticky action columns only show their left edge while the table can still scroll right. */
+  th.sticky,
+  td.sticky {
+    border-left-color: transparent;
+    transition: border-color 150ms ease;
+  }
+
+  th.sticky::before,
+  td.sticky::before {
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  .hc-table-actions.is-overflowing:not(.is-at-end) th.sticky,
+  .hc-table-actions.is-overflowing:not(.is-at-end) td.sticky {
+    border-left-color: var(--border);
+  }
+
+  .hc-table-actions.is-overflowing:not(.is-at-end) th.sticky::before,
+  .hc-table-actions.is-overflowing:not(.is-at-end) td.sticky::before {
+    opacity: 1;
+  }
+
   /* Rich text editor: the grey hint when it is empty, and the list marks the toolbar adds. */
   .hc-rich-editor:empty::before {
     content: attr(data-placeholder);

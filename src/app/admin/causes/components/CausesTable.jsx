@@ -25,7 +25,7 @@ const CausesTable = ({ items, loading, onEdit, onToggleEnabled, onDelete, onArch
           <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Zakat Eligible</TableHead>
           <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
           <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Enabled</TableHead>
-          <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] bg-background px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent">
+          <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
             <span className="sr-only">Actions</span>
           </TableHead>
         </TableRow>
@@ -88,7 +88,7 @@ const CausesTable = ({ items, loading, onEdit, onToggleEnabled, onDelete, onArch
                 />
               </TableCell>
 
-              <TableCell className="relative sticky right-0 z-10 h-12 w-10 min-w-[40px] max-w-[40px] bg-background px-1 py-0 text-right group-hover:bg-muted/50 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-4 before:bg-gradient-to-l before:from-background before:to-transparent group-hover:before:from-muted/50">
+              <TableCell className="relative sticky right-0 z-10 h-12 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted/50">
                 <CauseRowActions item={item} onEdit={onEdit} onDelete={onDelete} onArchive={onArchive} onRestore={onRestore} />
               </TableCell>
             </TableRow>

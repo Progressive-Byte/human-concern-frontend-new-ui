@@ -73,6 +73,26 @@ export default function TableOverflowWatcher() {
         if (fill && fill.style.width !== width) fill.style.width = width;
         if (Math.abs(bar.scrollLeft - el.scrollLeft) > 1) bar.scrollLeft = el.scrollLeft;
       });
+
+      /*
+        Sticky action columns only need their left edge while the table can still scroll right.
+        The flags let the CSS hide the edge on tables that fit, and at the end of the scroll.
+      */
+      document.querySelectorAll("table").forEach((table) => {
+        if (!table.querySelector("th.sticky, td.sticky")) return;
+
+        const el = table.closest('[data-slot="table-container"]') || table.parentElement;
+        if (!el) return;
+
+        el.classList.add("hc-table-actions");
+        el.classList.toggle("is-overflowing", el.scrollWidth - el.clientWidth > 2);
+        el.classList.toggle("is-at-end", el.scrollLeft + el.clientWidth >= el.scrollWidth - 2);
+
+        if (!wired.has(el)) {
+          wired.add(el);
+          el.addEventListener("scroll", schedule, { passive: true });
+        }
+      });
     };
 
     const schedule = () => {
