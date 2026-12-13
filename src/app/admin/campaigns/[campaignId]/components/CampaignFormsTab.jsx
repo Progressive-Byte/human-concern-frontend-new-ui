@@ -118,10 +118,22 @@ const CampaignFormsTab = ({ campaignId }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">Forms</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Forms inside this campaign.</p>
+      <div className="flex flex-wrap items-start gap-3">
+        <div className="min-w-0 flex-1">
+          <FormsFilters
+            q={filters.q}
+            status={filters.status}
+            formKind={filters.formKind}
+            sort={filters.sort}
+            order={filters.order}
+            campaigns={[]}
+            showCampaignFilter={false}
+            onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
+            onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+            onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
+            onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
+            onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
+          />
         </div>
 
         <DropdownMenu>
@@ -139,21 +151,6 @@ const CampaignFormsTab = ({ campaignId }) => {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-
-      <FormsFilters
-        q={filters.q}
-        status={filters.status}
-        formKind={filters.formKind}
-        sort={filters.sort}
-        order={filters.order}
-        campaigns={[]}
-        showCampaignFilter={false}
-        onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
-        onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
-        onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
-        onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
-      />
 
       {error ? (
         <Alert variant="destructive">

@@ -195,7 +195,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
       { key: "goals-dates", label: "Goals & Dates" },
       { key: "causes", label: "Causes" },
       { key: "addons", label: "Add-ons" },
-      { key: "public-display", label: "Public Display" },
+      { key: "public-display", label: "Marketing Opt-in" },
       { key: "review", label: "Review" },
     ],
     []
@@ -269,6 +269,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           campaignId={campaignId}
           formId={initialFormId}
           backDisabled
+          mode="donation"
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
@@ -282,6 +283,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
         <WizardStepCauses
           campaignId={campaignId}
           formId={initialFormId}
+          mode="donation"
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
@@ -361,6 +363,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
         <WizardStepPublicDisplay
           campaignId={campaignId}
           formId={initialFormId}
+          mode="donation"
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {

@@ -64,9 +64,9 @@ function normalizeSelectedDesignationIds(res) {
   );
 }
 
-function SkeletonGrid() {
+function SkeletonGrid({ columns = 3 }) {
   return (
-    <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={`mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {Array.from({ length: 4 }).map((_, idx) => (
         <Skeleton key={idx} className="h-[120px] rounded-xl" />
       ))}
@@ -74,7 +74,7 @@ function SkeletonGrid() {
   );
 }
 
-const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
+const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", hideFooter = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -253,6 +253,8 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
+      {mode !== "page" ? (
+      <>
       <Card>
         <CardHeader>
           <CardTitle>Allowed Donation Causes</CardTitle>
@@ -322,7 +324,10 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
         )}
         </CardContent>
       </Card>
+      </>
+      ) : null}
 
+      {mode !== "donation" ? (
       <Card>
         <CardHeader>
           <CardTitle>Designations</CardTitle>
@@ -338,11 +343,11 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
 
         <CardContent>
         {loading ? (
-          <SkeletonGrid />
+          <SkeletonGrid columns={mode === "page" ? 4 : 3} />
         ) : designations.length === 0 ? (
           <div className="py-8 text-center text-sm text-muted-foreground">No designations available.</div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className={`mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${mode === "page" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
             {designations.map((designation) => {
               const id = String(designation?._id || designation?.id || "").trim();
               const selected = id ? selectedDesignationIdSet.has(id) : false;
@@ -383,7 +388,9 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
         )}
         </CardContent>
       </Card>
+      ) : null}
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         onBack={() => onExit?.({ nextStep: "goals-dates" })}
@@ -392,6 +399,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved }) => {
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 }

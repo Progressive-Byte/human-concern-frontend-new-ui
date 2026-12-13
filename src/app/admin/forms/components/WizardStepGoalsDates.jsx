@@ -316,7 +316,7 @@ function LoadingSkeleton() {
   );
 }
 
-const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false }) => {
+const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false, mode = "all", hideFooter = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -932,6 +932,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
         <CardContent>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {mode !== "page" ? (
           <div className="space-y-1.5">
             <Label>
               Currencies <span className="text-destructive">*</span>
@@ -965,7 +966,9 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             </div>
             <FieldError message={shownFieldErrors.currencies} />
           </div>
+          ) : null}
 
+          {mode !== "donation" ? (
           <div className="space-y-1.5">
             <Label htmlFor="goals-goal-amount">Fundraising Goal (Optional)</Label>
             <Input
@@ -978,7 +981,10 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             />
             <FieldError message={shownFieldErrors.goalAmount} />
           </div>
+          ) : null}
 
+          {mode !== "donation" ? (
+          <>
           <div className="space-y-1.5">
             <Label htmlFor="goals-start-at">
               Start Date <span className="text-destructive">*</span>
@@ -1004,10 +1010,14 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             />
             <FieldError message={shownFieldErrors.endAt} />
           </div>
+          </>
+          ) : null}
         </div>
         </CardContent>
       </Card>
 
+      {mode !== "page" ? (
+      <>
       <Card className=" gap-4 p-4 md:p-5">
         <div className="text-sm font-semibold text-foreground">Donation Settings</div>
 
@@ -1141,6 +1151,9 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         </div>
       </div>
 
+      </>
+      ) : null}
+
       {isPublished ? (
         <Alert>
           <AlertDescription>
@@ -1149,6 +1162,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         </Alert>
       ) : null}
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         backDisabled={backDisabled}
@@ -1159,6 +1173,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 }

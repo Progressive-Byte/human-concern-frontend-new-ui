@@ -41,7 +41,7 @@ function SwitchRow({ title, description, checked, onChange, disabled }) {
   );
 }
 
-const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
+const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "all", hideFooter = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -179,6 +179,8 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
+      {mode !== "donation" ? (
+      <>
       <Card>
         <CardHeader>
           <CardTitle>Public Display</CardTitle>
@@ -267,7 +269,10 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
         </div>
         </CardContent>
       </Card>
+      </>
+      ) : null}
 
+      {mode !== "page" ? (
       <Card>
         <CardHeader>
           <CardTitle>Marketing Opt-in</CardTitle>
@@ -296,7 +301,9 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
         </div>
         </CardContent>
       </Card>
+      ) : null}
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         onBack={() => onExit?.({ nextStep: "unavailable-page" })}
@@ -305,6 +312,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved }) => {
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 };

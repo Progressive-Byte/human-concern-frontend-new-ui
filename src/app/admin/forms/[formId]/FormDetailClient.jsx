@@ -15,9 +15,11 @@ import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
 import WizardPageClient from "../new/WizardPageClient";
 import FormEditorGuardProvider from "../components/FormEditorGuardProvider";
 import WizardStepBasics from "../components/WizardStepBasics";
+import WizardStepGoalsDates from "../components/WizardStepGoalsDates";
+import WizardStepCauses from "../components/WizardStepCauses";
+import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
-import WizardStepObjectives from "../components/WizardStepObjectives";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -26,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -87,6 +89,31 @@ function Metric({ label, value, sub }) {
 
 function Flag({ label, on }) {
   return <Badge variant={on ? "secondary" : "outline"}>{label}: {on ? "On" : "Off"}</Badge>;
+}
+
+function DetailsSection({ title, defaultOpen = false, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="overflow-hidden rounded-xl border bg-card">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-medium transition-colors hover:bg-muted/40"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      {open ? (
+        <div className="border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0">
+          {children}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
 const FormDetailClient = () => {
@@ -188,7 +215,6 @@ const FormDetailClient = () => {
   const remaining = goalAmount !== null && goalAmount !== undefined ? Number(goalAmount) - raised : null;
 
   const causes = Array.isArray(reviewForm.causes) ? reviewForm.causes : [];
-  const objectives = Array.isArray(reviewForm.objectives) ? reviewForm.objectives : [];
   const addOns = Array.isArray(reviewForm.addOns) ? reviewForm.addOns : [];
 
   const oneTimePresets = Array.isArray(simpleContent.presets) ? simpleContent.presets : [];
@@ -440,19 +466,6 @@ const FormDetailClient = () => {
                     </div>
 
                     <div>
-                      <div className="text-xs font-medium text-muted-foreground">Objectives ({objectives.length})</div>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {objectives.length ? (
-                          objectives.map((objective) => (
-                            <Badge key={objective.id} variant="outline">{objective.name}</Badge>
-                          ))
-                        ) : (
-                          <span className="text-sm text-muted-foreground">None selected</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
                       <div className="text-xs font-medium text-muted-foreground">Add-ons ({addOns.length})</div>
                       <div className="mt-2 space-y-1.5">
                         {addOns.length ? (
@@ -520,38 +533,79 @@ const FormDetailClient = () => {
         </TabsContent>
 
         <TabsContent value="details" className="space-y-6 pt-2">
+          {isSimple ? (
+            <p className="text-sm text-muted-foreground">
+              Simple forms are edited in the Visual builder.
+            </p>
+          ) : (
           <FormEditorGuardProvider>
-            <WizardStepBasics
-              campaignId={campaignId}
-              initialFormId={formId}
-              hideFooter
-              onExit={() => undefined}
-              onSaved={() => undefined}
-            />
-            <WizardStepMedia
-              campaignId={campaignId}
-              formId={formId}
-              hideFooter
-              onExit={() => undefined}
-              onSaved={() => undefined}
-            />
-            <WizardStepUnavailable
-              campaignId={campaignId}
-              formId={formId}
-              hideFooter
-              onExit={() => undefined}
-              onSaved={() => undefined}
-            />
-            {isSimple ? null : (
-              <WizardStepObjectives
-                campaignId={campaignId}
-                formId={formId}
-                hideFooter
-                onExit={() => undefined}
-                onSaved={() => undefined}
-              />
-            )}
+            <div className="space-y-3">
+              <DetailsSection title="Basics" defaultOpen>
+                <WizardStepBasics
+                  campaignId={campaignId}
+                  initialFormId={formId}
+                  hideFooter
+                  onExit={() => undefined}
+                  onSaved={() => undefined}
+                />
+              </DetailsSection>
+
+              <DetailsSection title="Goals & Dates">
+                <WizardStepGoalsDates
+                  campaignId={campaignId}
+                  formId={formId}
+                  mode="page"
+                  hideFooter
+                  backDisabled
+                  onExit={() => undefined}
+                  onSaved={() => undefined}
+                />
+              </DetailsSection>
+
+              <DetailsSection title="Designations">
+                <WizardStepCauses
+                  campaignId={campaignId}
+                  formId={formId}
+                  mode="page"
+                  hideFooter
+                  onExit={() => undefined}
+                  onSaved={() => undefined}
+                />
+              </DetailsSection>
+
+              <DetailsSection title="Media">
+                <WizardStepMedia
+                  campaignId={campaignId}
+                  formId={formId}
+                  hideFooter
+                  onExit={() => undefined}
+                  onSaved={() => undefined}
+                />
+              </DetailsSection>
+
+              <DetailsSection title="Public display">
+                <WizardStepPublicDisplay
+                  campaignId={campaignId}
+                  formId={formId}
+                  mode="page"
+                  hideFooter
+                  onExit={() => undefined}
+                  onSaved={() => undefined}
+                />
+              </DetailsSection>
+
+              <DetailsSection title="Unavailable page">
+                <WizardStepUnavailable
+                  campaignId={campaignId}
+                  formId={formId}
+                  hideFooter
+                  onExit={() => undefined}
+                  onSaved={() => undefined}
+                />
+              </DetailsSection>
+            </div>
           </FormEditorGuardProvider>
+          )}
         </TabsContent>
 
         <TabsContent value="edit" className="pt-2">
