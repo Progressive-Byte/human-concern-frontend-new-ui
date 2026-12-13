@@ -25,7 +25,8 @@ import { ChevronLeft } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
-  { value: "edit", label: "Edit" },
+  { value: "details", label: "Form details" },
+  { value: "edit", label: "Visual builder" },
 ];
 
 const SECTION_KEYS = {
@@ -91,7 +92,8 @@ const FormDetailClient = () => {
   const formId = String(params?.formId || "");
   const campaignIdParam = searchParams.get("campaignId") || "";
   const formKindParam = searchParams.get("formKind") || "";
-  const initialTab = searchParams.get("tab") === "edit" ? "edit" : "overview";
+  const tabParam = searchParams.get("tab") || "";
+  const initialTab = ["overview", "details", "edit"].includes(tabParam) ? tabParam : "overview";
 
   const [tab, setTab] = useState(initialTab);
   const [meta, setMeta] = useState(null);
@@ -269,6 +271,14 @@ const FormDetailClient = () => {
                   sub={meta?.updatedAt ? `Updated ${dateLabel(meta.updatedAt)}` : undefined}
                 />
               </section>
+
+              <div className="rounded-lg border px-4 py-3">
+                <div className="flex items-center justify-between text-xs text-muted-foreground">
+                  <span>Sections completed</span>
+                  <span className="font-medium text-foreground">{done} of {keys.length}</span>
+                </div>
+                <ProgressBar value={completion} className="mt-2" />
+              </div>
 
               <Card>
                 <CardHeader>
@@ -488,17 +498,11 @@ const FormDetailClient = () => {
                   </CardContent>
                 </Card>
               ) : null}
-
-              <div className="rounded-lg border px-4 py-3">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Sections completed</span>
-                  <span className="font-medium text-foreground">{done} of {keys.length}</span>
-                </div>
-                <ProgressBar value={completion} className="mt-2" />
-              </div>
             </>
           )}
         </TabsContent>
+
+        <TabsContent value="details" className="space-y-6 pt-2" />
 
         <TabsContent value="edit" className="pt-2">
           {tab === "edit" ? (
