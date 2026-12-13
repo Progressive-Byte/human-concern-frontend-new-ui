@@ -685,9 +685,9 @@ const FormDetailClient = () => {
                 <div className="space-y-4">
                   <nav
                     aria-label="Builder steps"
-                    className="flex flex-wrap items-center justify-center gap-1 rounded-xl border bg-card p-1.5"
+                    className="flex flex-wrap items-center justify-center gap-2"
                   >
-                    {BUILDER_STEPS.map((item) => (
+                    {BUILDER_STEPS.map((item, index) => (
                       <Button
                         key={item.key}
                         type="button"
@@ -695,7 +695,17 @@ const FormDetailClient = () => {
                         variant={currentStep === item.key ? "secondary" : "ghost"}
                         aria-current={currentStep === item.key ? "step" : undefined}
                         onClick={() => goBuilderStep(item.key)}
+                        className="gap-2"
                       >
+                        <span
+                          className={`grid size-5 place-items-center rounded-full text-[11px] font-semibold ${
+                            currentStep === item.key
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground"
+                          }`}
+                        >
+                          {index + 1}
+                        </span>
                         {item.label}
                       </Button>
                     ))}
