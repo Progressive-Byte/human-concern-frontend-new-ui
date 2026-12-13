@@ -556,7 +556,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
           size="sm"
           onClick={onToggle}
           disabled={disabled}
-          className="shrink-0"
+          className="min-h-11 shrink-0 sm:min-h-9"
         >
           {open ? "Close" : "Edit"}
         </Button>
@@ -567,7 +567,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
           onClick={onRemove}
           disabled={disabled}
           aria-label="Remove preset"
-          className="shrink-0 text-muted-foreground hover:text-destructive"
+          className="size-11 shrink-0 text-muted-foreground hover:text-destructive lg:size-8"
         >
           <Trash2 />
         </Button>

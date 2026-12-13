@@ -27,11 +27,15 @@ export default function StepErrorSummary({ errors, topError = "", title = "Pleas
   const boxRef = useRef(null);
   const previousCount = useRef(0);
 
-  const messages = useMemo(() => {
-    const out = [];
-    collectMessages(topError, out);
-    collectMessages(errors, out);
-    return Array.from(new Set(out));
+  const { messages, fieldCount } = useMemo(() => {
+    const top = [];
+    const fields = [];
+    collectMessages(topError, top);
+    collectMessages(errors, fields);
+    return {
+      messages: Array.from(new Set([...top, ...fields])),
+      fieldCount: fields.length,
+    };
   }, [errors, topError]);
 
   useEffect(() => {
@@ -44,11 +48,12 @@ export default function StepErrorSummary({ errors, topError = "", title = "Pleas
   if (!messages.length) return null;
 
   const visible = messages.slice(0, 6);
+  const heading = fieldCount > 0 ? title : "There was a problem";
 
   return (
     <div ref={boxRef}>
       <Alert variant="destructive" aria-live="polite">
-        <AlertTitle>{title} ({messages.length})</AlertTitle>
+        <AlertTitle>{heading} ({messages.length})</AlertTitle>
         <AlertDescription>
           <ul className="mt-1 list-disc space-y-0.5 pl-4">
             {visible.map((message, index) => (

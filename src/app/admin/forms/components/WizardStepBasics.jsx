@@ -621,10 +621,10 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
       <StepErrorSummary topError={topError} errors={[shownErrors, categoriesError]} />
 
       <Card>
-        <CardHeader>
+        <CardHeader className="has-data-[slot=card-action]:grid-cols-1 sm:has-data-[slot=card-action]:grid-cols-[1fr_auto]">
           <CardTitle>Internal Basics</CardTitle>
           <CardDescription>Internal configuration used by the admin system.</CardDescription>
-          <CardAction>
+          <CardAction className="col-start-1 row-span-1 row-start-auto mt-1 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:justify-self-end">
             {formId ? <div className="text-xs text-muted-foreground">Form ID: {formId}</div> : null}
           </CardAction>
         </CardHeader>
@@ -632,7 +632,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
         <CardContent>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label>Form ID</Label>
+            <Label>Internal Form ID</Label>
             <Input
               value={internalCampaignId}
               placeholder="Generating..."
@@ -876,14 +876,15 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
           </div>
 
           <div className="space-y-4">
-            <Card className="gap-4 p-4">
-              <div className="mb-3 text-sm font-semibold text-foreground">
+            <div className="space-y-1.5">
+              <Label>
                 Campaign Type <span className="text-destructive">*</span>
-              </div>
+              </Label>
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <Button
                   type="button"
                   variant="outline"
+                  aria-pressed={!isSpecialType}
                   onClick={() => {
                     setCampaignType("normal");
                     setSpecialOpen(false);
@@ -899,6 +900,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
                 <Button
                   type="button"
                   variant="outline"
+                  aria-pressed={isSpecialType}
                   onClick={() => {
                     setSpecialOpen(true);
                     if (!isSpecialType) setCampaignType("normal");
@@ -922,6 +924,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
                         key={type.value}
                         type="button"
                         variant="outline"
+                        aria-pressed={campaignType === type.value}
                         onClick={() => {
                           if (type.disabled) return;
                           setCampaignType(type.value);
@@ -944,7 +947,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
                 </div>
               ) : null}
               <FieldError message={shownErrors["public.campaignType"]} />
-            </Card>
+            </div>
 
             <div>
               <div className="mb-2 text-sm font-semibold text-foreground">

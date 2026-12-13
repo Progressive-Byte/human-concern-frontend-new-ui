@@ -908,7 +908,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     );
   }
 
-  const disabled = saving;
+  const disabled = saving || isPublished;
   const availableCurrencyCodes = currencyOptions.map((item) => item.code);
   const liveValidation = showValidation
     ? validate({ requireEnabledPreset: requirePresetOnDisplay })
@@ -954,6 +954,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
                         key={c.code}
                         type="button"
                         variant={selected ? "default" : "outline"}
+                        aria-pressed={selected}
                         onClick={() =>
                           setCurrencies((prev) => {
                             const list = Array.isArray(prev) ? prev : [];
@@ -961,6 +962,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
                           })
                         }
                         disabled={disabled}
+                        className="min-h-11 px-3 sm:min-h-9"
                       >
                         {c.label}
                       </Button>
@@ -1139,9 +1141,14 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       />
       ) : null}
 
+      </>
+      ) : null}
+
       {showPayment ? (
       <div className="mt-4">
-        <div className="mb-2 text-sm font-semibold text-foreground">Payment Methods</div>
+        {section === "all" ? (
+          <div className="mb-2 text-sm font-semibold text-foreground">Payment Methods</div>
+        ) : null}
         <div className="rounded-xl border bg-background p-3">
           {paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
@@ -1156,6 +1163,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
                     key={key}
                     type="button"
                     variant={selected ? "default" : "outline"}
+                    aria-pressed={selected}
                     onClick={() =>
                       setPaymentMethods((prev) => {
                         const list = normalizePaymentMethodsState(prev);
@@ -1166,6 +1174,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
                     }
                     disabled={disabled}
                     title={method.configurationId}
+                    className="min-h-11 sm:min-h-9"
                   >
                     {getPaymentProviderLabel(method.provider)} · {method.name || "Unnamed"}
                   </Button>
@@ -1178,10 +1187,6 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         </div>
       </div>
       ) : null}
-
-      </>
-      ) : null}
-
 
       {hideFooter ? null : (
       <WizardFooterNav

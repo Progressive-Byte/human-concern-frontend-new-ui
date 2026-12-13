@@ -15,13 +15,17 @@ import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepReview from "../components/WizardStepReview";
 import WizardStepPlaceholder from "../components/WizardStepPlaceholder";
 import WizardFooterNav from "../components/WizardFooterNav";
-import { getAdminCategories, getAdminFormBasics, getAdminFormById } from "@/services/admin";
+import { isFormLockedStatus, useWizardFormStatus } from "../components/WizardFormStatus";
+import { getAdminCategories, getAdminFormBasics, getAdminFormById, unpublishAdminForm } from "@/services/admin";
+import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ChevronDown } from "lucide-react";
 
 function BuilderSection({ title, defaultOpen = true, children }) {
   const [open, setOpen] = useState(defaultOpen);
+  const formStatus = useWizardFormStatus();
+  const locked = isFormLockedStatus(formStatus);
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
@@ -37,9 +41,12 @@ function BuilderSection({ title, defaultOpen = true, children }) {
         />
       </button>
       <div
+        inert={locked || undefined}
+        aria-disabled={locked || undefined}
+        title={locked ? "This form is published. Move it to Draft to edit." : undefined}
         className={
           open
-            ? "border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:py-0 [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0"
+            ? `border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:py-0 [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0 ${locked ? "opacity-70" : ""}`
             : "hidden"
         }
       >
@@ -96,6 +103,19 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
   const [basicsCategoryIds, setBasicsCategoryIds] = useState([]);
   const [sectionsCompleted, setSectionsCompleted] = useState({});
   const [formStatus, setFormStatus] = useState("");
+  const toast = useToast();
+
+  async function moveToDraft() {
+    if (!initialFormId) return;
+    try {
+      await unpublishAdminForm(initialFormId);
+      setFormStatus("draft");
+      toast.success("Form moved to Draft. You can edit it now.");
+      window.setTimeout(() => window.location.reload(), 700);
+    } catch (e) {
+      toast.error(e?.message || "Could not move this form to Draft.");
+    }
+  }
 
   function goToStep(nextStep, nextFormId = initialFormId) {
     const s = String(nextStep || "").trim();
@@ -296,6 +316,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
       steps={steps}
       completedKeys={completedKeys}
       onStepClick={(nextStep) => navigateToStep(nextStep, initialFormId)}
+      onMoveToDraft={moveToDraft}
     >
       {step === "gift" ? (
         <div className="space-y-2">

@@ -109,7 +109,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
                     onClick={() => removeRow(idx)}
                     disabled={disabled}
                     aria-label="Remove suggested amount"
-                    className="shrink-0"
+                    className="size-11 shrink-0 lg:size-8"
                   >
                     <Trash2 />
                   </Button>
@@ -124,7 +124,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
         )}
 
         <div>
-          <Button type="button" variant="outline" size="sm" onClick={addRow} disabled={disabled}>
+          <Button type="button" variant="outline" size="sm" onClick={addRow} disabled={disabled} className="min-h-11 sm:min-h-9">
             Add Amount
           </Button>
         </div>

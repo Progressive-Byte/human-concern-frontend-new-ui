@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
-import { useWizardFormStatus } from "./FormWizardShell";
+import { useWizardFormStatus } from "./WizardFormStatus";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -38,7 +38,7 @@ const WizardFooterNav = ({
   const saveIsDisabled = Boolean(saveDisabled || saving || saveBlockedReason);
 
   return (
-    <div className="sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:rounded-xl lg:border lg:px-4 lg:py-3">
+    <div className="sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:px-4 lg:py-3">
       <div className={`flex items-center gap-2 ${hideBack ? "justify-end" : "justify-between"}`}>
         {hideBack ? null : (
         <Button
@@ -46,7 +46,7 @@ const WizardFooterNav = ({
           variant="outline"
           onClick={onBack}
           disabled={backDisabled || saving}
-          className="sm:px-4"
+          className="min-h-11 sm:min-h-9 sm:px-4"
         >
           Back
         </Button>
@@ -59,7 +59,7 @@ const WizardFooterNav = ({
             onClick={onSave}
             disabled={saveIsDisabled}
             title={saveBlockedReason || undefined}
-            className="hidden sm:inline-flex"
+            className="hidden sm:inline-flex sm:min-h-9"
           >
             {saving ? "Saving..." : "Save Draft"}
           </Button>
@@ -120,7 +120,7 @@ const WizardFooterNav = ({
             type="button"
             onClick={onNext}
             disabled={nextDisabled || saving}
-            className="sm:px-4"
+            className="min-h-11 sm:min-h-9 sm:px-4"
           >
             {saving ? "Saving..." : nextLabel}
           </Button>

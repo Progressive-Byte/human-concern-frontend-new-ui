@@ -269,6 +269,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
                   key={id || name || desc}
                   type="button"
                   variant="outline"
+                  aria-pressed={selected}
                   onClick={() => toggleAddOn(addon)}
                   disabled={!selectable || saving}
                   className={` h-auto w-full flex-col items-stretch gap-4 whitespace-normal rounded-xl p-4 text-left ${

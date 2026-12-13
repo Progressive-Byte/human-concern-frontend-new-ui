@@ -15,6 +15,7 @@ function extractErrorCode(body, status) {
     if (body.error && typeof body.error === "string") return body.error;
   }
   if (status === 409) return "REQUEST_IN_PROGRESS";
+  if (status === 429) return "RATE_LIMITED";
   if (status === 503) return "gateway_fully_down_all_circuits_open";
   return "";
 }

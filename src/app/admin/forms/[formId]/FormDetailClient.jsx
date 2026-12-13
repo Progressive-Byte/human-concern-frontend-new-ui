@@ -14,6 +14,7 @@ import StatusPill from "../components/StatusPill";
 import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
 import WizardPageClient from "../new/WizardPageClient";
 import FormEditorGuardProvider, { useFormEditorGuard } from "../components/FormEditorGuardProvider";
+import { isFormLockedStatus, useWizardFormStatus, WizardFormStatusProvider } from "../components/WizardFormStatus";
 import WizardStepBasics from "../components/WizardStepBasics";
 import WizardStepGoalsDates from "../components/WizardStepGoalsDates";
 import WizardStepCauses from "../components/WizardStepCauses";
@@ -28,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronDown, ChevronLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft, Loader2 } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -91,7 +92,7 @@ function Flag({ label, on }) {
   return <Badge variant={on ? "secondary" : "outline"}>{label}: {on ? "On" : "Off"}</Badge>;
 }
 
-function DetailsSaveBar() {
+function DetailsSaveBar({ locked = false }) {
   const guard = useFormEditorGuard();
   const [saving, setSaving] = useState(false);
   const state = guard?.saveState || "idle";
@@ -108,21 +109,22 @@ function DetailsSaveBar() {
     }
   }
 
-  const label =
-    saving || state === "saving"
+  const label = locked
+    ? "Read-only — move this form to Draft to edit"
+    : saving || state === "saving"
       ? "Saving…"
       : state === "saved"
         ? "All changes saved"
         : state === "error"
           ? (guard?.saveError || "Save failed")
-          : "Changes save automatically";
+          : "No unsaved changes";
 
   return (
     <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
       <span className={`text-sm ${state === "error" ? "text-destructive" : "text-muted-foreground"}`}>
         {label}
       </span>
-      <Button type="button" size="sm" onClick={save} disabled={saving || !guard?.isDirty}>
+      <Button type="button" size="sm" onClick={save} disabled={locked || saving || !guard?.isDirty}>
         Save
       </Button>
     </div>
@@ -131,6 +133,8 @@ function DetailsSaveBar() {
 
 function DetailsSection({ title, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen);
+  const formStatus = useWizardFormStatus();
+  const locked = isFormLockedStatus(formStatus);
 
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
@@ -146,9 +150,12 @@ function DetailsSection({ title, defaultOpen = false, children }) {
         />
       </button>
       <div
+        inert={locked || undefined}
+        aria-disabled={locked || undefined}
+        title={locked ? "This form is published. Move it to Draft to edit." : undefined}
         className={
           open
-            ? "border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0"
+            ? `border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0 ${locked ? "opacity-70" : ""}`
             : "hidden"
         }
       >
@@ -175,6 +182,8 @@ const FormDetailClient = () => {
   const [review, setReview] = useState(null);
   const [metrics, setMetrics] = useState(null);
   const [previewKey, setPreviewKey] = useState(0);
+  const [previewLoading, setPreviewLoading] = useState(true);
+  const [mobilePane, setMobilePane] = useState("form");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -267,6 +276,13 @@ const FormDetailClient = () => {
   const previewStep = currentStep === "details" ? 2 : currentStep === "payment" ? 3 : 1;
   const previewUrl = `/admin/forms/preview/${previewStep}?formId=${encodeURIComponent(formId)}`;
 
+  const formStatus = String(meta?.status || "").trim().toLowerCase();
+  const locked = isFormLockedStatus(formStatus);
+
+  useEffect(() => {
+    setPreviewLoading(true);
+  }, [previewKey, currentStep]);
+
   const BUILDER_STEPS = [
     { key: "gift", label: "Gift" },
     { key: "details", label: "Details" },
@@ -306,7 +322,7 @@ const FormDetailClient = () => {
             <ChevronLeft />
             Back
           </Button>
-          <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{displayName}</h1>
+          <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">{displayName}</h1>
           {meta?.status ? <StatusPill status={meta.status} /> : null}
           <Badge variant="secondary">{isSimple ? "Simple" : "Complex"}</Badge>
         </div>
@@ -338,7 +354,7 @@ const FormDetailClient = () => {
         <TabsContent value="overview" className="space-y-6 pt-2">
           {loading ? (
             <>
-              <section className="hc-kpi-grid">
+              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 {[0, 1, 2, 3, 4, 5].map((i) => (
                   <Skeleton key={i} className="h-[100px] rounded-xl" />
                 ))}
@@ -348,7 +364,7 @@ const FormDetailClient = () => {
             </>
           ) : (
             <>
-              <section className="hc-kpi-grid">
+              <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <Metric
                   label="Goal"
                   value={goalAmount === null || goalAmount === undefined ? "No target set" : money(goalAmount, currency)}
@@ -599,6 +615,7 @@ const FormDetailClient = () => {
             </p>
           ) : (
           <FormEditorGuardProvider>
+            <WizardFormStatusProvider value={formStatus}>
             <div className="space-y-3">
               <DetailsSection title="Basics" defaultOpen>
                 <WizardStepBasics
@@ -664,7 +681,8 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
             </div>
-            <DetailsSaveBar />
+            <DetailsSaveBar locked={locked} />
+            </WizardFormStatusProvider>
           </FormEditorGuardProvider>
           )}
         </TabsContent>
@@ -695,7 +713,7 @@ const FormDetailClient = () => {
                         variant={currentStep === item.key ? "secondary" : "ghost"}
                         aria-current={currentStep === item.key ? "step" : undefined}
                         onClick={() => goBuilderStep(item.key)}
-                        className="gap-2"
+                        className="min-h-11 gap-2 sm:min-h-9"
                       >
                         <span
                           className={`grid size-5 place-items-center rounded-full text-[11px] font-semibold ${
@@ -711,8 +729,31 @@ const FormDetailClient = () => {
                     ))}
                   </nav>
 
+                  <div className="flex gap-2 xl:hidden">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={mobilePane === "form" ? "secondary" : "outline"}
+                      aria-pressed={mobilePane === "form"}
+                      onClick={() => setMobilePane("form")}
+                      className="min-h-11 flex-1"
+                    >
+                      Form
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant={mobilePane === "preview" ? "secondary" : "outline"}
+                      aria-pressed={mobilePane === "preview"}
+                      onClick={() => setMobilePane("preview")}
+                      className="min-h-11 flex-1"
+                    >
+                      Preview
+                    </Button>
+                  </div>
+
                   <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                  <div className="min-w-0">
+                  <div className={`min-w-0 ${mobilePane === "preview" ? "hidden xl:block" : ""}`}>
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
                       embedded
@@ -720,7 +761,7 @@ const FormDetailClient = () => {
                     />
                   </div>
 
-                  <div className="min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)]">
+                  <div className={`min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)] ${mobilePane === "form" ? "hidden xl:block" : ""}`}>
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-sm font-medium text-foreground">Live preview</span>
                       <Button
@@ -728,16 +769,26 @@ const FormDetailClient = () => {
                         variant="outline"
                         size="sm"
                         onClick={() => setPreviewKey((key) => key + 1)}
+                        className="min-h-11 sm:min-h-8"
                       >
                         Refresh
                       </Button>
                     </div>
-                    <iframe
-                      key={previewKey}
-                      src={previewUrl}
-                      title="Form preview"
-                      className="h-[70vh] w-full rounded-xl border bg-background xl:h-[calc(100%-2.25rem)]"
-                    />
+                    <div className="relative h-[70vh] xl:h-[calc(100%-2.25rem)]">
+                      <iframe
+                        key={previewKey}
+                        src={previewUrl}
+                        title="Form preview"
+                        onLoad={() => setPreviewLoading(false)}
+                        className="h-full w-full rounded-xl border bg-background"
+                      />
+                      {previewLoading ? (
+                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl border bg-background/90 text-sm text-muted-foreground">
+                          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                          Loading preview…
+                        </div>
+                      ) : null}
+                    </div>
                   </div>
                 </div>
                 </div>

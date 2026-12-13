@@ -8,6 +8,7 @@ export const ORCHESTRATION_ERROR_CODES = {
   ALL_GATEWAYS_DOWN: "gateway_fully_down_all_circuits_open",
   GATEWAY_NOT_SUPPORTED_FOR_MODE: "PAYMENT_METHOD_NOT_SUPPORTED_FOR_SPLIT",
   IDEMPOTENCY_LOCK_CONFLICT: "IDEMPOTENCY_LOCK_CONFLICT",
+  RATE_LIMITED: "RATE_LIMITED",
 };
 
 const userFacingMap = {
@@ -29,6 +30,14 @@ const userFacingMap = {
     "This payment method does not support scheduled donations yet. Please use Stripe for monthly giving.",
   [ORCHESTRATION_ERROR_CODES.IDEMPOTENCY_LOCK_CONFLICT]:
     "We detected a duplicate submit and kept the first result — no double charge occurred.",
+  [ORCHESTRATION_ERROR_CODES.RATE_LIMITED]:
+    "Too many requests. Please wait a moment and try again.",
+  TOO_MANY_REQUESTS:
+    "Too many requests. Please wait a moment and try again.",
+  RATE_LIMIT_EXCEEDED:
+    "Too many requests. Please wait a moment and try again.",
+  "Too Many Requests":
+    "Too many requests. Please wait a moment and try again.",
   EMAIL_NOT_VERIFIED:
     "Your email isn't verified yet. Please open the verification link we sent you before signing in.",
 };

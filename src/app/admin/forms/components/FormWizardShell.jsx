@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { useState } from "react";
 import { Check } from "lucide-react";
 import { useFormEditorGuard } from "./FormEditorGuardProvider";
+import { isFormLockedStatus, WizardFormStatusProvider } from "./WizardFormStatus";
+import ConfirmDialog from "../../campaigns/components/ConfirmDialog";
 import { humanizeFormError } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -15,12 +17,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-
-const WizardFormStatusContext = createContext("");
-
-export function useWizardFormStatus() {
-  return useContext(WizardFormStatusContext);
-}
 
 const COLOR_GREEN = "border-emerald-200 bg-emerald-50 text-emerald-700";
 const COLOR_AMBER = "border-amber-200 bg-amber-50 text-amber-700";
@@ -108,12 +104,16 @@ const FormWizardShell = ({
   steps,
   completedKeys,
   onStepClick,
+  onMoveToDraft,
   embedded = false,
   children,
 }) => {
   const guard = useFormEditorGuard();
   const [stepsOpen, setStepsOpen] = useState(false);
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   const statusKey = String(status || "").trim().toLowerCase();
+  const isLocked = isFormLockedStatus(statusKey);
   const statusMeta = FORM_BADGES[statusKey];
   const saveError = guard?.saveError;
   const list = Array.isArray(steps) && steps.length ? steps : [
@@ -136,27 +136,49 @@ const FormWizardShell = ({
     if (key !== step) onStepClick?.(key);
   }
 
+  async function confirmMoveToDraft() {
+    if (!onMoveToDraft) return;
+    setMoving(true);
+    try {
+      await onMoveToDraft();
+      setMoveOpen(false);
+    } finally {
+      setMoving(false);
+    }
+  }
+
   return (
     <div className="min-w-0 p-3 sm:p-4 md:p-6">
       <div className="w-full space-y-4 md:space-y-6">
         {embedded ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            {statusKey === "published" || statusKey === "archived" ? (
-              <p className="rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
-                {statusKey === "published"
-                  ? "This form is published. Move it to Draft to edit. Save Draft is turned off here."
-                  : "This form is archived."}
-              </p>
+            {isLocked ? (
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+                  {statusKey === "published"
+                    ? "This form is published. Move it to Draft to edit."
+                    : "This form is archived."}
+                </p>
+                {statusKey === "published" && onMoveToDraft ? (
+                  <Button type="button" variant="outline" size="sm" onClick={() => setMoveOpen(true)}>
+                    Move to Draft
+                  </Button>
+                ) : null}
+              </div>
             ) : (
               <span />
             )}
-            <SaveStatusChip state={guard?.saveState} />
+            {isLocked ? (
+              <Badge variant="outline" className={COLOR_GREY}>Read-only</Badge>
+            ) : (
+              <SaveStatusChip state={guard?.saveState} />
+            )}
           </div>
         ) : (
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{title}</h1>
+              <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">{title}</h1>
               {statusMeta ? (
                 <Badge variant="outline" className={statusMeta.className}>
                   {statusMeta.label}
@@ -184,7 +206,11 @@ const FormWizardShell = ({
             ) : null}
           </div>
 
-          <SaveStatusChip state={guard?.saveState} />
+          {isLocked ? (
+            <Badge variant="outline" className={COLOR_GREY}>Read-only</Badge>
+          ) : (
+            <SaveStatusChip state={guard?.saveState} />
+          )}
         </header>
         )}
 
@@ -244,9 +270,9 @@ const FormWizardShell = ({
               </Alert>
             ) : null}
 
-            <WizardFormStatusContext.Provider value={statusKey}>
+            <WizardFormStatusProvider value={statusKey}>
               {children}
-            </WizardFormStatusContext.Provider>
+            </WizardFormStatusProvider>
           </div>
         </div>
       </div>
@@ -277,6 +303,17 @@ const FormWizardShell = ({
           </nav>
         </SheetContent>
       </Sheet>
+
+      <ConfirmDialog
+        open={moveOpen}
+        title="Move this form to Draft?"
+        description="Donors will no longer see it until you publish again. This unlocks the form for editing."
+        confirmText="Move to Draft"
+        cancelText="Cancel"
+        loading={moving}
+        onConfirm={confirmMoveToDraft}
+        onClose={() => setMoveOpen(false)}
+      />
     </div>
   );
 };

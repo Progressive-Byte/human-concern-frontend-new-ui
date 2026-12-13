@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { useFormEditorGuard } from "../components/FormEditorGuardProvider";
+import { isFormLockedStatus, useWizardFormStatus } from "../components/WizardFormStatus";
 
 function serialize(value) {
   try {
@@ -28,6 +29,7 @@ export default function useStepAutosave({
   enabled = true,
 }) {
   const guard = useFormEditorGuard();
+  const formStatus = useWizardFormStatus();
   // Hold the latest guard in a ref so the effects below don't re-run every time the provider
   // rebuilds its context value (which happens on each dirty/save-state change).
   const guardRef = useRef(guard);
@@ -44,7 +46,8 @@ export default function useStepAutosave({
   depsRef.current = deps;
 
   const snapshot = serialize(deps);
-  const active = Boolean(enabled && formId && guard);
+  const locked = isFormLockedStatus(formStatus);
+  const active = Boolean(enabled && formId && guard && !locked);
 
   // The baseline is whatever the step loaded; anything after that is "dirty".
   useEffect(() => {
