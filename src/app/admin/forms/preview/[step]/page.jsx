@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
 import { normalizeSuggestedData } from "@/utils/campaignData";
-import { getAdminFormGoalsDates, getAdminFormReview, getAdminSettingsGeneral } from "@/services/admin";
+import { getAdminFormGoalsDates, getAdminFormReview, getAdminSettingsExchangeRates, getAdminSettingsGeneral } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import Step1Gift from "@/app/donate/steps/Step1Gift";
@@ -38,6 +38,30 @@ function normalizeSuggestedNumbers(value) {
     seen.add(key);
     return true;
   });
+}
+
+function buildCurrenciesWithRates(goalsDates, exchangeRates, fallbackCurrency = "") {
+  const raw = goalsDates?.currency ?? goalsDates?.currencies ?? [];
+  const codes = (Array.isArray(raw) ? raw : [raw])
+    .map((code) => String(code || "").trim().toUpperCase())
+    .filter(Boolean);
+  if (!codes.length && fallbackCurrency) {
+    const fallbackList = Array.isArray(fallbackCurrency) ? fallbackCurrency : [fallbackCurrency];
+    codes.push(...fallbackList.map((code) => String(code || "").trim().toUpperCase()).filter(Boolean));
+  }
+
+  const uniqueCodes = [...new Set(codes)];
+  const ratesByCurrency = new Map(
+    (Array.isArray(exchangeRates) ? exchangeRates : []).map((item) => [
+      String(item?.currency || "").trim().toUpperCase(),
+      item?.rate ?? null,
+    ]),
+  );
+
+  return uniqueCodes.map((currency) => ({
+    currency,
+    rate: currency === "USD" ? (ratesByCurrency.get("USD") || "1") : (ratesByCurrency.get(currency) ?? null),
+  }));
 }
 
 function buildCampaignDataFromAdminReview(review, formId, globalNote = [], causeDropdown = null) {
@@ -176,18 +200,29 @@ const AdminFormPreviewStepPage = () => {
         } catch {}
 
         updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3 });
-        const [reviewRes, goalsRes, generalSettingsRes] = await Promise.all([
+        const [reviewRes, goalsRes, generalSettingsRes, exchangeRatesRes] = await Promise.all([
           getAdminFormReview(resolvedFormId, { cache: "no-store" }),
           getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }),
           getAdminSettingsGeneral(),
+          getAdminSettingsExchangeRates().catch(() => null),
         ]);
         if (!alive) return;
         const review = normalizeReviewResponse(reviewRes);
         const goalsDatesRaw = normalizeGoalsDatesResponse(goalsRes);
         const generalSettings = normalizeGeneralSettingsResponse(generalSettingsRes);
+        const exchangeRates = Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : [];
         const globalNote = generalSettings?.organization?.globalNote ?? [];
         const causeDropdown = generalSettings?.organization?.causeDropdown ?? null;
         const campaignData = buildCampaignDataFromAdminReview(review, resolvedFormId, globalNote, causeDropdown);
+
+        const currenciesWithRates = buildCurrenciesWithRates(
+          goalsDatesRaw,
+          exchangeRates,
+          review?.form?.currency || campaignData?.goalsDates?.currency || "USD",
+        );
+        campaignData.currenciesWithRates = currenciesWithRates;
+        const primaryCurrency = currenciesWithRates[0]?.currency || "USD";
+        updateRef.current({ currency: primaryCurrency });
 
         const goalsDatesCompleted = Boolean(campaignData?.sectionsCompleted?.goalsDates);
         const overrideSuggested = goalsDatesCompleted ? normalizeSuggestedNumbers(goalsDatesRaw?.suggestedAmounts) : [];

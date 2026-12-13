@@ -711,6 +711,7 @@ const RecurringPresetsEditor = ({
   sectionError = "",
   campaignStartDate,
   campaignEndDate,
+  hideTitle = false,
 }) => {
   const presets = Array.isArray(value) ? value : [];
   const [openIndex, setOpenIndex] = useState(null);
@@ -833,10 +834,12 @@ const RecurringPresetsEditor = ({
 
   return (
     <Card>
-      <CardHeader>
-        <CardTitle>Recurring Donations</CardTitle>
-        <CardDescription>Configure preset recurring schedules shown to donors</CardDescription>
-      </CardHeader>
+      {hideTitle ? null : (
+        <CardHeader>
+          <CardTitle>Recurring Donations</CardTitle>
+          <CardDescription>Configure preset recurring schedules shown to donors</CardDescription>
+        </CardHeader>
+      )}
 
       <CardContent>
       {allowRecurringDonations && sectionError ? (
@@ -845,7 +848,7 @@ const RecurringPresetsEditor = ({
         </div>
       ) : null}
 
-      <div className={`grid gap-4 ${allowRecurringDonations ? "md:grid-cols-2 lg:grid-cols-3" : ""}`}>
+      <div className={`grid gap-4 ${allowRecurringDonations ? "md:grid-cols-2" : ""}`}>
         <div className="rounded-xl border bg-background p-4">
           <div className="flex items-center justify-between gap-4">
             <div className="min-w-0">
