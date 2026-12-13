@@ -18,6 +18,28 @@ import WizardFooterNav from "../components/WizardFooterNav";
 import { getAdminCategories, getAdminFormBasics, getAdminFormById } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { ChevronDown } from "lucide-react";
+
+function BuilderSection({ title, defaultOpen = true, children }) {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div>
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2 py-2.5 text-left text-sm font-medium transition-colors hover:bg-muted/40"
+      >
+        <span>{title}</span>
+        <ChevronDown
+          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+      <div className={open ? "pt-1" : "hidden"}>{children}</div>
+    </div>
+  );
+}
 
 const BUILDER_STEPS = ["gift", "details", "payment"];
 
@@ -268,7 +290,8 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
       onStepClick={(nextStep) => navigateToStep(nextStep, initialFormId)}
     >
       {step === "gift" ? (
-        <div className="space-y-4">
+        <div className="space-y-2">
+          <BuilderSection title="Amounts & recurring">
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -278,6 +301,9 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
+          </BuilderSection>
+
+          <BuilderSection title="Causes">
           <WizardStepCauses
             campaignId={campaignId}
             formId={initialFormId}
@@ -286,6 +312,9 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
+          </BuilderSection>
+
+          <BuilderSection title="Add-ons">
           <WizardStepAddons
             campaignId={campaignId}
             formId={initialFormId}
@@ -293,6 +322,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
+          </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
             onBack={() => exitToForms()}
@@ -305,7 +335,8 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           />
         </div>
       ) : step === "details" ? (
-        <div className="space-y-4">
+        <div className="space-y-2">
+          <BuilderSection title="Donation options">
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -315,6 +346,9 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
+          </BuilderSection>
+
+          <BuilderSection title="Marketing opt-in">
           <WizardStepPublicDisplay
             campaignId={campaignId}
             formId={initialFormId}
@@ -323,6 +357,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
+          </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
             onBack={() => navigateToStep("gift", initialFormId)}
@@ -335,7 +370,8 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           />
         </div>
       ) : step === "payment" ? (
-        <div className="space-y-4">
+        <div className="space-y-2">
+          <BuilderSection title="Payment methods">
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -345,6 +381,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
+          </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
             onBack={() => navigateToStep("details", initialFormId)}
