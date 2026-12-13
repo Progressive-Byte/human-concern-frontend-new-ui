@@ -201,26 +201,25 @@ const FormDetailClient = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="min-w-0">
-        <Button
-          type="button"
-          variant="outline"
-          onClick={() =>
-            campaignId
-              ? router.push(`/admin/campaigns/${campaignId}?tab=forms`)
-              : router.push("/admin/forms")
-          }
-          className="mb-3 gap-2"
-        >
-          <ChevronLeft />
-          Back
-        </Button>
-
         <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              campaignId
+                ? router.push(`/admin/campaigns/${campaignId}?tab=forms`)
+                : router.push("/admin/forms")
+            }
+            className="gap-2"
+          >
+            <ChevronLeft />
+            Back
+          </Button>
           <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{displayName}</h1>
           {meta?.status ? <StatusPill status={meta.status} /> : null}
           <Badge variant="secondary">{isSimple ? "Simple" : "Complex"}</Badge>
         </div>
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-2 text-xs text-muted-foreground">
           Form ID: {formId}
           {campaignId ? (
             <>

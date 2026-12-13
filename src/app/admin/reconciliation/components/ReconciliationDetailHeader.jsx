@@ -68,16 +68,15 @@ const ReconciliationDetailHeader = ({
   return (
     <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div>
-        <button
-          type="button"
-          onClick={() => router.back()}
-          className="mb-2 inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] transition hover:text-[#111827]"
-        >
-          <ArrowLeftIcon />
-          Back to reports
-        </button>
-
         <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6B7280] transition hover:text-[#111827]"
+          >
+            <ArrowLeftIcon />
+            Back to reports
+          </button>
           <h1 className="text-[24px] font-semibold leading-tight text-[#111827]">
             Reconciliation Report
           </h1>

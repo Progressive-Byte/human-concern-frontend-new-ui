@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, Mail } from "lucide-react";
+import { Calendar, ChevronLeft, Mail } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,7 +43,7 @@ function HeaderSkeleton() {
   );
 }
 
-const DonorDetailHeader = ({ donor, loading, onSendEmail }) => {
+const DonorDetailHeader = ({ donor, loading, onSendEmail, onBack }) => {
   if (loading) return <HeaderSkeleton />;
 
   const name =
@@ -60,6 +60,12 @@ const DonorDetailHeader = ({ donor, loading, onSendEmail }) => {
     <Card className="hc-animate-fade-up">
       <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
+          {onBack ? (
+            <Button variant="outline" onClick={onBack} className="shrink-0 gap-1">
+              <ChevronLeft />
+              Back
+            </Button>
+          ) : null}
           <Avatar className="size-16">
             <AvatarFallback className="text-xl font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
           </Avatar>

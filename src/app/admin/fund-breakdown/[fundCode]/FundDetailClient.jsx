@@ -136,20 +136,20 @@ const FundDetailClient = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up">
-        <Link
-          href="/admin/fund-breakdown"
-          className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
-        >
-          <ChevronLeft />
-          Fund Breakdown
-        </Link>
-        <div className="mt-1.5 flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/fund-breakdown"
+            className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
+          >
+            <ChevronLeft />
+            Fund Breakdown
+          </Link>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Fund {fundCode || "Unassigned"}
           </h1>
           {currency ? <Badge variant="outline">{currency}</Badge> : null}
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="mt-2 text-sm text-muted-foreground">
           Payments received for this cause code
           {from || to ? ` · ${from || "start"} → ${to || "today"}` : ""}
         </p>

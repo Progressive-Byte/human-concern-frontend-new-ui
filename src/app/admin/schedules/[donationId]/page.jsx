@@ -4,8 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { ChevronLeft } from "lucide-react";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { cancelAdminSchedule, getAdminScheduleByDonationId, retryAdminScheduleInstallment } from "@/services/admin";
@@ -139,13 +137,6 @@ const AdminScheduleDetailPage = () => {
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
-      <div className="flex items-center justify-between gap-3">
-        <Button variant="outline" onClick={() => router.push("/admin/schedules")} className="gap-2">
-          <ChevronLeft />
-          Back to Recurring Payments
-        </Button>
-      </div>
-
       {error ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
@@ -153,7 +144,12 @@ const AdminScheduleDetailPage = () => {
         </Alert>
       ) : null}
 
-      <ScheduleDetailHeader schedule={schedule} donationId={donationId} loading={loading} />
+      <ScheduleDetailHeader
+        schedule={schedule}
+        donationId={donationId}
+        loading={loading}
+        onBack={() => router.push("/admin/schedules")}
+      />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">

@@ -157,21 +157,20 @@ const AdminCampaignDetailsPage = ({ params }) => {
     <main className="min-w-0 p-4 md:p-6 space-y-6">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div className="min-w-0">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push("/admin/campaigns")}
-            className="mb-3 gap-2"
-          >
-            <ChevronLeft />
-            Back
-          </Button>
-
           <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => router.push("/admin/campaigns")}
+              className="gap-2"
+            >
+              <ChevronLeft />
+              Back
+            </Button>
             <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{title}</h1>
             <StatusPill status={status} />
           </div>
-          <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
 
           <p className="mt-2 text-xs text-muted-foreground">
             Campaign ID: <span className="break-all font-medium text-foreground">{data?.id || campaignId}</span>
