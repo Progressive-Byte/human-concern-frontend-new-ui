@@ -39,7 +39,7 @@ function BuilderSection({ title, defaultOpen = true, children }) {
       <div
         className={
           open
-            ? "border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0"
+            ? "border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:py-0 [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0"
             : "hidden"
         }
       >
@@ -305,6 +305,18 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             formId={initialFormId}
             mode="donation"
             section="gift"
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          </BuilderSection>
+
+          <BuilderSection title="Recurring donations">
+          <WizardStepGoalsDates
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            section="recurring"
             hideFooter
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}

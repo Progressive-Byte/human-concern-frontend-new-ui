@@ -320,6 +320,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
   const showGift = section === "all" || section === "gift";
   const showDetails = section === "all" || section === "details";
   const showPayment = section === "all" || section === "payment";
+  const showRecurring = section === "all" || section === "recurring";
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -929,10 +930,12 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
       {showGift ? (
       <Card>
+        {mode === "page" ? (
         <CardHeader>
           <CardTitle>Fundraising Goals & Timeline</CardTitle>
           <CardDescription>Set the target amount and campaign duration</CardDescription>
         </CardHeader>
+        ) : null}
 
         <CardContent>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1021,8 +1024,9 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       </Card>
       ) : null}
 
-      {(showGift || showDetails) && mode !== "page" ? (
+      {(showGift || showDetails || showRecurring) && mode !== "page" ? (
       <>
+      {(showGift || showDetails) ? (
       <Card className=" gap-4 p-4 md:p-5">
         <div className="text-sm font-semibold text-foreground">Donation Settings</div>
 
@@ -1098,6 +1102,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           ) : null}
         </div>
       </Card>
+      ) : null}
 
       {showGift ? (
       <SuggestedAmountsEditor
@@ -1113,7 +1118,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       <CustomNotesEditor value={customNotes} onChange={setCustomNotes} disabled={disabled} errors={shownCustomNotesErrors} />
       ) : null}
 
-      {showGift ? (
+      {showRecurring ? (
       <RecurringPresetsEditor
         allowRecurringDonations={allowRecurringDonations}
         onChangeAllowRecurringDonations={setAllowRecurringDonations}
