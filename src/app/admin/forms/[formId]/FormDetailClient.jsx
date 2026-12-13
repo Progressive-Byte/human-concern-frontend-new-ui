@@ -182,7 +182,7 @@ const FormDetailClient = () => {
   const [review, setReview] = useState(null);
   const [metrics, setMetrics] = useState(null);
   const [previewKey, setPreviewKey] = useState(0);
-  const [previewLoading, setPreviewLoading] = useState(true);
+  const [previewLoading, setPreviewLoading] = useState(false);
   const [mobilePane, setMobilePane] = useState("form");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -280,8 +280,10 @@ const FormDetailClient = () => {
   const locked = isFormLockedStatus(formStatus);
 
   useEffect(() => {
-    setPreviewLoading(true);
-  }, [previewKey, currentStep]);
+    if (!previewLoading) return undefined;
+    const timer = window.setTimeout(() => setPreviewLoading(false), 8000);
+    return () => window.clearTimeout(timer);
+  }, [previewLoading]);
 
   const BUILDER_STEPS = [
     { key: "gift", label: "Gift" },
@@ -290,6 +292,7 @@ const FormDetailClient = () => {
   ];
 
   function goBuilderStep(key) {
+    if (key !== currentStep) setPreviewLoading(true);
     const params = new URLSearchParams(searchParams.toString());
     params.set("step", key);
     params.set("tab", "edit");
@@ -757,7 +760,10 @@ const FormDetailClient = () => {
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
                       embedded
-                      onSaved={() => setPreviewKey((key) => key + 1)}
+                      onSaved={() => {
+                        setPreviewLoading(true);
+                        setPreviewKey((key) => key + 1);
+                      }}
                     />
                   </div>
 
@@ -768,7 +774,10 @@ const FormDetailClient = () => {
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => setPreviewKey((key) => key + 1)}
+                        onClick={() => {
+                          setPreviewLoading(true);
+                          setPreviewKey((key) => key + 1);
+                        }}
                         className="min-h-11 sm:min-h-8"
                       >
                         Refresh
