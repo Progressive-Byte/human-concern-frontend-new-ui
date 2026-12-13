@@ -206,12 +206,12 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
                   }
                   if (formKind === "simple") {
                     router.push(
-                      `/admin/forms/simple/new?campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}`
+                      `/admin/forms/${encodeURIComponent(String(id))}?campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}&formKind=simple&tab=edit`
                     );
                     return;
                   }
                   router.push(
-                    `/admin/forms/new?step=basics&campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}`
+                    `/admin/forms/${encodeURIComponent(String(id))}?campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}&formKind=complex&tab=edit`
                   );
                   return;
                 }

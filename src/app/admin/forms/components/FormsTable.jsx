@@ -94,11 +94,10 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
     const cid = String(item?.campaignId || item?.campaign?._id || item?.campaign?.id || campaignIdFilter || "").trim();
     if (!cid) return;
 
-    if (getFormKind(item) === "simple") {
-      router.push(`/admin/forms/simple/new?campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}`);
-      return;
-    }
-    router.push(`/admin/forms/new?step=basics&campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}`);
+    const kind = getFormKind(item);
+    router.push(
+      `/admin/forms/${encodeURIComponent(String(id))}?campaignId=${encodeURIComponent(cid)}&formId=${encodeURIComponent(String(id))}&formKind=${kind}`
+    );
   }
 
   return (

@@ -24,7 +24,7 @@ function isActiveCategory(cat) {
   return status === "active";
 }
 
-const WizardContent = () => {
+const WizardContent = ({ basePath = "/admin/forms/new" }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
@@ -47,7 +47,10 @@ const WizardContent = () => {
     params.set("campaignId", campaignId);
     const fid = String(nextFormId || "").trim();
     if (fid) params.set("formId", fid);
-    router.push(`/admin/forms/new?${params.toString()}`);
+    const kind = searchParams.get("formKind");
+    if (kind) params.set("formKind", kind);
+    if (basePath !== "/admin/forms/new") params.set("tab", "edit");
+    router.push(`${basePath}?${params.toString()}`);
   }
 
   // Editor navigation always respects the unsaved-changes guard; `goToStep` stays raw for the
@@ -396,9 +399,9 @@ const WizardContent = () => {
   );
 };
 
-const WizardPageClient = () => (
+const WizardPageClient = ({ basePath = "/admin/forms/new" }) => (
   <FormEditorGuardProvider>
-    <WizardContent />
+    <WizardContent basePath={basePath} />
   </FormEditorGuardProvider>
 );
 
