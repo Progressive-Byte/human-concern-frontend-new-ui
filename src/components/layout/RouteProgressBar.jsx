@@ -65,14 +65,14 @@ const RouteProgressBar = () => {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[9999] h-[2px] bg-red-600"
+      className="pointer-events-none fixed top-0 left-0 z-[9999] h-[2px] bg-black"
       style={{
         width: `${progress}%`,
         opacity: visible ? 1 : 0,
         transition: visible
           ? "width 0.25s ease-out, opacity 0.1s ease"
           : "width 0.4s ease-out, opacity 0.3s ease 0.05s",
-        boxShadow: visible ? "0 0 8px rgba(16, 185, 129, 0.7)" : "none",
+        boxShadow: visible ? "0 0 8px rgba(0, 0, 0, 0.35)" : "none",
       }}
     />
   );
