@@ -61,6 +61,11 @@ const AdminCampaignDetailsPage = ({ params }) => {
   const [actionLoading, setActionLoading] = useState(false);
   const [tab, setTab] = useState("overview");
 
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("tab");
+    if (["overview", "forms", "thank-you"].includes(requested)) setTab(requested);
+  }, []);
+
   const status = data?.status;
   const primaryAction = useMemo(() => actionForStatus(status), [status]);
 

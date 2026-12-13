@@ -204,7 +204,11 @@ const FormDetailClient = () => {
         <Button
           type="button"
           variant="outline"
-          onClick={() => router.push("/admin/forms")}
+          onClick={() =>
+            campaignId
+              ? router.push(`/admin/campaigns/${campaignId}?tab=forms`)
+              : router.push("/admin/forms")
+          }
           className="mb-3 gap-2"
         >
           <ChevronLeft />
