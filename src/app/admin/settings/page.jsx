@@ -4,7 +4,6 @@ import Link from "next/link";
 import {
   Bell,
   CreditCard,
-  Download,
   Home,
   Info,
   Languages,
@@ -13,6 +12,7 @@ import {
   RefreshCw,
   ScrollText,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
@@ -90,6 +90,13 @@ const SETTINGS_GROUPS = [
         permission: "audit.read",
         icon: ScrollText,
       },
+      {
+        title: "System Users",
+        description: "Admin accounts, roles, and permissions.",
+        href: "/admin/system-users",
+        permission: "users.read",
+        icon: Users,
+      },
     ],
   },
   {
@@ -101,13 +108,6 @@ const SETTINGS_GROUPS = [
         href: "/admin/translation",
         permission: "settings.read",
         icon: Languages,
-      },
-      {
-        title: "Data Export",
-        description: "Export tables and records for reporting.",
-        href: "/admin/data-export",
-        permission: "data.export",
-        icon: Download,
       },
     ],
   },

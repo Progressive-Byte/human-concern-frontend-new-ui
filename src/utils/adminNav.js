@@ -23,7 +23,7 @@ export const ADMIN_NAV_ITEMS = [
     activeMatch: ["/admin/donations", "/admin/schedules", "/admin/fund-breakdown"],
   },
   { href: "/admin/donors", label: "Donors", icon: "donors", permission: "donors.read" },
-  { href: "/admin/system-users", label: "System Users", icon: "users", permission: "users.read" },
+  { href: "/admin/data-export", label: "Data Export", icon: "data-export", permission: "data.export" },
   {
     href: "/admin/settings",
     label: "Settings",
@@ -32,7 +32,6 @@ export const ADMIN_NAV_ITEMS = [
       "/admin/adminSettings",
       "/admin/logs",
       "/admin/translation",
-      "/admin/data-export",
     ],
   },
 ];

@@ -178,6 +178,16 @@ function Icon({ name }) {
     return <SettingsIcon className="h-5 w-5" />;
   }
 
+  if (name === "data-export") {
+    return (
+      <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
+        <path d="M12 3v12" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        <path d="M7 10l5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M4 20h16" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    );
+  }
+
   if (name === "forms") {
     return (
       <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
