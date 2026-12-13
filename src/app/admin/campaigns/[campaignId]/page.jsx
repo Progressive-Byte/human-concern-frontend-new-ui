@@ -25,7 +25,7 @@ import FundPerformanceSection from "@/app/admin/components/reports/FundPerforman
 import ThankYouAppealsClient from "@/app/admin/forms/thank-you-appeals/ThankYouAppealsClient";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
@@ -33,7 +33,6 @@ import { ChevronLeft } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
-  { value: "details", label: "Details" },
   { value: "forms", label: "Forms" },
   { value: "thank-you", label: "Thank-you Appeals" },
 ];
@@ -206,6 +205,77 @@ const AdminCampaignDetailsPage = ({ params }) => {
         />
 
         <TabsContent value="overview" className="space-y-6 pt-2">
+          <Card>
+            <CardHeader>
+              <CardTitle>Campaign details</CardTitle>
+            </CardHeader>
+
+            <CardContent className="space-y-5">
+              {loading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-6 w-1/3 rounded-lg" />
+                  <Skeleton className="h-6 w-1/2 rounded-lg" />
+                  <Skeleton className="h-28 rounded-lg" />
+                </div>
+              ) : data ? (
+                <>
+                  <div className="grid grid-cols-1 gap-4 text-sm text-foreground md:grid-cols-2">
+                    <div className="md:col-span-2">
+                      <div className="text-xs font-medium text-muted-foreground">Campaign ID</div>
+                      <div className="mt-1 break-all font-medium">{data?.id || campaignId}</div>
+                    </div>
+                    <div className="md:col-span-2">
+                      <div className="text-xs font-medium text-muted-foreground">Description</div>
+                      <div className="mt-1 whitespace-pre-wrap text-foreground">{data?.description || "—"}</div>
+                    </div>
+                  </div>
+
+                  {report ? (
+                    <>
+                      <div className="border-t" />
+                      <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                        <div>
+                          <dt className="text-xs font-medium text-muted-foreground">Start</dt>
+                          <dd className="mt-1 font-medium">
+                            {report.campaign?.startAt ? new Date(report.campaign.startAt).toLocaleDateString() : "—"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs font-medium text-muted-foreground">End</dt>
+                          <dd className="mt-1 font-medium">
+                            {report.campaign?.endAt ? new Date(report.campaign.endAt).toLocaleDateString() : "Ongoing"}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs font-medium text-muted-foreground">Forms</dt>
+                          <dd className="mt-1 flex items-center gap-2 font-medium">
+                            {Number(report.campaign?.formCount || 0)}
+                            <Button
+                              type="button"
+                              variant="link"
+                              className="h-auto p-0 text-xs"
+                              onClick={() => setTab("forms")}
+                            >
+                              Manage
+                            </Button>
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-xs font-medium text-muted-foreground">Active subscriptions</dt>
+                          <dd className="mt-1 font-medium">{Number(report.summary?.activeSubscriptions || 0)}</dd>
+                        </div>
+                      </dl>
+                    </>
+                  ) : reportLoading ? (
+                    <Skeleton className="h-32 rounded-lg" />
+                  ) : null}
+                </>
+              ) : (
+                <div className="py-10 text-center text-sm text-muted-foreground">Campaign not found</div>
+              )}
+            </CardContent>
+          </Card>
+
           <CampaignSummaryCards data={report} loading={reportLoading} />
           <CampaignGoalChart data={report} loading={reportLoading} />
 
@@ -226,95 +296,6 @@ const AdminCampaignDetailsPage = ({ params }) => {
               <CampaignPublicDisplaySection data={report} loading={reportLoading} />
               <CampaignDonorsSection data={report} loading={reportLoading} />
             </>
-          ) : null}
-        </TabsContent>
-
-        <TabsContent value="details" className="space-y-6 pt-2">
-          <Card className="gap-0 p-5">
-            <h2 className="mb-4 text-base font-semibold text-foreground">Campaign details</h2>
-
-            {loading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-6 w-1/3 rounded-lg" />
-                <Skeleton className="h-6 w-1/2 rounded-lg" />
-                <Skeleton className="h-28 rounded-lg" />
-              </div>
-            ) : data ? (
-              <div className="space-y-4 text-sm text-foreground">
-                <div>
-                  <div className="text-xs font-medium text-muted-foreground">Campaign ID</div>
-                  <div className="mt-1 break-all font-medium">{data?.id || campaignId}</div>
-                </div>
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div>
-                    <div className="text-xs font-medium text-muted-foreground">Name</div>
-                    <div className="mt-1 font-medium">{data?.name || "—"}</div>
-                  </div>
-                  <div>
-                    <div className="text-xs font-medium text-muted-foreground">Slug</div>
-                    <div className="mt-1 font-medium">{data?.slug || "—"}</div>
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs font-medium text-muted-foreground">Description</div>
-                  <div className="mt-1 whitespace-pre-wrap text-foreground">{data?.description || "—"}</div>
-                </div>
-              </div>
-            ) : (
-              <div className="py-10 text-center text-sm text-muted-foreground">Campaign not found</div>
-            )}
-          </Card>
-
-          {report ? (
-            <Card className="gap-0 p-5">
-              <h2 className="mb-4 text-base font-semibold text-foreground">Campaign overview</h2>
-              <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                <div>
-                  <dt className="text-xs font-medium text-muted-foreground">Type</dt>
-                  <dd className="mt-1 font-medium">
-                    {(report.campaign?.types || []).length ? report.campaign.types.join(", ") : "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-muted-foreground">Status</dt>
-                  <dd className="mt-1 font-medium">{report.campaign?.status || "—"}</dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-muted-foreground">Start</dt>
-                  <dd className="mt-1 font-medium">
-                    {report.campaign?.startAt ? new Date(report.campaign.startAt).toLocaleDateString() : "—"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-muted-foreground">End</dt>
-                  <dd className="mt-1 font-medium">
-                    {report.campaign?.endAt ? new Date(report.campaign.endAt).toLocaleDateString() : "Ongoing"}
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-muted-foreground">Forms</dt>
-                  <dd className="mt-1 flex items-center gap-2 font-medium">
-                    {Number(report.campaign?.formCount || 0)}
-                    <Button
-                      type="button"
-                      variant="link"
-                      className="h-auto p-0 text-xs"
-                      onClick={() => setTab("forms")}
-                    >
-                      Manage
-                    </Button>
-                  </dd>
-                </div>
-                <div>
-                  <dt className="text-xs font-medium text-muted-foreground">Active subscriptions</dt>
-                  <dd className="mt-1 font-medium">{Number(report.summary?.activeSubscriptions || 0)}</dd>
-                </div>
-              </dl>
-            </Card>
-          ) : reportLoading ? (
-            <Card className="gap-0 p-5">
-              <Skeleton className="h-32 rounded-lg" />
-            </Card>
           ) : null}
         </TabsContent>
 
