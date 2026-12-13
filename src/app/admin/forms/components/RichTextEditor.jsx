@@ -64,7 +64,7 @@ const RichTextEditor = ({ value = "", onChange, disabled = false, placeholder = 
   }
 
   return (
-    <Card className={`gap-4 overflow-hidden p-0 ${disabled ? "opacity-60" : ""}`}>
+    <Card className={`gap-4 overflow-hidden border bg-background p-0 ${disabled ? "opacity-60" : ""}`}>
       <div className="flex flex-wrap items-center gap-1 border-b bg-muted/50 p-1.5">
         {TOOLS.map((tool) => {
           const Icon = tool.Icon;

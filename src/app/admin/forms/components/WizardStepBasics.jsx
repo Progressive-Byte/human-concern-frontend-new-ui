@@ -790,11 +790,12 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
               <FieldError message={shownErrors["public.description"]} />
             </div>
 
-            <Card size="sm" className="mt-4">
-              <CardHeader>
-                <CardTitle className="text-sm">Collaborating with</CardTitle>
-                <CardDescription>Optionally show a partner organization on the donation form.</CardDescription>
-                <CardAction>
+            <div className="mt-4 border-t pt-4">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <div className="text-sm font-medium text-foreground">Collaborating with</div>
+                  <div className="mt-1 text-xs text-muted-foreground">Optionally show a partner organization on the donation form.</div>
+                </div>
                 <Switch
                   checked={collaborating}
                   disabled={saving}
@@ -809,10 +810,8 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
                     }
                   }}
                 />
-                </CardAction>
-              </CardHeader>
+              </div>
 
-              <CardContent>
               {collaborating ? (
                 <div className="mt-4 grid grid-cols-1 gap-4">
                   <div className="space-y-1.5">
@@ -873,8 +872,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
                   </div>
                 </div>
               ) : null}
-              </CardContent>
-            </Card>
+            </div>
           </div>
 
           <div className="space-y-4">
@@ -1011,28 +1009,26 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
               <FieldError message={shownErrors["public.categoryIds"]} />
             </div>
 
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle className="text-sm">Featured</CardTitle>
-                <CardDescription>Mark this form as featured (optional).</CardDescription>
-                <CardAction>
-                  <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
-                </CardAction>
-              </CardHeader>
-            </Card>
+            <div className="mt-4 divide-y border-t">
+              <div className="flex items-start justify-between gap-4 py-3">
+                <div>
+                  <div className="text-sm font-medium text-foreground">Featured</div>
+                  <div className="mt-1 text-xs text-muted-foreground">Mark this form as featured (optional).</div>
+                </div>
+                <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
+              </div>
 
-            <Card size="sm">
-              <CardHeader>
-                <CardTitle className="text-sm">Listed</CardTitle>
-                <CardDescription>
-                  Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
-                  only by direct link — the page stays live and can still take donations.
-                </CardDescription>
-                <CardAction>
-                  <Switch checked={listed} onCheckedChange={setListed} disabled={saving} />
-                </CardAction>
-              </CardHeader>
-            </Card>
+              <div className="flex items-start justify-between gap-4 py-3">
+                <div>
+                  <div className="text-sm font-medium text-foreground">Listed</div>
+                  <div className="mt-1 text-xs text-muted-foreground">
+                    Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
+                    only by direct link — the page stays live and can still take donations.
+                  </div>
+                </div>
+                <Switch checked={listed} onCheckedChange={setListed} disabled={saving} />
+              </div>
+            </div>
           </div>
         </div>
         </CardContent>
