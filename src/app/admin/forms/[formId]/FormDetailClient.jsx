@@ -263,7 +263,25 @@ const FormDetailClient = () => {
   const monthlyPresets = Array.isArray(simpleContent.monthlyPresets) ? simpleContent.monthlyPresets : [];
   const customNotes = Array.isArray(simpleContent.customNotes) ? simpleContent.customNotes : [];
 
-  const previewUrl = `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}`;
+  const currentStep = searchParams.get("step") || "gift";
+  const previewStep = currentStep === "details" ? 2 : currentStep === "payment" ? 3 : 1;
+  const previewUrl = `/admin/forms/preview/${previewStep}?formId=${encodeURIComponent(formId)}`;
+
+  const BUILDER_STEPS = [
+    { key: "gift", label: "Gift" },
+    { key: "details", label: "Details" },
+    { key: "payment", label: "Payment" },
+  ];
+
+  function goBuilderStep(key) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("step", key);
+    params.set("tab", "edit");
+    params.set("formId", formId);
+    if (campaignId) params.set("campaignId", campaignId);
+    if (formKindParam) params.set("formKind", formKindParam);
+    router.push(`/admin/forms/${formId}?${params.toString()}`);
+  }
 
   useEffect(() => {
     if (!(tab === "edit" && !isSimple)) return undefined;
@@ -664,7 +682,26 @@ const FormDetailClient = () => {
               {isSimple ? (
                 <SimpleFormPageClient />
               ) : (
-                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                <div className="space-y-4">
+                  <nav
+                    aria-label="Builder steps"
+                    className="flex flex-wrap items-center justify-center gap-1 rounded-xl border bg-card p-1.5"
+                  >
+                    {BUILDER_STEPS.map((item) => (
+                      <Button
+                        key={item.key}
+                        type="button"
+                        size="sm"
+                        variant={currentStep === item.key ? "secondary" : "ghost"}
+                        aria-current={currentStep === item.key ? "step" : undefined}
+                        onClick={() => goBuilderStep(item.key)}
+                      >
+                        {item.label}
+                      </Button>
+                    ))}
+                  </nav>
+
+                  <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                   <div className="min-w-0">
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
@@ -692,6 +729,7 @@ const FormDetailClient = () => {
                       className="h-[70vh] w-full rounded-xl border bg-background xl:h-[calc(100%-2.25rem)]"
                     />
                   </div>
+                </div>
                 </div>
               )}
             </Suspense>

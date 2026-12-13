@@ -180,6 +180,7 @@ const FormWizardShell = ({
         )}
 
         <div className="flex items-start gap-4 lg:gap-6">
+          {embedded ? null : (
           <aside className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] w-[220px] shrink-0 overflow-y-auto lg:block">
             <Card size="sm" className="gap-1 py-2">
               <CardHeader className="px-3 pb-0">
@@ -208,8 +209,10 @@ const FormWizardShell = ({
               </CardContent>
             </Card>
           </aside>
+          )}
 
           <div className="min-w-0 flex-1 space-y-3 sm:space-y-4 md:space-y-6">
+            {embedded ? null : (
             <Card size="sm" className="flex-row items-center gap-3 px-3 py-3 lg:hidden">
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted-foreground">
@@ -222,6 +225,7 @@ const FormWizardShell = ({
                 Steps
               </Button>
             </Card>
+            )}
 
             {saveError ? (
               <Alert variant="destructive">

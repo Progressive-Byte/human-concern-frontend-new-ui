@@ -33,6 +33,7 @@ const StepLayout = ({
   const { donationThemeStyle } = useBranding();
   const [summaryOpen, setSummaryOpen] = useState(false);
   const base = data.campaign ? `/${data.campaign}` : "/donate";
+  const isAdminPreview = String(data.campaign || "") === "admin/forms/preview";
   const totalSteps = 3;
   const displayStep = step;
 
@@ -138,7 +139,7 @@ const StepLayout = ({
                 Your payment is secured with 256-bit SSL encryption
               </span>
             </div>
-            <div className="hidden min-[1440px]:block mt-5">{navRow}</div>
+            {isAdminPreview ? null : <div className="hidden min-[1440px]:block mt-5">{navRow}</div>}
           </div>
 
           {/* Desktop: preview floats to the right without shifting the form, and
@@ -178,6 +179,7 @@ const StepLayout = ({
 
         {/* Mobile: the next/back buttons come after the summary button and stay reachable
             while the step scrolls. Nothing moves in the DOM — it only stops scrolling away. */}
+        {isAdminPreview ? null : (
         <div
           className="min-[1440px]:hidden sticky bottom-0 z-30 -mx-3 sm:-mx-4 mt-3 border-t border-[#EBEBEB] bg-white/95 px-3 sm:px-4 pt-2.5 backdrop-blur"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
@@ -189,6 +191,7 @@ const StepLayout = ({
           </p>
           {navRow}
         </div>
+        )}
 
         {showPreview && (
           <SummarySheet
