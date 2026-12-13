@@ -54,21 +54,25 @@ const ExportOptionsCard = ({
         </p>
 
         <div className="mt-3 flex items-center gap-2">
-          <AdminDatePicker
-            ariaLabel="From date"
-            value={dateFrom}
-            onChange={setDateFrom}
-            maxDate={dateTo}
-            placeholder="Select date"
-          />
+          <div className="min-w-0 flex-1">
+            <AdminDatePicker
+              ariaLabel="From date"
+              value={dateFrom}
+              onChange={setDateFrom}
+              maxDate={dateTo}
+              placeholder="Select date"
+            />
+          </div>
           <span className="shrink-0 text-xs text-muted-foreground">to</span>
-          <AdminDatePicker
-            ariaLabel="To date"
-            value={dateTo}
-            onChange={setDateTo}
-            minDate={dateFrom}
-            placeholder="Select date"
-          />
+          <div className="min-w-0 flex-1">
+            <AdminDatePicker
+              ariaLabel="To date"
+              value={dateTo}
+              onChange={setDateTo}
+              minDate={dateFrom}
+              placeholder="Select date"
+            />
+          </div>
         </div>
 
         {dateFrom || dateTo ? (
