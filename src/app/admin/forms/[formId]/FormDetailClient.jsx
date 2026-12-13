@@ -533,6 +533,7 @@ const FormDetailClient = () => {
                   <div className="min-w-0">
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
+                      embedded
                       onSaved={() => setPreviewKey((key) => key + 1)}
                     />
                   </div>

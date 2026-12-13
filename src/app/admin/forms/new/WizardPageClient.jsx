@@ -24,7 +24,7 @@ function isActiveCategory(cat) {
   return status === "active";
 }
 
-const WizardContent = ({ basePath = "/admin/forms/new", onSaved }) => {
+const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = false }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
@@ -248,6 +248,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved }) => {
   return (
     <FormWizardShell
       step={step}
+      embedded={embedded}
       title={initialFormId ? "Edit Form" : "Create Form"}
       status={formStatus}
       steps={steps}
@@ -407,9 +408,9 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved }) => {
   );
 };
 
-const WizardPageClient = ({ basePath = "/admin/forms/new", onSaved }) => (
+const WizardPageClient = ({ basePath = "/admin/forms/new", onSaved, embedded = false }) => (
   <FormEditorGuardProvider>
-    <WizardContent basePath={basePath} onSaved={onSaved} />
+    <WizardContent basePath={basePath} onSaved={onSaved} embedded={embedded} />
   </FormEditorGuardProvider>
 );
 

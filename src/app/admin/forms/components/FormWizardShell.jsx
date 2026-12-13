@@ -108,6 +108,7 @@ const FormWizardShell = ({
   steps,
   completedKeys,
   onStepClick,
+  embedded = false,
   children,
 }) => {
   const guard = useFormEditorGuard();
@@ -138,6 +139,11 @@ const FormWizardShell = ({
   return (
     <div className="min-w-0 p-3 sm:p-4 md:p-6">
       <div className="w-full space-y-4 md:space-y-6">
+        {embedded ? (
+          <div className="flex justify-end">
+            <SaveStatusChip state={guard?.saveState} />
+          </div>
+        ) : (
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -171,6 +177,7 @@ const FormWizardShell = ({
 
           <SaveStatusChip state={guard?.saveState} />
         </header>
+        )}
 
         <div className="flex items-start gap-4 lg:gap-6">
           <aside className="sticky top-4 hidden max-h-[calc(100dvh-2rem)] w-[220px] shrink-0 overflow-y-auto lg:block">
