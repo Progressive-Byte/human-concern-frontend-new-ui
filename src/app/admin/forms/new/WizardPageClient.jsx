@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import FormWizardShell from "../components/FormWizardShell";
 import FormEditorGuardProvider, { useFormEditorGuard } from "../components/FormEditorGuardProvider";
@@ -24,10 +24,18 @@ function isActiveCategory(cat) {
   return status === "active";
 }
 
-const WizardContent = ({ basePath = "/admin/forms/new" }) => {
+const WizardContent = ({ basePath = "/admin/forms/new", onSaved }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
+  const lastSaveState = useRef("");
+
+  useEffect(() => {
+    if (guard?.saveState === "saved" && lastSaveState.current !== "saved") {
+      onSaved?.();
+    }
+    lastSaveState.current = guard?.saveState || "";
+  }, [guard?.saveState, onSaved]);
 
   const step = searchParams.get("step") || "basics";
   const campaignId = searchParams.get("campaignId") || "";
@@ -399,9 +407,9 @@ const WizardContent = ({ basePath = "/admin/forms/new" }) => {
   );
 };
 
-const WizardPageClient = ({ basePath = "/admin/forms/new" }) => (
+const WizardPageClient = ({ basePath = "/admin/forms/new", onSaved }) => (
   <FormEditorGuardProvider>
-    <WizardContent basePath={basePath} />
+    <WizardContent basePath={basePath} onSaved={onSaved} />
   </FormEditorGuardProvider>
 );
 

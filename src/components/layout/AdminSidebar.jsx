@@ -314,6 +314,17 @@ const AdminSidebar = ({ onNavigate, collapsible = false }) => {
   // Explicit open/closed choice per parent. `null`/absent means "follow the current page".
   const [openSections, setOpenSections] = useState({});
 
+  useEffect(() => {
+    const collapse = () => setCollapsed(true);
+    const expand = () => setCollapsed(false);
+    window.addEventListener("admin:sidebar:collapse", collapse);
+    window.addEventListener("admin:sidebar:expand", expand);
+    return () => {
+      window.removeEventListener("admin:sidebar:collapse", collapse);
+      window.removeEventListener("admin:sidebar:expand", expand);
+    };
+  }, []);
+
   /*
     Prefix match, so a nested page (/admin/campaigns/123) keeps its menu item selected.
     A parent with sub-items ignores its own children's pages: otherwise Forms and Thank-you

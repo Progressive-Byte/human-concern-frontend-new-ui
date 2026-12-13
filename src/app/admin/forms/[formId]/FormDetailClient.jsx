@@ -100,6 +100,7 @@ const FormDetailClient = () => {
   const [simple, setSimple] = useState(null);
   const [review, setReview] = useState(null);
   const [metrics, setMetrics] = useState(null);
+  const [previewKey, setPreviewKey] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -188,6 +189,14 @@ const FormDetailClient = () => {
   const oneTimePresets = Array.isArray(simpleContent.presets) ? simpleContent.presets : [];
   const monthlyPresets = Array.isArray(simpleContent.monthlyPresets) ? simpleContent.monthlyPresets : [];
   const customNotes = Array.isArray(simpleContent.customNotes) ? simpleContent.customNotes : [];
+
+  const previewUrl = `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}`;
+
+  useEffect(() => {
+    if (!(tab === "edit" && !isSimple)) return undefined;
+    window.dispatchEvent(new Event("admin:sidebar:collapse"));
+    return () => window.dispatchEvent(new Event("admin:sidebar:expand"));
+  }, [tab, isSimple]);
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
@@ -517,7 +526,34 @@ const FormDetailClient = () => {
               {isSimple ? (
                 <SimpleFormPageClient />
               ) : (
-                <WizardPageClient basePath={`/admin/forms/${formId}`} />
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                  <div className="min-w-0">
+                    <WizardPageClient
+                      basePath={`/admin/forms/${formId}`}
+                      onSaved={() => setPreviewKey((key) => key + 1)}
+                    />
+                  </div>
+
+                  <div className="min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)]">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="text-sm font-medium text-foreground">Live preview</span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setPreviewKey((key) => key + 1)}
+                      >
+                        Refresh
+                      </Button>
+                    </div>
+                    <iframe
+                      key={previewKey}
+                      src={previewUrl}
+                      title="Form preview"
+                      className="h-[70vh] w-full rounded-xl border bg-background xl:h-[calc(100%-2.25rem)]"
+                    />
+                  </div>
+                </div>
               )}
             </Suspense>
           ) : null}
