@@ -14,10 +14,9 @@ import StatusPill from "../components/StatusPill";
 import CampaignUpsertModal from "../components/CampaignUpsertModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useToast } from "../components/ToastProvider";
-import CampaignSummaryCards from "./components/CampaignSummaryCards";
+import CampaignSummaryCards, { Stat } from "./components/CampaignSummaryCards";
 import CampaignGoalChart from "./components/CampaignGoalChart";
 import CampaignBreakdownsSection from "./components/CampaignBreakdownsSection";
-import CampaignPublicDisplaySection from "./components/CampaignPublicDisplaySection";
 import CampaignDonorsSection from "./components/CampaignDonorsSection";
 import CampaignFormsTab from "./components/CampaignFormsTab";
 import TrendChart from "@/app/admin/components/reports/TrendChart";
@@ -26,7 +25,6 @@ import ThankYouAppealsClient from "@/app/admin/forms/thank-you-appeals/ThankYouA
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { ChevronLeft } from "lucide-react";
@@ -169,6 +167,10 @@ const AdminCampaignDetailsPage = ({ params }) => {
             <StatusPill status={status} />
           </div>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
+
+          <p className="mt-2 text-xs text-muted-foreground">
+            Campaign ID: <span className="break-all font-medium text-foreground">{data?.id || campaignId}</span>
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -205,78 +207,54 @@ const AdminCampaignDetailsPage = ({ params }) => {
         />
 
         <TabsContent value="overview" className="space-y-6 pt-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Campaign details</CardTitle>
-            </CardHeader>
-
-            <CardContent className="space-y-5">
-              {loading ? (
-                <div className="space-y-3">
-                  <Skeleton className="h-6 w-1/3 rounded-lg" />
-                  <Skeleton className="h-6 w-1/2 rounded-lg" />
-                  <Skeleton className="h-28 rounded-lg" />
-                </div>
-              ) : data ? (
+          <CampaignSummaryCards
+            data={report}
+            loading={reportLoading}
+            extra={
+              report ? (
                 <>
-                  <div className="grid grid-cols-1 gap-4 text-sm text-foreground md:grid-cols-2">
-                    <div className="md:col-span-2">
-                      <div className="text-xs font-medium text-muted-foreground">Campaign ID</div>
-                      <div className="mt-1 break-all font-medium">{data?.id || campaignId}</div>
-                    </div>
-                    <div className="md:col-span-2">
-                      <div className="text-xs font-medium text-muted-foreground">Description</div>
-                      <div className="mt-1 whitespace-pre-wrap text-foreground">{data?.description || "—"}</div>
-                    </div>
-                  </div>
-
-                  {report ? (
-                    <>
-                      <div className="border-t" />
-                      <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                        <div>
-                          <dt className="text-xs font-medium text-muted-foreground">Start</dt>
-                          <dd className="mt-1 font-medium">
-                            {report.campaign?.startAt ? new Date(report.campaign.startAt).toLocaleDateString() : "—"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-medium text-muted-foreground">End</dt>
-                          <dd className="mt-1 font-medium">
-                            {report.campaign?.endAt ? new Date(report.campaign.endAt).toLocaleDateString() : "Ongoing"}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-medium text-muted-foreground">Forms</dt>
-                          <dd className="mt-1 flex items-center gap-2 font-medium">
-                            {Number(report.campaign?.formCount || 0)}
-                            <Button
-                              type="button"
-                              variant="link"
-                              className="h-auto p-0 text-xs"
-                              onClick={() => setTab("forms")}
-                            >
-                              Manage
-                            </Button>
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-xs font-medium text-muted-foreground">Active subscriptions</dt>
-                          <dd className="mt-1 font-medium">{Number(report.summary?.activeSubscriptions || 0)}</dd>
-                        </div>
-                      </dl>
-                    </>
-                  ) : reportLoading ? (
-                    <Skeleton className="h-32 rounded-lg" />
-                  ) : null}
+                  <Stat
+                    label="Start"
+                    value={report.campaign?.startAt ? new Date(report.campaign.startAt).toLocaleDateString() : "—"}
+                  />
+                  <Stat
+                    label="End"
+                    value={report.campaign?.endAt ? new Date(report.campaign.endAt).toLocaleDateString() : "Ongoing"}
+                  />
+                  <Stat
+                    label="Forms"
+                    value={Number(report.campaign?.formCount || 0)}
+                    sub={
+                      <Button
+                        type="button"
+                        variant="link"
+                        className="h-auto p-0 text-xs"
+                        onClick={() => setTab("forms")}
+                      >
+                        Manage
+                      </Button>
+                    }
+                  />
+                  <Stat
+                    label="Active subscriptions"
+                    value={Number(report.summary?.activeSubscriptions || 0)}
+                  />
                 </>
-              ) : (
-                <div className="py-10 text-center text-sm text-muted-foreground">Campaign not found</div>
-              )}
-            </CardContent>
-          </Card>
+              ) : null
+            }
+          />
 
-          <CampaignSummaryCards data={report} loading={reportLoading} />
+          {data?.description ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>Description</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="whitespace-pre-wrap text-sm text-muted-foreground">{data.description}</p>
+              </CardContent>
+            </Card>
+          ) : null}
+
           <CampaignGoalChart data={report} loading={reportLoading} />
 
           {report ? (
@@ -293,7 +271,6 @@ const AdminCampaignDetailsPage = ({ params }) => {
               />
 
               <CampaignBreakdownsSection data={report} loading={reportLoading} />
-              <CampaignPublicDisplaySection data={report} loading={reportLoading} />
               <CampaignDonorsSection data={report} loading={reportLoading} />
             </>
           ) : null}

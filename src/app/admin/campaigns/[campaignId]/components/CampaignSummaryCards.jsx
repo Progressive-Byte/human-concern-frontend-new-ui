@@ -14,7 +14,7 @@ function Stat({ label, value, sub }) {
   );
 }
 
-const CampaignSummaryCards = ({ data, loading }) => {
+const CampaignSummaryCards = ({ data, loading, extra = null }) => {
   if (loading || !data) {
     return (
       <section className="hc-kpi-grid">
@@ -60,8 +60,10 @@ const CampaignSummaryCards = ({ data, loading }) => {
         value={`${money(s.oneTime?.amount)} / ${money(s.recurring?.amount)}`}
         sub={`${Number(s.oneTime?.count || 0).toLocaleString()} one-time · ${Number(s.recurring?.count || 0).toLocaleString()} recurring`}
       />
+      {extra}
     </section>
   );
 };
 
+export { Stat };
 export default CampaignSummaryCards;
