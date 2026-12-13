@@ -316,7 +316,10 @@ function LoadingSkeleton() {
   );
 }
 
-const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false, mode = "all", hideFooter = false }) => {
+const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false, mode = "all", section = "all", hideFooter = false }) => {
+  const showGift = section === "all" || section === "gift";
+  const showDetails = section === "all" || section === "details";
+  const showPayment = section === "all" || section === "payment";
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -924,6 +927,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         errors={[shownFieldErrors, shownSuggestedErrors, shownRecurringPresetsErrors, shownCustomNotesErrors]}
       />
 
+      {showGift ? (
       <Card>
         <CardHeader>
           <CardTitle>Fundraising Goals & Timeline</CardTitle>
@@ -1015,12 +1019,14 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         </div>
         </CardContent>
       </Card>
+      ) : null}
 
-      {mode !== "page" ? (
+      {(showGift || showDetails) && mode !== "page" ? (
       <>
       <Card className=" gap-4 p-4 md:p-5">
         <div className="text-sm font-semibold text-foreground">Donation Settings</div>
 
+        {showGift ? (
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="goals-minimum">
@@ -1050,8 +1056,10 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             <FieldError message={shownFieldErrors.maximumDonation} />
           </div>
         </div>
+        ) : null}
 
         <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+          {showGift ? (
           <SettingSwitch
             title="Allow One-Time Donations"
             description="Let donors make a single payment"
@@ -1060,6 +1068,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             error={shownFieldErrors.allowOneTimeDonations}
             disabled={disabled}
           />
+          ) : null}
+          {showGift ? (
           <SettingSwitch
             title="Enable Tipping"
             description="Allow donors to add a platform tip"
@@ -1067,6 +1077,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             onChange={disabled ? () => {} : setEnableTipping}
             disabled={disabled}
           />
+          ) : null}
+          {showDetails ? (
           <SettingSwitch
             title="Allow Anonymous Donations"
             description="Let donors hide their name on the public donation feed"
@@ -1074,6 +1086,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             onChange={disabled ? () => {} : setAllowAnonymousDonations}
             disabled={disabled}
           />
+          ) : null}
+          {showDetails ? (
           <SettingSwitch
             title="Show Global Notes"
             description="Display the global custom notes configured in settings"
@@ -1081,9 +1095,11 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             onChange={disabled ? () => {} : setShowGlobalNote}
             disabled={disabled}
           />
+          ) : null}
         </div>
       </Card>
 
+      {showGift ? (
       <SuggestedAmountsEditor
         currencyLabel={primaryCurrency || selectedCurrencies.join(", ")}
         value={suggestedAmounts}
@@ -1091,9 +1107,13 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         disabled={disabled || !allowOneTimeDonations}
         errors={shownSuggestedErrors}
       />
+      ) : null}
 
+      {showDetails ? (
       <CustomNotesEditor value={customNotes} onChange={setCustomNotes} disabled={disabled} errors={shownCustomNotesErrors} />
+      ) : null}
 
+      {showGift ? (
       <RecurringPresetsEditor
         allowRecurringDonations={allowRecurringDonations}
         onChangeAllowRecurringDonations={setAllowRecurringDonations}
@@ -1112,7 +1132,9 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         campaignStartDate={startAt}
         campaignEndDate={endAt}
       />
+      ) : null}
 
+      {showPayment ? (
       <div className="mt-4">
         <div className="mb-2 text-sm font-semibold text-foreground">Payment Methods</div>
         <div className="rounded-xl border bg-background p-3">
@@ -1150,6 +1172,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           )}
         </div>
       </div>
+      ) : null}
 
       </>
       ) : null}

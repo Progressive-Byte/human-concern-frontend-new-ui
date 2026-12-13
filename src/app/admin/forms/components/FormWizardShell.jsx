@@ -190,7 +190,7 @@ const FormWizardShell = ({
                 {list.map((item, index) => {
                   const active = item.key === step;
                   const completed = done.has(item.key);
-                  const clickable = Boolean(onStepClick) && completed && !active;
+                      const clickable = Boolean(onStepClick) && !active;
 
                   return (
                     <StepRow
@@ -247,7 +247,7 @@ const FormWizardShell = ({
             {list.map((item, index) => {
               const active = item.key === step;
               const completed = done.has(item.key);
-              const clickable = active || (Boolean(onStepClick) && completed);
+              const clickable = Boolean(onStepClick) && !active;
 
               return (
                 <StepRow

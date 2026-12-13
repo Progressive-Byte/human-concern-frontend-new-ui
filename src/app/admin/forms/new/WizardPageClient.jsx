@@ -14,11 +14,12 @@ import WizardStepUnavailable from "../components/WizardStepUnavailable";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepReview from "../components/WizardStepReview";
 import WizardStepPlaceholder from "../components/WizardStepPlaceholder";
+import WizardFooterNav from "../components/WizardFooterNav";
 import { getAdminCategories, getAdminFormBasics, getAdminFormById } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
-const BUILDER_STEPS = ["goals-dates", "causes", "addons", "public-display", "review"];
+const BUILDER_STEPS = ["gift", "details", "payment"];
 
 function isActiveCategory(cat) {
   const status = String(cat?.status || "").trim().toLowerCase();
@@ -31,6 +32,23 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
   const lastSaveState = useRef("");
+  const [savingAll, setSavingAll] = useState(false);
+
+  async function flushAll() {
+    setSavingAll(true);
+    try {
+      return await guard?.flushAll?.();
+    } finally {
+      setSavingAll(false);
+    }
+  }
+
+  async function nextFrom(nextStep) {
+    const result = await flushAll();
+    if (result && result.ok === false) return;
+    if (nextStep) navigateToStep(nextStep, initialFormId);
+    else exitToForms();
+  }
 
   useEffect(() => {
     if (guard?.saveState === "saved" && lastSaveState.current !== "saved") {
@@ -185,18 +203,16 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
 
   useEffect(() => {
     if (!BUILDER_STEPS.includes(step)) {
-      goToStep("goals-dates", initialFormId);
+      goToStep("gift", initialFormId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step, initialFormId]);
 
   const steps = useMemo(
     () => [
-      { key: "goals-dates", label: "Goals & Dates" },
-      { key: "causes", label: "Causes" },
-      { key: "addons", label: "Add-ons" },
-      { key: "public-display", label: "Marketing Opt-in" },
-      { key: "review", label: "Review" },
+      { key: "gift", label: "Gift" },
+      { key: "details", label: "Details" },
+      { key: "payment", label: "Payment" },
     ],
     []
   );
@@ -251,7 +267,97 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
       completedKeys={completedKeys}
       onStepClick={(nextStep) => navigateToStep(nextStep, initialFormId)}
     >
-      {step === "basics" ? (
+      {step === "gift" ? (
+        <div className="space-y-4">
+          <WizardStepGoalsDates
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            section="gift"
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          <WizardStepCauses
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          <WizardStepAddons
+            campaignId={campaignId}
+            formId={initialFormId}
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          <WizardFooterNav
+            saving={savingAll}
+            onBack={() => exitToForms()}
+            onSave={async () => {
+              const result = await flushAll();
+              if (result?.ok) guard?.markClean?.();
+            }}
+            onNext={() => nextFrom("details")}
+            previewHref={initialFormId ? `/admin/forms/preview/1?formId=${encodeURIComponent(initialFormId)}` : ""}
+          />
+        </div>
+      ) : step === "details" ? (
+        <div className="space-y-4">
+          <WizardStepGoalsDates
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            section="details"
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          <WizardStepPublicDisplay
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          <WizardFooterNav
+            saving={savingAll}
+            onBack={() => navigateToStep("gift", initialFormId)}
+            onSave={async () => {
+              const result = await flushAll();
+              if (result?.ok) guard?.markClean?.();
+            }}
+            onNext={() => nextFrom("payment")}
+            previewHref={initialFormId ? `/admin/forms/preview/1?formId=${encodeURIComponent(initialFormId)}` : ""}
+          />
+        </div>
+      ) : step === "payment" ? (
+        <div className="space-y-4">
+          <WizardStepGoalsDates
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            section="payment"
+            hideFooter
+            onSaved={() => refreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          <WizardFooterNav
+            saving={savingAll}
+            onBack={() => navigateToStep("details", initialFormId)}
+            onSave={async () => {
+              const result = await flushAll();
+              if (result?.ok) guard?.markClean?.();
+            }}
+            onNext={() => nextFrom(null)}
+            nextLabel="Finish"
+            previewHref={initialFormId ? `/admin/forms/preview/1?formId=${encodeURIComponent(initialFormId)}` : ""}
+          />
+        </div>
+      ) : step === "basics" ? (
         <WizardStepBasics
           campaignId={campaignId}
           initialFormId={initialFormId}

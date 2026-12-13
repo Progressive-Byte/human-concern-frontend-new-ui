@@ -88,7 +88,7 @@ function SkeletonGrid() {
   );
 }
 
-const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep }) => {
+const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideFooter = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -316,6 +316,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep }) => 
         </CardContent>
       </Card>
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         onBack={() => onExit?.({ nextStep: backStep || "objectives" })}
@@ -324,6 +325,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep }) => 
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 }
