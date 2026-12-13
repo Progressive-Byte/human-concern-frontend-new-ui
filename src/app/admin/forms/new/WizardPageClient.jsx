@@ -345,13 +345,13 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
+            hideBack
             onBack={() => exitToForms()}
             onSave={async () => {
               const result = await flushAll();
               if (result?.ok) guard?.markClean?.();
             }}
             onNext={() => nextFrom("details")}
-            previewHref={initialFormId ? `/admin/forms/preview/1?formId=${encodeURIComponent(initialFormId)}` : ""}
           />
         </div>
       ) : step === "details" ? (
@@ -380,13 +380,13 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
+            hideBack
             onBack={() => navigateToStep("gift", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
               if (result?.ok) guard?.markClean?.();
             }}
             onNext={() => nextFrom("payment")}
-            previewHref={initialFormId ? `/admin/forms/preview/1?formId=${encodeURIComponent(initialFormId)}` : ""}
           />
         </div>
       ) : step === "payment" ? (
@@ -404,6 +404,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
+            hideBack
             onBack={() => navigateToStep("details", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
@@ -411,7 +412,6 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
             }}
             onNext={() => nextFrom(null)}
             nextLabel="Finish"
-            previewHref={initialFormId ? `/admin/forms/preview/1?formId=${encodeURIComponent(initialFormId)}` : ""}
           />
         </div>
       ) : step === "basics" ? (

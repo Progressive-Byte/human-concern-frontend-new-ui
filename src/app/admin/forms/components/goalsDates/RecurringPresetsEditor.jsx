@@ -212,17 +212,19 @@ function ScheduleTypeSwitch({ value, onChange, disabled }) {
 
 function DatePickerField({ label, value, placeholder = "Select date", disabled, error, onClear, open, onOpenChange, calendarProps }) {
   return (
-    <div className="space-y-1.5">
-      <Label>{label}</Label>
+    <div className="flex flex-col gap-1.5">
+      <Label className="min-h-9 leading-snug">{label}</Label>
       <div className="flex items-center gap-2">
         <Popover open={open} onOpenChange={onOpenChange}>
           <PopoverTrigger
             type="button"
             disabled={disabled}
-            className={buttonVariants({ variant: "outline", className: "w-full justify-between font-normal" })}
+            className={buttonVariants({ variant: "outline", className: "w-full justify-start gap-2 font-normal" })}
           >
-            <span className={value ? "text-foreground" : "text-muted-foreground"}>{value || placeholder}</span>
-            <CalendarIcon className="size-4 text-muted-foreground" />
+            <CalendarIcon className="size-4 shrink-0 text-muted-foreground" />
+            <span className={`truncate ${value ? "text-foreground" : "text-muted-foreground"}`}>
+              {value || placeholder}
+            </span>
           </PopoverTrigger>
           <PopoverContent align="start" className="w-auto p-2">
             <MiniCalendar {...calendarProps} />
@@ -522,45 +524,50 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
   }
 
   return (
-    <Card ref={innerRef} className={`gap-4 transition ${open ? "" : "hover:bg-muted/40"}`}>
-      <div className="flex items-center gap-2 px-4 py-3">
+    <Card ref={innerRef} className="gap-0 overflow-hidden border p-0">
+      <div className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/40">
         <Button
           type="button"
           variant="ghost"
           onClick={onToggle}
           aria-expanded={Boolean(open)}
-          className="h-auto min-w-0 flex-1 justify-between gap-3 whitespace-normal px-0 text-left"
+          className="h-auto min-w-0 flex-1 flex-col items-start gap-1 whitespace-normal px-0 py-0 text-left hover:bg-transparent"
         >
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="truncate text-sm font-semibold text-foreground">
-                {String(v.name || "").trim() || "Untitled preset"}
-              </span>
-              {v.isDefault ? <Badge variant="secondary">Default</Badge> : null}
-              {!v.enabled ? (
-                <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Disabled</Badge>
-              ) : null}
-              {isExpired ? (
-                <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">Expired</Badge>
-              ) : null}
-              {Object.keys(cardErrors).length ? (
-                <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">Needs attention</Badge>
-              ) : null}
-            </div>
-            <div className="mt-0.5 truncate text-xs font-normal text-muted-foreground">{summary}</div>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="truncate text-sm font-semibold text-foreground">
+              {String(v.name || "").trim() || "Untitled preset"}
+            </span>
+            {v.isDefault ? <Badge variant="secondary">Default</Badge> : null}
+            {!v.enabled ? (
+              <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Disabled</Badge>
+            ) : null}
+            {isExpired ? (
+              <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">Expired</Badge>
+            ) : null}
+            {Object.keys(cardErrors).length ? (
+              <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">Needs attention</Badge>
+            ) : null}
           </div>
-          <span className="shrink-0 text-xs font-semibold text-muted-foreground">
-            {open ? "Close" : "Edit"}
-          </span>
+          <div className="truncate text-xs font-normal text-muted-foreground">{summary}</div>
         </Button>
         <Button
           type="button"
           variant="outline"
-          size="icon"
+          size="sm"
+          onClick={onToggle}
+          disabled={disabled}
+          className="shrink-0"
+        >
+          {open ? "Close" : "Edit"}
+        </Button>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-sm"
           onClick={onRemove}
           disabled={disabled}
           aria-label="Remove preset"
-          className="shrink-0"
+          className="shrink-0 text-muted-foreground hover:text-destructive"
         >
           <Trash2 />
         </Button>

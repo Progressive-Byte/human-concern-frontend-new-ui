@@ -140,7 +140,16 @@ const FormWizardShell = ({
     <div className="min-w-0 p-3 sm:p-4 md:p-6">
       <div className="w-full space-y-4 md:space-y-6">
         {embedded ? (
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {statusKey === "published" || statusKey === "archived" ? (
+              <p className="rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+                {statusKey === "published"
+                  ? "This form is published. Move it to Draft to edit. Save Draft is turned off here."
+                  : "This form is archived."}
+              </p>
+            ) : (
+              <span />
+            )}
             <SaveStatusChip state={guard?.saveState} />
           </div>
         ) : (

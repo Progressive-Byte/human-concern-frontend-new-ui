@@ -1182,13 +1182,6 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       </>
       ) : null}
 
-      {isPublished ? (
-        <Alert>
-          <AlertDescription>
-            This form is published. Move it to Draft to edit. Save Draft is turned off here.
-          </AlertDescription>
-        </Alert>
-      ) : null}
 
       {hideFooter ? null : (
       <WizardFooterNav

@@ -16,6 +16,7 @@ const WizardFooterNav = ({
   onSave,
   onNext,
   backDisabled,
+  hideBack = false,
   saveDisabled,
   nextDisabled,
   saving,
@@ -38,7 +39,8 @@ const WizardFooterNav = ({
 
   return (
     <div className="sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:rounded-xl lg:border lg:px-4 lg:py-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className={`flex items-center gap-2 ${hideBack ? "justify-end" : "justify-between"}`}>
+        {hideBack ? null : (
         <Button
           type="button"
           variant="outline"
@@ -48,6 +50,7 @@ const WizardFooterNav = ({
         >
           Back
         </Button>
+        )}
 
         <div className="relative flex items-center gap-2">
           <Button
