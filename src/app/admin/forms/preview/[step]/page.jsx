@@ -149,14 +149,16 @@ function PreviewFrame({ children }) {
 const AdminFormPreviewStepPage = () => {
   const { step } = useParams();
   const searchParams = useSearchParams();
-  const { update, reset } = useDonation();
+  const { data, update, reset } = useDonation();
   const updateRef = useRef(update);
   const resetRef = useRef(reset);
+  const dataRef = useRef(data);
 
   useEffect(() => {
     updateRef.current = update;
     resetRef.current = reset;
-  }, [update, reset]);
+    dataRef.current = data;
+  }, [update, reset, data]);
 
   const stepNum = useMemo(() => Number.parseInt(String(step || ""), 10), [step]);
   const index = Number.isFinite(stepNum) ? stepNum - 1 : -1;
@@ -282,12 +284,14 @@ const AdminFormPreviewStepPage = () => {
         sessionStorage.setItem("campaignData", JSON.stringify(campaignData));
       } catch {}
 
-      if (!silent) {
-        updateRef.current({ currency: primaryCurrency });
-      } else {
-        resetRef.current();
-        updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3, currency: primaryCurrency });
+      if (silent) {
+        const offeredCurrencies = currenciesWithRates.map((item) => item.currency);
+        const currentCurrency = String(dataRef.current?.currency || "").trim().toUpperCase();
+        const nextCurrency = offeredCurrencies.includes(currentCurrency) ? currentCurrency : primaryCurrency;
+        updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3, currency: nextCurrency });
         setDataVersion((version) => version + 1);
+      } else {
+        updateRef.current({ currency: primaryCurrency });
       }
 
       setError("");
