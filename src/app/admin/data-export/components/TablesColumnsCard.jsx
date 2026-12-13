@@ -27,8 +27,8 @@ const TablesColumnsCard = ({
 }) => {
   return (
     <Card className="hc-animate-fade-up gap-0 p-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 className="text-base font-semibold text-foreground">1. Tables &amp; columns</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Only business data is available. Sensitive fields are never listed. For Campaigns and
@@ -37,15 +37,15 @@ const TablesColumnsCard = ({
         </div>
 
         {!loading && entities.length > 0 ? (
-          <div className="flex shrink-0 items-center gap-2 rounded-lg bg-muted/50 px-3 py-2">
+          <div className="flex shrink-0 items-center gap-2 pt-0.5">
             <Checkbox
               id="export-select-all"
               checked={allTablesSelected}
               indeterminate={!allTablesSelected && selectedTables.length > 0}
               onCheckedChange={toggleAllTables}
             />
-            <Label htmlFor="export-select-all" className="cursor-pointer text-sm font-semibold">
-              Select all tables and columns
+            <Label htmlFor="export-select-all" className="cursor-pointer text-sm font-medium">
+              Select all
               <span className="ml-1.5 font-normal text-muted-foreground">
                 ({selectedTables.length} of {entities.length})
               </span>
