@@ -366,7 +366,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
-            hideBack
+            backDisabled
             onBack={() => exitToForms()}
             onSave={async () => {
               const result = await flushAll();
@@ -401,7 +401,6 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
-            hideBack
             onBack={() => navigateToStep("gift", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
@@ -425,7 +424,6 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
-            hideBack
             onBack={() => navigateToStep("details", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
