@@ -13,7 +13,7 @@ import { formatCurrency } from "@/utils/helpers";
 import StatusPill from "../components/StatusPill";
 import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
 import WizardPageClient from "../new/WizardPageClient";
-import FormEditorGuardProvider from "../components/FormEditorGuardProvider";
+import FormEditorGuardProvider, { useFormEditorGuard } from "../components/FormEditorGuardProvider";
 import WizardStepBasics from "../components/WizardStepBasics";
 import WizardStepGoalsDates from "../components/WizardStepGoalsDates";
 import WizardStepCauses from "../components/WizardStepCauses";
@@ -91,6 +91,44 @@ function Flag({ label, on }) {
   return <Badge variant={on ? "secondary" : "outline"}>{label}: {on ? "On" : "Off"}</Badge>;
 }
 
+function DetailsSaveBar() {
+  const guard = useFormEditorGuard();
+  const [saving, setSaving] = useState(false);
+  const state = guard?.saveState || "idle";
+
+  async function save() {
+    setSaving(true);
+    guard?.markSaving?.();
+    try {
+      const result = await guard?.flushAll?.();
+      if (result?.ok) guard?.markClean?.();
+      else guard?.markError?.(result?.error || "Could not save.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const label =
+    saving || state === "saving"
+      ? "Saving…"
+      : state === "saved"
+        ? "All changes saved"
+        : state === "error"
+          ? (guard?.saveError || "Save failed")
+          : "Changes save automatically";
+
+  return (
+    <div className="sticky bottom-4 z-10 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card px-4 py-3">
+      <span className={`text-sm ${state === "error" ? "text-destructive" : "text-muted-foreground"}`}>
+        {label}
+      </span>
+      <Button type="button" size="sm" onClick={save} disabled={saving || !guard?.isDirty}>
+        Save
+      </Button>
+    </div>
+  );
+}
+
 function DetailsSection({ title, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen);
 
@@ -107,11 +145,15 @@ function DetailsSection({ title, defaultOpen = false, children }) {
           className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
         />
       </button>
-      {open ? (
-        <div className="border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0">
-          {children}
-        </div>
-      ) : null}
+      <div
+        className={
+          open
+            ? "border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0"
+            : "hidden"
+        }
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -604,6 +646,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
             </div>
+            <DetailsSaveBar />
           </FormEditorGuardProvider>
           )}
         </TabsContent>

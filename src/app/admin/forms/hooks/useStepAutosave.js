@@ -119,8 +119,8 @@ export default function useStepAutosave({
   // Let the unsaved-changes dialog force an immediate save.
   useEffect(() => {
     if (!active) return undefined;
-    guardRef.current?.registerFlush?.(runSave);
-    return () => guardRef.current?.clearFlush?.();
+    const token = guardRef.current?.registerFlush?.(runSave);
+    return () => guardRef.current?.clearFlush?.(token);
   }, [active, runSave]);
 
   // Mark dirty as soon as the step's values drift from the baseline.

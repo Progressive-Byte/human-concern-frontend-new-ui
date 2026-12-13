@@ -24,7 +24,7 @@ const FormEditorGuardProvider = ({ children }) => {
   const [dialog, setDialog] = useState({ open: false, go: null, saving: false, error: "" });
 
   const dirtyRef = useRef(false);
-  const flushRef = useRef(null);
+  const flushesRef = useRef(new Map());
 
   const markDirty = useCallback(() => {
     dirtyRef.current = true;
@@ -46,11 +46,23 @@ const FormEditorGuardProvider = ({ children }) => {
   }, []);
 
   const registerFlush = useCallback((fn) => {
-    flushRef.current = fn;
+    const token = Symbol("flush");
+    flushesRef.current.set(token, fn);
+    return token;
   }, []);
 
-  const clearFlush = useCallback(() => {
-    flushRef.current = null;
+  const clearFlush = useCallback((token) => {
+    if (token) flushesRef.current.delete(token);
+    else flushesRef.current.clear();
+  }, []);
+
+  const flushAll = useCallback(async () => {
+    const results = [];
+    for (const fn of flushesRef.current.values()) {
+      results.push(await fn());
+    }
+    const failed = results.find((result) => result && result.ok === false);
+    return failed ? { ok: false, error: failed.error } : { ok: true };
   }, []);
 
   /**
@@ -119,12 +131,9 @@ const FormEditorGuardProvider = ({ children }) => {
     setDialog((prev) => ({ ...prev, saving: true, error: "" }));
 
     try {
-      const flush = flushRef.current;
-      if (flush) {
-        const result = await flush();
-        if (!result || result.ok !== true) {
-          throw new Error((result && result.error) || "We couldn’t save your changes. Please try again.");
-        }
+      const result = await flushAll();
+      if (!result || result.ok !== true) {
+        throw new Error((result && result.error) || "We couldn’t save your changes. Please try again.");
       }
       dirtyRef.current = false;
       setIsDirty(false);
@@ -154,9 +163,10 @@ const FormEditorGuardProvider = ({ children }) => {
       markError,
       registerFlush,
       clearFlush,
+      flushAll,
       confirmNavigation,
     }),
-    [isDirty, saveState, saveError, markDirty, markClean, markSaving, markError, registerFlush, clearFlush, confirmNavigation]
+    [isDirty, saveState, saveError, markDirty, markClean, markSaving, markError, registerFlush, clearFlush, flushAll, confirmNavigation]
   );
 
   return (

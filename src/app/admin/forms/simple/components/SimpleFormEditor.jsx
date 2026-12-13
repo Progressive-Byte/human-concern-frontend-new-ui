@@ -290,7 +290,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
   useEffect(() => {
     if (!guard?.registerFlush) return undefined;
 
-    guard.registerFlush(async () => {
+    const token = guard.registerFlush(async () => {
       const payload = buildPayload();
       if (!payload) return { ok: false, error: "Form name needs at least 3 characters." };
 
@@ -302,7 +302,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
       return result?.ok ? { ok: true } : { ok: false, error: result?.error || "Could not save." };
     });
 
-    return () => guard.clearFlush?.();
+    return () => guard.clearFlush?.(token);
   }, [guard, buildPayload, onSubmit]);
 
   async function run(action) {
