@@ -74,7 +74,7 @@ function SkeletonGrid() {
   );
 }
 
-const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
+const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved, hideFooter = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -283,6 +283,7 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
         </CardContent>
       </Card>
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         onBack={() => onExit?.({ nextStep: "causes" })}
@@ -291,6 +292,7 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved }) => {
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 }

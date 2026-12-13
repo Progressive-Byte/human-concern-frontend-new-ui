@@ -31,7 +31,7 @@ function textOrEmpty(value) {
   return String(value ?? "");
 }
 
-const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
+const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved, hideFooter = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -282,6 +282,7 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
         </CardContent>
       </Card>
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         onBack={() => onExit?.({ nextStep: "media" })}
@@ -290,6 +291,7 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved }) => {
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 };

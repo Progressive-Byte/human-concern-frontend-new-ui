@@ -316,7 +316,7 @@ function LoadingSkeleton() {
   );
 }
 
-const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
+const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(true);
@@ -1151,6 +1151,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved }) => {
 
       <WizardFooterNav
         saving={saving}
+        backDisabled={backDisabled}
         saveDisabled={isPublished}
         onBack={() => onExit?.({ nextStep: "basics" })}
         onSave={() => save({ goNext: false })}

@@ -91,7 +91,7 @@ function PreviewEmpty({ label = "Select an image to preview" }) {
   );
 }
 
-const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
+const WizardStepMedia = ({ campaignId, formId, onExit, onSaved, hideFooter = false }) => {
   const toast = useToast();
 
   const thumbnailInputRef = useRef(null);
@@ -555,6 +555,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
         </CardContent>
       </Card>
 
+      {hideFooter ? null : (
       <WizardFooterNav
         saving={saving}
         onBack={() => onExit?.({ nextStep: "addons" })}
@@ -563,6 +564,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved }) => {
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 }

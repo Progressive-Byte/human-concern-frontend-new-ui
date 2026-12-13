@@ -18,6 +18,8 @@ import { getAdminCategories, getAdminFormBasics, getAdminFormById } from "@/serv
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
+const BUILDER_STEPS = ["goals-dates", "causes", "addons", "public-display", "review"];
+
 function isActiveCategory(cat) {
   const status = String(cat?.status || "").trim().toLowerCase();
   if (!status) return true;
@@ -182,28 +184,22 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
   }, [initialFormId, basicsCampaignType]);
 
   useEffect(() => {
-    // A step-normalisation redirect, not a user action — never raise the guard for it.
-    if (step === "objectives" && isRamadanForm === false) {
-      goToStep("addons", initialFormId);
+    if (!BUILDER_STEPS.includes(step)) {
+      goToStep("goals-dates", initialFormId);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, isRamadanForm, initialFormId]);
+  }, [step, initialFormId]);
 
-  const steps = useMemo(() => {
-    const base = [
-      { key: "basics", label: "Basics" },
+  const steps = useMemo(
+    () => [
       { key: "goals-dates", label: "Goals & Dates" },
-      { key: "causes", label: "Causes & Designation" },
-      { key: "objectives", label: "Objectives" },
+      { key: "causes", label: "Causes" },
       { key: "addons", label: "Add-ons" },
-      { key: "media", label: "Media" },
-      { key: "unavailable-page", label: "Unavailable page" },
       { key: "public-display", label: "Public Display" },
       { key: "review", label: "Review" },
-    ];
-    if (isRamadanForm === false) return base.filter((s) => s.key !== "objectives");
-    return base;
-  }, [isRamadanForm]);
+    ],
+    []
+  );
 
   const completedKeys = useMemo(() => {
     const s = sectionsCompleted || {};
@@ -272,6 +268,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
         <WizardStepGoalsDates
           campaignId={campaignId}
           formId={initialFormId}
+          backDisabled
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
@@ -288,7 +285,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
-              if (nextStep === "objectives" && isRamadanForm === false) {
+              if (nextStep === "objectives") {
                 navigateToStep("addons", initialFormId);
               } else {
                 navigateToStep(nextStep, initialFormId);
@@ -324,11 +321,11 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
         <WizardStepAddons
           campaignId={campaignId}
           formId={initialFormId}
-          backStep={isRamadanForm === false ? "causes" : "objectives"}
+          backStep="causes"
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
-              navigateToStep(nextStep, initialFormId);
+              navigateToStep(nextStep === "media" ? "public-display" : nextStep, initialFormId);
               return;
             }
             exitToForms();
@@ -367,7 +364,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
           onSaved={() => refreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
-              navigateToStep(nextStep, initialFormId);
+              navigateToStep(nextStep === "unavailable-page" ? "addons" : nextStep, initialFormId);
               return;
             }
             exitToForms();
@@ -385,7 +382,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
               return;
             }
             if (nextStep) {
-              if (nextStep === "objectives" && isRamadanForm === false) {
+              if (nextStep === "objectives") {
                 navigateToStep("addons", initialFormId);
               } else {
                 navigateToStep(nextStep, initialFormId);
@@ -399,7 +396,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
         <WizardStepPlaceholder
           title="Review"
           description="Review readiness to publish."
-          onBack={() => navigateToStep("media", initialFormId)}
+          onBack={() => navigateToStep("public-display", initialFormId)}
           onNext={() => exitToForms()}
           nextLabel="Finish"
         />

@@ -98,7 +98,7 @@ function isInternalFieldVisible(key) {
   return !HIDDEN_INTERNAL_FIELDS.has(key);
 }
 
-const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) => {
+const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hideFooter = false }) => {
   const toast = useToast();
 
   const [formId, setFormId] = useState(String(initialFormId || ""));
@@ -1038,6 +1038,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
         </CardContent>
       </Card>
 
+      {hideFooter ? null : (
       <WizardFooterNav
         backDisabled
         saving={saving}
@@ -1047,6 +1048,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved }) =
         previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
         nextLabel="Next"
       />
+      )}
     </div>
   );
 }

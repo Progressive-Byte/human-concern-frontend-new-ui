@@ -13,6 +13,11 @@ import { formatCurrency } from "@/utils/helpers";
 import StatusPill from "../components/StatusPill";
 import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
 import WizardPageClient from "../new/WizardPageClient";
+import FormEditorGuardProvider from "../components/FormEditorGuardProvider";
+import WizardStepBasics from "../components/WizardStepBasics";
+import WizardStepMedia from "../components/WizardStepMedia";
+import WizardStepUnavailable from "../components/WizardStepUnavailable";
+import WizardStepObjectives from "../components/WizardStepObjectives";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -514,7 +519,40 @@ const FormDetailClient = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="details" className="space-y-6 pt-2" />
+        <TabsContent value="details" className="space-y-6 pt-2">
+          <FormEditorGuardProvider>
+            <WizardStepBasics
+              campaignId={campaignId}
+              initialFormId={formId}
+              hideFooter
+              onExit={() => undefined}
+              onSaved={() => undefined}
+            />
+            <WizardStepMedia
+              campaignId={campaignId}
+              formId={formId}
+              hideFooter
+              onExit={() => undefined}
+              onSaved={() => undefined}
+            />
+            <WizardStepUnavailable
+              campaignId={campaignId}
+              formId={formId}
+              hideFooter
+              onExit={() => undefined}
+              onSaved={() => undefined}
+            />
+            {isSimple ? null : (
+              <WizardStepObjectives
+                campaignId={campaignId}
+                formId={formId}
+                hideFooter
+                onExit={() => undefined}
+                onSaved={() => undefined}
+              />
+            )}
+          </FormEditorGuardProvider>
+        </TabsContent>
 
         <TabsContent value="edit" className="pt-2">
           {tab === "edit" ? (
