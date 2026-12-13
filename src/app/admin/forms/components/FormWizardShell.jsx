@@ -148,10 +148,10 @@ const FormWizardShell = ({
   }
 
   return (
-    <div className="min-w-0 p-3 sm:p-4 md:p-6">
-      <div className="w-full space-y-4 md:space-y-6">
+    <div className={`min-w-0 ${embedded ? "px-3 pb-3 sm:px-4 sm:pb-4 md:px-6 md:pb-6" : "p-3 sm:p-4 md:p-6"}`}>
+      <div className={`w-full ${embedded ? "space-y-2" : "space-y-4 md:space-y-6"}`}>
         {embedded ? (
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex min-h-8 flex-wrap items-center justify-between gap-3 xl:sticky xl:top-0 xl:z-20 xl:-mx-6 xl:bg-background xl:px-6">
             {isLocked ? (
               <div className="flex flex-wrap items-center gap-2">
                 <p className="rounded-lg border bg-muted/50 px-3 py-2 text-xs text-muted-foreground">

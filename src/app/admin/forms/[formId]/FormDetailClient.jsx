@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import {
@@ -29,7 +29,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronDown, ChevronLeft, Loader2 } from "lucide-react";
+import { ChevronDown, ChevronLeft } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -183,6 +183,8 @@ const FormDetailClient = () => {
   const [metrics, setMetrics] = useState(null);
   const [previewKey, setPreviewKey] = useState(0);
   const [previewLoading, setPreviewLoading] = useState(false);
+  const [previewFrameReady, setPreviewFrameReady] = useState(false);
+  const previewFrameRef = useRef(null);
   const [mobilePane, setMobilePane] = useState("form");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -284,6 +286,34 @@ const FormDetailClient = () => {
     const timer = window.setTimeout(() => setPreviewLoading(false), 8000);
     return () => window.clearTimeout(timer);
   }, [previewLoading]);
+
+  useEffect(() => {
+    setPreviewFrameReady(false);
+  }, [previewUrl]);
+
+  useEffect(() => {
+    function onPreviewMessage(event) {
+      if (event.origin !== window.location.origin) return;
+      const frame = previewFrameRef.current;
+      if (frame?.contentWindow && event.source !== frame.contentWindow) return;
+      const type = event.data?.type;
+      if (type === "hc-admin-preview:updated" || type === "hc-admin-preview:error") {
+        setPreviewLoading(false);
+      }
+    }
+    window.addEventListener("message", onPreviewMessage);
+    return () => window.removeEventListener("message", onPreviewMessage);
+  }, []);
+
+  function refreshPreview() {
+    const frame = previewFrameRef.current;
+    setPreviewLoading(true);
+    if (previewFrameReady && frame?.contentWindow) {
+      frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh" }, window.location.origin);
+      return;
+    }
+    setPreviewKey((key) => key + 1);
+  }
 
   const BUILDER_STEPS = [
     { key: "gift", label: "Gift" },
@@ -760,43 +790,40 @@ const FormDetailClient = () => {
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
                       embedded
-                      onSaved={() => {
-                        setPreviewLoading(true);
-                        setPreviewKey((key) => key + 1);
-                      }}
+                      onSaved={() => refreshPreview()}
                     />
                   </div>
 
                   <div className={`min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)] ${mobilePane === "form" ? "hidden xl:block" : ""}`}>
-                    <div className="mb-2 flex items-center justify-between">
+                    <div className="mb-2 flex items-center gap-3">
                       <span className="text-sm font-medium text-foreground">Live preview</span>
+                      {!previewFrameReady ? (
+                        <span className="text-xs text-muted-foreground">Loading preview…</span>
+                      ) : previewLoading ? (
+                        <span className="text-xs text-muted-foreground">Updating preview…</span>
+                      ) : null}
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        onClick={() => {
-                          setPreviewLoading(true);
-                          setPreviewKey((key) => key + 1);
-                        }}
-                        className="min-h-11 sm:min-h-8"
+                        onClick={() => refreshPreview()}
+                        className="ml-auto min-h-11 sm:min-h-8"
                       >
                         Refresh
                       </Button>
                     </div>
                     <div className="relative h-[70vh] xl:h-[calc(100%-2.25rem)]">
                       <iframe
+                        ref={previewFrameRef}
                         key={previewKey}
                         src={previewUrl}
                         title="Form preview"
-                        onLoad={() => setPreviewLoading(false)}
+                        onLoad={() => {
+                          setPreviewFrameReady(true);
+                          setPreviewLoading(false);
+                        }}
                         className="h-full w-full rounded-xl border bg-background"
                       />
-                      {previewLoading ? (
-                        <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl border bg-background/90 text-sm text-muted-foreground">
-                          <Loader2 className="size-5 animate-spin" aria-hidden="true" />
-                          Loading preview…
-                        </div>
-                      ) : null}
                     </div>
                   </div>
                 </div>

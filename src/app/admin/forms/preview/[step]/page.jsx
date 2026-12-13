@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
 import { normalizeSuggestedData } from "@/utils/campaignData";
@@ -166,109 +166,171 @@ const AdminFormPreviewStepPage = () => {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [dataVersion, setDataVersion] = useState(0);
+  const mountedRef = useRef(true);
+  const loadSeqRef = useRef(0);
+  const cacheRef = useRef(null);
+  const refreshTimerRef = useRef(null);
 
   useEffect(() => {
-    let alive = true;
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+    };
+  }, []);
 
-    (async () => {
-      try {
-        setError("");
-        setLoading(true);
+  const loadPreviewData = useCallback(async ({ silent = false } = {}) => {
+    const seq = ++loadSeqRef.current;
+    if (!silent) {
+      setError("");
+      setLoading(true);
+    }
 
-        const storedFormId = (() => {
-          try {
-            return String(sessionStorage.getItem(STORAGE_FORM_KEY) || "").trim();
-          } catch {
-            return "";
-          }
-        })();
+    try {
+      const storedFormId = (() => {
+        try {
+          return String(sessionStorage.getItem(STORAGE_FORM_KEY) || "").trim();
+        } catch {
+          return "";
+        }
+      })();
 
-        const resolvedFormId = formIdParam || storedFormId;
-        if (!resolvedFormId) {
-          if (!alive) return;
+      const resolvedFormId = formIdParam || storedFormId;
+      if (!resolvedFormId) {
+        if (silent) {
+          window.parent.postMessage({ type: "hc-admin-preview:error", message: "Missing formId." }, window.location.origin);
+        } else {
           setError("Missing formId.");
           setLoading(false);
-          return;
         }
+        return;
+      }
 
-        if (storedFormId && storedFormId !== resolvedFormId) {
-          resetRef.current();
-        }
+      if (!silent && storedFormId && storedFormId !== resolvedFormId) {
+        resetRef.current();
+      }
 
-        try {
-          sessionStorage.setItem(STORAGE_FORM_KEY, resolvedFormId);
-        } catch {}
+      try {
+        sessionStorage.setItem(STORAGE_FORM_KEY, resolvedFormId);
+      } catch {}
 
-        updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3 });
-        const [reviewRes, goalsRes, generalSettingsRes, exchangeRatesRes] = await Promise.all([
-          getAdminFormReview(resolvedFormId, { cache: "no-store" }),
-          getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }),
-          getAdminSettingsGeneral(),
-          getAdminSettingsExchangeRates().catch(() => null),
-        ]);
-        if (!alive) return;
-        const review = normalizeReviewResponse(reviewRes);
-        const goalsDatesRaw = normalizeGoalsDatesResponse(goalsRes);
-        const generalSettings = normalizeGeneralSettingsResponse(generalSettingsRes);
-        const exchangeRates = Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : [];
-        const globalNote = generalSettings?.organization?.globalNote ?? [];
-        const causeDropdown = generalSettings?.organization?.causeDropdown ?? null;
-        const campaignData = buildCampaignDataFromAdminReview(review, resolvedFormId, globalNote, causeDropdown);
+      if (!silent) updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3 });
 
-        const currenciesWithRates = buildCurrenciesWithRates(
-          goalsDatesRaw,
-          exchangeRates,
-          review?.form?.currency || campaignData?.goalsDates?.currency || "USD",
-        );
-        campaignData.currenciesWithRates = currenciesWithRates;
-        const primaryCurrency = currenciesWithRates[0]?.currency || "USD";
+      const cached = cacheRef.current;
+      const needSettings = !cached;
+      const [reviewRes, goalsRes, generalSettingsRes, exchangeRatesRes] = await Promise.all([
+        getAdminFormReview(resolvedFormId, { cache: "no-store" }),
+        getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }),
+        needSettings ? getAdminSettingsGeneral() : Promise.resolve(null),
+        needSettings ? getAdminSettingsExchangeRates().catch(() => null) : Promise.resolve(null),
+      ]);
+
+      if (!mountedRef.current || seq !== loadSeqRef.current) return;
+
+      const generalSettings = needSettings
+        ? normalizeGeneralSettingsResponse(generalSettingsRes)
+        : cached.generalSettings;
+      const exchangeRates = needSettings
+        ? (Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : [])
+        : cached.exchangeRates;
+      if (needSettings) cacheRef.current = { generalSettings, exchangeRates };
+
+      const review = normalizeReviewResponse(reviewRes);
+      const goalsDatesRaw = normalizeGoalsDatesResponse(goalsRes);
+      const globalNote = generalSettings?.organization?.globalNote ?? [];
+      const causeDropdown = generalSettings?.organization?.causeDropdown ?? null;
+      const campaignData = buildCampaignDataFromAdminReview(review, resolvedFormId, globalNote, causeDropdown);
+
+      const currenciesWithRates = buildCurrenciesWithRates(
+        goalsDatesRaw,
+        exchangeRates,
+        review?.form?.currency || campaignData?.goalsDates?.currency || "USD",
+      );
+      campaignData.currenciesWithRates = currenciesWithRates;
+      const primaryCurrency = currenciesWithRates[0]?.currency || "USD";
+
+      const goalsDatesCompleted = Boolean(campaignData?.sectionsCompleted?.goalsDates);
+      const overrideSuggested = goalsDatesCompleted ? normalizeSuggestedNumbers(goalsDatesRaw?.suggestedAmounts) : [];
+      campaignData.suggestedAmounts = overrideSuggested;
+      campaignData.suggestedAmountsData = goalsDatesCompleted ? normalizeSuggestedData(goalsDatesRaw?.suggestedAmounts) : [];
+      campaignData.goalsDates = {
+        ...(campaignData.goalsDates || {}),
+        ...(goalsDatesCompleted
+          ? {
+              allowOneTimeDonations:
+                goalsDatesRaw?.allowOneTimeDonations === undefined ? campaignData.goalsDates?.allowOneTimeDonations : Boolean(goalsDatesRaw.allowOneTimeDonations),
+              allowRecurringDonations:
+                goalsDatesRaw?.allowRecurringDonations === undefined ? campaignData.goalsDates?.allowRecurringDonations : Boolean(goalsDatesRaw.allowRecurringDonations),
+              allowRecurringSplit:
+                goalsDatesRaw?.allowRecurringSplit === undefined ? campaignData.goalsDates?.allowRecurringSplit : Boolean(goalsDatesRaw.allowRecurringSplit),
+              allowCustomRecurringSchedule:
+                goalsDatesRaw?.allowCustomRecurringSchedule === undefined ? campaignData.goalsDates?.allowCustomRecurringSchedule : Boolean(goalsDatesRaw.allowCustomRecurringSchedule),
+              enableTipping:
+                goalsDatesRaw?.enableTipping === undefined ? campaignData.goalsDates?.enableTipping : Boolean(goalsDatesRaw.enableTipping),
+              minimumDonation: goalsDatesRaw?.minimumDonation ?? campaignData.goalsDates?.minimumDonation ?? 0,
+              maximumDonation: goalsDatesRaw?.maximumDonation ?? campaignData.goalsDates?.maximumDonation ?? null,
+              customNotes: Array.isArray(goalsDatesRaw?.customNotes) ? goalsDatesRaw.customNotes : campaignData.goalsDates?.customNotes || [],
+              recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
+              showGlobalNote:
+                goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
+              endAt: goalsDatesRaw?.endAt ?? campaignData.goalsDates?.endAt ?? null,
+            }
+          : {}),
+      };
+      try {
+        sessionStorage.setItem("campaignData", JSON.stringify(campaignData));
+      } catch {}
+
+      if (!silent) {
         updateRef.current({ currency: primaryCurrency });
+      } else {
+        resetRef.current();
+        updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3, currency: primaryCurrency });
+        setDataVersion((version) => version + 1);
+      }
 
-        const goalsDatesCompleted = Boolean(campaignData?.sectionsCompleted?.goalsDates);
-        const overrideSuggested = goalsDatesCompleted ? normalizeSuggestedNumbers(goalsDatesRaw?.suggestedAmounts) : [];
-        campaignData.suggestedAmounts = overrideSuggested;
-        campaignData.suggestedAmountsData = goalsDatesCompleted ? normalizeSuggestedData(goalsDatesRaw?.suggestedAmounts) : [];
-        campaignData.goalsDates = {
-          ...(campaignData.goalsDates || {}),
-          ...(goalsDatesCompleted
-            ? {
-                allowOneTimeDonations:
-                  goalsDatesRaw?.allowOneTimeDonations === undefined ? campaignData.goalsDates?.allowOneTimeDonations : Boolean(goalsDatesRaw.allowOneTimeDonations),
-                allowRecurringDonations:
-                  goalsDatesRaw?.allowRecurringDonations === undefined ? campaignData.goalsDates?.allowRecurringDonations : Boolean(goalsDatesRaw.allowRecurringDonations),
-                allowRecurringSplit:
-                  goalsDatesRaw?.allowRecurringSplit === undefined ? campaignData.goalsDates?.allowRecurringSplit : Boolean(goalsDatesRaw.allowRecurringSplit),
-                allowCustomRecurringSchedule:
-                  goalsDatesRaw?.allowCustomRecurringSchedule === undefined ? campaignData.goalsDates?.allowCustomRecurringSchedule : Boolean(goalsDatesRaw.allowCustomRecurringSchedule),
-                enableTipping:
-                  goalsDatesRaw?.enableTipping === undefined ? campaignData.goalsDates?.enableTipping : Boolean(goalsDatesRaw.enableTipping),
-                minimumDonation: goalsDatesRaw?.minimumDonation ?? campaignData.goalsDates?.minimumDonation ?? 0,
-                maximumDonation: goalsDatesRaw?.maximumDonation ?? campaignData.goalsDates?.maximumDonation ?? null,
-                customNotes: Array.isArray(goalsDatesRaw?.customNotes) ? goalsDatesRaw.customNotes : campaignData.goalsDates?.customNotes || [],
-                recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
-                showGlobalNote:
-                  goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
-                endAt: goalsDatesRaw?.endAt ?? campaignData.goalsDates?.endAt ?? null,
-              }
-            : {}),
-        };
-        try {
-          sessionStorage.setItem("campaignData", JSON.stringify(campaignData));
-        } catch {}
+      setError("");
+      setLoading(false);
 
-        if (!alive) return;
-        setLoading(false);
-      } catch (e) {
-        if (!alive) return;
+      if (silent) {
+        window.parent.postMessage({ type: "hc-admin-preview:updated" }, window.location.origin);
+      }
+    } catch (e) {
+      if (!mountedRef.current || seq !== loadSeqRef.current) return;
+      if (silent) {
+        window.parent.postMessage(
+          { type: "hc-admin-preview:error", message: e?.message || "Failed to refresh preview." },
+          window.location.origin,
+        );
+      } else {
         setError(e?.message || "Failed to load preview.");
         setLoading(false);
       }
-    })();
-
-    return () => {
-      alive = false;
-    };
+    }
   }, [formIdParam]);
+
+  useEffect(() => {
+    void loadPreviewData();
+  }, [loadPreviewData]);
+
+  useEffect(() => {
+    function onPreviewRefresh(event) {
+      if (event.origin !== window.location.origin) return;
+      if (event.source !== window.parent) return;
+      if (event.data?.type !== "hc-admin-preview:refresh") return;
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+      refreshTimerRef.current = window.setTimeout(() => {
+        if (mountedRef.current) void loadPreviewData({ silent: true });
+      }, 250);
+    }
+
+    window.addEventListener("message", onPreviewRefresh);
+    return () => {
+      window.removeEventListener("message", onPreviewRefresh);
+      if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
+    };
+  }, [loadPreviewData]);
 
   if (!StepComponent) {
     return (
@@ -302,7 +364,11 @@ const AdminFormPreviewStepPage = () => {
 
   return (
     <PreviewFrame>
-      {index === 0 ? <StepComponent campaignSlug={CAMPAIGN_BASE} /> : <StepComponent />}
+      {index === 0 ? (
+        <StepComponent key={dataVersion} campaignSlug={CAMPAIGN_BASE} />
+      ) : (
+        <StepComponent key={dataVersion} />
+      )}
     </PreviewFrame>
   );
 }
