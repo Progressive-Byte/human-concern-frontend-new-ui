@@ -2,6 +2,7 @@
 
 import { useState, useMemo, useEffect, useRef } from "react";
 import { EditIcon } from "@/components/common/SvgIcon";
+import { useDonation } from "@/context/DonationContext";
 
 const CURRENCY_SYMBOLS = {
   USD: "$", EUR: "€", GBP: "£", CAD: "CA$", AUD: "A$", NZD: "NZ$",
@@ -31,6 +32,7 @@ const AmountSelector = ({
   overrideTotal,
   feeSlot = null,              // platform fee slider, shown with the amount controls
 }) => {
+  const { data, update } = useDonation();
   // Build rate map from campaign data
   const rateMap = useMemo(() => {
     const map = {};
@@ -111,7 +113,15 @@ const AmountSelector = ({
   }, [initialAmount]);
   // Amount starts locked to the pre-selected value; the donor must explicitly
   // click "Change amount" to modify it, mirroring Step1Info's field lock pattern.
-  const [locked, setLocked] = useState(true);
+  // The open/closed state lives in the shared context so it survives a re-render
+  // (e.g. the admin live preview refreshing).
+  const [locked, setLocked] = useState(() => !data.amountEditing);
+
+  function toggleLocked() {
+    const next = !locked;
+    setLocked(next);
+    update({ amountEditing: !next });
+  }
 
   const occ = Math.max(1, Number(occurrences) || 1);
   // "Pay this amount each date" holds a per-payment value; "Divide total" holds the total.
@@ -233,7 +243,7 @@ const AmountSelector = ({
           ) : <span />}
           <button
             type="button"
-            onClick={() => setLocked((prev) => !prev)}
+            onClick={toggleLocked}
             className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 sm:px-3 py-1.5 text-[12px] font-semibold transition-colors cursor-pointer select-none whitespace-nowrap ${
               locked
                 ? "border-[#E5E7EB] bg-white text-[#383838] hover:border-[#EA3335]/50 hover:text-[#EA3335]"
