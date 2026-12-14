@@ -26,6 +26,27 @@ function readStoredCampaignData() {
   }
 }
 
+const PREVIEW_READY_KEY = "hc_admin_preview_ready";
+const PREVIEW_READY_MS = 5 * 60 * 1000;
+
+function readPreviewReady(formId) {
+  if (!formId) return false;
+  try {
+    const raw = sessionStorage.getItem(PREVIEW_READY_KEY);
+    const parsed = raw ? JSON.parse(raw) : null;
+    return Boolean(parsed && parsed.formId === formId && Date.now() - parsed.at < PREVIEW_READY_MS);
+  } catch {
+    return false;
+  }
+}
+
+function markPreviewReady(formId) {
+  if (!formId) return;
+  try {
+    sessionStorage.setItem(PREVIEW_READY_KEY, JSON.stringify({ formId, at: Date.now() }));
+  } catch {}
+}
+
 function normalizeReviewResponse(res) {
   return res?.data?.data || res?.data || {};
 }
@@ -330,6 +351,7 @@ const AdminFormPreviewStepPage = () => {
       try {
         sessionStorage.setItem("campaignData", JSON.stringify(campaignData));
       } catch {}
+      markPreviewReady(resolvedFormId);
 
       if (silent) {
         const offeredCurrencies = currenciesWithRates.map((item) => item.currency);
@@ -371,8 +393,30 @@ const AdminFormPreviewStepPage = () => {
   }, [formIdParam]);
 
   useEffect(() => {
+    const storedFormId = (() => {
+      try {
+        return String(sessionStorage.getItem(STORAGE_FORM_KEY) || "").trim();
+      } catch {
+        return "";
+      }
+    })();
+    const resolvedFormId = formIdParam || storedFormId;
+    const cachedData = readStoredCampaignData();
+
+    if (resolvedFormId && cachedData && readPreviewReady(resolvedFormId)) {
+      const primaryCurrency = cachedData?.currenciesWithRates?.[0]?.currency;
+      updateRef.current({
+        campaign: CAMPAIGN_BASE,
+        maxStep: 3,
+        ...(primaryCurrency ? { currency: primaryCurrency } : {}),
+      });
+      markPreviewReady(resolvedFormId);
+      setLoading(false);
+      return;
+    }
+
     void loadPreviewData();
-  }, [loadPreviewData]);
+  }, [loadPreviewData, formIdParam]);
 
   useEffect(() => {
     function onPreviewRefresh(event) {
