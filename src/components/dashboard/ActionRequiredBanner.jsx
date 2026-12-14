@@ -2,7 +2,11 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
+import { ArrowRight, TriangleAlert } from "lucide-react";
 import { OrchestrationStatusBadge } from "@/components/common/OrchestrationStatusBadge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
 
 const CHALLENGE_STATUSES = [
   "requires_action",
@@ -14,12 +18,22 @@ const CHALLENGE_STATUSES = [
 
 function getScheduleStatusKey(schedule) {
   if (!schedule) return "";
-  const explicit = String(schedule?.status?.key || schedule?.statusKey || schedule?.orchestrationStatus || "").trim().toLowerCase();
+  const explicit = String(
+    schedule?.status?.key || schedule?.statusKey || schedule?.orchestrationStatus || "",
+  )
+    .trim()
+    .toLowerCase();
   if (explicit) return explicit;
-  const metaStatus = String(schedule?.metadata?.orchestrationStatus || schedule?.metadata?.challengeStatus || "").trim().toLowerCase();
+  const metaStatus = String(
+    schedule?.metadata?.orchestrationStatus || schedule?.metadata?.challengeStatus || "",
+  )
+    .trim()
+    .toLowerCase();
   if (metaStatus) return metaStatus;
-  const label = String(schedule?.status?.label || schedule?.status || "").trim().toLowerCase().replace(/\s+/g, "_");
-  return label;
+  return String(schedule?.status?.label || schedule?.status || "")
+    .trim()
+    .toLowerCase()
+    .replace(/\s+/g, "_");
 }
 
 function isChallengeStatus(statusKey) {
@@ -31,9 +45,15 @@ function classifyChallenge(statusKey) {
   const key = String(statusKey || "").trim().toLowerCase();
   if (key.includes("requires_action")) return "requires_action";
   if (key.includes("pending_retry")) return "pending_retry_scheduled";
-  if (key.includes("retriable_but_waiting") || key.includes("waiting_donor")) return "retriable_but_waiting_donor_action";
-  if (key.includes("permanently_failed") || key.includes("max_retries")) return "permanently_failed_max_retries";
-  if (key.includes("bank_transfer") || key.includes("manual_match")) return "pending_bank_transfer_manual_match";
+  if (key.includes("retriable_but_waiting") || key.includes("waiting_donor")) {
+    return "retriable_but_waiting_donor_action";
+  }
+  if (key.includes("permanently_failed") || key.includes("max_retries")) {
+    return "permanently_failed_max_retries";
+  }
+  if (key.includes("bank_transfer") || key.includes("manual_match")) {
+    return "pending_bank_transfer_manual_match";
+  }
   return "requires_action";
 }
 
@@ -77,62 +97,57 @@ const ActionRequiredBanner = ({ schedules = [] }) => {
     : "/dashboard/installments/actions";
 
   return (
-    <div className="sticky top-0 z-30 border border-[#FEF3C7] bg-gradient-to-r from-[#FFF8E1] via-[#FFFBEB] to-[#FFF8E1] rounded-2xl px-4 py-3.5 md:px-5 md:py-4 shadow-[0_1px_3px_rgba(180,83,9,0.06)]">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4">
-        <div className="flex items-start gap-3 min-w-0">
-          <span className="inline-flex shrink-0 h-9 w-9 items-center justify-center rounded-full bg-[#FEF3C7] text-[#B45309]">
-            <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5">
-              <path
-                d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          <div className="flex-1 min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <p className="text-[14px] font-bold text-[#92400E]">
-                {totalCount} pending action{totalCount === 1 ? "" : "s"} require your attention
-              </p>
-              <span className="inline-flex items-center rounded-full bg-[#FDE68A] px-2 py-0.5 text-[10px] font-bold tracking-wide text-[#92400E]">
-                ACTION REQUIRED
+    <Alert className="sticky top-0 z-30 flex flex-col gap-3 rounded-xl border-amber-200 bg-amber-50 px-4 py-3.5 text-amber-900 md:flex-row md:items-center md:justify-between md:px-5 md:py-4">
+      <div className="flex min-w-0 items-start gap-3">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-amber-100 text-amber-700">
+          <TriangleAlert className="size-5" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <AlertTitle className="font-semibold text-amber-900">
+              {totalCount} pending action{totalCount === 1 ? "" : "s"} require your attention
+            </AlertTitle>
+            <Badge variant="outline" className="border-amber-300 bg-amber-100 text-amber-800">
+              ACTION REQUIRED
+            </Badge>
+          </div>
+          <AlertDescription className="mt-1 text-amber-700">
+            One or more scheduled donations need your input to continue processing.
+          </AlertDescription>
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            {categoriesWithCount.map(([status, n]) => (
+              <span key={status} className="inline-flex items-center gap-1.5">
+                <OrchestrationStatusBadge type="challenge" value={status} />
+                <span className="text-xs font-semibold text-amber-900">×{n}</span>
               </span>
-            </div>
-            <p className="mt-1 text-[12px] text-[#B45309]">
-              One or more scheduled donations need your input to continue processing.
-            </p>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-              {categoriesWithCount.map(([status, n]) => (
-                <span key={status} className="inline-flex items-center gap-1.5">
-                  <OrchestrationStatusBadge type="challenge" value={status} />
-                  <span className="text-[11px] font-semibold text-[#92400E]">×{n}</span>
-                </span>
-              ))}
-            </div>
+            ))}
           </div>
         </div>
-
-        <div className="flex items-center gap-2 shrink-0">
-          <Link
-            href="/dashboard/installments/actions"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FCD34D] bg-white/70 px-3.5 py-2.5 text-[12px] font-semibold text-[#92400E] transition-colors hover:bg-white"
-          >
-            View all
-          </Link>
-          <Link
-            href={ctaHref}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B45309] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-[#92400E] shadow-sm"
-          >
-            Complete Required Actions
-            <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-              <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-          </Link>
-        </div>
       </div>
-    </div>
+
+      <div className="flex shrink-0 items-center gap-2">
+        <Link
+          href="/dashboard/installments/actions"
+          className={buttonVariants({
+            variant: "outline",
+            size: "sm",
+            className: "border-amber-300 bg-white/70 text-amber-900 hover:bg-white",
+          })}
+        >
+          View all
+        </Link>
+        <Link
+          href={ctaHref}
+          className={buttonVariants({
+            size: "sm",
+            className: "bg-amber-700 text-white hover:bg-amber-800",
+          })}
+        >
+          Complete Required Actions
+          <ArrowRight className="size-4" />
+        </Link>
+      </div>
+    </Alert>
   );
 };
 

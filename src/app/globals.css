@@ -159,13 +159,15 @@
     gap or an offset. On admin pages keep the zoom on the shell instead, so the
     portal target (body) stays unzoomed and positioning is exact.
   */
-  html:has(.hc-admin-shell) {
+  html:has(.hc-admin-shell),
+  html:has(.hc-donor-shell) {
     zoom: 1;
     height: 100%;
     overflow: hidden;
   }
 
-  html:has(.hc-admin-shell) body {
+  html:has(.hc-admin-shell) body,
+  html:has(.hc-donor-shell) body {
     height: 100%;
     overflow: hidden;
   }
@@ -205,7 +207,8 @@
     Divide by the zoom so the admin shell fills exactly one screen and only
     the content panel scrolls.
   */
-  .hc-admin-shell {
+  .hc-admin-shell,
+  .hc-donor-shell {
     width: 100%;
     height: calc(100vh / var(--hc-site-zoom));
     zoom: var(--hc-site-zoom);

@@ -1,49 +1,74 @@
 import Link from "next/link";
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 
 const ActiveSchedulesCard = ({ loading, schedules }) => (
-  <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-    <div className="flex items-center justify-between mb-5 md:mb-6">
-      <h2 className="text-lg md:text-xl font-semibold text-[#111827]">Active Schedules</h2>
-      <Link href="/dashboard/schedules" className="text-sm text-[#EA3335] hover:underline font-medium">
-        Manage All →
-      </Link>
-    </div>
+  <Card className="gap-0">
+    <CardHeader>
+      <CardTitle>Active Schedules</CardTitle>
+      <CardAction>
+        <Link
+          href="/dashboard/schedules"
+          className={buttonVariants({ variant: "link", size: "sm", className: "h-auto px-0" })}
+        >
+          Manage All →
+        </Link>
+      </CardAction>
+    </CardHeader>
 
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-      {loading ? (
-        <SkeletonStack count={3} blockClass="h-28 rounded-2xl" asFragment />
-      ) : schedules.length ? (
-        schedules.map((s) => (
-          <div
-            key={s.id}
-            className="border border-solid border-[#E5E7EB] rounded-2xl p-4 md:p-5 hover:border-red-500/30 hover:shadow-sm transition-all"
-          >
-            <div className="flex justify-between items-start gap-3">
-              <div className="min-w-0">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wide bg-[#ECFDF5] text-[#047857] px-3 py-1 rounded-full">
-                  <span className="w-2 h-2 bg-[#047857] rounded-full animate-pulse" />
-                  ACTIVE
-                </span>
-                <p className="mt-3 font-medium text-[#111827] leading-snug text-sm">{s.title}</p>
+    <CardContent>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {loading ? (
+          Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-28 w-full rounded-xl" />
+          ))
+        ) : schedules.length ? (
+          schedules.map((s) => (
+            <Card key={s.id} size="sm" className="gap-3 p-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <Badge
+                    variant="outline"
+                    className="gap-1.5 border-emerald-200 bg-emerald-50 text-emerald-700"
+                  >
+                    <span className="size-2 rounded-full bg-emerald-600 animate-pulse" />
+                    ACTIVE
+                  </Badge>
+                  <p className="mt-3 text-sm font-medium leading-snug text-foreground">{s.title}</p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-2xl font-semibold text-foreground">
+                    {formatCurrency(s.amount, s.currency)}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{s.frequency}</p>
+                </div>
               </div>
-              <div className="text-right shrink-0">
-                <p className="text-2xl font-bold text-[#EA3335]">{formatCurrency(s.amount, s.currency)}</p>
-                <p className="text-xs text-[#6B7280] mt-0.5">{s.frequency}</p>
+              <div className="border-t pt-3 text-xs text-muted-foreground">
+                Next donation:{" "}
+                <span className="font-semibold text-foreground">{s.next || "—"}</span>
               </div>
-            </div>
-            <div className="mt-4 pt-3 border-t border-[#E5E7EB] text-xs text-[#6B7280]">
-              Next donation:{" "}
-              <span className="font-semibold text-[#111827]">{s.next || "—"}</span>
-            </div>
-          </div>
-        ))
-      ) : (
-        <div className="py-10 text-center text-sm text-[#6B7280] lg:col-span-3">No active schedules.</div>
-      )}
-    </div>
-  </div>
+            </Card>
+          ))
+        ) : (
+          <Empty className="border-0 p-4 lg:col-span-3">
+            <EmptyHeader>
+              <EmptyTitle>No active schedules.</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
+        )}
+      </div>
+    </CardContent>
+  </Card>
 );
 
 export default ActiveSchedulesCard;

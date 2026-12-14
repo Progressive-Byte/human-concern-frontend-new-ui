@@ -1,59 +1,90 @@
 import Link from "next/link";
-import { DonationContentIcon } from "@/components/common/SvgIcon";
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import { ReceiptText } from "lucide-react";
 import { AddOnList } from "@/components/common/AddOnList";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 
-const causeBadgeStyles = {
-  Zakat:     "bg-[#ECFDF5] text-[#047857]",
-  Sadaqah:   "bg-[#FFF8EC] text-[#B45309]",
-  Emergency: "bg-[#FFF5F5] text-[#EA3335]",
-  Fitrana:   "bg-[#EFF6FF] text-[#1D4ED8]",
+const CAUSE_TONES = {
+  Zakat: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  Sadaqah: "border-amber-200 bg-amber-50 text-amber-700",
+  Emergency: "border-red-200 bg-red-50 text-red-700",
+  Fitrana: "border-blue-200 bg-blue-50 text-blue-700",
 };
 
 const RecentDonationsCard = ({ loading, donations }) => (
-  <div className="lg:col-span-7 bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-    <div className="flex items-center justify-between mb-5">
-      <h2 className="text-lg md:text-xl font-semibold text-[#111827]">Recent Donations</h2>
-      <Link href="/dashboard/donation-history" className="text-sm text-[#EA3335] hover:underline font-medium">
-        View All →
-      </Link>
-    </div>
+  <Card className="gap-0 lg:col-span-7">
+    <CardHeader>
+      <CardTitle>Recent Donations</CardTitle>
+      <CardAction>
+        <Link
+          href="/dashboard/donation-history"
+          className={buttonVariants({ variant: "link", size: "sm", className: "h-auto px-0" })}
+        >
+          View All →
+        </Link>
+      </CardAction>
+    </CardHeader>
 
-    <div className="space-y-1">
+    <CardContent>
       {loading ? (
-        <SkeletonStack count={3} blockClass="h-12 rounded-xl" />
+        <div className="space-y-3">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-12 w-full rounded-lg" />
+          ))}
+        </div>
       ) : donations.length ? (
-        donations.map((d, idx) => (
-          <div
-            key={d.id}
-            className={`flex items-center justify-between py-3 ${
-              idx !== donations.length - 1 ? "border-b border-[#E5E7EB]" : ""
-            }`}
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 shrink-0 rounded-xl bg-red-500/10 flex items-center justify-center text-red-600">
-                {DonationContentIcon}
+        <div>
+          {donations.map((d, index) => (
+            <div
+              key={d.id}
+              className={`flex items-center justify-between py-3 ${
+                index !== donations.length - 1 ? "border-b" : ""
+              }`}
+            >
+              <div className="flex min-w-0 items-center gap-3">
+                <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground">
+                  <ReceiptText className="size-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{d.title}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">{d.date || "—"}</p>
+                  <AddOnList addons={d.addons} currency={d.currency} className="mt-1.5" max={2} />
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="font-medium text-[#111827] text-sm truncate">{d.title}</p>
-                <p className="text-xs text-[#6B7280] mt-0.5">{d.date || "—"}</p>
-                <AddOnList addons={d.addons} currency={d.currency} className="mt-1.5" max={2} />
+
+              <div className="ml-3 flex shrink-0 flex-col items-end gap-1 text-right">
+                <p className="text-sm font-semibold text-foreground">
+                  {formatCurrency(d.amount, d.currency)}
+                </p>
+                <Badge
+                  variant="outline"
+                  className={CAUSE_TONES[d.cause] || "bg-muted text-muted-foreground"}
+                >
+                  {d.cause}
+                </Badge>
               </div>
             </div>
-            <div className="text-right flex flex-col items-end gap-1 shrink-0 ml-3">
-              <p className="font-semibold text-[#111827] text-base leading-none">{formatCurrency(d.amount, d.currency)}</p>
-              <span className={`text-[11px] px-2.5 py-0.5 rounded-full font-medium ${causeBadgeStyles[d.cause] || "bg-[#F3F4F6] text-[#6B7280]"}`}>
-                {d.cause}
-              </span>
-            </div>
-          </div>
-        ))
+          ))}
+        </div>
       ) : (
-        <div className="py-10 text-center text-sm text-[#6B7280]">No recent donations.</div>
+        <Empty className="border-0 p-4">
+          <EmptyHeader>
+            <EmptyTitle>No recent donations.</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       )}
-    </div>
-  </div>
+    </CardContent>
+  </Card>
 );
 
 export default RecentDonationsCard;

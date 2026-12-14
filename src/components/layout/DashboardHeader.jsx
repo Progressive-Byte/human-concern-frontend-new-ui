@@ -1,95 +1,56 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { navItems } from "@/components/layout/DashboardSidebar";
-import { MakeDonerIcon, SignOutIcon } from "@/components/common/SvgIcon";
 import NotificationBell from "@/components/common/NotificationBell";
+import DashboardNav from "@/components/layout/DashboardNav";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 
 const DashboardHeader = ({ title, subtitle, actions }) => {
-  const { user, logout } = useAuth();
-  const pathname = usePathname();
+  const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const displayName = user?.name || user?.firstName || "there";
   const heading = title ?? `Welcome back, ${displayName}`;
   const sub = subtitle ?? "Here's an overview of your giving journey";
 
-  const isActive = (href) =>
-    href === "/dashboard" ? pathname === href : pathname?.startsWith(href);
-
   return (
-    <>
-      <header className="flex items-center justify-between gap-4 px-4 md:px-6 py-4 md:py-5">
-        <div className="min-w-0">
-          <h1 className="text-xl md:text-2xl font-bold text-[#111827] truncate">{heading}</h1>
-          {sub && <p className="mt-0.5 text-[14px] md:text-[16px] text-[#6B7280]">{sub}</p>}
-        </div>
+    <header className="flex flex-col gap-4 px-4 py-4 md:flex-row md:items-start md:justify-between md:px-6 md:py-5">
+      <div className="min-w-0">
+        <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
+          {heading}
+        </h1>
+        {sub ? <p className="mt-1 text-sm text-muted-foreground">{sub}</p> : null}
+      </div>
 
-        <div className="flex items-center gap-2 shrink-0">
-          {actions && <div className="hidden md:flex items-center gap-2">{actions}</div>}
+      <div className="flex flex-wrap items-center gap-2">
+        {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
 
-          <NotificationBell scope="donor" />
+        <NotificationBell scope="donor" />
 
-          {/* Hamburger — mobile only */}
-          <button
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <Button
             type="button"
-            onClick={() => setMenuOpen((v) => !v)}
-            className="lg:hidden flex flex-col justify-center items-center w-9 h-9 rounded-xl border border-solid border-[#E5E7EB] bg-white gap-1.25 cursor-pointer"
-            aria-label="Toggle menu"
+            variant="outline"
+            size="icon"
+            aria-label="Open menu"
+            onClick={() => setMenuOpen(true)}
+            className="h-10 w-10 rounded-full lg:hidden"
           >
-            <span className={`block w-5 h-0.5 bg-[#111827] transition-all ${menuOpen ? "rotate-45 translate-y-1.75" : ""}`} />
-            <span className={`block w-5 h-0.5 bg-[#111827] transition-all ${menuOpen ? "opacity-0" : ""}`} />
-            <span className={`block w-5 h-0.5 bg-[#111827] transition-all ${menuOpen ? "-rotate-45 -translate-y-1.75" : ""}`} />
-          </button>
-        </div>
-      </header>
-
-      {/* Mobile slide-down nav */}
-      {menuOpen && (
-        <nav className="lg:hidden bg-white border-b border-solid border-[#E5E7EB] px-4 py-3 space-y-1">
-          {navItems.map((item) => {
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-                className={`flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition-colors ${
-                  active
-                    ? "bg-[#1A1A1A] text-white"
-                    : "text-[#6B7280] hover:bg-[#F9FAFB] hover:text-[#111827]"
-                }`}
-              >
-                {item.icon}
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-
-          <div className="pt-2 border-t border-solid border-[#E5E7EB] space-y-1 mt-1">
-            <Link
-              href="/donate"
-              onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-2 w-full rounded-2xl bg-[#1A1A1A] px-3 py-3 text-sm font-medium text-white hover:bg-[#333333] transition-colors"
-            >
-              {MakeDonerIcon}
-              Make a Donation
-            </Link>
-            <button
-              type="button"
-              onClick={() => { setMenuOpen(false); logout(); }}
-              className="flex items-center gap-3 w-full rounded-md px-3 py-2 text-sm text-[#6B7280] hover:text-[#EA3335] transition-colors cursor-pointer"
-            >
-              {SignOutIcon}
-              Sign Out
-            </button>
-          </div>
-        </nav>
-      )}
-    </>
+            <Menu className="size-5" />
+          </Button>
+          <SheetContent
+            side="left"
+            className="w-[280px] gap-0 bg-gradient-to-b from-[#FFF8F8] via-[#FCFCFD] to-[#F0F2F5] p-0"
+          >
+            <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
+            <DashboardNav onNavigate={() => setMenuOpen(false)} />
+          </SheetContent>
+        </Sheet>
+      </div>
+    </header>
   );
 };
 

@@ -1,47 +1,52 @@
 "use client";
 
 import { useState } from "react";
-import { DownloadIcon } from "@/components/common/SvgIcon";
-import { SkeletonRows } from "@/components/ui/Skeleton";
+import { Download, Loader2 } from "lucide-react";
+import { cn } from "cn";
 import { AddOnList } from "@/components/common/AddOnList";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { formatCurrency } from "@/utils/helpers";
 import { downloadReceipt } from "@/services/donationService";
 
-function statusClass(key) {
-  const s = String(key || "").toLowerCase();
-  if (s === "succeeded") return "text-[#047857]";
-  if (s === "pending") return "text-[#B45309]";
-  if (s === "failed") return "text-[#EA3335]";
-  if (s === "refunded") return "text-[#6B7280]";
-  return "text-[#047857]";
-}
-
-// The dot has to follow the status — it used to be green for every row.
-function statusDotClass(key) {
-  const s = String(key || "").toLowerCase();
-  if (s === "pending") return "bg-[#B45309]";
-  if (s === "failed") return "bg-[#EA3335]";
-  if (s === "refunded") return "bg-[#6B7280]";
-  return "bg-[#047857]";
-}
+const STATUS_TONES = {
+  succeeded: { badge: "border-emerald-200 bg-emerald-50 text-emerald-700", dot: "bg-emerald-600" },
+  pending: { badge: "border-amber-200 bg-amber-50 text-amber-700", dot: "bg-amber-600" },
+  failed: { badge: "border-red-200 bg-red-50 text-red-700", dot: "bg-red-600" },
+  refunded: { badge: "bg-muted text-muted-foreground", dot: "bg-muted-foreground" },
+};
 
 const HEADERS = [
-  { label: "Date",         className: "px-4 py-4 font-medium" },
-  { label: "Campaign",     className: "px-4 py-4 font-medium" },
-  { label: "Causes",       className: "hidden sm:table-cell px-4 py-4 font-medium" },
-  { label: "Base Amount",  className: "px-4 py-4 font-medium" },
-  { label: "Tip",          className: "hidden sm:table-cell px-4 py-4 font-medium" },
-  { label: "Total Amount", className: "px-4 py-4 font-medium" },
-  { label: "Status",       className: "hidden md:table-cell px-4 py-4 font-medium" },
-  { label: "Actions",      className: "px-4 py-4 font-medium text-right" },
+  { label: "Date", className: "" },
+  { label: "Campaign", className: "" },
+  { label: "Causes", className: "hidden sm:table-cell" },
+  { label: "Base Amount", className: "" },
+  { label: "Tip", className: "hidden sm:table-cell" },
+  { label: "Total Amount", className: "" },
+  { label: "Status", className: "hidden md:table-cell" },
+  { label: "Actions", className: "text-right" },
 ];
 
 function StatusBadge({ statusKey, status }) {
+  const key = String(statusKey || "").toLowerCase();
+  const tone = STATUS_TONES[key] || STATUS_TONES.succeeded;
+
   return (
-    <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${statusClass(statusKey)}`}>
-      <span className={`h-1.5 w-1.5 rounded-full ${statusDotClass(statusKey)}`} />
+    <Badge variant="outline" className={cn("gap-1.5 font-medium", tone.badge)}>
+      <span className={cn("size-1.5 rounded-full", tone.dot)} />
       {status}
-    </span>
+    </Badge>
   );
 }
 
@@ -52,48 +57,51 @@ function StatusBadge({ statusKey, status }) {
 function TypePill({ typeKey, label }) {
   if (!label) return null;
   const recurring = String(typeKey || "").toLowerCase() === "recurring";
+
   return (
-    <span
-      className={`ml-2 inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-[10px] font-medium ${
-        recurring ? "bg-[#FFF5F5] text-[#EA3335]" : "bg-[#F3F4F6] text-[#6B7280]"
-      }`}
+    <Badge
+      variant="outline"
+      className={cn(
+        "ml-2 shrink-0",
+        recurring
+          ? "border-red-200 bg-red-50 text-red-700"
+          : "bg-muted text-muted-foreground",
+      )}
     >
       {label}
-    </span>
+    </Badge>
   );
 }
 
 /**
- * A donation can carry several causes, so they render as chips the same way add-ons do
- * rather than as a single badge.
+ * A donation can carry several causes, so they render as chips the same way add-ons do.
  */
 function CauseList({ causes, className = "", max = 2 }) {
-  const list = (Array.isArray(causes) ? causes : []).filter((c) => c && String(c.name || "").trim());
-  if (!list.length) return <span className="text-[#9CA3AF]">—</span>;
+  const list = (Array.isArray(causes) ? causes : []).filter(
+    (cause) => cause && String(cause.name || "").trim(),
+  );
+  if (!list.length) return <span className="text-muted-foreground">—</span>;
 
   const shown = max > 0 ? list.slice(0, max) : list;
   const hiddenCount = list.length - shown.length;
 
   return (
-    <div className={`flex flex-wrap items-center gap-1.5 ${className}`.trim()}>
-      {shown.map((c, idx) => (
-        <span
-          key={String(c.id || "") || `cause-${idx}`}
-          className="inline-flex items-center rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#4B5563]"
+    <div className={cn("flex flex-wrap items-center gap-1.5", className)}>
+      {shown.map((cause, index) => (
+        <Badge
+          key={String(cause.id || "") || `cause-${index}`}
+          variant="secondary"
+          className="max-w-[160px]"
         >
-          <span className="max-w-[160px] truncate">{c.name}</span>
-        </span>
+          <span className="min-w-0 truncate">{cause.name}</span>
+        </Badge>
       ))}
-      {hiddenCount > 0 ? (
-        <span className="inline-flex items-center rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-medium text-[#4B5563]">
-          +{hiddenCount} more
-        </span>
-      ) : null}
+      {hiddenCount > 0 ? <Badge variant="secondary">+{hiddenCount} more</Badge> : null}
     </div>
   );
 }
 
-function DonationRow({ r, isLast, onError }) {
+function DonationRow({ r, onError }) {
   const [busy, setBusy] = useState(false);
 
   const handleDownload = async () => {
@@ -109,95 +117,114 @@ function DonationRow({ r, isLast, onError }) {
   };
 
   return (
-    <tr className={`hover:bg-[#F9FAFB] transition-colors ${!isLast ? "border-b border-[#E5E7EB]" : ""}`}>
-      <td className="px-4 py-4 whitespace-nowrap align-top">
-        <p className="text-[#111827] font-medium text-sm">{r.date}</p>
-        <span className="md:hidden mt-1 block">
+    <TableRow>
+      <TableCell className="whitespace-nowrap px-4 py-3 align-top">
+        <p className="text-sm font-medium text-foreground">{r.date}</p>
+        <span className="mt-1 block md:hidden">
           <StatusBadge statusKey={r.statusKey} status={r.status} />
         </span>
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-4 align-top">
+      <TableCell className="whitespace-normal px-4 py-3 align-top">
         <div className="flex items-start">
-          <p className="text-[#111827] text-sm leading-snug">{r.campaign}</p>
+          <p className="text-sm leading-snug text-foreground">{r.campaign}</p>
           <TypePill typeKey={r.typeKey} label={r.typeLabel} />
         </div>
         <AddOnList addons={r.addons} currency={r.currency} className="mt-1.5" max={2} />
-        <div className="sm:hidden mt-1.5">
+        <div className="mt-1.5 sm:hidden">
           <CauseList causes={r.causes} />
         </div>
-      </td>
+      </TableCell>
 
-      <td className="hidden sm:table-cell px-4 py-4 align-top">
+      <TableCell className="hidden whitespace-normal px-4 py-3 align-top sm:table-cell">
         <CauseList causes={r.causes} />
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-4 text-[#111827] whitespace-nowrap align-top">
+      <TableCell className="whitespace-nowrap px-4 py-3 align-top text-foreground">
         {formatCurrency(r.base, r.currency)}
         {r.tip > 0 ? (
-          <span className="sm:hidden mt-1 block text-[11px] text-[#6B7280]">
+          <span className="mt-1 block text-xs text-muted-foreground sm:hidden">
             Tip {formatCurrency(r.tip, r.currency)}
           </span>
         ) : null}
-      </td>
+      </TableCell>
 
-      <td className="hidden sm:table-cell px-4 py-4 text-[#111827] whitespace-nowrap align-top">
+      <TableCell className="hidden whitespace-nowrap px-4 py-3 align-top text-foreground sm:table-cell">
         {r.tip > 0 ? formatCurrency(r.tip, r.currency) : "—"}
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-4 text-[#111827] font-semibold whitespace-nowrap align-top">
+      <TableCell className="whitespace-nowrap px-4 py-3 align-top font-semibold text-foreground">
         {formatCurrency(r.total, r.currency)}
-      </td>
+      </TableCell>
 
-      <td className="hidden md:table-cell px-4 py-4 align-top">
+      <TableCell className="hidden px-4 py-3 align-top md:table-cell">
         <StatusBadge statusKey={r.statusKey} status={r.status} />
-      </td>
+      </TableCell>
 
-      <td className="px-4 py-4 text-right align-top">
-        <button
+      <TableCell className="px-4 py-3 text-right align-top">
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={handleDownload}
           disabled={busy}
           title="Download receipt"
           aria-label="Download receipt"
-          className="inline-flex items-center justify-center w-8 h-8 rounded-lg text-[#6B7280] hover:text-red-600 hover:bg-red-500/10 disabled:opacity-50 disabled:cursor-not-allowed transition-colors cursor-pointer"
+          className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         >
-          {busy ? <span className="animate-pulse">{DownloadIcon}</span> : DownloadIcon}
-        </button>
-      </td>
-    </tr>
+          {busy ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}
+        </Button>
+      </TableCell>
+    </TableRow>
   );
 }
 
 export function DonationTable({ loading, rows, onError }) {
   return (
-    <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white overflow-hidden">
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs uppercase tracking-wide text-[#6B7280] border-b border-solid border-[#E5E7EB]">
-              {HEADERS.map((h) => (
-                <th key={h.label} className={h.className}>{h.label}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {loading ? (
-              <SkeletonRows rows={5} cols={8} />
-            ) : rows.length ? (
-              rows.map((r, idx) => (
-                <DonationRow key={r.id} r={r} isLast={idx === rows.length - 1} onError={onError} />
-              ))
-            ) : (
-              <tr>
-                <td colSpan={8} className="px-5 py-12 text-center text-sm text-[#6B7280]">
-                  No donations found.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-    </div>
+    <Card className="gap-0 overflow-hidden p-0">
+      <Table>
+        <TableHeader>
+          <TableRow className="hover:bg-transparent">
+            {HEADERS.map((header) => (
+              <TableHead
+                key={header.label}
+                className={cn("h-11 px-4 text-xs font-semibold text-foreground", header.className)}
+              >
+                {header.label}
+              </TableHead>
+            ))}
+          </TableRow>
+        </TableHeader>
+
+        <TableBody>
+          {loading ? (
+            Array.from({ length: 5 }).map((_, rowIndex) => (
+              <TableRow key={rowIndex} className="hover:bg-transparent">
+                {HEADERS.map((header, cellIndex) => (
+                  <TableCell
+                    key={cellIndex}
+                    className={cn("px-4 py-3", header.className)}
+                  >
+                    <Skeleton className="h-5 w-full rounded-md" />
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))
+          ) : rows.length ? (
+            rows.map((r) => <DonationRow key={r.id} r={r} onError={onError} />)
+          ) : (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={HEADERS.length} className="p-0">
+                <Empty className="border-0 p-6">
+                  <EmptyHeader>
+                    <EmptyTitle>No donations found.</EmptyTitle>
+                  </EmptyHeader>
+                </Empty>
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
+    </Card>
   );
 }

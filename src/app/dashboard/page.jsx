@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CalendarIcon, ClockIcon, DollarIcon } from "@/components/common/SvgIcon";
+import { CalendarDays, Clock, DollarSign } from "lucide-react";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import StatCard from "./components/StatCard";
 import RecentDonationsCard from "./components/RecentDonationsCard";
@@ -9,6 +9,8 @@ import FundBreakdownCard from "./components/FundBreakdownCard";
 import ActiveSchedulesCard from "./components/ActiveSchedulesCard";
 import ActionRequiredBanner from "@/components/dashboard/ActionRequiredBanner";
 import { getUserDashboard, getUserSchedules } from "@/services/donationService";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 
 function formatShortDate(value) {
@@ -61,14 +63,19 @@ const DashboardPage = () => {
         setLoading(false);
       }
     })();
-    return () => { alive = false; };
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const kpis = data?.kpis || {};
   const recentItems = Array.isArray(data?.recentDonations?.items) ? data.recentDonations.items : [];
   const distributionItems = Array.isArray(data?.fundBreakdown?.distributionOverview?.items)
-    ? data.fundBreakdown.distributionOverview.items : [];
-  const schedulesItems = Array.isArray(data?.activeSchedulesList?.items) ? data.activeSchedulesList.items : [];
+    ? data.fundBreakdown.distributionOverview.items
+    : [];
+  const schedulesItems = Array.isArray(data?.activeSchedulesList?.items)
+    ? data.activeSchedulesList.items
+    : [];
 
   const stats = useMemo(() => {
     const currency = kpis?.currency || "USD";
@@ -78,46 +85,68 @@ const DashboardPage = () => {
     const nextAmount = nextPayment ? Number(nextPayment.amount ?? 0) : 0;
     const nextCurrency = nextPayment?.currency || currency;
     const nextDue = nextPayment?.dueDate || "";
+
     return [
-      { label: "Total Donated",    value: formatCurrency(totalDonated, currency),                           hint: "Collected payments",                                    icon: DollarIcon,   accent: "#EA3335", bgColor: "#FFF5F5", borderColor: "#FECACA" },
-      { label: "Active Schedules", value: String(activeSchedules),                                          hint: "Recurring donations",                                   icon: CalendarIcon, accent: "#B45309", bgColor: "#FFF6EC", borderColor: "#FFE7CC" },
-      { label: "Next Payment",     value: nextPayment ? formatCurrency(nextAmount, nextCurrency) : "—",     hint: nextPayment ? formatShortDate(nextDue) : "No upcoming payment", icon: ClockIcon, accent: "#EA3335", bgColor: "#FFF5F5", borderColor: "#FFCCCC" },
+      {
+        label: "Total Donated",
+        value: formatCurrency(totalDonated, currency),
+        hint: "Collected payments",
+        icon: DollarSign,
+      },
+      {
+        label: "Active Schedules",
+        value: String(activeSchedules),
+        hint: "Recurring donations",
+        icon: CalendarDays,
+      },
+      {
+        label: "Next Payment",
+        value: nextPayment ? formatCurrency(nextAmount, nextCurrency) : "—",
+        hint: nextPayment ? formatShortDate(nextDue) : "No upcoming payment",
+        icon: Clock,
+      },
     ];
   }, [kpis]);
 
-  const recentDonations = useMemo(() =>
-    recentItems.map((it, idx) => ({
-      id:       String(it?.donationId || idx),
-      title:    String(it?.title || "").trim() || "Donation",
-      date:     formatShortDate(it?.date),
-      amount:   Number(it?.amount ?? 0),
-      currency: String(it?.currency || kpis?.currency || "USD"),
-      cause:    String(it?.causes?.[0]?.label || "").trim() || "—",
-      addons:   Array.isArray(it?.addons) ? it.addons : [],
-    })),
-  [recentItems, kpis?.currency]);
+  const recentDonations = useMemo(
+    () =>
+      recentItems.map((it, idx) => ({
+        id: String(it?.donationId || idx),
+        title: String(it?.title || "").trim() || "Donation",
+        date: formatShortDate(it?.date),
+        amount: Number(it?.amount ?? 0),
+        currency: String(it?.currency || kpis?.currency || "USD"),
+        cause: String(it?.causes?.[0]?.label || "").trim() || "—",
+        addons: Array.isArray(it?.addons) ? it.addons : [],
+      })),
+    [recentItems, kpis?.currency],
+  );
 
-  const fundBreakdown = useMemo(() =>
-    distributionItems.slice(0, 6).map((it, idx) => ({
-      label:   String(it?.label || "").trim() || String(it?.key || "").trim() || `Item ${idx + 1}`,
-      amount:  Number(it?.amount ?? 0),
-      percent: Number(it?.percentOfTotal ?? 0),
-    })),
-  [distributionItems]);
+  const fundBreakdown = useMemo(
+    () =>
+      distributionItems.slice(0, 6).map((it, idx) => ({
+        label: String(it?.label || "").trim() || String(it?.key || "").trim() || `Item ${idx + 1}`,
+        amount: Number(it?.amount ?? 0),
+        percent: Number(it?.percentOfTotal ?? 0),
+      })),
+    [distributionItems],
+  );
 
-  const activeSchedules = useMemo(() =>
-    schedulesItems.map((s, idx) => {
-      const nextPayment = s?.nextPayment || {};
-      return {
-        id:        String(s?.donationId || idx),
-        title:     String(s?.title || "").trim() || "Schedule",
-        frequency: String(s?.frequencyLabel || "").trim() || "—",
-        amount:    Number(nextPayment?.amount ?? 0),
-        currency:  String(nextPayment?.currency || kpis?.currency || "USD"),
-        next:      formatShortDate(nextPayment?.dueDate),
-      };
-    }),
-  [schedulesItems, kpis?.currency]);
+  const activeSchedules = useMemo(
+    () =>
+      schedulesItems.map((s, idx) => {
+        const nextPayment = s?.nextPayment || {};
+        return {
+          id: String(s?.donationId || idx),
+          title: String(s?.title || "").trim() || "Schedule",
+          frequency: String(s?.frequencyLabel || "").trim() || "—",
+          amount: Number(nextPayment?.amount ?? 0),
+          currency: String(nextPayment?.currency || kpis?.currency || "USD"),
+          next: formatShortDate(nextPayment?.dueDate),
+        };
+      }),
+    [schedulesItems, kpis?.currency],
+  );
 
   const schedulesForBanner = useMemo(() => {
     const seen = new Set();
@@ -136,22 +165,30 @@ const DashboardPage = () => {
     <>
       <DashboardHeader />
 
-      <div className="flex-1 p-4 md:p-6 space-y-6 md:space-y-8">
+      <div className="flex-1 space-y-6 p-4 md:p-6">
         {!loading && <ActionRequiredBanner schedules={schedulesForBanner} />}
 
         {error ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3">
-          {stats.map((s, i) => <StatCard key={i} {...s} />)}
+          {loading
+            ? Array.from({ length: 3 }).map((_, index) => (
+                <Skeleton key={index} className="h-[104px] rounded-xl" />
+              ))
+            : stats.map((stat) => <StatCard key={stat.label} {...stat} />)}
         </section>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
           <RecentDonationsCard loading={loading} donations={recentDonations} />
-          <FundBreakdownCard   loading={loading} items={fundBreakdown} currency={kpis?.currency || "USD"} />
+          <FundBreakdownCard
+            loading={loading}
+            items={fundBreakdown}
+            currency={kpis?.currency || "USD"}
+          />
         </div>
 
         <ActiveSchedulesCard loading={loading} schedules={activeSchedules} />

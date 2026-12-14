@@ -1,27 +1,23 @@
-import { SkeletonBlock, SkeletonRows } from "@/components/ui/Skeleton";
-
-const HEADERS = ["Date", "Campaign", "Cause", "Amount", "Status", "Actions"];
+import { Card } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function DonationHistoryFallback() {
   return (
-    <div className="flex-1 p-4 md:p-6 space-y-5">
-      <SkeletonBlock className="h-10 rounded-xl" />
-      <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-[#6B7280] border-b border-solid border-[#E5E7EB]">
-                {HEADERS.map((h) => (
-                  <th key={h} className="px-4 py-4 font-medium">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              <SkeletonRows rows={5} cols={6} />
-            </tbody>
-          </table>
-        </div>
+    <div className="flex-1 space-y-6 p-4 md:p-6">
+      <Skeleton className="h-8 w-56 rounded-lg" />
+
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Skeleton className="h-8 flex-1 rounded-lg" />
+        <Skeleton className="h-8 w-full rounded-lg sm:w-[190px]" />
       </div>
+
+      <Card className="gap-0 overflow-hidden p-0">
+        <div className="space-y-3 p-4">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton key={index} className="h-10 w-full rounded-md" />
+          ))}
+        </div>
+      </Card>
     </div>
   );
 }
