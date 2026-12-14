@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { getAdminFormById, getAdminFormGoalsDates, getAdminSettingsExchangeRates, getAdminSettingsPayment, updateAdminFormGoalsDates } from "@/services/admin";
+import { getAdminFormGoalsDates, getAdminSettingsExchangeRates, getAdminSettingsPayment, updateAdminFormGoalsDates } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { useFormEditorGuard } from "./FormEditorGuardProvider";
+import { useWizardFormStatus } from "./WizardFormStatus";
 import useStepAutosave from "../hooks/useStepAutosave";
 import FieldError from "./FieldError";
 import StepErrorSummary from "./StepErrorSummary";
@@ -328,7 +329,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [isPublished, setIsPublished] = useState(false);
+  const wizardFormStatus = useWizardFormStatus();
+  const isPublished = wizardFormStatus === "published" || wizardFormStatus === "archived";
   const [topError, setTopError] = useState("");
   const [showValidation, setShowValidation] = useState(false);
   const [requirePresetOnDisplay, setRequirePresetOnDisplay] = useState(false);
@@ -414,16 +416,12 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     setTopError("");
     (async () => {
       try {
-        const [res, exchangeRatesRes, paymentRes, formRes] = await Promise.all([
+        const [res, exchangeRatesRes, paymentRes] = await Promise.all([
           getAdminFormGoalsDates(formId),
           getAdminSettingsExchangeRates(),
           getAdminSettingsPayment(),
-          getAdminFormById(formId),
         ]);
         if (!alive) return;
-        const form = formRes?.data?.item || formRes?.data?.data || formRes?.data || {};
-        const status = String(form?.status || "").trim().toLowerCase();
-        setIsPublished(Boolean(status && status !== "draft"));
         const d = normalizeGoalsDatesResponse(res);
         const exchangeRates = normalizeExchangeRatesResponse(exchangeRatesRes);
         const nextCurrencyOptions = buildCurrencyOptionsFromRates(exchangeRates);

@@ -65,6 +65,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
   const lastSaveState = useRef("");
+  const metaRefreshTimerRef = useRef(null);
   const [savingAll, setSavingAll] = useState(false);
 
   async function flushAll() {
@@ -182,6 +183,20 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
       return;
     }
   }
+
+  function scheduleRefreshFormMeta(nextFormId = initialFormId) {
+    // The embedded builder has no wizard step list, so this refresh is not needed there.
+    if (embedded) return;
+    if (metaRefreshTimerRef.current) window.clearTimeout(metaRefreshTimerRef.current);
+    metaRefreshTimerRef.current = window.setTimeout(() => {
+      metaRefreshTimerRef.current = null;
+      void refreshFormMeta(nextFormId);
+    }, 500);
+  }
+
+  useEffect(() => () => {
+    if (metaRefreshTimerRef.current) window.clearTimeout(metaRefreshTimerRef.current);
+  }, []);
 
   useEffect(() => {
     let alive = true;
@@ -346,7 +361,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             mode="donation"
             section="gift"
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -358,7 +373,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             mode="donation"
             section="recurring"
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -369,7 +384,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             formId={initialFormId}
             mode="donation"
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -379,7 +394,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             campaignId={campaignId}
             formId={initialFormId}
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -402,7 +417,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             formId={initialFormId}
             mode="donation"
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -414,7 +429,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             mode="donation"
             section="details"
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -437,7 +452,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
             mode="donation"
             section="payment"
             hideFooter
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
@@ -456,7 +471,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
         <WizardStepBasics
           campaignId={campaignId}
           initialFormId={initialFormId}
-          onSaved={(newFormId) => refreshFormMeta(newFormId || initialFormId)}
+          onSaved={(newFormId) => scheduleRefreshFormMeta(newFormId || initialFormId)}
           onExit={({ nextStep, formId } = {}) => {
             if (nextStep) {
               navigateToStep(nextStep, formId || initialFormId);
@@ -471,7 +486,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           formId={initialFormId}
           backDisabled
           mode="donation"
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
               navigateToStep(nextStep, initialFormId);
@@ -485,7 +500,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           campaignId={campaignId}
           formId={initialFormId}
           mode="donation"
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
               if (nextStep === "objectives") {
@@ -510,7 +525,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           <WizardStepObjectives
             campaignId={campaignId}
             formId={initialFormId}
-            onSaved={() => refreshFormMeta(initialFormId)}
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
             onExit={({ nextStep } = {}) => {
               if (nextStep) {
                 navigateToStep(nextStep, initialFormId);
@@ -525,7 +540,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           campaignId={campaignId}
           formId={initialFormId}
           backStep="causes"
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
               navigateToStep(nextStep === "media" ? "public-display" : nextStep, initialFormId);
@@ -538,7 +553,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
         <WizardStepMedia
           campaignId={campaignId}
           formId={initialFormId}
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
               navigateToStep(nextStep, initialFormId);
@@ -551,7 +566,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
         <WizardStepUnavailable
           campaignId={campaignId}
           formId={initialFormId}
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
               navigateToStep(nextStep, initialFormId);
@@ -565,7 +580,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           campaignId={campaignId}
           formId={initialFormId}
           mode="donation"
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep) {
               navigateToStep(nextStep === "unavailable-page" ? "addons" : nextStep, initialFormId);
@@ -579,7 +594,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           campaignId={campaignId}
           formId={initialFormId}
           isRamadanForm={isRamadanForm}
-          onSaved={() => refreshFormMeta(initialFormId)}
+          onSaved={() => scheduleRefreshFormMeta(initialFormId)}
           onExit={({ nextStep } = {}) => {
             if (nextStep === "finish") {
               exitToForms();

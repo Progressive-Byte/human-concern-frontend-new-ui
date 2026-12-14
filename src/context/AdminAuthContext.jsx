@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { adminLogin as apiAdminLogin } from "@/services/adminAuthService";
 import { getAdminMe } from "@/services/admin";
+import { clearAdminCache } from "@/services/adminCache";
 import { setCookie, deleteCookie, getCookie } from "@/utils/cookies";
 import { firstAllowedAdminHref } from "@/utils/adminNav";
 
@@ -19,6 +20,7 @@ export function AdminAuthProvider({ children }) {
     try {
       const res = await apiAdminLogin(credentials);
       const { admin, accessToken } = res.data;
+      clearAdminCache();
       setCookie("adminToken", accessToken);
       setAdmin(admin);
       // Land on the first page this role may actually open.
@@ -30,6 +32,7 @@ export function AdminAuthProvider({ children }) {
   }
 
   function logout() {
+    clearAdminCache();
     deleteCookie("adminToken");
     setAdmin(null);
     router.push("/admin/login");

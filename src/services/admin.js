@@ -1,4 +1,5 @@
 import { adminApiRequest } from "./api";
+import { cachedAdminGet, clearAdminCache } from "./adminCache";
 import { apiBase } from "@/utils/constants";
 
 // Admin API service layer.
@@ -106,10 +107,11 @@ export function getAdminCategories({ page, limit, sort, order, q, status } = {})
   const query = params.toString();
   const endpoint = query ? `/admin/categories?${query}` : "/admin/categories";
 
-  return adminApiRequest(endpoint, { method: "GET" });
+  return cachedAdminGet(`categories:${endpoint}`, () => adminApiRequest(endpoint, { method: "GET" }), 30000);
 }
 
 export function createAdminCategory(payload) {
+  clearAdminCache("categories:");
   return adminApiRequest("/admin/categories", { method: "POST", body: JSON.stringify(payload) });
 }
 
@@ -118,18 +120,22 @@ export function getAdminCategoryById(categoryId) {
 }
 
 export function updateAdminCategory(categoryId, payload) {
+  clearAdminCache("categories:");
   return adminApiRequest(`/admin/categories/${categoryId}`, { method: "PATCH", body: JSON.stringify(payload) });
 }
 
 export function deleteAdminCategory(categoryId) {
+  clearAdminCache("categories:");
   return adminApiRequest(`/admin/categories/${categoryId}`, { method: "DELETE" });
 }
 
 export function archiveAdminCategory(categoryId) {
+  clearAdminCache("categories:");
   return adminApiRequest(`/admin/categories/${categoryId}/archive`, { method: "POST" });
 }
 
 export function restoreAdminCategory(categoryId) {
+  clearAdminCache("categories:");
   return adminApiRequest(`/admin/categories/${categoryId}/restore`, { method: "POST" });
 }
 
@@ -138,11 +144,11 @@ export function createAdminCampaignForm(campaignId, payload) {
 }
 
 export function getAdminFormById(formId) {
-  return adminApiRequest(`/admin/forms/${formId}`, { method: "GET" });
+  return cachedAdminGet(`form:${formId}`, () => adminApiRequest(`/admin/forms/${formId}`, { method: "GET" }));
 }
 
 export function getAdminFormBasics(formId) {
-  return adminApiRequest(`/admin/forms/${formId}/basics`, { method: "GET" });
+  return cachedAdminGet(`form-basics:${formId}`, () => adminApiRequest(`/admin/forms/${formId}/basics`, { method: "GET" }));
 }
 
 export function updateAdminFormBasics(formId, payload) {
@@ -151,7 +157,9 @@ export function updateAdminFormBasics(formId, payload) {
 }
 
 export function getAdminFormGoalsDates(formId, options = {}) {
-  return adminApiRequest(`/admin/forms/${formId}/goals-dates`, { method: "GET", ...(options || {}) });
+  return cachedAdminGet(`form-goals:${formId}`, () =>
+    adminApiRequest(`/admin/forms/${formId}/goals-dates`, { method: "GET", ...(options || {}) })
+  );
 }
 
 export function updateAdminFormGoalsDates(formId, payload) {
@@ -160,7 +168,9 @@ export function updateAdminFormGoalsDates(formId, payload) {
 
 // Public display settings live in their own block, so saving them never touches goals/dates.
 export function getAdminFormPublicDisplay(formId) {
-  return adminApiRequest(`/admin/forms/${formId}/public-display`, { method: "GET" });
+  return cachedAdminGet(`form-public-display:${formId}`, () =>
+    adminApiRequest(`/admin/forms/${formId}/public-display`, { method: "GET" })
+  );
 }
 
 export function updateAdminFormPublicDisplay(formId, payload) {
@@ -223,10 +233,11 @@ export function getAdminCauses({ page, limit, sort, order, q, status, enabled } 
   const query = params.toString();
   const endpoint = query ? `/admin/causes?${query}` : "/admin/causes";
 
-  return adminApiRequest(endpoint, { method: "GET" });
+  return cachedAdminGet(`causes:${endpoint}`, () => adminApiRequest(endpoint, { method: "GET" }), 30000);
 }
 
 export function createAdminCause(payload) {
+  clearAdminCache("causes:");
   return adminApiRequest("/admin/causes", { method: "POST", body: JSON.stringify(payload) });
 }
 
@@ -235,18 +246,22 @@ export function getAdminCauseById(causeId) {
 }
 
 export function updateAdminCause(causeId, payload) {
+  clearAdminCache("causes:");
   return adminApiRequest(`/admin/causes/${causeId}`, { method: "PATCH", body: JSON.stringify(payload) });
 }
 
 export function deleteAdminCause(causeId) {
+  clearAdminCache("causes:");
   return adminApiRequest(`/admin/causes/${causeId}`, { method: "DELETE" });
 }
 
 export function archiveAdminCause(causeId) {
+  clearAdminCache("causes:");
   return adminApiRequest(`/admin/causes/${causeId}/archive`, { method: "POST" });
 }
 
 export function restoreAdminCause(causeId) {
+  clearAdminCache("causes:");
   return adminApiRequest(`/admin/causes/${causeId}/restore`, { method: "POST" });
 }
 
@@ -266,10 +281,11 @@ export function getAdminDesignations({ page, limit, sort, order, q, status } = {
   const query = params.toString();
   const endpoint = query ? `/admin/designations?${query}` : "/admin/designations";
 
-  return adminApiRequest(endpoint, { method: "GET" });
+  return cachedAdminGet(`designations:${endpoint}`, () => adminApiRequest(endpoint, { method: "GET" }), 30000);
 }
 
 export function createAdminDesignation(payload) {
+  clearAdminCache("designations:");
   return adminApiRequest("/admin/designations", { method: "POST", body: JSON.stringify(payload) });
 }
 
@@ -278,14 +294,17 @@ export function getAdminDesignationById(designationId) {
 }
 
 export function updateAdminDesignation(designationId, payload) {
+  clearAdminCache("designations:");
   return adminApiRequest(`/admin/designations/${designationId}`, { method: "PATCH", body: JSON.stringify(payload) });
 }
 
 export function archiveAdminDesignation(designationId) {
+  clearAdminCache("designations:");
   return adminApiRequest(`/admin/designations/${designationId}/archive`, { method: "POST" });
 }
 
 export function restoreAdminDesignation(designationId) {
+  clearAdminCache("designations:");
   return adminApiRequest(`/admin/designations/${designationId}/restore`, { method: "POST" });
 }
 
@@ -622,10 +641,11 @@ export function getAdminFundDetail(fundCode, options = {}) {
 }
 
 export function getAdminSettingsGeneral() {
-  return adminApiRequest("/admin/settings/general", { method: "GET" });
+  return cachedAdminGet("settings-general", () => adminApiRequest("/admin/settings/general", { method: "GET" }), 60000);
 }
 
 export function updateAdminSettingsGeneral(payload) {
+  clearAdminCache("settings-");
   return adminApiRequest("/admin/settings/general", { method: "PATCH", body: JSON.stringify(payload) });
 }
 
@@ -783,7 +803,7 @@ export async function downloadAdminExport(jobId) {
 }
 
 export function getAdminSettingsPayment() {
-  return adminApiRequest("/admin/settings/payment", { method: "GET" });
+  return cachedAdminGet("settings-payment", () => adminApiRequest("/admin/settings/payment", { method: "GET" }), 60000);
 }
 
 export function getAdminSettingsEmail() {
@@ -805,6 +825,7 @@ export function getAdminPaymentOrchestration() {
 }
 
 export function updateAdminPaymentOrchestration(payload) {
+  clearAdminCache("settings-");
   return adminApiRequest("/admin/settings/payment/orchestration", {
     method: "PATCH",
     body: JSON.stringify(payload),
@@ -812,22 +833,26 @@ export function updateAdminPaymentOrchestration(payload) {
 }
 
 export function getAdminSettingsExchangeRates() {
-  return adminApiRequest("/admin/settings/exchange-rates", { method: "GET" });
+  return cachedAdminGet("settings-rates", () => adminApiRequest("/admin/settings/exchange-rates", { method: "GET" }), 60000);
 }
 
 export function updateAdminSettingsExchangeRates(payload) {
+  clearAdminCache("settings-");
   return adminApiRequest("/admin/settings/exchange-rates", { method: "PUT", body: JSON.stringify(payload) });
 }
 
 export function syncAdminSettingsExchangeRates() {
+  clearAdminCache("settings-");
   return adminApiRequest("/admin/settings/exchange-rates/sync", { method: "POST" });
 }
 
 export function updateAdminPaymentGatewayConfiguration(provider, payload) {
+  clearAdminCache("settings-");
   return adminApiRequest(`/admin/settings/payment/gateways/${provider}/configuration`, { method: "PUT", body: JSON.stringify(payload) });
 }
 
 export function updateAdminPaymentGatewayConfigurationExtended(provider, payload) {
+  clearAdminCache("settings-");
   const extended = { ...(payload || {}) };
   if (extended.priority === undefined) extended.priority = 50;
   if (!Array.isArray(extended.regionTags)) {
@@ -922,7 +947,7 @@ export function getAdminAddOns({ page, limit, sort, order, q, status, enabled } 
   const query = params.toString();
   const endpoint = query ? `/admin/add-ons?${query}` : "/admin/add-ons";
 
-  return adminApiRequest(endpoint, { method: "GET" });
+  return cachedAdminGet(`addons:${endpoint}`, () => adminApiRequest(endpoint, { method: "GET" }), 30000);
 }
 
 export function getAdminAddOnById(addOnId) {
@@ -930,26 +955,32 @@ export function getAdminAddOnById(addOnId) {
 }
 
 export function createAdminAddOn(payload) {
+  clearAdminCache("addons:");
   return adminApiRequest("/admin/add-ons", { method: "POST", body: JSON.stringify(payload) });
 }
 
 export function updateAdminAddOn(addOnId, payload) {
+  clearAdminCache("addons:");
   return adminApiRequest(`/admin/add-ons/${addOnId}`, { method: "PUT", body: JSON.stringify(payload) });
 }
 
 export function archiveAdminAddOn(addOnId) {
+  clearAdminCache("addons:");
   return adminApiRequest(`/admin/add-ons/${addOnId}/archive`, { method: "POST" });
 }
 
 export function restoreAdminAddOn(addOnId) {
+  clearAdminCache("addons:");
   return adminApiRequest(`/admin/add-ons/${addOnId}/restore`, { method: "POST" });
 }
 
 export function enableAdminAddOn(addOnId) {
+  clearAdminCache("addons:");
   return adminApiRequest(`/admin/add-ons/${addOnId}/enable`, { method: "POST" });
 }
 
 export function disableAdminAddOn(addOnId) {
+  clearAdminCache("addons:");
   return adminApiRequest(`/admin/add-ons/${addOnId}/disable`, { method: "POST" });
 }
 
@@ -962,7 +993,7 @@ export function toggleAdminAddOn(addOnId, enabled) {
 // Form Sub-Resources
 // -----------------------------
 export function getAdminFormCauses(formId) {
-  return adminApiRequest(`/admin/forms/${formId}/causes`, { method: "GET" });
+  return cachedAdminGet(`form-causes:${formId}`, () => adminApiRequest(`/admin/forms/${formId}/causes`, { method: "GET" }));
 }
 
 export function updateAdminFormCauses(formId, payload) {
@@ -978,7 +1009,7 @@ export function updateAdminFormObjectives(formId, payload) {
 }
 
 export function getAdminFormAddons(formId) {
-  return adminApiRequest(`/admin/forms/${formId}/addons`, { method: "GET" });
+  return cachedAdminGet(`form-addons:${formId}`, () => adminApiRequest(`/admin/forms/${formId}/addons`, { method: "GET" }));
 }
 
 export function updateAdminFormAddons(formId, payload) {
@@ -986,7 +1017,7 @@ export function updateAdminFormAddons(formId, payload) {
 }
 
 export function getAdminFormMedia(formId) {
-  return adminApiRequest(`/admin/forms/${formId}/media`, { method: "GET" });
+  return cachedAdminGet(`form-media:${formId}`, () => adminApiRequest(`/admin/forms/${formId}/media`, { method: "GET" }));
 }
 
 export function updateAdminFormMedia(formId, body) {
@@ -994,7 +1025,9 @@ export function updateAdminFormMedia(formId, body) {
 }
 
 export function getAdminFormUnavailablePage(formId) {
-  return adminApiRequest(`/admin/forms/${formId}/unavailable-page`, { method: "GET" });
+  return cachedAdminGet(`form-unavailable:${formId}`, () =>
+    adminApiRequest(`/admin/forms/${formId}/unavailable-page`, { method: "GET" })
+  );
 }
 
 export function updateAdminFormUnavailablePage(formId, payload) {
@@ -1002,7 +1035,9 @@ export function updateAdminFormUnavailablePage(formId, payload) {
 }
 
 export function getAdminFormReview(formId, options = {}) {
-  return adminApiRequest(`/admin/forms/${formId}/review`, { method: "GET", ...(options || {}) });
+  return cachedAdminGet(`form-review:${formId}`, () =>
+    adminApiRequest(`/admin/forms/${formId}/review`, { method: "GET", ...(options || {}) })
+  );
 }
 
 // -----------------------------

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
-import { apiRequest } from "@/services/api";
+import { getPublicPaymentSettings } from "@/services/publicSettings";
 import { preloadStripeFromSettings } from "@/utils/preloadStripe";
 import { DebitCreditCardIcon } from "@/components/common/SvgIcon";
 import {
@@ -116,7 +116,7 @@ const PaymentGatewaySelector = ({
   useEffect(() => {
     let alive = true;
     setGatewaysLoading(true);
-    apiRequest("payment/settings")
+    getPublicPaymentSettings()
       .then((res) => {
         if (!alive) return;
         /* Warm Stripe.js while the donor picks a gateway, not after they press Pay. */

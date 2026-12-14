@@ -75,7 +75,7 @@ function SummaryCard({ label, onEdit, errors, children }) {
   );
 }
 
-const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => {
+const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, active = true }) => {
   const router = useRouter();
   const toast = useToast();
 
@@ -92,6 +92,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
       setLoading(false);
       return undefined;
     }
+    if (!active) return undefined;
 
     let alive = true;
     setLoading(true);
@@ -114,7 +115,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
     return () => {
       alive = false;
     };
-  }, [formId]);
+  }, [formId, active]);
 
   const form = review?.form || {};
   const basics = form.basics || {};

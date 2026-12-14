@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
 import { normalizeSuggestedData } from "@/utils/campaignData";
 import { getAdminFormGoalsDates, getAdminFormReview, getAdminSettingsExchangeRates, getAdminSettingsGeneral } from "@/services/admin";
+import { clearAdminCache } from "@/services/adminCache";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import Step1Gift from "@/app/donate/steps/Step1Gift";
@@ -151,6 +152,8 @@ function buildCampaignDataFromAdminReview(review, formId, globalNote = [], cause
 const STEPS = [Step1Gift, Step2Details, Step3Payment];
 const CAMPAIGN_BASE = "admin/forms/preview";
 const STORAGE_FORM_KEY = "hc_admin_preview_form_id";
+const REVIEW_REGIONS = new Set(["causes", "addons", "marketing"]);
+const GOALS_REGIONS = new Set(["amount", "recurring", "tipping", "notes", "details", "anonymous", "payment"]);
 
 function PreviewFrame({ children }) {
   return (
@@ -189,6 +192,7 @@ const AdminFormPreviewStepPage = () => {
   const cacheRef = useRef(null);
   const refreshTimerRef = useRef(null);
   const pendingHintedRef = useRef(new Set());
+  const pendingForceRef = useRef(false);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -198,7 +202,7 @@ const AdminFormPreviewStepPage = () => {
     };
   }, []);
 
-  const loadPreviewData = useCallback(async ({ silent = false, hintedRegions = [] } = {}) => {
+  const loadPreviewData = useCallback(async ({ silent = false, hintedRegions = [], force = false } = {}) => {
     const seq = ++loadSeqRef.current;
     if (!silent) {
       setError("");
@@ -236,11 +240,21 @@ const AdminFormPreviewStepPage = () => {
       if (!silent) updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3 });
 
       const cached = cacheRef.current;
+      const isInitial = !cached;
+      const wantReview =
+        isInitial || force || hintedRegions.some((region) => REVIEW_REGIONS.has(region));
+      const wantGoals =
+        isInitial || force || hintedRegions.some((region) => GOALS_REGIONS.has(region));
+      const wantSettings = isInitial || force;
+      const wantRates = isInitial || force;
+
+      if (force) clearAdminCache("settings-");
+
       const [reviewRes, goalsRes, generalSettingsRes, exchangeRatesRes] = await Promise.all([
-        getAdminFormReview(resolvedFormId, { cache: "no-store" }),
-        getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }),
-        getAdminSettingsGeneral().catch(() => null),
-        cached ? Promise.resolve(null) : getAdminSettingsExchangeRates().catch(() => null),
+        wantReview ? getAdminFormReview(resolvedFormId, { cache: "no-store" }) : Promise.resolve(null),
+        wantGoals ? getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }) : Promise.resolve(null),
+        wantSettings ? getAdminSettingsGeneral().catch(() => null) : Promise.resolve(null),
+        wantRates ? getAdminSettingsExchangeRates().catch(() => null) : Promise.resolve(null),
       ]);
 
       if (!mountedRef.current || seq !== loadSeqRef.current) return;
@@ -248,13 +262,12 @@ const AdminFormPreviewStepPage = () => {
       const generalSettings = generalSettingsRes
         ? normalizeGeneralSettingsResponse(generalSettingsRes)
         : (cached?.generalSettings ?? {});
-      const exchangeRates = cached
-        ? cached.exchangeRates
-        : (Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : []);
-      cacheRef.current = { generalSettings, exchangeRates };
-
-      const review = normalizeReviewResponse(reviewRes);
-      const goalsDatesRaw = normalizeGoalsDatesResponse(goalsRes);
+      const exchangeRates = exchangeRatesRes
+        ? (Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : [])
+        : (cached?.exchangeRates ?? []);
+      const review = reviewRes ? normalizeReviewResponse(reviewRes) : (cached?.review ?? {});
+      const goalsDatesRaw = goalsRes ? normalizeGoalsDatesResponse(goalsRes) : (cached?.goalsDatesRaw ?? {});
+      cacheRef.current = { generalSettings, exchangeRates, review, goalsDatesRaw };
       const globalNote = generalSettings?.organization?.globalNote ?? [];
       const causeDropdown = generalSettings?.organization?.causeDropdown ?? null;
       const campaignData = buildCampaignDataFromAdminReview(review, resolvedFormId, globalNote, causeDropdown);
@@ -368,6 +381,7 @@ const AdminFormPreviewStepPage = () => {
       if (event.data?.type !== "hc-admin-preview:refresh") return;
 
       const hinted = Array.isArray(event.data?.regions) ? event.data.regions.filter(Boolean) : [];
+      const force = event.data?.force === true;
       if (hinted.length) {
         for (const region of hinted) pendingHintedRef.current.add(region);
         setUpdatingRegions((prev) => {
@@ -376,12 +390,20 @@ const AdminFormPreviewStepPage = () => {
           return next;
         });
       }
+      if (force) pendingForceRef.current = true;
 
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
       refreshTimerRef.current = window.setTimeout(() => {
         const hintedRegions = Array.from(pendingHintedRef.current);
+        const forceNow = pendingForceRef.current;
         pendingHintedRef.current = new Set();
-        if (mountedRef.current) void loadPreviewData({ silent: true, hintedRegions });
+        pendingForceRef.current = false;
+        if (!mountedRef.current) return;
+        if (hintedRegions.length || forceNow) {
+          void loadPreviewData({ silent: true, hintedRegions, force: forceNow });
+        } else {
+          setUpdatingRegions(new Set());
+        }
       }, 250);
     }
 

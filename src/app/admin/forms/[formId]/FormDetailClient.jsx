@@ -190,6 +190,8 @@ const FormDetailClient = () => {
   const previewFrameRef = useRef(null);
   const previewFrameReadyRef = useRef(false);
   const pendingPreviewRefreshRef = useRef(false);
+  const pendingPreviewRegionsRef = useRef([]);
+  const pendingPreviewForceRef = useRef(false);
   const [mobilePane, setMobilePane] = useState("form");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -296,6 +298,8 @@ const FormDetailClient = () => {
   useEffect(() => {
     previewFrameReadyRef.current = false;
     pendingPreviewRefreshRef.current = false;
+    pendingPreviewRegionsRef.current = [];
+    pendingPreviewForceRef.current = false;
     setPreviewFrameReady(false);
   }, [previewUrl]);
 
@@ -310,7 +314,18 @@ const FormDetailClient = () => {
         setPreviewFrameReady(true);
         if (pendingPreviewRefreshRef.current) {
           pendingPreviewRefreshRef.current = false;
-          refreshPreview();
+          const regions = pendingPreviewRegionsRef.current;
+          const force = pendingPreviewForceRef.current;
+          pendingPreviewRegionsRef.current = [];
+          pendingPreviewForceRef.current = false;
+          const currentFrame = previewFrameRef.current;
+          if (currentFrame?.contentWindow) {
+            setPreviewLoading(true);
+            currentFrame.contentWindow.postMessage(
+              { type: "hc-admin-preview:refresh", regions, force },
+              window.location.origin
+            );
+          }
         }
         return;
       }
@@ -322,16 +337,18 @@ const FormDetailClient = () => {
     return () => window.removeEventListener("message", onPreviewMessage);
   }, []);
 
-  function refreshPreview() {
+  function refreshPreview(force = false) {
     const frame = previewFrameRef.current;
+    const regions = takePreviewRegions();
+    if (!force && regions.length === 0) return;
     if (!previewFrameReadyRef.current || !frame?.contentWindow) {
-      // The iframe is still loading its first data; run the refresh once it is ready.
       pendingPreviewRefreshRef.current = true;
+      pendingPreviewForceRef.current = pendingPreviewForceRef.current || force;
+      pendingPreviewRegionsRef.current = Array.from(new Set([...pendingPreviewRegionsRef.current, ...regions]));
       return;
     }
-    const regions = takePreviewRegions();
     setPreviewLoading(true);
-    frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh", regions }, window.location.origin);
+    frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh", regions, force }, window.location.origin);
   }
 
   const BUILDER_STEPS = [
@@ -877,7 +894,7 @@ const FormDetailClient = () => {
                           type="button"
                           variant="outline"
                           size="sm"
-                          onClick={() => refreshPreview()}
+                          onClick={() => refreshPreview(true)}
                           className="min-h-11 sm:min-h-8"
                         >
                           Refresh
@@ -907,6 +924,7 @@ const FormDetailClient = () => {
             campaignId={campaignId}
             formKind={formKind}
             status={formStatus}
+            active={tab === "review"}
           />
         </TabsContent>
       </Tabs>

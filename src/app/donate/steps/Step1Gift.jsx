@@ -21,7 +21,7 @@ import { useGiftAmountSchedule } from "./StepComponents/useGiftAmountSchedule";
 import { PreviewRegion } from "./StepComponents/PreviewRegion";
 import { useCampaignAddOns } from "./StepComponents/useCampaignAddOns";
 import { resolveFirstInstallment } from "./StepComponents/firstPayment";
-import { apiRequest } from "@/services/api";
+import { getPublicPaymentSettings } from "@/services/publicSettings";
 import { preloadStripeFromSettings } from "@/utils/preloadStripe";
 
 const PAYMENT_TYPES = [
@@ -140,7 +140,7 @@ const Step1Gift = ({ campaignSlug }) => {
     let alive = true;
     (async () => {
       try {
-        const res = await apiRequest("payment/settings", { method: "GET" });
+        const res = await getPublicPaymentSettings();
         if (!alive) return;
         setTipSettings(res?.data?.tips ?? null);
         /*
