@@ -146,15 +146,17 @@ const PersonalInfoSection = ({
         </div>
 
         {allowAnonymousDonations ? (
-          <label className="flex cursor-pointer select-none items-start gap-2.5 py-3">
-            <input
-              type="checkbox"
-              checked={Boolean(data.anonymous)}
-              onChange={(e) => update({ anonymous: e.target.checked })}
-              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CCCCCC] accent-[#EA3335] focus:ring-[#EA3335]"
-            />
-            <span className="text-[13px] leading-snug text-[#383838]">Give anonymously</span>
-          </label>
+          <PreviewRegion id="anonymous">
+            <label className="flex cursor-pointer select-none items-start gap-2.5 py-3">
+              <input
+                type="checkbox"
+                checked={Boolean(data.anonymous)}
+                onChange={(e) => update({ anonymous: e.target.checked })}
+                className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CCCCCC] accent-[#EA3335] focus:ring-[#EA3335]"
+              />
+              <span className="text-[13px] leading-snug text-[#383838]">Give anonymously</span>
+            </label>
+          </PreviewRegion>
         ) : null}
       </div>
     </div>

@@ -50,11 +50,11 @@ export function getChangedPreviewRegions(previous, next) {
 
   if (changed(prevGoals.customNotes, nextGoals.customNotes)) regions.add("notes");
 
-  if (
-    changed(prevGoals.allowAnonymousDonations, nextGoals.allowAnonymousDonations) ||
-    changed(prevGoals.showGlobalNote, nextGoals.showGlobalNote)
-  ) {
-    regions.add("details");
+  if (changed(prevGoals.allowAnonymousDonations, nextGoals.allowAnonymousDonations)) {
+    regions.add("anonymous");
+  }
+  if (changed(prevGoals.showGlobalNote, nextGoals.showGlobalNote)) {
+    regions.add("notes");
   }
 
   const prevDisplay = previous.display ?? {};
