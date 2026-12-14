@@ -183,7 +183,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
       {mode !== "donation" ? (
       <>
       <SettingsGroup
-        title="Public display"
+        title="Page widgets"
         description="Choose what this form's public page shows. These display settings never change donation data or reporting."
       >
         <SettingsRows className="overflow-hidden rounded-lg border">

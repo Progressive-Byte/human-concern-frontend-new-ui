@@ -14,12 +14,13 @@ import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { SettingsGroup, SettingsRow, SettingsRows } from "./builder/SettingsBlocks";
 
 // Hardcoded for now. "Special" is a UI grouping only — the stored value is always the concrete type.
 // "Normal" is deliberately absent: it's already the top-level option, so repeating it inside the
@@ -620,16 +621,11 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={[shownErrors, categoriesError]} />
 
-      <Card>
-        <CardHeader className="has-data-[slot=card-action]:grid-cols-1 sm:has-data-[slot=card-action]:grid-cols-[1fr_auto]">
-          <CardTitle>Internal Basics</CardTitle>
-          <CardDescription>Internal configuration used by the admin system.</CardDescription>
-          <CardAction className="col-start-1 row-span-1 row-start-auto mt-1 justify-self-start sm:col-start-2 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:justify-self-end">
-            {formId ? <div className="text-xs text-muted-foreground">Form ID: {formId}</div> : null}
-          </CardAction>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Internal basics"
+        description="Internal configuration used by the admin system."
+        aside={formId ? <span className="text-xs text-muted-foreground">Form ID: {formId}</span> : null}
+      >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Internal Form ID</Label>
@@ -717,16 +713,12 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
             <FieldError message={shownErrors["internal.shortDescription"]} />
           </div>
         </div>
-        </CardContent>
-      </Card>
+      </SettingsGroup>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Public Basics</CardTitle>
-          <CardDescription>Public facing information for this form.</CardDescription>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Public basics"
+        description="Public-facing information for this form."
+      >
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <div>
             <div className="space-y-1.5">
@@ -1012,30 +1004,26 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
               <FieldError message={shownErrors["public.categoryIds"]} />
             </div>
 
-            <div className="mt-4 divide-y border-t">
-              <div className="flex items-start justify-between gap-4 py-3">
-                <div>
-                  <div className="text-sm font-medium text-foreground">Featured</div>
-                  <div className="mt-1 text-xs text-muted-foreground">Mark this form as featured (optional).</div>
-                </div>
-                <Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />
-              </div>
-
-              <div className="flex items-start justify-between gap-4 py-3">
-                <div>
-                  <div className="text-sm font-medium text-foreground">Listed</div>
-                  <div className="mt-1 text-xs text-muted-foreground">
+            <SettingsRows className="mt-4">
+              <SettingsRow
+                title="Featured"
+                description="Mark this form as featured (optional)."
+                control={<Switch checked={featured} onCheckedChange={setFeatured} disabled={saving} />}
+              />
+              <SettingsRow
+                title="Listed"
+                description={
+                  <>
                     Listed forms appear in public listings. <strong>Unlisted</strong> forms are reachable
                     only by direct link — the page stays live and can still take donations.
-                  </div>
-                </div>
-                <Switch checked={listed} onCheckedChange={setListed} disabled={saving} />
-              </div>
-            </div>
+                  </>
+                }
+                control={<Switch checked={listed} onCheckedChange={setListed} disabled={saving} />}
+              />
+            </SettingsRows>
           </div>
         </div>
-        </CardContent>
-      </Card>
+      </SettingsGroup>
 
       {hideFooter ? null : (
       <WizardFooterNav

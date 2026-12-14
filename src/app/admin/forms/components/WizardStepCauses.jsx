@@ -64,7 +64,17 @@ function normalizeSelectedDesignationIds(res) {
   );
 }
 
-function SkeletonGrid({ columns = 3 }) {
+function SkeletonGrid({ columns = 3, list = false }) {
+  if (list) {
+    return (
+      <div className="space-y-2.5">
+        {Array.from({ length: 4 }).map((_, idx) => (
+          <Skeleton key={idx} className="h-24 rounded-xl" />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {Array.from({ length: 4 }).map((_, idx) => (
@@ -265,11 +275,11 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
         }
       >
         {loading ? (
-          <SkeletonGrid />
+          <SkeletonGrid list />
         ) : causes.length === 0 ? (
           <div className="py-8 text-center text-sm text-muted-foreground">No causes available.</div>
         ) : (
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-2.5">
             {causes.map((cause) => {
               const id = String(cause?._id || cause?.id || "").trim();
               const selected = id ? selectedCauseIds.includes(id) : false;
@@ -324,7 +334,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
 
       {mode !== "donation" ? (
       <SettingsGroup
-        title="Designations"
+        title="Allowed designations"
         description="Optional. Select one or more designations; they are independent of the causes above."
         aside={
           <span className="text-sm text-muted-foreground">

@@ -11,11 +11,11 @@ import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyMedia, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SettingsGroup } from "./builder/SettingsBlocks";
 
 function normalizeMediaResponse(res) {
   return res?.data?.data || res?.data?.item || res?.data?.media || res?.data || {};
@@ -422,13 +422,10 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved, hideFooter = fal
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Campaign Media</CardTitle>
-          <CardDescription>Add images and media to make your campaign stand out</CardDescription>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Campaign media"
+        description="Add images and media to make your campaign stand out."
+      >
         <div className="space-y-6">
           <div>
             <Label>
@@ -552,8 +549,7 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved, hideFooter = fal
             <div className="text-xs text-muted-foreground">Enter a valid video link.</div>
           </div>
         </div>
-        </CardContent>
-      </Card>
+      </SettingsGroup>
 
       {hideFooter ? null : (
       <WizardFooterNav

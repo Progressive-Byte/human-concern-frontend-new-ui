@@ -10,10 +10,10 @@ import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { SettingsGroup } from "./builder/SettingsBlocks";
 
 function normalizeUnavailableResponse(res) {
   const d = res?.data?.data || res?.data || {};
@@ -185,16 +185,10 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved, hideFooter
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={shownErrors} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Unavailable Page</CardTitle>
-          <CardDescription>
-            Shown on the public page while this form is not published. Optional — sensible defaults are
-            used when left empty.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Page content"
+        description="Shown on the public page while this form is not published. Optional — sensible defaults are used when left empty."
+      >
         <div className="space-y-5">
           <div className="space-y-1.5">
             <Label htmlFor="unavailable-title">Title</Label>
@@ -279,8 +273,7 @@ const WizardStepUnavailable = ({ campaignId, formId, onExit, onSaved, hideFooter
             Leave a button fully empty to hide it.
           </div>
         </div>
-        </CardContent>
-      </Card>
+      </SettingsGroup>
 
       {hideFooter ? null : (
       <WizardFooterNav

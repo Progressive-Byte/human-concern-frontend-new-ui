@@ -24,6 +24,7 @@ import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
+import { DETAILS_SECTION_META, SectionHeader } from "../components/builder/sectionMeta";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -143,6 +144,7 @@ function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = fal
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
   const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
+  const meta = DETAILS_SECTION_META[sectionKey] || {};
 
   useEffect(() => {
     if (openWhen) setOpenValues(["section"]);
@@ -153,10 +155,10 @@ function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = fal
       <AccordionItem
         id={sectionKey ? `details-section-${sectionKey}` : undefined}
         value="section"
-        className="scroll-mt-4 rounded-lg border px-4"
+        className="scroll-mt-4 rounded-xl border px-3.5 sm:px-4"
       >
-        <AccordionTrigger>
-          <span className="min-w-0 text-sm font-semibold text-foreground">{title}</span>
+        <AccordionTrigger className="py-3 hover:decoration-transparent">
+          <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
         </AccordionTrigger>
         <AccordionContent keepMounted>
           <div
@@ -791,7 +793,7 @@ const FormDetailClient = () => {
           <FormEditorGuardProvider>
             <WizardFormStatusProvider value={formStatus}>
             <div className="space-y-3">
-              <DetailsSection title="Basics" sectionKey="basics" defaultOpen openWhen={detailsSection === "basics"}>
+              <DetailsSection title="Basics" sectionKey="basics" openWhen={detailsSection === "basics"}>
                 <WizardStepBasics
                   campaignId={campaignId}
                   initialFormId={formId}
