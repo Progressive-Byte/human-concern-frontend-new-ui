@@ -32,7 +32,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronLeft, ExternalLink, Maximize2, Minimize2 } from "lucide-react";
+import { ChevronLeft, ExternalLink, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
+import { cn } from "cn";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -187,6 +188,7 @@ const FormDetailClient = () => {
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewFrameReady, setPreviewFrameReady] = useState(false);
   const [previewExpanded, setPreviewExpanded] = useState(false);
+  const [previewDevice, setPreviewDevice] = useState("desktop");
   const previewFrameRef = useRef(null);
   const previewFrameReadyRef = useRef(false);
   const pendingPreviewRefreshRef = useRef(false);
@@ -867,6 +869,32 @@ const FormDetailClient = () => {
                         <span className="text-xs text-muted-foreground">Updating preview…</span>
                       ) : null}
                       <div className="ml-auto flex items-center gap-2">
+                        {previewExpanded ? (
+                          <div className="flex items-center gap-1 rounded-lg border border-border p-0.5">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={previewDevice === "desktop" ? "secondary" : "ghost"}
+                              aria-pressed={previewDevice === "desktop"}
+                              onClick={() => setPreviewDevice("desktop")}
+                              className="gap-1.5"
+                            >
+                              <Monitor className="size-4" />
+                              <span className="hidden sm:inline">Desktop</span>
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={previewDevice === "mobile" ? "secondary" : "ghost"}
+                              aria-pressed={previewDevice === "mobile"}
+                              onClick={() => setPreviewDevice("mobile")}
+                              className="gap-1.5"
+                            >
+                              <Smartphone className="size-4" />
+                              <span className="hidden sm:inline">Mobile</span>
+                            </Button>
+                          </div>
+                        ) : null}
                         <Button
                           type="button"
                           variant="outline"
@@ -883,7 +911,7 @@ const FormDetailClient = () => {
                           href={previewUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className={`${buttonVariants({ variant: "outline", size: "sm" })} min-h-11 gap-1.5 sm:min-h-8`}
+                          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 gap-1.5 sm:min-h-8")}
                           aria-label="Open preview in a new tab"
                           title="Open preview in a new tab"
                         >
@@ -901,7 +929,13 @@ const FormDetailClient = () => {
                         </Button>
                       </div>
                     </div>
-                    <div className={`relative h-[70vh] ${previewExpanded ? "xl:h-[calc(100dvh-15rem)]" : "xl:h-[calc(100%-2.25rem)]"}`}>
+                    <div
+                      className={cn(
+                        "relative h-[70vh]",
+                        previewExpanded ? "xl:h-[calc(100dvh-15rem)]" : "xl:h-[calc(100%-2.25rem)]",
+                        previewExpanded && previewDevice === "mobile" ? "mx-auto w-full max-w-[390px]" : ""
+                      )}
+                    >
                       <iframe
                         ref={previewFrameRef}
                         src={previewUrl}
