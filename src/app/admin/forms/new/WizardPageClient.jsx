@@ -400,23 +400,23 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
         </div>
       ) : step === "details" ? (
         <div className="space-y-2">
-          <BuilderSection title="Donation options">
-          <WizardStepGoalsDates
+          <BuilderSection title="Marketing opt-in">
+          <WizardStepPublicDisplay
             campaignId={campaignId}
             formId={initialFormId}
             mode="donation"
-            section="details"
             hideFooter
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
           />
           </BuilderSection>
 
-          <BuilderSection title="Marketing opt-in">
-          <WizardStepPublicDisplay
+          <BuilderSection title="Donation options">
+          <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
             mode="donation"
+            section="details"
             hideFooter
             onSaved={() => refreshFormMeta(initialFormId)}
             onExit={() => undefined}
