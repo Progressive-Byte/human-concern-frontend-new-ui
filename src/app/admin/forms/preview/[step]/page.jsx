@@ -236,23 +236,22 @@ const AdminFormPreviewStepPage = () => {
       if (!silent) updateRef.current({ campaign: CAMPAIGN_BASE, maxStep: 3 });
 
       const cached = cacheRef.current;
-      const needSettings = !cached;
       const [reviewRes, goalsRes, generalSettingsRes, exchangeRatesRes] = await Promise.all([
         getAdminFormReview(resolvedFormId, { cache: "no-store" }),
         getAdminFormGoalsDates(resolvedFormId, { cache: "no-store" }),
-        needSettings ? getAdminSettingsGeneral() : Promise.resolve(null),
-        needSettings ? getAdminSettingsExchangeRates().catch(() => null) : Promise.resolve(null),
+        getAdminSettingsGeneral().catch(() => null),
+        cached ? Promise.resolve(null) : getAdminSettingsExchangeRates().catch(() => null),
       ]);
 
       if (!mountedRef.current || seq !== loadSeqRef.current) return;
 
-      const generalSettings = needSettings
+      const generalSettings = generalSettingsRes
         ? normalizeGeneralSettingsResponse(generalSettingsRes)
-        : cached.generalSettings;
-      const exchangeRates = needSettings
-        ? (Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : [])
-        : cached.exchangeRates;
-      if (needSettings) cacheRef.current = { generalSettings, exchangeRates };
+        : (cached?.generalSettings ?? {});
+      const exchangeRates = cached
+        ? cached.exchangeRates
+        : (Array.isArray(exchangeRatesRes?.data?.exchangeRates) ? exchangeRatesRes.data.exchangeRates : []);
+      cacheRef.current = { generalSettings, exchangeRates };
 
       const review = normalizeReviewResponse(reviewRes);
       const goalsDatesRaw = normalizeGoalsDatesResponse(goalsRes);
