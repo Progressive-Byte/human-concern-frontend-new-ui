@@ -23,16 +23,24 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 
-function BuilderSection({ title, sectionKey, defaultOpen = true, children }) {
+function BuilderSection({ title, sectionKey, defaultOpen = true, openSignal = 0, highlighted = false, children }) {
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
+  const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
+
+  useEffect(() => {
+    if (openSignal) setOpenValues(["section"]);
+  }, [openSignal]);
 
   return (
-    <Accordion multiple defaultValue={defaultOpen ? ["section"] : []}>
+    <Accordion multiple value={openValues} onValueChange={setOpenValues}>
       <AccordionItem
         id={sectionKey ? `builder-section-${sectionKey}` : undefined}
         value="section"
-        className="scroll-mt-4 rounded-lg border px-4"
+        data-highlighted={highlighted || undefined}
+        className={`scroll-mt-4 rounded-lg border px-4 transition-shadow ${
+          highlighted ? "border-primary ring-2 ring-primary/40" : ""
+        }`}
       >
         <AccordionTrigger>
           <span className="min-w-0 text-sm font-semibold text-foreground">{title}</span>
@@ -60,13 +68,36 @@ function isActiveCategory(cat) {
   return status === "active";
 }
 
-const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview, embedded = false }) => {
+const WizardContent = ({
+  basePath = "/admin/forms/new",
+  onSaved,
+  onRequestReview,
+  embedded = false,
+  focusSection = "",
+  focusNonce = 0,
+}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
   const lastSaveState = useRef("");
   const metaRefreshTimerRef = useRef(null);
   const [savingAll, setSavingAll] = useState(false);
+  const [highlightSection, setHighlightSection] = useState("");
+
+  useEffect(() => {
+    if (!focusSection) return undefined;
+    setHighlightSection(focusSection);
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`builder-section-${focusSection}`)
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    const timer = window.setTimeout(() => setHighlightSection(""), 2000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+    };
+  }, [focusSection, focusNonce]);
 
   async function flushAll() {
     setSavingAll(true);
@@ -354,7 +385,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
     >
       {step === "gift" ? (
         <div className="space-y-2">
-          <BuilderSection title="Amounts & recurring" sectionKey="amount">
+          <BuilderSection
+            title="Amounts & recurring"
+            sectionKey="amount"
+            openSignal={focusSection === "amount" ? focusNonce : 0}
+            highlighted={highlightSection === "amount"}
+          >
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -366,7 +402,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Recurring donations" sectionKey="recurring">
+          <BuilderSection
+            title="Recurring donations"
+            sectionKey="recurring"
+            openSignal={focusSection === "recurring" ? focusNonce : 0}
+            highlighted={highlightSection === "recurring"}
+          >
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -378,7 +419,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Causes" sectionKey="causes">
+          <BuilderSection
+            title="Causes"
+            sectionKey="causes"
+            openSignal={focusSection === "causes" ? focusNonce : 0}
+            highlighted={highlightSection === "causes"}
+          >
           <WizardStepCauses
             campaignId={campaignId}
             formId={initialFormId}
@@ -389,7 +435,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Add-ons" sectionKey="addons">
+          <BuilderSection
+            title="Add-ons"
+            sectionKey="addons"
+            openSignal={focusSection === "addons" ? focusNonce : 0}
+            highlighted={highlightSection === "addons"}
+          >
           <WizardStepAddons
             campaignId={campaignId}
             formId={initialFormId}
@@ -411,7 +462,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
         </div>
       ) : step === "details" ? (
         <div className="space-y-2">
-          <BuilderSection title="Marketing opt-in">
+          <BuilderSection
+            title="Marketing opt-in"
+            sectionKey="marketing"
+            openSignal={focusSection === "marketing" ? focusNonce : 0}
+            highlighted={highlightSection === "marketing"}
+          >
           <WizardStepPublicDisplay
             campaignId={campaignId}
             formId={initialFormId}
@@ -422,7 +478,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Donation options">
+          <BuilderSection
+            title="Donation options"
+            sectionKey="details"
+            openSignal={focusSection === "details" ? focusNonce : 0}
+            highlighted={highlightSection === "details"}
+          >
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -445,7 +506,12 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
         </div>
       ) : step === "payment" ? (
         <div className="space-y-2">
-          <BuilderSection title="Payment methods">
+          <BuilderSection
+            title="Payment methods"
+            sectionKey="payment"
+            openSignal={focusSection === "payment" ? focusNonce : 0}
+            highlighted={highlightSection === "payment"}
+          >
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -624,9 +690,23 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
   );
 };
 
-const WizardPageClient = ({ basePath = "/admin/forms/new", onSaved, onRequestReview, embedded = false }) => (
+const WizardPageClient = ({
+  basePath = "/admin/forms/new",
+  onSaved,
+  onRequestReview,
+  embedded = false,
+  focusSection = "",
+  focusNonce = 0,
+}) => (
   <FormEditorGuardProvider>
-    <WizardContent basePath={basePath} onSaved={onSaved} onRequestReview={onRequestReview} embedded={embedded} />
+    <WizardContent
+      basePath={basePath}
+      onSaved={onSaved}
+      onRequestReview={onRequestReview}
+      embedded={embedded}
+      focusSection={focusSection}
+      focusNonce={focusNonce}
+    />
   </FormEditorGuardProvider>
 );
 

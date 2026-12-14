@@ -17,6 +17,7 @@ import FormPublishReview from "./components/FormPublishReview";
 import FormEditorGuardProvider, { useFormEditorGuard } from "../components/FormEditorGuardProvider";
 import { isFormLockedStatus, useWizardFormStatus, WizardFormStatusProvider } from "../components/WizardFormStatus";
 import { takePreviewRegions } from "../preview/previewChangeBus";
+import { builderSectionForRegion } from "../preview/previewRegions";
 import WizardStepBasics from "../components/WizardStepBasics";
 import WizardStepGoalsDates from "../components/WizardStepGoalsDates";
 import WizardStepCauses from "../components/WizardStepCauses";
@@ -195,6 +196,7 @@ const FormDetailClient = () => {
   const pendingPreviewRegionsRef = useRef([]);
   const pendingPreviewForceRef = useRef(false);
   const [mobilePane, setMobilePane] = useState("form");
+  const [builderFocus, setBuilderFocus] = useState({ section: "", nonce: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -328,6 +330,15 @@ const FormDetailClient = () => {
               window.location.origin
             );
           }
+        }
+        return;
+      }
+      if (type === "hc-admin-preview:region-click") {
+        const sectionKey = builderSectionForRegion(event.data?.region);
+        if (sectionKey) {
+          setMobilePane("form");
+          setPreviewExpanded(false);
+          setBuilderFocus((prev) => ({ section: sectionKey, nonce: prev.nonce + 1 }));
         }
         return;
       }
@@ -855,6 +866,8 @@ const FormDetailClient = () => {
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
                       embedded
+                      focusSection={builderFocus.section}
+                      focusNonce={builderFocus.nonce}
                       onSaved={() => refreshPreview()}
                       onRequestReview={() => openTab("review")}
                     />

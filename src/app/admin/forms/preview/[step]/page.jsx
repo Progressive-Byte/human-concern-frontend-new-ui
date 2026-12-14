@@ -11,8 +11,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Step1Gift from "@/app/donate/steps/Step1Gift";
 import Step2Details from "@/app/donate/steps/Step2Details";
 import Step3Payment from "@/app/donate/steps/Step3Payment";
-import { PreviewUpdateProvider } from "@/app/donate/steps/StepComponents/PreviewRegion";
-import { getChangedPreviewRegions } from "../previewRegions";
+import { PreviewEditProvider, PreviewUpdateProvider } from "@/app/donate/steps/StepComponents/PreviewRegion";
+import { getChangedPreviewRegions, PREVIEW_REGION_TO_BUILDER_SECTION } from "../previewRegions";
 
 function wait(ms) {
   return new Promise((resolve) => window.setTimeout(resolve, ms));
@@ -175,6 +175,7 @@ const CAMPAIGN_BASE = "admin/forms/preview";
 const STORAGE_FORM_KEY = "hc_admin_preview_form_id";
 const REVIEW_REGIONS = new Set(["causes", "addons", "marketing"]);
 const GOALS_REGIONS = new Set(["amount", "recurring", "tipping", "notes", "details", "anonymous", "payment"]);
+const EDITABLE_PREVIEW_REGIONS = new Set(Object.keys(PREVIEW_REGION_TO_BUILDER_SECTION));
 
 function PreviewFrame({ children }) {
   return (
@@ -208,6 +209,7 @@ const AdminFormPreviewStepPage = () => {
   const [error, setError] = useState("");
   const [dataVersion, setDataVersion] = useState(0);
   const [updatingRegions, setUpdatingRegions] = useState(() => new Set());
+  const [embedded, setEmbedded] = useState(false);
   const mountedRef = useRef(true);
   const loadSeqRef = useRef(0);
   const cacheRef = useRef(null);
@@ -217,10 +219,16 @@ const AdminFormPreviewStepPage = () => {
 
   useEffect(() => {
     mountedRef.current = true;
+    setEmbedded(window.parent !== window);
     return () => {
       mountedRef.current = false;
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
     };
+  }, []);
+
+  const sendRegionClick = useCallback((region) => {
+    if (!region) return;
+    window.parent.postMessage({ type: "hc-admin-preview:region-click", region }, window.location.origin);
   }, []);
 
   const loadPreviewData = useCallback(async ({ silent = false, hintedRegions = [], force = false } = {}) => {
@@ -492,11 +500,16 @@ const AdminFormPreviewStepPage = () => {
   return (
     <PreviewFrame>
       <PreviewUpdateProvider updating={updatingRegions}>
-        {index === 0 ? (
-          <StepComponent key={dataVersion} campaignSlug={CAMPAIGN_BASE} />
-        ) : (
-          <StepComponent key={dataVersion} />
-        )}
+        <PreviewEditProvider
+          onEdit={embedded ? sendRegionClick : null}
+          editableIds={EDITABLE_PREVIEW_REGIONS}
+        >
+          {index === 0 ? (
+            <StepComponent key={dataVersion} campaignSlug={CAMPAIGN_BASE} />
+          ) : (
+            <StepComponent key={dataVersion} />
+          )}
+        </PreviewEditProvider>
       </PreviewUpdateProvider>
     </PreviewFrame>
   );

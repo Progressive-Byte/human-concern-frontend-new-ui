@@ -615,14 +615,14 @@ const Step1Gift = ({ campaignSlug }) => {
         {campaignAddOns.length > 0 && (
           /* Same boxed treatment as the Address block: a grey header naming the section,
              then the rows. Keeps the two optional sections in the form looking alike. */
-          <PreviewRegion id="addons" className="overflow-hidden rounded-2xl border border-solid border-[#E5E7EB]">
-            <div className="border-b border-[#EBEBEB] bg-[#F9F9F9] px-4 py-3">
+          <PreviewRegion id="addons" className="rounded-2xl border border-solid border-[#E5E7EB]">
+            <div className="rounded-t-2xl border-b border-[#EBEBEB] bg-[#F9F9F9] px-4 py-3">
               <SectionStep title="Add-ons / special giving" />
               <p className="mt-1 text-[12px] leading-snug text-[#737373]">
                 Extra gifts, added on top of your donation. Each goes to its own fund.
               </p>
             </div>
-            <div className="px-4 py-3">
+            <div className="overflow-hidden rounded-b-2xl px-4 py-3">
               <AddOnsList
                 campaignAddOns={campaignAddOns}
                 sym={sym}

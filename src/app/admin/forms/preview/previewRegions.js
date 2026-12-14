@@ -75,3 +75,23 @@ export function getChangedPreviewRegions(previous, next) {
 
   return regions;
 }
+
+/**
+ * Preview region id -> builder collapsible section key.
+ * Used by "Edit" badges in the admin preview to jump to the matching panel.
+ */
+export const PREVIEW_REGION_TO_BUILDER_SECTION = {
+  amount: "amount",
+  tipping: "amount",
+  recurring: "recurring",
+  causes: "causes",
+  addons: "addons",
+  marketing: "marketing",
+  notes: "details",
+  anonymous: "details",
+  payment: "payment",
+};
+
+export function builderSectionForRegion(region) {
+  return PREVIEW_REGION_TO_BUILDER_SECTION[String(region || "").trim()] || "";
+}
