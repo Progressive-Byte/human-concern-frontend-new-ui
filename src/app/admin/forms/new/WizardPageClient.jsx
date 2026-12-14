@@ -56,7 +56,7 @@ function isActiveCategory(cat) {
   return status === "active";
 }
 
-const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = false }) => {
+const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview, embedded = false }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const guard = useFormEditorGuard();
@@ -85,6 +85,20 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
       }
     }
     if (nextStep) navigateToStep(nextStep, initialFormId);
+    else exitToForms();
+  }
+
+  async function nextToReview() {
+    const validated = await guard?.validateAll?.();
+    if (validated && validated.ok === false) return;
+    const result = await flushAll();
+    if (result && result.ok === false) return;
+    const savedRules = await checkSavedGiftRules(initialFormId);
+    if (savedRules.ok === false) {
+      toast.error(savedRules.error);
+      return;
+    }
+    if (onRequestReview) onRequestReview();
     else exitToForms();
   }
 
@@ -430,8 +444,8 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
               const result = await flushAll();
               if (result?.ok) guard?.markClean?.();
             }}
-            onNext={() => nextFrom("review")}
-            nextLabel="Review"
+            onNext={nextToReview}
+            nextLabel="Review & Publish"
           />
         </div>
       ) : step === "basics" ? (
@@ -591,9 +605,9 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
   );
 };
 
-const WizardPageClient = ({ basePath = "/admin/forms/new", onSaved, embedded = false }) => (
+const WizardPageClient = ({ basePath = "/admin/forms/new", onSaved, onRequestReview, embedded = false }) => (
   <FormEditorGuardProvider>
-    <WizardContent basePath={basePath} onSaved={onSaved} embedded={embedded} />
+    <WizardContent basePath={basePath} onSaved={onSaved} onRequestReview={onRequestReview} embedded={embedded} />
   </FormEditorGuardProvider>
 );
 

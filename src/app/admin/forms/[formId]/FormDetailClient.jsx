@@ -38,6 +38,7 @@ const TABS = [
   { value: "overview", label: "Overview" },
   { value: "details", label: "Form details" },
   { value: "edit", label: "Visual builder" },
+  { value: "review", label: "Review & Publish" },
 ];
 
 const SECTION_KEYS = {
@@ -134,13 +135,22 @@ function DetailsSaveBar({ locked = false }) {
   );
 }
 
-function DetailsSection({ title, defaultOpen = false, children }) {
+function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = false, children }) {
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
+  const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
+
+  useEffect(() => {
+    if (openWhen) setOpenValues(["section"]);
+  }, [openWhen]);
 
   return (
-    <Accordion multiple defaultValue={defaultOpen ? ["section"] : []}>
-      <AccordionItem value="section" className="rounded-lg border px-4">
+    <Accordion multiple value={openValues} onValueChange={setOpenValues}>
+      <AccordionItem
+        id={sectionKey ? `details-section-${sectionKey}` : undefined}
+        value="section"
+        className="scroll-mt-4 rounded-lg border px-4"
+      >
         <AccordionTrigger>
           <span className="min-w-0 text-sm font-semibold text-foreground">{title}</span>
         </AccordionTrigger>
@@ -168,7 +178,7 @@ const FormDetailClient = () => {
   const campaignIdParam = searchParams.get("campaignId") || "";
   const formKindParam = searchParams.get("formKind") || "";
   const tabParam = searchParams.get("tab") || "";
-  const initialTab = ["overview", "details", "edit"].includes(tabParam) ? tabParam : "overview";
+  const initialTab = TABS.some((item) => item.value === tabParam) ? tabParam : "overview";
 
   const [tab, setTab] = useState(initialTab);
   const [meta, setMeta] = useState(null);
@@ -270,7 +280,8 @@ const FormDetailClient = () => {
   const customNotes = Array.isArray(simpleContent.customNotes) ? simpleContent.customNotes : [];
 
   const currentStep = searchParams.get("step") || "gift";
-  const previewStep = currentStep === "details" ? 2 : currentStep === "payment" || currentStep === "review" ? 3 : 1;
+  const detailsSection = searchParams.get("section") || "";
+  const previewStep = currentStep === "details" ? 2 : currentStep === "payment" ? 3 : 1;
   const previewUrl = `/admin/forms/preview/${previewStep}?formId=${encodeURIComponent(formId)}`;
 
   const formStatus = String(meta?.status || "").trim().toLowerCase();
@@ -327,18 +338,43 @@ const FormDetailClient = () => {
     { key: "gift", label: "Gift" },
     { key: "details", label: "Details" },
     { key: "payment", label: "Payment" },
-    { key: "review", label: "Review & Publish" },
   ];
 
   function goBuilderStep(key) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("step", key);
     params.set("tab", "edit");
+    params.delete("section");
     params.set("formId", formId);
     if (campaignId) params.set("campaignId", campaignId);
     if (formKindParam) params.set("formKind", formKindParam);
     router.push(`/admin/forms/${formId}?${params.toString()}`);
   }
+
+  function openTab(nextTab) {
+    setTab(nextTab);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", nextTab);
+    if (nextTab !== "edit") params.delete("step");
+    if (nextTab !== "details") params.delete("section");
+    router.replace(`/admin/forms/${formId}?${params.toString()}`);
+  }
+
+  useEffect(() => {
+    const next = searchParams.get("tab");
+    if (next && TABS.some((item) => item.value === next) && next !== tab) setTab(next);
+  }, [searchParams, tab]);
+
+  useEffect(() => {
+    if (tab !== "details" || !detailsSection) return;
+    const el = document.getElementById(`details-section-${detailsSection}`);
+    if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [tab, detailsSection, loading]);
+
+  useEffect(() => {
+    if (tab === "edit" && currentStep === "review") openTab("review");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, currentStep]);
 
   useEffect(() => {
     if (!(tab === "edit" && !isSimple)) return undefined;
@@ -390,7 +426,7 @@ const FormDetailClient = () => {
       ) : null}
 
       <Tabs value={tab} onValueChange={setTab} className="w-full">
-        <AdminTabBar ariaLabel="Form sections" value={tab} onChange={setTab} items={TABS} />
+        <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={TABS} />
 
         <TabsContent value="overview" className="space-y-6 pt-2">
           {loading ? (
@@ -658,7 +694,7 @@ const FormDetailClient = () => {
           <FormEditorGuardProvider>
             <WizardFormStatusProvider value={formStatus}>
             <div className="space-y-3">
-              <DetailsSection title="Basics" defaultOpen>
+              <DetailsSection title="Basics" sectionKey="basics" defaultOpen openWhen={detailsSection === "basics"}>
                 <WizardStepBasics
                   campaignId={campaignId}
                   initialFormId={formId}
@@ -668,7 +704,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
 
-              <DetailsSection title="Goals & Dates">
+              <DetailsSection title="Goals & Dates" sectionKey="goals" openWhen={detailsSection === "goals"}>
                 <WizardStepGoalsDates
                   campaignId={campaignId}
                   formId={formId}
@@ -680,7 +716,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
 
-              <DetailsSection title="Designations">
+              <DetailsSection title="Designations" sectionKey="designations" openWhen={detailsSection === "designations"}>
                 <WizardStepCauses
                   campaignId={campaignId}
                   formId={formId}
@@ -691,7 +727,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
 
-              <DetailsSection title="Media">
+              <DetailsSection title="Media" sectionKey="media" openWhen={detailsSection === "media"}>
                 <WizardStepMedia
                   campaignId={campaignId}
                   formId={formId}
@@ -701,7 +737,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
 
-              <DetailsSection title="Public display">
+              <DetailsSection title="Public display" sectionKey="public-display" openWhen={detailsSection === "public-display"}>
                 <WizardStepPublicDisplay
                   campaignId={campaignId}
                   formId={formId}
@@ -712,7 +748,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
 
-              <DetailsSection title="Unavailable page">
+              <DetailsSection title="Unavailable page" sectionKey="unavailable-page" openWhen={detailsSection === "unavailable-page"}>
                 <WizardStepUnavailable
                   campaignId={campaignId}
                   formId={formId}
@@ -795,21 +831,12 @@ const FormDetailClient = () => {
 
                   <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                   <div className={`min-w-0 ${mobilePane === "preview" ? "hidden xl:block" : ""}`}>
-                    {currentStep === "review" ? (
-                      <FormPublishReview
-                        formId={formId}
-                        campaignId={campaignId}
-                        formKind={formKind}
-                        status={formStatus}
-                        onBack={() => goBuilderStep("payment")}
-                      />
-                    ) : (
-                      <WizardPageClient
-                        basePath={`/admin/forms/${formId}`}
-                        embedded
-                        onSaved={() => refreshPreview()}
-                      />
-                    )}
+                    <WizardPageClient
+                      basePath={`/admin/forms/${formId}`}
+                      embedded
+                      onSaved={() => refreshPreview()}
+                      onRequestReview={() => openTab("review")}
+                    />
                   </div>
 
                   <div className={`min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)] ${mobilePane === "form" ? "hidden xl:block" : ""}`}>
@@ -845,6 +872,15 @@ const FormDetailClient = () => {
               )}
             </Suspense>
           ) : null}
+        </TabsContent>
+
+        <TabsContent value="review" className="space-y-6 pt-2">
+          <FormPublishReview
+            formId={formId}
+            campaignId={campaignId}
+            formKind={formKind}
+            status={formStatus}
+          />
         </TabsContent>
       </Tabs>
     </main>

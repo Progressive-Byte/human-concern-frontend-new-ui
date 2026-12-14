@@ -131,13 +131,14 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
   }, [goals.currency]);
   const primaryCurrency = currencies[0] || "USD";
 
-  function goTo(target) {
+  function goTo(target, section = "") {
     const params = new URLSearchParams();
     params.set("formId", formId);
     if (campaignId) params.set("campaignId", campaignId);
     if (formKind) params.set("formKind", formKind);
     if (target === "details") {
       params.set("tab", "details");
+      if (section) params.set("section", section);
     } else {
       params.set("tab", "edit");
       params.set("step", target);
@@ -220,7 +221,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
             </Alert>
           ) : (
             <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-              <SummaryCard label="Basics" errors={errorsBySection?.basics} onEdit={() => goTo("details")}>
+              <SummaryCard label="Basics" errors={errorsBySection?.basics} onEdit={() => goTo("details", "basics")}>
                 <div className="text-sm font-semibold text-foreground">{basics.displayName || "—"}</div>
                 {basics.description ? (
                   <div className="mt-1 text-xs leading-snug text-muted-foreground">
@@ -291,13 +292,13 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
                 )}
               </SummaryCard>
 
-              <SummaryCard label="Media" errors={errorsBySection?.media} onEdit={() => goTo("details")}>
+              <SummaryCard label="Media" errors={errorsBySection?.media} onEdit={() => goTo("details", "media")}>
                 <div className="text-xs text-muted-foreground">
                   {errorsBySection?.media?.length ? "Finish the media section." : "Thumbnail uploaded and ready."}
                 </div>
               </SummaryCard>
 
-              <SummaryCard label="Public display" onEdit={() => goTo("details")}>
+              <SummaryCard label="Public display" onEdit={() => goTo("details", "public-display")}>
                 <div className="text-xs text-muted-foreground">
                   Marketing opt-in: {form.publicDisplay?.marketingConsentMode || "checked"}
                 </div>
@@ -318,7 +319,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
                 </SummaryCard>
               ) : null}
 
-              <SummaryCard label="Unavailable page" onEdit={() => goTo("details")}>
+              <SummaryCard label="Unavailable page" onEdit={() => goTo("details", "unavailable-page")}>
                 <div className="text-sm font-semibold text-foreground">
                   {String(form.unavailablePage?.title || "").trim() || "Default page"}
                 </div>
@@ -334,9 +335,13 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
       <div className="sticky bottom-0 z-10">
         <Card className="px-4 py-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Button type="button" variant="outline" onClick={onBack} disabled={publishing || drafting}>
-              Back
-            </Button>
+            {onBack ? (
+              <Button type="button" variant="outline" onClick={onBack} disabled={publishing || drafting}>
+                Back
+              </Button>
+            ) : (
+              <span />
+            )}
 
             <div className="flex flex-wrap items-center gap-3">
               <a
