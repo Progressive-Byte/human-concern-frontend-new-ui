@@ -26,6 +26,7 @@ import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -137,31 +138,27 @@ function DetailsSection({ title, defaultOpen = false, children }) {
   const locked = isFormLockedStatus(formStatus);
 
   return (
-    <div className="overflow-hidden rounded-xl border bg-card">
-      <button
-        type="button"
-        onClick={() => setOpen((value) => !value)}
-        aria-expanded={open}
-        className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-medium transition-colors hover:bg-muted/40"
-      >
+    <Collapsible
+      open={open}
+      onOpenChange={setOpen}
+      className="overflow-hidden rounded-xl border bg-card"
+    >
+      <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-base font-medium transition-colors hover:bg-muted/40">
         <span>{title}</span>
         <ChevronDown
           className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
         />
-      </button>
-      <div
+      </CollapsibleTrigger>
+      <CollapsibleContent
+        keepMounted
         inert={locked || undefined}
         aria-disabled={locked || undefined}
         title={locked ? "This form is published. Move it to Draft to edit." : undefined}
-        className={
-          open
-            ? `border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0 ${locked ? "opacity-70" : ""}`
-            : "hidden"
-        }
+        className={`border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0 ${locked ? "opacity-70" : ""}`}
       >
         {children}
-      </div>
-    </div>
+      </CollapsibleContent>
+    </Collapsible>
   );
 }
 
