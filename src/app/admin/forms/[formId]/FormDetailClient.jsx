@@ -178,9 +178,8 @@ const FormDetailClient = () => {
   const campaignIdParam = searchParams.get("campaignId") || "";
   const formKindParam = searchParams.get("formKind") || "";
   const tabParam = searchParams.get("tab") || "";
-  const initialTab = TABS.some((item) => item.value === tabParam) ? tabParam : "overview";
+  const tab = TABS.some((item) => item.value === tabParam) ? tabParam : "overview";
 
-  const [tab, setTab] = useState(initialTab);
   const [meta, setMeta] = useState(null);
   const [simple, setSimple] = useState(null);
   const [review, setReview] = useState(null);
@@ -352,24 +351,24 @@ const FormDetailClient = () => {
   }
 
   function openTab(nextTab) {
-    setTab(nextTab);
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", nextTab);
-    if (nextTab !== "edit") params.delete("step");
+    if (nextTab !== "edit" && nextTab !== "review") params.delete("step");
     if (nextTab !== "details") params.delete("section");
     router.replace(`/admin/forms/${formId}?${params.toString()}`);
   }
-
-  useEffect(() => {
-    const next = searchParams.get("tab");
-    if (next && TABS.some((item) => item.value === next) && next !== tab) setTab(next);
-  }, [searchParams, tab]);
 
   useEffect(() => {
     if (tab !== "details" || !detailsSection) return;
     const el = document.getElementById(`details-section-${detailsSection}`);
     if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [tab, detailsSection, loading]);
+
+  useEffect(() => {
+    if (tab !== "edit" || !detailsSection) return;
+    const el = document.getElementById(`builder-section-${detailsSection}`);
+    if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [tab, detailsSection, currentStep, loading]);
 
   useEffect(() => {
     if (tab === "edit" && currentStep === "review") openTab("review");
@@ -425,7 +424,7 @@ const FormDetailClient = () => {
         </Alert>
       ) : null}
 
-      <Tabs value={tab} onValueChange={setTab} className="w-full">
+      <Tabs value={tab} onValueChange={openTab} className="w-full">
         <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={TABS} />
 
         <TabsContent value="overview" className="space-y-6 pt-2">

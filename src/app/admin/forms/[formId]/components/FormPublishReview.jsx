@@ -142,6 +142,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
     } else {
       params.set("tab", "edit");
       params.set("step", target);
+      if (section) params.set("section", section);
     }
     router.push(`/admin/forms/${formId}?${params.toString()}`);
   }
@@ -235,7 +236,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
                 ) : null}
               </SummaryCard>
 
-              <SummaryCard label="Goals & dates" errors={errorsBySection?.goalsDates} onEdit={() => goTo("gift")}>
+              <SummaryCard label="Goals & dates" errors={errorsBySection?.goalsDates} onEdit={() => goTo("gift", "amount")}>
                 <div className="flex flex-wrap gap-2">
                   {currencies.map((code) => (
                     <Chip key={code}>{getCurrencyLabel(code)}</Chip>
@@ -257,7 +258,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
                 </div>
               </SummaryCard>
 
-              <SummaryCard label="Causes" errors={errorsBySection?.causes} onEdit={() => goTo("gift")}>
+              <SummaryCard label="Causes" errors={errorsBySection?.causes} onEdit={() => goTo("gift", "causes")}>
                 <div className="flex flex-wrap gap-2">
                   {causes.length ? (
                     causes.map((cause) => (
@@ -272,7 +273,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
                 </div>
               </SummaryCard>
 
-              <SummaryCard label="Add-ons" errors={errorsBySection?.addons} onEdit={() => goTo("gift")}>
+              <SummaryCard label="Add-ons" errors={errorsBySection?.addons} onEdit={() => goTo("gift", "addons")}>
                 {addOns.length ? (
                   <div className="space-y-1.5">
                     {addOns.map((addon) => (

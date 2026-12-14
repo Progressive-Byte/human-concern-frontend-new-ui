@@ -23,13 +23,17 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 
-function BuilderSection({ title, defaultOpen = true, children }) {
+function BuilderSection({ title, sectionKey, defaultOpen = true, children }) {
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
 
   return (
     <Accordion multiple defaultValue={defaultOpen ? ["section"] : []}>
-      <AccordionItem value="section" className="rounded-lg border px-4">
+      <AccordionItem
+        id={sectionKey ? `builder-section-${sectionKey}` : undefined}
+        value="section"
+        className="scroll-mt-4 rounded-lg border px-4"
+      >
         <AccordionTrigger>
           <span className="min-w-0 text-sm font-semibold text-foreground">{title}</span>
         </AccordionTrigger>
@@ -335,7 +339,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
     >
       {step === "gift" ? (
         <div className="space-y-2">
-          <BuilderSection title="Amounts & recurring">
+          <BuilderSection title="Amounts & recurring" sectionKey="amount">
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -347,7 +351,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Recurring donations">
+          <BuilderSection title="Recurring donations" sectionKey="recurring">
           <WizardStepGoalsDates
             campaignId={campaignId}
             formId={initialFormId}
@@ -359,7 +363,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Causes">
+          <BuilderSection title="Causes" sectionKey="causes">
           <WizardStepCauses
             campaignId={campaignId}
             formId={initialFormId}
@@ -370,7 +374,7 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, onRequestReview
           />
           </BuilderSection>
 
-          <BuilderSection title="Add-ons">
+          <BuilderSection title="Add-ons" sectionKey="addons">
           <WizardStepAddons
             campaignId={campaignId}
             formId={initialFormId}
