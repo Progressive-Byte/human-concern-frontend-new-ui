@@ -72,6 +72,8 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
   }
 
   async function nextFrom(nextStep) {
+    const validated = await guard?.validateAll?.();
+    if (validated && validated.ok === false) return;
     const result = await flushAll();
     if (result && result.ok === false) return;
     if (nextStep) navigateToStep(nextStep, initialFormId);

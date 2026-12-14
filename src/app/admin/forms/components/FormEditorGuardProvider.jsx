@@ -25,6 +25,7 @@ const FormEditorGuardProvider = ({ children }) => {
 
   const dirtyRef = useRef(false);
   const flushesRef = useRef(new Map());
+  const validatorsRef = useRef(new Map());
 
   const markDirty = useCallback(() => {
     dirtyRef.current = true;
@@ -63,6 +64,30 @@ const FormEditorGuardProvider = ({ children }) => {
     }
     const failed = results.find((result) => result && result.ok === false);
     return failed ? { ok: false, error: failed.error } : { ok: true };
+  }, []);
+
+  const registerValidator = useCallback((fn) => {
+    const token = Symbol("validator");
+    validatorsRef.current.set(token, fn);
+    return token;
+  }, []);
+
+  const clearValidator = useCallback((token) => {
+    if (token) validatorsRef.current.delete(token);
+    else validatorsRef.current.clear();
+  }, []);
+
+  /** Runs the registered step checks (e.g. "recurring needs a preset") before Next. */
+  const validateAll = useCallback(async () => {
+    for (const fn of validatorsRef.current.values()) {
+      try {
+        const result = await fn();
+        if (result && result.ok === false) return result;
+      } catch {
+        // A validator must never break navigation.
+      }
+    }
+    return { ok: true };
   }, []);
 
   /**
@@ -164,9 +189,12 @@ const FormEditorGuardProvider = ({ children }) => {
       registerFlush,
       clearFlush,
       flushAll,
+      registerValidator,
+      clearValidator,
+      validateAll,
       confirmNavigation,
     }),
-    [isDirty, saveState, saveError, markDirty, markClean, markSaving, markError, registerFlush, clearFlush, flushAll, confirmNavigation]
+    [isDirty, saveState, saveError, markDirty, markClean, markSaving, markError, registerFlush, clearFlush, flushAll, registerValidator, clearValidator, validateAll, confirmNavigation]
   );
 
   return (

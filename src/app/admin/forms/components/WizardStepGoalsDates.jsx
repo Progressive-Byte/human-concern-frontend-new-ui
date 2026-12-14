@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getAdminFormById, getAdminFormGoalsDates, getAdminSettingsExchangeRates, getAdminSettingsPayment, updateAdminFormGoalsDates } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import { useFormEditorGuard } from "./FormEditorGuardProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
 import FieldError from "./FieldError";
 import StepErrorSummary from "./StepErrorSummary";
@@ -322,6 +323,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
   const showPayment = section === "all" || section === "payment";
   const showRecurring = section === "all" || section === "recurring";
   const toast = useToast();
+  const guard = useFormEditorGuard();
+  const validateNextRef = useRef(null);
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -890,6 +893,26 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       if (!silent) setSaving(false);
     }
   }
+
+  function validateRecurringForNext() {
+    if (isPublished || !showRecurring) return { ok: true };
+    const { errors, presetsErrors } = validate({ requireEnabledPreset: true });
+    const hasPresetRowErrors = presetsErrors.some((row) => row && Object.keys(row).length);
+    const ruleError = errors.recurringPresets;
+    if (!hasPresetRowErrors && !ruleError) return { ok: true };
+    setShowValidation(true);
+    setRequirePresetOnDisplay(true);
+    toast.error("Check the highlighted fields below.");
+    return { ok: false, error: ruleError || "Check the recurring presets below." };
+  }
+
+  validateNextRef.current = validateRecurringForNext;
+
+  useEffect(() => {
+    if (!guard?.registerValidator || !showRecurring) return undefined;
+    const token = guard.registerValidator(() => validateNextRef.current?.() ?? { ok: true });
+    return () => guard.clearValidator?.(token);
+  }, [guard?.registerValidator, guard?.clearValidator, showRecurring]);
 
   if (loading) return <LoadingSkeleton />;
 
