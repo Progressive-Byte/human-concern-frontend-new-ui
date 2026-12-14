@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useParams, usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   getAdminCampaignReport,
   getAdminFormById,
@@ -33,7 +33,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronLeft, ExternalLink, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
+import { ChevronLeft, ExternalLink, FileText, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
 import { cn } from "cn";
 
 const TABS = [
@@ -42,6 +42,8 @@ const TABS = [
   { value: "edit", label: "Visual builder" },
   { value: "review", label: "Review & Publish" },
 ];
+
+const CREATE_TABS = TABS.filter((item) => item.value !== "overview");
 
 const SECTION_KEYS = {
   simple: ["basics", "goalsDates", "causes"],
@@ -171,16 +173,39 @@ function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = fal
   );
 }
 
+function DraftRequiredState({ title, description, onGoToDetails }) {
+  return (
+    <Card className="mx-auto max-w-xl">
+      <CardContent className="flex flex-col items-center gap-4 py-10 text-center">
+        <span className="grid size-11 place-items-center rounded-full bg-muted text-muted-foreground">
+          <FileText className="size-5" />
+        </span>
+        <div className="space-y-1">
+          <p className="text-sm font-semibold text-foreground">{title}</p>
+          <p className="text-sm leading-snug text-muted-foreground">{description}</p>
+        </div>
+        <Button type="button" onClick={onGoToDetails}>
+          Go to Form details
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 const FormDetailClient = () => {
   const params = useParams();
+  const pathname = usePathname();
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const formId = String(params?.formId || "");
+  const isCreate = pathname === "/admin/forms/new";
+  const routeFormId = isCreate ? "" : String(params?.formId || "");
   const campaignIdParam = searchParams.get("campaignId") || "";
   const formKindParam = searchParams.get("formKind") || "";
   const tabParam = searchParams.get("tab") || "";
-  const tab = TABS.some((item) => item.value === tabParam) ? tabParam : "overview";
+  const availableTabs = isCreate ? CREATE_TABS : TABS;
+  const defaultTab = isCreate ? "details" : "overview";
+  const tab = availableTabs.some((item) => item.value === tabParam) ? tabParam : defaultTab;
 
   const [meta, setMeta] = useState(null);
   const [simple, setSimple] = useState(null);
@@ -199,6 +224,10 @@ const FormDetailClient = () => {
   const [builderFocus, setBuilderFocus] = useState({ section: "", nonce: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [createdFormId, setCreatedFormId] = useState("");
+
+  const formId = routeFormId || String(searchParams.get("formId") || "") || createdFormId;
+  const basePath = isCreate ? "/admin/forms/new" : `/admin/forms/${routeFormId}`;
 
   useEffect(() => {
     if (!formId) return;
@@ -288,7 +317,7 @@ const FormDetailClient = () => {
   const currentStep = searchParams.get("step") || "gift";
   const detailsSection = searchParams.get("section") || "";
   const previewStep = currentStep === "details" ? 2 : currentStep === "payment" ? 3 : 1;
-  const previewUrl = `/admin/forms/preview/${previewStep}?formId=${encodeURIComponent(formId)}`;
+  const previewUrl = formId ? `/admin/forms/preview/${previewStep}?formId=${encodeURIComponent(formId)}` : "";
 
   const formStatus = String(meta?.status || "").trim().toLowerCase();
   const locked = isFormLockedStatus(formStatus);
@@ -370,23 +399,40 @@ const FormDetailClient = () => {
     { key: "payment", label: "Payment" },
   ];
 
+  function handleFormCreated(nextFormId) {
+    const id = String(nextFormId || "").trim();
+    if (!isCreate || !id) return;
+    setCreatedFormId(id);
+    if (String(searchParams.get("formId") || "") === id) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("formId", id);
+    params.set("tab", tab);
+    router.replace(`${basePath}?${params.toString()}`);
+  }
+
   function goBuilderStep(key) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("step", key);
     params.set("tab", "edit");
     params.delete("section");
-    params.set("formId", formId);
+    if (formId) params.set("formId", formId);
     if (campaignId) params.set("campaignId", campaignId);
     if (formKindParam) params.set("formKind", formKindParam);
-    router.push(`/admin/forms/${formId}?${params.toString()}`);
+    router.push(`${basePath}?${params.toString()}`);
   }
 
   function openTab(nextTab) {
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", nextTab);
-    if (nextTab !== "edit" && nextTab !== "review") params.delete("step");
+    if (nextTab === "edit") {
+      const stepKey = params.get("step");
+      if (!BUILDER_STEPS.some((item) => item.key === stepKey)) params.set("step", "gift");
+    } else if (nextTab !== "review") {
+      params.delete("step");
+    }
     if (nextTab !== "details") params.delete("section");
-    router.replace(`/admin/forms/${formId}?${params.toString()}`);
+    if (isCreate && formId) params.set("formId", formId);
+    router.replace(`${basePath}?${params.toString()}`);
   }
 
   useEffect(() => {
@@ -412,6 +458,23 @@ const FormDetailClient = () => {
     return () => window.dispatchEvent(new Event("admin:sidebar:expand"));
   }, [tab, isSimple]);
 
+  if (isCreate && !campaignId) {
+    return (
+      <main className="min-w-0 space-y-6 p-4 md:p-6">
+        <Alert variant="destructive">
+          <AlertDescription>
+            This form is not linked to a campaign. Go back and choose a campaign.
+            <div className="mt-4">
+              <Button type="button" variant="outline" onClick={() => router.push("/admin/forms")}>
+                Back to Forms
+              </Button>
+            </div>
+          </AlertDescription>
+        </Alert>
+      </main>
+    );
+  }
+
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="min-w-0">
@@ -429,12 +492,14 @@ const FormDetailClient = () => {
             <ChevronLeft />
             Back
           </Button>
-          <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">{displayName}</h1>
+          <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">
+            {isCreate && !meta ? "Create Form" : displayName}
+          </h1>
           {meta?.status ? <StatusPill status={meta.status} /> : null}
           <Badge variant="secondary">{isSimple ? "Simple" : "Complex"}</Badge>
         </div>
         <p className="mt-2 text-xs text-muted-foreground">
-          Form ID: {formId}
+          {formId ? `Form ID: ${formId}` : "Not saved yet"}
           {campaignId ? (
             <>
               {" · Campaign: "}
@@ -456,8 +521,9 @@ const FormDetailClient = () => {
       ) : null}
 
       <Tabs value={tab} onValueChange={openTab} className="w-full">
-        <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={TABS} />
+        <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={availableTabs} />
 
+        {!isCreate ? (
         <TabsContent value="overview" className="space-y-6 pt-2">
           {loading ? (
             <>
@@ -714,8 +780,9 @@ const FormDetailClient = () => {
             </>
           )}
         </TabsContent>
+        ) : null}
 
-        <TabsContent value="details" className="space-y-6 pt-2">
+        <TabsContent value="details" className="space-y-6 pt-2" keepMounted={isCreate && !formId}>
           {isSimple ? (
             <p className="text-sm text-muted-foreground">
               Simple forms are edited in the Visual builder.
@@ -728,9 +795,9 @@ const FormDetailClient = () => {
                 <WizardStepBasics
                   campaignId={campaignId}
                   initialFormId={formId}
-                  hideFooter
+                  hideFooter={!isCreate || Boolean(formId)}
                   onExit={() => undefined}
-                  onSaved={() => undefined}
+                  onSaved={isCreate ? handleFormCreated : () => undefined}
                 />
               </DetailsSection>
 
@@ -788,7 +855,7 @@ const FormDetailClient = () => {
                 />
               </DetailsSection>
             </div>
-            <DetailsSaveBar locked={locked} />
+            {isCreate && !formId ? null : <DetailsSaveBar locked={locked} />}
             </WizardFormStatusProvider>
           </FormEditorGuardProvider>
           )}
@@ -806,6 +873,12 @@ const FormDetailClient = () => {
             >
               {isSimple ? (
                 <SimpleFormPageClient />
+              ) : !formId ? (
+                <DraftRequiredState
+                  title="Nothing to build yet"
+                  description="A draft form is created when you save the Basics section. Add the form details first, then the visual builder and live preview will appear here."
+                  onGoToDetails={() => openTab("details")}
+                />
               ) : (
                 <div className="space-y-4">
                   <nav
@@ -864,7 +937,7 @@ const FormDetailClient = () => {
                   <div className={`grid grid-cols-1 gap-4 ${previewExpanded ? "" : "xl:grid-cols-2"}`}>
                   <div className={`min-w-0 ${previewExpanded ? "hidden" : mobilePane === "preview" ? "hidden xl:block" : ""}`}>
                     <WizardPageClient
-                      basePath={`/admin/forms/${formId}`}
+                      basePath={basePath}
                       embedded
                       focusSection={builderFocus.section}
                       focusNonce={builderFocus.nonce}
@@ -966,13 +1039,22 @@ const FormDetailClient = () => {
         </TabsContent>
 
         <TabsContent value="review" className="space-y-6 pt-2">
-          <FormPublishReview
-            formId={formId}
-            campaignId={campaignId}
-            formKind={formKind}
-            status={formStatus}
-            active={tab === "review"}
-          />
+          {!formId ? (
+            <DraftRequiredState
+              title="Nothing to review yet"
+              description="Save the Basics section in Form details first. Once the draft exists, you can review it and publish."
+              onGoToDetails={() => openTab("details")}
+            />
+          ) : (
+            <FormPublishReview
+              formId={formId}
+              campaignId={campaignId}
+              formKind={formKind}
+              status={formStatus}
+              active={tab === "review"}
+              basePath={basePath}
+            />
+          )}
         </TabsContent>
       </Tabs>
     </main>

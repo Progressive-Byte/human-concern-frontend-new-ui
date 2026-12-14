@@ -178,7 +178,9 @@ const WizardContent = ({
     if (fid) params.set("formId", fid);
     const kind = searchParams.get("formKind");
     if (kind) params.set("formKind", kind);
-    if (basePath !== "/admin/forms/new") params.set("tab", "edit");
+    const currentTab = searchParams.get("tab");
+    if (currentTab) params.set("tab", currentTab);
+    else if (basePath !== "/admin/forms/new") params.set("tab", "edit");
     router.push(`${basePath}?${params.toString()}`);
   }
 

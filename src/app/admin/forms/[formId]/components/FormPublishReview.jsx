@@ -75,7 +75,7 @@ function SummaryCard({ label, onEdit, errors, children }) {
   );
 }
 
-const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, active = true }) => {
+const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, active = true, basePath = "" }) => {
   const router = useRouter();
   const toast = useToast();
 
@@ -145,7 +145,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
       params.set("step", target);
       if (section) params.set("section", section);
     }
-    router.push(`/admin/forms/${formId}?${params.toString()}`);
+    router.push(`${basePath || `/admin/forms/${formId}`}?${params.toString()}`);
   }
 
   async function publish() {

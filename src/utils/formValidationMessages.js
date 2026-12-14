@@ -112,6 +112,7 @@ const EXACT_MESSAGES = {
   "One or more selected add-ons no longer exist or are not active": "Some selected add-ons are no longer available. Refresh and choose again.",
   "Complete required campaign details": "Finish the required fields in Basics.",
   "currency and startAt are required": "Choose a currency and a start date.",
+  "currency, startAt and minimumDonation are required": "Choose a currency, start date, and minimum donation.",
   "goalAmount must be > 0 (if provided)": "Goal amount must be greater than 0.",
   "endAt must be after startAt (if provided)": "End date must be after the start date.",
   "Select at least one cause": "Choose at least one cause.",
