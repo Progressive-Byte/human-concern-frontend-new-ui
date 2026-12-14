@@ -18,6 +18,7 @@ import SectionStep from "./StepComponents/Step2components/SectionStep";
 import AddOnsList from "./StepComponents/Step3components/AddOnsList";
 import TippingSection from "./StepComponents/Step3components/TippingSection";
 import { useGiftAmountSchedule } from "./StepComponents/useGiftAmountSchedule";
+import { PreviewRegion } from "./StepComponents/PreviewRegion";
 import { useCampaignAddOns } from "./StepComponents/useCampaignAddOns";
 import { resolveFirstInstallment } from "./StepComponents/firstPayment";
 import { apiRequest } from "@/services/api";
@@ -406,7 +407,7 @@ const Step1Gift = ({ campaignSlug }) => {
           group with a tight gap. Before this they were two siblings under the outer 24px gap,
           which left a visible void now that the heading above the switch is gone.
         */}
-        <div className="flex flex-col gap-2.5">
+        <PreviewRegion id="amount" className="flex flex-col gap-2.5">
         <div className="flex flex-col gap-3">
           <div className="flex items-start justify-between gap-2">
             <SectionStep title="Amount" />
@@ -442,19 +443,21 @@ const Step1Gift = ({ campaignSlug }) => {
             overrideTotal={perDateTotal}
             feeSlot={
               enableTipping ? (
-                <TippingSection
-                  sym={sym}
-                  baseDonation={tipBasis}
-                  tipPct={tipPct}
-                  setTipPct={handleTipPctChange}
-                  customTipAmount={customTipAmount}
-                  setCustomTipAmount={handleCustomTipChange}
-                  label={tipSettings?.label}
-                  description={tipSettings?.description}
-                  minPercent={tipSettings?.minPercent}
-                  maxPercent={tipSettings?.maxPercent}
-                  embedded
-                />
+                <PreviewRegion id="tipping">
+                  <TippingSection
+                    sym={sym}
+                    baseDonation={tipBasis}
+                    tipPct={tipPct}
+                    setTipPct={handleTipPctChange}
+                    customTipAmount={customTipAmount}
+                    setCustomTipAmount={handleCustomTipChange}
+                    label={tipSettings?.label}
+                    description={tipSettings?.description}
+                    minPercent={tipSettings?.minPercent}
+                    maxPercent={tipSettings?.maxPercent}
+                    embedded
+                  />
+                </PreviewRegion>
               ) : null
             }
           />
@@ -508,8 +511,9 @@ const Step1Gift = ({ campaignSlug }) => {
             </div>
           </div>
         )}
-        </div>
+        </PreviewRegion>
 
+        <PreviewRegion id="causes" className="flex flex-col gap-6">
         <CauseSelector
           causes={causes}
           selectedCauseIds={selectedCauseIds}
@@ -549,8 +553,10 @@ const Step1Gift = ({ campaignSlug }) => {
             ) : null}
           </div>
         ) : null}
+        </PreviewRegion>
 
         {isRecurring && (
+          <PreviewRegion id="recurring" className="flex flex-col gap-6">
           <>
             {/*
               Hidden when the form has no end date: an open-ended plan has no fixed number of
@@ -603,12 +609,13 @@ const Step1Gift = ({ campaignSlug }) => {
               />
             </div>
           </>
+          </PreviewRegion>
         )}
 
         {campaignAddOns.length > 0 && (
           /* Same boxed treatment as the Address block: a grey header naming the section,
              then the rows. Keeps the two optional sections in the form looking alike. */
-          <div className="overflow-hidden rounded-2xl border border-solid border-[#E5E7EB]">
+          <PreviewRegion id="addons" className="overflow-hidden rounded-2xl border border-solid border-[#E5E7EB]">
             <div className="border-b border-[#EBEBEB] bg-[#F9F9F9] px-4 py-3">
               <SectionStep title="Add-ons / special giving" />
               <p className="mt-1 text-[12px] leading-snug text-[#737373]">
@@ -625,7 +632,7 @@ const Step1Gift = ({ campaignSlug }) => {
                 updateAddOnInput={updateAddOnInput}
               />
             </div>
-          </div>
+          </PreviewRegion>
         )}
 
         {error && <p className="text-red-600 text-[13px]">{error}</p>}

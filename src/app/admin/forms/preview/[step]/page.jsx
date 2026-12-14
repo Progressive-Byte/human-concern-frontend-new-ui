@@ -10,6 +10,20 @@ import { Skeleton } from "@/components/ui/skeleton";
 import Step1Gift from "@/app/donate/steps/Step1Gift";
 import Step2Details from "@/app/donate/steps/Step2Details";
 import Step3Payment from "@/app/donate/steps/Step3Payment";
+import { PreviewUpdateProvider } from "@/app/donate/steps/StepComponents/PreviewRegion";
+import { getChangedPreviewRegions } from "../previewRegions";
+
+function wait(ms) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
+function readStoredCampaignData() {
+  try {
+    return JSON.parse(sessionStorage.getItem("campaignData") || "null");
+  } catch {
+    return null;
+  }
+}
 
 function normalizeReviewResponse(res) {
   return res?.data?.data || res?.data || {};
@@ -169,6 +183,7 @@ const AdminFormPreviewStepPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [dataVersion, setDataVersion] = useState(0);
+  const [updatingRegions, setUpdatingRegions] = useState(() => new Set());
   const mountedRef = useRef(true);
   const loadSeqRef = useRef(0);
   const cacheRef = useRef(null);
@@ -187,6 +202,8 @@ const AdminFormPreviewStepPage = () => {
     if (!silent) {
       setError("");
       setLoading(true);
+    } else {
+      setUpdatingRegions(new Set());
     }
 
     try {
@@ -276,10 +293,24 @@ const AdminFormPreviewStepPage = () => {
               recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
               showGlobalNote:
                 goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
+              paymentMethods: Array.isArray(goalsDatesRaw?.paymentMethods)
+                ? goalsDatesRaw.paymentMethods
+                : campaignData.goalsDates?.paymentMethods || [],
               endAt: goalsDatesRaw?.endAt ?? campaignData.goalsDates?.endAt ?? null,
             }
           : {}),
       };
+
+      let changedRegions = new Set();
+      if (silent) {
+        changedRegions = getChangedPreviewRegions(readStoredCampaignData(), campaignData);
+        if (changedRegions.size) {
+          setUpdatingRegions(changedRegions);
+          await wait(450);
+          if (!mountedRef.current || seq !== loadSeqRef.current) return;
+        }
+      }
+
       try {
         sessionStorage.setItem("campaignData", JSON.stringify(campaignData));
       } catch {}
@@ -297,12 +328,19 @@ const AdminFormPreviewStepPage = () => {
       setError("");
       setLoading(false);
 
+      if (silent && changedRegions.size) {
+        await wait(300);
+        if (!mountedRef.current || seq !== loadSeqRef.current) return;
+        setUpdatingRegions(new Set());
+      }
+
       if (silent) {
         window.parent.postMessage({ type: "hc-admin-preview:updated" }, window.location.origin);
       }
     } catch (e) {
       if (!mountedRef.current || seq !== loadSeqRef.current) return;
       if (silent) {
+        setUpdatingRegions(new Set());
         window.parent.postMessage(
           { type: "hc-admin-preview:error", message: e?.message || "Failed to refresh preview." },
           window.location.origin,
@@ -368,11 +406,13 @@ const AdminFormPreviewStepPage = () => {
 
   return (
     <PreviewFrame>
-      {index === 0 ? (
-        <StepComponent key={dataVersion} campaignSlug={CAMPAIGN_BASE} />
-      ) : (
-        <StepComponent key={dataVersion} />
-      )}
+      <PreviewUpdateProvider updating={updatingRegions}>
+        {index === 0 ? (
+          <StepComponent key={dataVersion} campaignSlug={CAMPAIGN_BASE} />
+        ) : (
+          <StepComponent key={dataVersion} />
+        )}
+      </PreviewUpdateProvider>
     </PreviewFrame>
   );
 }

@@ -12,6 +12,7 @@ import { resolveCountryIso } from "@/utils/isoHelpers";
 import StepLayout from "./StepComponents/StepLayout";
 import PersonalInfoSection from "./StepComponents/Step1components/PersonalInfoSection";
 import AddressSection from "./StepComponents/Step1components/AddressSection";
+import { PreviewRegion } from "./StepComponents/PreviewRegion";
 
 function normalizeNoteFields(value) {
   return Array.isArray(value) ? value.filter((field) => field && typeof field === "object") : [];
@@ -284,6 +285,7 @@ const Step2Details = () => {
     >
       <div className="flex flex-col gap-5">
 
+        <PreviewRegion id="details" className="flex flex-col gap-5">
         <PersonalInfoSection
           isAuthenticated={isAuthenticated}
           isPreview={isPreview}
@@ -300,9 +302,10 @@ const Step2Details = () => {
           addressManual={addressManual}
           setAddressManual={setAddressManual}
         />
+        </PreviewRegion>
 
         {customNoteFields.length > 0 && (
-          <div className="bg-white border border-[#E5E5E5] rounded-xl px-4 py-4 flex flex-col gap-4">
+          <PreviewRegion id="notes" className="bg-white border border-[#E5E5E5] rounded-xl px-4 py-4 flex flex-col gap-4">
             {customNoteFields.map((field) => {
               const value    = customNoteValues[field.key] ?? "";
               const hasError = noteErrors[field.key];
@@ -398,7 +401,7 @@ const Step2Details = () => {
                 </div>
               );
             })}
-          </div>
+          </PreviewRegion>
         )}
 
         {error && <p className="text-red-600 text-[13px]">{error}</p>}

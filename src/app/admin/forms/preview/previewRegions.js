@@ -1,0 +1,64 @@
+function stable(value) {
+  try {
+    return JSON.stringify(value ?? null);
+  } catch {
+    return null;
+  }
+}
+
+function changed(previous, next) {
+  return stable(previous) !== stable(next);
+}
+
+/**
+ * Maps the preview data fields that changed to the on-screen blocks they affect.
+ * Used by the admin live preview to show an "Updating" skeleton on the exact spot.
+ */
+export function getChangedPreviewRegions(previous, next) {
+  const regions = new Set();
+  if (!previous || !next) return regions;
+
+  const prevGoals = previous.goalsDates ?? {};
+  const nextGoals = next.goalsDates ?? {};
+
+  const amountChanged =
+    changed(previous.currenciesWithRates, next.currenciesWithRates) ||
+    changed(previous.suggestedAmounts, next.suggestedAmounts) ||
+    changed(previous.suggestedAmountsData, next.suggestedAmountsData) ||
+    changed(prevGoals.minimumDonation, nextGoals.minimumDonation) ||
+    changed(prevGoals.maximumDonation, nextGoals.maximumDonation);
+  if (amountChanged) regions.add("amount");
+
+  if (changed(prevGoals.enableTipping, nextGoals.enableTipping)) regions.add("tipping");
+
+  const oneTimeChanged = changed(prevGoals.allowOneTimeDonations, nextGoals.allowOneTimeDonations);
+  const recurringModeChanged = changed(prevGoals.allowRecurringDonations, nextGoals.allowRecurringDonations);
+  if (
+    oneTimeChanged ||
+    recurringModeChanged ||
+    changed(prevGoals.allowRecurringSplit, nextGoals.allowRecurringSplit) ||
+    changed(prevGoals.allowCustomRecurringSchedule, nextGoals.allowCustomRecurringSchedule) ||
+    changed(prevGoals.recurringPresets, nextGoals.recurringPresets) ||
+    changed(prevGoals.endAt, nextGoals.endAt)
+  ) {
+    regions.add("recurring");
+  }
+  if (oneTimeChanged || recurringModeChanged) regions.add("amount");
+
+  if (changed(previous.causes, next.causes)) regions.add("causes");
+  if (changed(previous.addOns, next.addOns)) regions.add("addons");
+
+  if (changed(prevGoals.customNotes, nextGoals.customNotes)) regions.add("notes");
+
+  if (
+    changed(prevGoals.allowAnonymousDonations, nextGoals.allowAnonymousDonations) ||
+    changed(prevGoals.showGlobalNote, nextGoals.showGlobalNote) ||
+    changed(previous.display, next.display)
+  ) {
+    regions.add("details");
+  }
+
+  if (changed(prevGoals.paymentMethods, nextGoals.paymentMethods)) regions.add("payment");
+
+  return regions;
+}
