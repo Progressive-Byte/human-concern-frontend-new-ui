@@ -80,9 +80,9 @@ function pricingTypeLabel(type) {
 
 function SkeletonGrid() {
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="space-y-2.5">
       {Array.from({ length: 6 }).map((_, idx) => (
-        <Skeleton key={idx} className="h-[190px] rounded-xl" />
+        <Skeleton key={idx} className="h-24 rounded-xl" />
       ))}
     </div>
   );
@@ -245,7 +245,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
         ) : addons.length === 0 ? (
           <div className="py-10 text-center text-sm text-muted-foreground">No add-ons available.</div>
         ) : (
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="space-y-2.5">
             {addons.map((addon) => {
               const id = String(addon?._id || addon?.id || "").trim();
               const selected = id ? selectedAddOnIds.includes(id) : false;
@@ -270,43 +270,39 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
                   aria-pressed={selected}
                   onClick={() => toggleAddOn(addon)}
                   disabled={!selectable || saving}
-                  className={` h-auto w-full flex-col items-stretch gap-4 whitespace-normal rounded-xl p-4 text-left ${
+                  className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-xl p-3.5 text-left ${
                     selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background">
                       <span className="text-base leading-none">{emoji}</span>
                     </div>
 
-                    <div
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                        selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {selected ? <Check className="size-3" /> : null}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">{name || "Add-on"}</span>
+                        {pricingType ? <Badge variant="outline">{pricingTypeLabel(pricingType)}</Badge> : null}
+                      </div>
+                      {desc ? <div className="mt-0.5 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {amountFieldLabel}:{" "}
+                        <span className="font-medium text-foreground">
+                          {pricingType === "formula" ? `${formatAmount(baseUnitAmount)} base` : formatAmount(amount)}
+                        </span>
+                        {labelUnderAmount ? <> · {labelUnderAmount}</> : null}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-3 text-sm font-semibold text-foreground">{name || "Add-on"}</div>
-                  {desc ? <div className="mt-1 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
-
-                  <div className="mt-3 rounded-lg border bg-background px-3 py-2">
-                    <div className="text-xs font-semibold text-foreground">{amountFieldLabel}</div>
-                    {pricingType === "formula" ? (
-                      <div className="mt-1 text-sm font-semibold text-foreground">
-                        Base: {formatAmount(baseUnitAmount)} • Formula pricing
-                      </div>
-                    ) : (
-                      <div className="mt-1 text-base font-medium text-foreground">{formatAmount(amount)}</div>
-                    )}
-                    {labelUnderAmount ? <div className="mt-1 text-xs text-muted-foreground">{labelUnderAmount}</div> : null}
+                  <div
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {selected ? <Check className="size-3" /> : null}
                   </div>
-
-                  {pricingType ? (
-                    <Badge variant="outline" className="mt-3 w-fit">{pricingTypeLabel(pricingType)}</Badge>
-                  ) : null}
                 </Button>
               );
             })}

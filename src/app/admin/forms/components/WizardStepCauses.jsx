@@ -294,36 +294,38 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
                   key={id || name || desc}
                   type="button"
                   variant="outline"
+                  aria-pressed={selected}
                   onClick={() => toggleCauseId(cause)}
                   disabled={!selectable || saving}
-                  className={` h-auto w-full flex-col items-stretch gap-4 whitespace-normal rounded-xl p-3.5 text-left ${
+                  className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-xl p-3.5 text-left ${
                     selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-8 w-8 items-center justify-center rounded-lg border bg-background">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background">
                       <span className="text-base leading-none">{emoji}</span>
                     </div>
 
-                    <div
-                      className={`flex h-5 w-5 items-center justify-center rounded-full border ${
-                        selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
-                      }`}
-                      aria-hidden="true"
-                    >
-                      {selected ? <Check className="size-3" /> : null}
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm font-semibold text-foreground">{name || "Cause"}</span>
+                        {cause?.fundCode ? <Badge variant="secondary">{cause.fundCode}</Badge> : null}
+                      </div>
+                      {desc ? <div className="mt-0.5 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
+                      <Badge variant="outline" className="mt-1.5 w-fit">
+                        {zakatEligible ? "Zakat Eligible" : "Not Zakat Eligible"}
+                      </Badge>
                     </div>
                   </div>
 
-                  <div className="mt-3 flex items-center gap-2">
-                    <span className="text-sm font-semibold text-foreground">{name || "Cause"}</span>
-                    {cause?.fundCode ? <Badge variant="secondary">{cause.fundCode}</Badge> : null}
+                  <div
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                      selected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {selected ? <Check className="size-3" /> : null}
                   </div>
-                  {desc ? <div className="mt-1 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
-
-                  <Badge variant="outline" className="mt-3 w-fit">
-                    {zakatEligible ? "Zakat Eligible" : "Not Zakat Eligible"}
-                  </Badge>
                 </Button>
               );
             })}
