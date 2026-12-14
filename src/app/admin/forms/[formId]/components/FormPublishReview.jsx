@@ -236,20 +236,27 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack }) => 
                 ) : null}
               </SummaryCard>
 
-              <SummaryCard label="Goals & dates" errors={errorsBySection?.goalsDates} onEdit={() => goTo("gift", "amount")}>
-                <div className="flex flex-wrap gap-2">
-                  {currencies.map((code) => (
-                    <Chip key={code}>{getCurrencyLabel(code)}</Chip>
-                  ))}
-                </div>
+              <SummaryCard
+                label="Goal & timeline"
+                errors={errorsBySection?.goalsDates}
+                onEdit={() => goTo("details", "goals")}
+              >
                 {goals.goalAmount ? (
-                  <div className="mt-2 text-sm font-semibold text-foreground">
+                  <div className="text-sm font-semibold text-foreground">
                     {formatMoney(goals.goalAmount, primaryCurrency)} goal
                   </div>
                 ) : null}
                 <div className="mt-1 text-xs text-muted-foreground">
                   {formatDate(goals.startAt) || "—"}
                   {goals.endAt ? ` — ${formatDate(goals.endAt) || "—"}` : ""}
+                </div>
+              </SummaryCard>
+
+              <SummaryCard label="Donation amounts" onEdit={() => goTo("gift", "amount")}>
+                <div className="flex flex-wrap gap-2">
+                  {currencies.map((code) => (
+                    <Chip key={code}>{getCurrencyLabel(code)}</Chip>
+                  ))}
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
                   {goals.allowRecurringDonations ? <Chip>Recurring enabled</Chip> : null}

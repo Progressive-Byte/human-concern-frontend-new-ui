@@ -28,11 +28,11 @@ import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, ExternalLink, Maximize2, Minimize2 } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -186,6 +186,7 @@ const FormDetailClient = () => {
   const [metrics, setMetrics] = useState(null);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewFrameReady, setPreviewFrameReady] = useState(false);
+  const [previewExpanded, setPreviewExpanded] = useState(false);
   const previewFrameRef = useRef(null);
   const previewFrameReadyRef = useRef(false);
   const pendingPreviewRefreshRef = useRef(false);
@@ -805,6 +806,7 @@ const FormDetailClient = () => {
                     ))}
                   </nav>
 
+                  {previewExpanded ? null : (
                   <div className="flex gap-2 xl:hidden">
                     <Button
                       type="button"
@@ -827,9 +829,10 @@ const FormDetailClient = () => {
                       Preview
                     </Button>
                   </div>
+                  )}
 
-                  <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-                  <div className={`min-w-0 ${mobilePane === "preview" ? "hidden xl:block" : ""}`}>
+                  <div className={`grid grid-cols-1 gap-4 ${previewExpanded ? "" : "xl:grid-cols-2"}`}>
+                  <div className={`min-w-0 ${previewExpanded ? "hidden" : mobilePane === "preview" ? "hidden xl:block" : ""}`}>
                     <WizardPageClient
                       basePath={`/admin/forms/${formId}`}
                       embedded
@@ -838,25 +841,50 @@ const FormDetailClient = () => {
                     />
                   </div>
 
-                  <div className={`min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)] ${mobilePane === "form" ? "hidden xl:block" : ""}`}>
-                    <div className="mb-2 flex items-center gap-3">
+                  <div className={`min-w-0 ${previewExpanded ? "" : "xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)]"} ${!previewExpanded && mobilePane === "form" ? "hidden xl:block" : ""}`}>
+                    <div className="mb-2 flex flex-wrap items-center gap-2">
                       <span className="text-sm font-medium text-foreground">Live preview</span>
                       {!previewFrameReady ? (
                         <span className="text-xs text-muted-foreground">Loading preview…</span>
                       ) : previewLoading ? (
                         <span className="text-xs text-muted-foreground">Updating preview…</span>
                       ) : null}
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => refreshPreview()}
-                        className="ml-auto min-h-11 sm:min-h-8"
-                      >
-                        Refresh
-                      </Button>
+                      <div className="ml-auto flex items-center gap-2">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setPreviewExpanded((value) => !value)}
+                          className="min-h-11 gap-1.5 sm:min-h-8"
+                          aria-label={previewExpanded ? "Collapse preview" : "Expand preview"}
+                          title={previewExpanded ? "Collapse preview" : "Expand preview"}
+                        >
+                          {previewExpanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
+                          <span className="hidden sm:inline">{previewExpanded ? "Collapse" : "Expand"}</span>
+                        </Button>
+                        <a
+                          href={previewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`${buttonVariants({ variant: "outline", size: "sm" })} min-h-11 gap-1.5 sm:min-h-8`}
+                          aria-label="Open preview in a new tab"
+                          title="Open preview in a new tab"
+                        >
+                          <ExternalLink className="size-4" />
+                          <span className="hidden sm:inline">New tab</span>
+                        </a>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => refreshPreview()}
+                          className="min-h-11 sm:min-h-8"
+                        >
+                          Refresh
+                        </Button>
+                      </div>
                     </div>
-                    <div className="relative h-[70vh] xl:h-[calc(100%-2.25rem)]">
+                    <div className={`relative h-[70vh] ${previewExpanded ? "xl:h-[calc(100dvh-15rem)]" : "xl:h-[calc(100%-2.25rem)]"}`}>
                       <iframe
                         ref={previewFrameRef}
                         src={previewUrl}
