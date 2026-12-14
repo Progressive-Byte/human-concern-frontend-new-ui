@@ -5,6 +5,7 @@ import { useDonation } from "@/context/DonationContext";
 import Field from "@/components/ui/Field";
 import PhoneField from "@/components/ui/PhoneField";
 import MarketingConsent from "./MarketingConsent";
+import { PreviewRegion } from "../PreviewRegion";
 import { EditIcon } from "@/components/common/SvgIcon";
 import { getDetectedCountry } from "@/utils/detectedCountry";
 import { resolveCountryIso } from "@/utils/isoHelpers";
@@ -95,7 +96,9 @@ const PersonalInfoSection = ({
       */}
       <Field label="Email" required type="email" placeholder="you@example.com" {...personalField("email")} />
 
-      <MarketingConsent />
+      <PreviewRegion id="marketing">
+        <MarketingConsent />
+      </PreviewRegion>
 
       <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4">
         <Field label="First Name" required placeholder="John" {...personalField("firstName")} />

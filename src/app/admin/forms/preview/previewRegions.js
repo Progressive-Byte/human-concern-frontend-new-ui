@@ -52,9 +52,22 @@ export function getChangedPreviewRegions(previous, next) {
 
   if (
     changed(prevGoals.allowAnonymousDonations, nextGoals.allowAnonymousDonations) ||
-    changed(prevGoals.showGlobalNote, nextGoals.showGlobalNote) ||
-    changed(previous.display, next.display)
+    changed(prevGoals.showGlobalNote, nextGoals.showGlobalNote)
   ) {
+    regions.add("details");
+  }
+
+  const prevDisplay = previous.display ?? {};
+  const nextDisplay = next.display ?? {};
+  if (changed(prevDisplay.marketingConsentMode, nextDisplay.marketingConsentMode)) {
+    regions.add("marketing");
+  }
+  const withoutMarketing = (display) => {
+    const out = { ...(display || {}) };
+    delete out.marketingConsentMode;
+    return out;
+  };
+  if (changed(withoutMarketing(prevDisplay), withoutMarketing(nextDisplay))) {
     regions.add("details");
   }
 
