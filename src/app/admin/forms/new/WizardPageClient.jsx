@@ -22,11 +22,54 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
+import {
+  CircleDollarSign,
+  CreditCard,
+  HeartHandshake,
+  Megaphone,
+  PackagePlus,
+  Repeat,
+  SlidersHorizontal,
+} from "lucide-react";
+
+// A short description and icon per group, so the left panel reads as distinct feature groups.
+const SECTION_META = {
+  amount: {
+    Icon: CircleDollarSign,
+    description: "Currencies, limits and preset gift amounts.",
+  },
+  recurring: {
+    Icon: Repeat,
+    description: "Preset schedules and options for recurring gifts.",
+  },
+  causes: {
+    Icon: HeartHandshake,
+    description: "Which causes donors can give to.",
+  },
+  addons: {
+    Icon: PackagePlus,
+    description: "Optional extras donors can add to a gift.",
+  },
+  marketing: {
+    Icon: Megaphone,
+    description: "How the marketing consent checkbox appears.",
+  },
+  details: {
+    Icon: SlidersHorizontal,
+    description: "Custom questions and donor privacy settings.",
+  },
+  payment: {
+    Icon: CreditCard,
+    description: "Which payment methods this form offers.",
+  },
+};
 
 function BuilderSection({ title, sectionKey, defaultOpen = true, openSignal = 0, highlighted = false, children }) {
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
   const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
+  const meta = SECTION_META[sectionKey] || {};
+  const Icon = meta.Icon;
 
   useEffect(() => {
     if (openSignal) setOpenValues(["section"]);
@@ -38,12 +81,26 @@ function BuilderSection({ title, sectionKey, defaultOpen = true, openSignal = 0,
         id={sectionKey ? `builder-section-${sectionKey}` : undefined}
         value="section"
         data-highlighted={highlighted || undefined}
-        className={`scroll-mt-4 rounded-lg border px-4 transition-shadow ${
+        className={`scroll-mt-4 rounded-xl border px-3.5 transition-shadow sm:px-4 ${
           highlighted ? "border-primary ring-2 ring-primary/40" : ""
         }`}
       >
-        <AccordionTrigger>
-          <span className="min-w-0 text-sm font-semibold text-foreground">{title}</span>
+        <AccordionTrigger className="py-3 hover:decoration-transparent">
+          <span className="flex min-w-0 items-start gap-2.5">
+            {Icon ? (
+              <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+                <Icon className="size-4" />
+              </span>
+            ) : null}
+            <span className="min-w-0">
+              <span className="block text-base font-semibold leading-snug text-foreground">{title}</span>
+              {meta.description ? (
+                <span className="mt-0.5 block text-xs font-normal leading-snug text-muted-foreground">
+                  {meta.description}
+                </span>
+              ) : null}
+            </span>
+          </span>
         </AccordionTrigger>
         <AccordionContent keepMounted>
           <div

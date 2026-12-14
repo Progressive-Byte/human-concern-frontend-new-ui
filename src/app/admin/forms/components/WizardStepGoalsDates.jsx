@@ -17,11 +17,12 @@ import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes, S
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { SettingsGroup, SettingsRow, SettingsRows } from "./builder/SettingsBlocks";
 
 function normalizeGoalsDatesResponse(res) {
   return res?.data?.data || res?.data?.item || res?.data?.goalsDates || res?.data || {};
@@ -291,21 +292,6 @@ function scopeGoalsDatesPayload(payload, section) {
   const keys = SECTION_PAYLOAD_KEYS[section];
   if (!keys) return payload;
   return Object.fromEntries(Object.entries(payload).filter(([key]) => keys.includes(key)));
-}
-
-function SettingSwitch({ title, description, checked, onChange, error, disabled }) {
-  return (
-    <div className="rounded-lg border bg-background px-3.5 py-3">
-      <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <div className="text-sm font-semibold text-foreground">{title}</div>
-          <div className="mt-1 text-xs text-muted-foreground">{description}</div>
-        </div>
-        <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
-      </div>
-      {error ? <FieldError message={error} /> : null}
-    </div>
-  );
 }
 
 function LoadingSkeleton() {
@@ -1015,184 +1001,201 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       />
 
       {showGift ? (
-      <Card>
-        {mode === "page" ? (
-        <CardHeader>
-          <CardTitle>Fundraising Goals & Timeline</CardTitle>
-          <CardDescription>Set the target amount and campaign duration</CardDescription>
-        </CardHeader>
+      <div className="space-y-5">
+        {mode !== "page" ? (
+        <SettingsGroup
+          title={<>Currencies <span className="text-destructive">*</span></>}
+          description="Donors can give in any of these. The first one is the form's main currency."
+        >
+          {currencyOptions.length ? (
+            <div className="flex flex-wrap gap-2">
+              {currencyOptions.map((c) => {
+                const selected = selectedCurrencies.includes(c.code);
+                return (
+                  <Button
+                    key={c.code}
+                    type="button"
+                    variant={selected ? "default" : "outline"}
+                    aria-pressed={selected}
+                    onClick={() =>
+                      setCurrencies((prev) => {
+                        const list = Array.isArray(prev) ? prev : [];
+                        return list.includes(c.code) ? list.filter((item) => item !== c.code) : [...list, c.code];
+                      })
+                    }
+                    disabled={disabled}
+                    className="min-h-11 px-3 sm:min-h-9"
+                  >
+                    {c.label}
+                  </Button>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
+              No exchange-rate currencies available. Add or sync currencies in admin settings first.
+            </div>
+          )}
+          <FieldError message={shownFieldErrors.currencies} />
+        </SettingsGroup>
         ) : null}
 
-        <CardContent>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {mode !== "page" ? (
-          <div className="space-y-1.5 md:col-span-2">
-            <Label>
-              Currencies <span className="text-destructive">*</span>
-            </Label>
-            <div className="rounded-xl border bg-background p-3">
-              {currencyOptions.length ? (
-                <div className="flex flex-wrap gap-2">
-                  {currencyOptions.map((c) => {
-                    const selected = selectedCurrencies.includes(c.code);
-                    return (
-                      <Button
-                        key={c.code}
-                        type="button"
-                        variant={selected ? "default" : "outline"}
-                        aria-pressed={selected}
-                        onClick={() =>
-                          setCurrencies((prev) => {
-                            const list = Array.isArray(prev) ? prev : [];
-                            return list.includes(c.code) ? list.filter((item) => item !== c.code) : [...list, c.code];
-                          })
-                        }
-                        disabled={disabled}
-                        className="min-h-11 px-3 sm:min-h-9"
-                      >
-                        {c.label}
-                      </Button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-sm text-muted-foreground">No exchange-rate currencies available. Add or sync currencies in admin settings first.</div>
-              )}
+        {mode !== "donation" ? (
+        <SettingsGroup
+          title="Fundraising goal and timeline"
+          description="The goal is optional. Leave the end date empty for an ongoing form."
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="goals-goal-amount">Fundraising Goal (Optional)</Label>
+              <Input
+                id="goals-goal-amount"
+                value={goalAmount}
+                onChange={(e) => setGoalAmount(e.target.value)}
+                placeholder="5000"
+                inputMode="decimal"
+                disabled={disabled}
+              />
+              <FieldError message={shownFieldErrors.goalAmount} />
             </div>
-            <FieldError message={shownFieldErrors.currencies} />
-          </div>
-          ) : null}
 
-          {mode !== "donation" ? (
-          <div className="space-y-1.5">
-            <Label htmlFor="goals-goal-amount">Fundraising Goal (Optional)</Label>
-            <Input
-              id="goals-goal-amount"
-              value={goalAmount}
-              onChange={(e) => setGoalAmount(e.target.value)}
-              placeholder="5000"
-              inputMode="decimal"
-              disabled={disabled}
-            />
-            <FieldError message={shownFieldErrors.goalAmount} />
-          </div>
-          ) : null}
+            <div className="space-y-1.5">
+              <Label htmlFor="goals-start-at">
+                Start Date <span className="text-destructive">*</span>
+              </Label>
+              <AdminDatePicker
+                id="goals-start-at"
+                value={startAt}
+                onChange={(next) => setStartAt(next)}
+                placeholder="Select a start date"
+                disabled={disabled}
+              />
+              <FieldError message={shownFieldErrors.startAt} />
+            </div>
 
-          {mode !== "donation" ? (
-          <>
-          <div className="space-y-1.5">
-            <Label htmlFor="goals-start-at">
-              Start Date <span className="text-destructive">*</span>
-            </Label>
-            <AdminDatePicker
-              id="goals-start-at"
-              value={startAt}
-              onChange={(next) => setStartAt(next)}
-              placeholder="Select a start date"
-              disabled={disabled}
-            />
-            <FieldError message={shownFieldErrors.startAt} />
+            <div className="space-y-1.5">
+              <Label htmlFor="goals-end-at">End Date (Optional)</Label>
+              <AdminDatePicker
+                id="goals-end-at"
+                value={endAt}
+                onChange={(next) => setEndAt(next)}
+                placeholder="Select an end date"
+                disabled={disabled}
+              />
+              <FieldError message={shownFieldErrors.endAt} />
+            </div>
           </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="goals-end-at">End Date (Optional)</Label>
-            <AdminDatePicker
-              id="goals-end-at"
-              value={endAt}
-              onChange={(next) => setEndAt(next)}
-              placeholder="Select an end date"
-              disabled={disabled}
-            />
-            <FieldError message={shownFieldErrors.endAt} />
-          </div>
-          </>
-          ) : null}
-        </div>
-        </CardContent>
-      </Card>
+        </SettingsGroup>
+        ) : null}
+      </div>
       ) : null}
 
       {(showGift || showDetails || showRecurring) && mode !== "page" ? (
       <>
-      {(showGift || showDetails) ? (
-      <Card className=" gap-4 p-4 md:p-5">
-        <div className="text-sm font-semibold text-foreground">Donation Settings</div>
+      {showGift ? (
+      <div className="space-y-5">
+        <SettingsGroup
+          title="Donation limits"
+          description="Every gift is checked against these before payment."
+        >
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label htmlFor="goals-minimum">
+                Minimum Donation <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                id="goals-minimum"
+                value={minimumDonation}
+                onChange={(e) => setMinimumDonation(e.target.value)}
+                placeholder="5"
+                inputMode="decimal"
+                disabled={disabled}
+              />
+              <FieldError message={shownFieldErrors.minimumDonation} />
+            </div>
 
-        {showGift ? (
-        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label htmlFor="goals-minimum">
-              Minimum Donation <span className="text-destructive">*</span>
-            </Label>
-            <Input
-              id="goals-minimum"
-              value={minimumDonation}
-              onChange={(e) => setMinimumDonation(e.target.value)}
-              placeholder="5"
-              inputMode="decimal"
-              disabled={disabled}
-            />
-            <FieldError message={shownFieldErrors.minimumDonation} />
+            <div className="space-y-1.5">
+              <Label htmlFor="goals-maximum">Maximum Donation</Label>
+              <Input
+                id="goals-maximum"
+                value={maximumDonation}
+                onChange={(e) => setMaximumDonation(e.target.value)}
+                placeholder="100"
+                inputMode="decimal"
+                disabled={disabled}
+              />
+              <FieldError message={shownFieldErrors.maximumDonation} />
+            </div>
           </div>
+        </SettingsGroup>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="goals-maximum">Maximum Donation</Label>
-            <Input
-              id="goals-maximum"
-              value={maximumDonation}
-              onChange={(e) => setMaximumDonation(e.target.value)}
-              placeholder="100"
-              inputMode="decimal"
-              disabled={disabled}
+        <SettingsGroup
+          title="Gift features"
+          description="These switches change what a donor can do on this form."
+        >
+          <SettingsRows>
+            <SettingsRow
+              title="Allow one-time donations"
+              description="Let donors make a single payment."
+              control={
+                <Switch
+                  checked={allowOneTimeDonations}
+                  onCheckedChange={disabled ? () => {} : setAllowOneTimeDonations}
+                  disabled={disabled}
+                />
+              }
             />
-            <FieldError message={shownFieldErrors.maximumDonation} />
-          </div>
-        </div>
-        ) : null}
+            <SettingsRow
+              title="Enable tipping"
+              description="Allow donors to add a platform tip."
+              control={
+                <Switch
+                  checked={enableTipping}
+                  onCheckedChange={disabled ? () => {} : setEnableTipping}
+                  disabled={disabled}
+                />
+              }
+            />
+          </SettingsRows>
+          <FieldError message={shownFieldErrors.allowOneTimeDonations} />
+        </SettingsGroup>
+      </div>
+      ) : null}
 
-        <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-          {showGift ? (
-          <SettingSwitch
-            title="Allow One-Time Donations"
-            description="Let donors make a single payment"
-            checked={allowOneTimeDonations}
-            onChange={disabled ? () => {} : setAllowOneTimeDonations}
-            error={shownFieldErrors.allowOneTimeDonations}
-            disabled={disabled}
+      {showDetails ? (
+      <SettingsGroup
+        title="Donor privacy"
+        description="How donor details are shown on the public donation feed."
+      >
+        <SettingsRows>
+          <SettingsRow
+            title="Allow anonymous donations"
+            description="Let donors hide their name on the public donation feed."
+            control={
+              <Switch
+                checked={allowAnonymousDonations}
+                onCheckedChange={disabled ? () => {} : setAllowAnonymousDonations}
+                disabled={disabled}
+              />
+            }
           />
-          ) : null}
-          {showGift ? (
-          <SettingSwitch
-            title="Enable Tipping"
-            description="Allow donors to add a platform tip"
-            checked={enableTipping}
-            onChange={disabled ? () => {} : setEnableTipping}
-            disabled={disabled}
+          <SettingsRow
+            title="Show global notes"
+            description="Display the global custom notes configured in settings."
+            control={
+              <Switch
+                checked={showGlobalNote}
+                onCheckedChange={disabled ? () => {} : setShowGlobalNote}
+                disabled={disabled}
+              />
+            }
           />
-          ) : null}
-          {showDetails ? (
-          <SettingSwitch
-            title="Allow Anonymous Donations"
-            description="Let donors hide their name on the public donation feed"
-            checked={allowAnonymousDonations}
-            onChange={disabled ? () => {} : setAllowAnonymousDonations}
-            disabled={disabled}
-          />
-          ) : null}
-          {showDetails ? (
-          <SettingSwitch
-            title="Show Global Notes"
-            description="Display the global custom notes configured in settings"
-            checked={showGlobalNote}
-            onChange={disabled ? () => {} : setShowGlobalNote}
-            disabled={disabled}
-          />
-          ) : null}
-        </div>
-      </Card>
+        </SettingsRows>
+      </SettingsGroup>
       ) : null}
 
       {showGift ? (
+      <>
       <SuggestedAmountsEditor
         currencyLabel={primaryCurrency || selectedCurrencies.join(", ")}
         value={suggestedAmounts}
@@ -1200,6 +1203,12 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         disabled={disabled || !allowOneTimeDonations}
         errors={shownSuggestedErrors}
       />
+      {!allowOneTimeDonations ? (
+        <p className="text-xs text-muted-foreground">
+          These presets apply to one-time gifts. Turn on one-time donations above to edit them.
+        </p>
+      ) : null}
+      </>
       ) : null}
 
       {showDetails ? (
@@ -1232,9 +1241,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       ) : null}
 
       {showPayment ? (
-      <div>
-        <div className="rounded-xl border bg-background p-3">
-          {paymentMethodOptions.length ? (
+        paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
               {paymentMethodOptions.map((method) => {
                 const key = `${method.provider}:${method.configurationId}`;
@@ -1265,11 +1272,11 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
                 );
               })}
             </div>
-          ) : (
-            <div className="text-sm text-muted-foreground">No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.</div>
-          )}
-        </div>
-      </div>
+        ) : (
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
+            No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.
+          </div>
+        )
       ) : null}
 
       {hideFooter ? null : (

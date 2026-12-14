@@ -11,8 +11,8 @@ import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SettingsGroup } from "./builder/SettingsBlocks";
 
 function normalizeItemsResponse(res) {
   const items = res?.data?.items || res?.data?.data?.items || res?.items || [];
@@ -80,7 +80,7 @@ function pricingTypeLabel(type) {
 
 function SkeletonGrid() {
   return (
-    <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }).map((_, idx) => (
         <Skeleton key={idx} className="h-[190px] rounded-xl" />
       ))}
@@ -231,24 +231,21 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} />
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Optional Add-ons</CardTitle>
-          <CardDescription>Select which add-ons donors can include with this form</CardDescription>
-          <CardAction>
-            <div className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{selectedCount} Selected</span> Out of {addons.length}
-            </div>
-          </CardAction>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Optional add-ons"
+        description="Select which add-ons donors can include with this form."
+        aside={
+          <span className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{selectedCount} selected</span> of {addons.length}
+          </span>
+        }
+      >
         {loading ? (
           <SkeletonGrid />
         ) : addons.length === 0 ? (
           <div className="py-10 text-center text-sm text-muted-foreground">No add-ons available.</div>
         ) : (
-          <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {addons.map((addon) => {
               const id = String(addon?._id || addon?.id || "").trim();
               const selected = id ? selectedAddOnIds.includes(id) : false;
@@ -315,8 +312,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
             })}
           </div>
         )}
-        </CardContent>
-      </Card>
+      </SettingsGroup>
 
       {hideFooter ? null : (
       <WizardFooterNav

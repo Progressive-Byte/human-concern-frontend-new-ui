@@ -10,10 +10,10 @@ import WizardFooterNav from "./WizardFooterNav";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
+import { SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
 
 const DEFAULT_DONATE_BUTTON_LABEL = "Support";
 const MAX_LABEL_LENGTH = 40;
@@ -182,17 +182,11 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
 
       {mode !== "donation" ? (
       <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Public Display</CardTitle>
-          <CardDescription>
-            Choose what this form&apos;s public page shows. These are display settings only — they never
-            change donation data or reporting.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-        <div className="divide-y overflow-hidden rounded-lg border">
+      <SettingsGroup
+        title="Public display"
+        description="Choose what this form's public page shows. These display settings never change donation data or reporting."
+      >
+        <SettingsRows className="overflow-hidden rounded-lg border">
           <SwitchRow
             title="Show Progress Bar"
             description="Render the fundraising progress bar"
@@ -240,19 +234,13 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
             Leave the goal empty for an open-ended form — then no progress bar, target or remaining amount is
             shown anywhere.
           </div>
-        </div>
-        </CardContent>
-      </Card>
+        </SettingsRows>
+      </SettingsGroup>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Donate Button</CardTitle>
-          <CardDescription>
-            The label used on the Donate button, on this form&apos;s public page and in listings.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Donate button"
+        description="The label used on the Donate button, on this form's public page and in listings."
+      >
         <div className="space-y-1.5">
           <Label htmlFor="donate-button-label">Button text</Label>
           <Input
@@ -268,21 +256,15 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
             {MAX_LABEL_LENGTH} characters.
           </div>
         </div>
-        </CardContent>
-      </Card>
+      </SettingsGroup>
       </>
       ) : null}
 
       {mode !== "page" ? (
-      <Card>
-        <CardHeader>
-          <CardTitle>Marketing Opt-in</CardTitle>
-          <CardDescription>
-            The “email updates” checkbox on this form&apos;s donation form.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Consent default"
+        description="The “email updates” checkbox on this form's donation form."
+      >
         <div className="max-w-md space-y-1.5">
           <Label>Default state</Label>
           <AdminSelect
@@ -300,8 +282,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
             stored with every donation.
           </div>
         </div>
-        </CardContent>
-      </Card>
+      </SettingsGroup>
       ) : null}
 
       {hideFooter ? null : (

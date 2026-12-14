@@ -5,10 +5,10 @@ import { ChevronDown, Trash2 } from "lucide-react";
 import FieldError from "../FieldError";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { SettingsGroup, DependentBlock } from "../builder/SettingsBlocks";
 
 const TYPE_OPTIONS = [
   { value: "input", label: "Short text" },
@@ -75,15 +75,15 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>
-          Extra questions asked at checkout. Give it a label, pick an answer type, and you&apos;re done.
-        </CardDescription>
-      </CardHeader>
-
-      <CardContent>
+    <SettingsGroup
+      title={title}
+      description="Extra questions asked at checkout. Give it a label and pick an answer type."
+      aside={
+        <span className="text-xs text-muted-foreground">
+          {notes.length} {notes.length === 1 ? "question" : "questions"}
+        </span>
+      }
+    >
       <div className="space-y-3">
         {notes.length ? (
           <div className="space-y-2">
@@ -107,7 +107,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
               const isAdvancedOpen = advancedOpen[advancedKey] !== undefined ? advancedOpen[advancedKey] : hasAdvancedValue;
 
               return (
-                <div key={n.id || idx} className="rounded-xl border bg-background p-3 transition hover:bg-muted/40">
+                <div key={n.id || idx} className="rounded-lg border bg-background p-3 transition hover:bg-muted/40">
                   <div className="flex items-start justify-between gap-3">
                     <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-3">
                       <div className="space-y-1.5 md:col-span-2">
@@ -169,7 +169,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                   </div>
 
                   {showOptions ? (
-                    <div className="mt-3 rounded-xl border bg-background p-3">
+                    <DependentBlock className="mt-3">
                       <div className="flex items-center justify-between gap-3">
                         <div>
                           <div className="text-sm font-semibold text-foreground">Choices</div>
@@ -227,7 +227,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                       </div>
 
                       <FieldError message={noteErrors.optionsMessage} />
-                    </div>
+                    </DependentBlock>
                   ) : null}
 
                   <div className="mt-3">
@@ -309,7 +309,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
             })}
           </div>
         ) : (
-          <div className="rounded-xl border bg-background p-4 text-sm text-muted-foreground">
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
             No custom notes added.
           </div>
         )}
@@ -323,12 +323,11 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
             disabled={disabled}
             className={addButtonClassName}
           >
-            Add Note
+            Add note
           </Button>
         </div>
       </div>
-      </CardContent>
-    </Card>
+    </SettingsGroup>
   );
 }
 export default CustomNotesEditor;

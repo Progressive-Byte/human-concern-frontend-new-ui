@@ -2,8 +2,8 @@
 
 import { Trash2 } from "lucide-react";
 import FieldError from "../FieldError";
+import { SettingsGroup } from "../builder/SettingsBlocks";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
@@ -34,17 +34,19 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Suggested Amounts</CardTitle>
-        <CardDescription>Preset donation amounts shown to donors</CardDescription>
-      </CardHeader>
-
-      <CardContent>
+    <SettingsGroup
+      title="Suggested amounts"
+      description="Preset amounts shown to donors. One is marked as the default."
+      aside={
+        <span className="text-xs text-muted-foreground">
+          {items.length} {items.length === 1 ? "preset" : "presets"}
+        </span>
+      }
+    >
       <div className="space-y-2">
         {items.length ? (
           <>
-            <div className="hidden gap-2 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground sm:grid sm:grid-cols-[120px_minmax(0,1fr)_110px_36px]">
+            <div className="hidden gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[120px_minmax(0,1fr)_110px_36px]">
               <span>Amount{currencyLabel ? ` (${currencyLabel})` : ""}</span>
               <span>Description</span>
               <span>Default</span>
@@ -57,7 +59,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
               return (
                 <div
                   key={row.id || idx}
-                  className="flex items-start gap-2 rounded-xl border bg-background p-2.5 transition hover:bg-muted/50"
+                  className="flex items-start gap-2 rounded-lg border bg-background p-2.5 transition hover:bg-muted/40"
                 >
                   <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[120px_minmax(0,1fr)_110px]">
                     <div>
@@ -118,19 +120,18 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
             })}
           </>
         ) : (
-          <div className="rounded-xl border bg-background p-3 text-sm text-muted-foreground">
-            No suggested amounts added.
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
+            No suggested amounts added yet.
           </div>
         )}
 
         <div>
           <Button type="button" variant="outline" size="sm" onClick={addRow} disabled={disabled} className="min-h-11 sm:min-h-9">
-            Add Amount
+            Add amount
           </Button>
         </div>
       </div>
-      </CardContent>
-    </Card>
+    </SettingsGroup>
   );
 }
 

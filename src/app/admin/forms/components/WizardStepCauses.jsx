@@ -11,8 +11,8 @@ import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SettingsGroup } from "./builder/SettingsBlocks";
 
 function normalizeItemsResponse(res) {
   const items = res?.data?.items || res?.data?.data?.items || res?.items || [];
@@ -66,7 +66,7 @@ function normalizeSelectedDesignationIds(res) {
 
 function SkeletonGrid({ columns = 3 }) {
   return (
-    <div className={`mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+    <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${columns === 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
       {Array.from({ length: 4 }).map((_, idx) => (
         <Skeleton key={idx} className="h-[120px] rounded-xl" />
       ))}
@@ -255,25 +255,21 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
       <StepErrorSummary topError={topError} />
 
       {mode !== "page" ? (
-      <>
-      <Card>
-        <CardHeader>
-          <CardTitle>Allowed Donation Causes</CardTitle>
-          <CardDescription>Select which donation causes apply to this form</CardDescription>
-          <CardAction>
-            <div className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{selectedCount} Selected</span> Out of {causes.length}
-            </div>
-          </CardAction>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Allowed donation causes"
+        description="Select which donation causes apply to this form."
+        aside={
+          <span className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{selectedCount} selected</span> of {causes.length}
+          </span>
+        }
+      >
         {loading ? (
           <SkeletonGrid />
         ) : causes.length === 0 ? (
           <div className="py-8 text-center text-sm text-muted-foreground">No causes available.</div>
         ) : (
-          <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {causes.map((cause) => {
               const id = String(cause?._id || cause?.id || "").trim();
               const selected = id ? selectedCauseIds.includes(id) : false;
@@ -323,32 +319,25 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
             })}
           </div>
         )}
-        </CardContent>
-      </Card>
-      </>
+      </SettingsGroup>
       ) : null}
 
       {mode !== "donation" ? (
-      <Card>
-        <CardHeader>
-          <CardTitle>Designations</CardTitle>
-          <CardDescription>
-            Optional — select one or more designations. They are independent of the causes above.
-          </CardDescription>
-          <CardAction>
-            <div className="text-sm text-muted-foreground">
-              <span className="font-medium text-foreground">{selectedDesignationCount} Selected</span> Out of {designations.length}
-            </div>
-          </CardAction>
-        </CardHeader>
-
-        <CardContent>
+      <SettingsGroup
+        title="Designations"
+        description="Optional. Select one or more designations; they are independent of the causes above."
+        aside={
+          <span className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">{selectedDesignationCount} selected</span> of {designations.length}
+          </span>
+        }
+      >
         {loading ? (
           <SkeletonGrid columns={mode === "page" ? 4 : 3} />
         ) : designations.length === 0 ? (
           <div className="py-8 text-center text-sm text-muted-foreground">No designations available.</div>
         ) : (
-          <div className={`mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${mode === "page" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+          <div className={`grid grid-cols-1 gap-2.5 sm:grid-cols-2 ${mode === "page" ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
             {designations.map((designation) => {
               const id = String(designation?._id || designation?.id || "").trim();
               const selected = id ? selectedDesignationIdSet.has(id) : false;
@@ -387,8 +376,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
             })}
           </div>
         )}
-        </CardContent>
-      </Card>
+      </SettingsGroup>
       ) : null}
 
       {hideFooter ? null : (
