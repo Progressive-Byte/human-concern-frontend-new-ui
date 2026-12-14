@@ -16,7 +16,8 @@ import WizardStepReview from "../components/WizardStepReview";
 import WizardStepPlaceholder from "../components/WizardStepPlaceholder";
 import WizardFooterNav from "../components/WizardFooterNav";
 import { isFormLockedStatus, useWizardFormStatus } from "../components/WizardFormStatus";
-import { getAdminCategories, getAdminFormBasics, getAdminFormById, getAdminFormGoalsDates, unpublishAdminForm } from "@/services/admin";
+import { getAdminCategories, getAdminFormBasics, getAdminFormById, unpublishAdminForm } from "@/services/admin";
+import { checkSavedGiftRules } from "../preview/formPublishRules";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -71,36 +72,13 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
     }
   }
 
-  async function checkSavedGiftRules() {
-    if (!initialFormId) return { ok: true };
-    try {
-      const res = await getAdminFormGoalsDates(initialFormId);
-      const goals = res?.data?.goalsDates || res?.data?.data?.goalsDates || res?.data?.data || res?.data || {};
-      const oneTime = goals.allowOneTimeDonations === undefined ? true : Boolean(goals.allowOneTimeDonations);
-      const recurring = Boolean(goals.allowRecurringDonations);
-
-      if (!oneTime && !recurring) {
-        return { ok: false, error: "Turn on one-time or recurring donations." };
-      }
-      if (recurring) {
-        const presets = Array.isArray(goals.recurringPresets) ? goals.recurringPresets : [];
-        if (!presets.some((preset) => preset?.enabled !== false)) {
-          return { ok: false, error: "Turn on at least one recurring preset, or turn off monthly donations." };
-        }
-      }
-      return { ok: true };
-    } catch {
-      return { ok: true };
-    }
-  }
-
   async function nextFrom(nextStep) {
     const validated = await guard?.validateAll?.();
     if (validated && validated.ok === false) return;
     const result = await flushAll();
     if (result && result.ok === false) return;
     if (step === "gift") {
-      const savedRules = await checkSavedGiftRules();
+      const savedRules = await checkSavedGiftRules(initialFormId);
       if (savedRules.ok === false) {
         toast.error(savedRules.error);
         return;
@@ -452,8 +430,8 @@ const WizardContent = ({ basePath = "/admin/forms/new", onSaved, embedded = fals
               const result = await flushAll();
               if (result?.ok) guard?.markClean?.();
             }}
-            onNext={() => nextFrom(null)}
-            nextLabel="Finish"
+            onNext={() => nextFrom("review")}
+            nextLabel="Review"
           />
         </div>
       ) : step === "basics" ? (

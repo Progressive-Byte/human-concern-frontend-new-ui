@@ -26,22 +26,25 @@ const ScheduleDetailHeader = ({ schedule, donationId, loading = false, onBack })
 
   return (
     <Card className="hc-animate-fade-up">
-      <CardContent className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
-        <div className="flex min-w-0 items-start gap-3">
-          {onBack ? (
+      <CardContent className="flex flex-col gap-3">
+        {onBack ? (
+          <div>
             <Button variant="outline" onClick={onBack} className="shrink-0 gap-1">
               <ChevronLeft />
               Back
             </Button>
-          ) : null}
+          </div>
+        ) : null}
+
+        <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
             <h2 className="truncate text-2xl font-semibold tracking-tight text-foreground">{formName}</h2>
             <div className="mt-1 text-sm text-muted-foreground">{donationId ? `Recurring ID: ${donationId}` : ""}</div>
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          {status ? <ScheduleStatusPill status={status} /> : null}
+          <div className="flex items-center gap-2">
+            {status ? <ScheduleStatusPill status={status} /> : null}
+          </div>
         </div>
       </CardContent>
     </Card>

@@ -136,7 +136,7 @@ const FundDetailClient = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up">
-        <div className="flex flex-wrap items-center gap-3">
+        <div>
           <Link
             href="/admin/fund-breakdown"
             className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
@@ -144,6 +144,8 @@ const FundDetailClient = () => {
             <ChevronLeft />
             Fund Breakdown
           </Link>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">
             Fund {fundCode || "Unassigned"}
           </h1>

@@ -58,41 +58,46 @@ const DonorDetailHeader = ({ donor, loading, onSendEmail, onBack }) => {
 
   return (
     <Card className="hc-animate-fade-up">
-      <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-4">
-          {onBack ? (
+      <CardContent className="flex flex-col gap-4">
+        {onBack ? (
+          <div>
             <Button variant="outline" onClick={onBack} className="shrink-0 gap-1">
               <ChevronLeft />
               Back
             </Button>
-          ) : null}
-          <Avatar className="size-16">
-            <AvatarFallback className="text-xl font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
-          </Avatar>
+          </div>
+        ) : null}
 
-          <div className="min-w-0">
-            <h2 className="truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-4">
+            <Avatar className="size-16">
+              <AvatarFallback className="text-xl font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
+            </Avatar>
 
-            <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-              <span className="inline-flex min-w-0 items-center gap-1.5">
-                <Mail className="size-4 shrink-0" />
-                <span className="truncate">{emailOrPhone}</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Calendar className="size-4 shrink-0" />
-                <span>
-                  Member since <span className="font-medium text-foreground">{formatDate(createdAt)}</span>
+            <div className="min-w-0">
+              <h2 className="truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
+
+              <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <Mail className="size-4 shrink-0" />
+                  <span className="truncate">{emailOrPhone}</span>
                 </span>
-              </span>
-              <DonorStatusPill status={donor?.status} />
+                <span className="inline-flex items-center gap-1.5">
+                  <Calendar className="size-4 shrink-0" />
+                  <span>
+                    Member since <span className="font-medium text-foreground">{formatDate(createdAt)}</span>
+                  </span>
+                </span>
+                <DonorStatusPill status={donor?.status} />
+              </div>
             </div>
           </div>
-        </div>
 
-        <Button variant="outline" onClick={() => onSendEmail?.()} className="gap-2 md:self-center">
-          <Mail className="size-4" />
-          Send Email
-        </Button>
+          <Button variant="outline" onClick={() => onSendEmail?.()} className="gap-2 md:self-center">
+            <Mail className="size-4" />
+            Send Email
+          </Button>
+        </div>
       </CardContent>
     </Card>
   );

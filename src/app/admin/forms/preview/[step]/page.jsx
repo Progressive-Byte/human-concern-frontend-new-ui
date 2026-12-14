@@ -386,6 +386,7 @@ const AdminFormPreviewStepPage = () => {
     }
 
     window.addEventListener("message", onPreviewRefresh);
+    window.parent.postMessage({ type: "hc-admin-preview:ready" }, window.location.origin);
     return () => {
       window.removeEventListener("message", onPreviewRefresh);
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);

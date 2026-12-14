@@ -13,6 +13,7 @@ import { formatCurrency } from "@/utils/helpers";
 import StatusPill from "../components/StatusPill";
 import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
 import WizardPageClient from "../new/WizardPageClient";
+import FormPublishReview from "./components/FormPublishReview";
 import FormEditorGuardProvider, { useFormEditorGuard } from "../components/FormEditorGuardProvider";
 import { isFormLockedStatus, useWizardFormStatus, WizardFormStatusProvider } from "../components/WizardFormStatus";
 import { takePreviewRegions } from "../preview/previewChangeBus";
@@ -174,10 +175,11 @@ const FormDetailClient = () => {
   const [simple, setSimple] = useState(null);
   const [review, setReview] = useState(null);
   const [metrics, setMetrics] = useState(null);
-  const [previewKey, setPreviewKey] = useState(0);
   const [previewLoading, setPreviewLoading] = useState(false);
   const [previewFrameReady, setPreviewFrameReady] = useState(false);
   const previewFrameRef = useRef(null);
+  const previewFrameReadyRef = useRef(false);
+  const pendingPreviewRefreshRef = useRef(false);
   const [mobilePane, setMobilePane] = useState("form");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -268,7 +270,7 @@ const FormDetailClient = () => {
   const customNotes = Array.isArray(simpleContent.customNotes) ? simpleContent.customNotes : [];
 
   const currentStep = searchParams.get("step") || "gift";
-  const previewStep = currentStep === "details" ? 2 : currentStep === "payment" ? 3 : 1;
+  const previewStep = currentStep === "details" ? 2 : currentStep === "payment" || currentStep === "review" ? 3 : 1;
   const previewUrl = `/admin/forms/preview/${previewStep}?formId=${encodeURIComponent(formId)}`;
 
   const formStatus = String(meta?.status || "").trim().toLowerCase();
@@ -281,6 +283,8 @@ const FormDetailClient = () => {
   }, [previewLoading]);
 
   useEffect(() => {
+    previewFrameReadyRef.current = false;
+    pendingPreviewRefreshRef.current = false;
     setPreviewFrameReady(false);
   }, [previewUrl]);
 
@@ -290,6 +294,15 @@ const FormDetailClient = () => {
       const frame = previewFrameRef.current;
       if (frame?.contentWindow && event.source !== frame.contentWindow) return;
       const type = event.data?.type;
+      if (type === "hc-admin-preview:ready") {
+        previewFrameReadyRef.current = true;
+        setPreviewFrameReady(true);
+        if (pendingPreviewRefreshRef.current) {
+          pendingPreviewRefreshRef.current = false;
+          refreshPreview();
+        }
+        return;
+      }
       if (type === "hc-admin-preview:updated" || type === "hc-admin-preview:error") {
         setPreviewLoading(false);
       }
@@ -300,23 +313,24 @@ const FormDetailClient = () => {
 
   function refreshPreview() {
     const frame = previewFrameRef.current;
-    const regions = takePreviewRegions();
-    setPreviewLoading(true);
-    if (previewFrameReady && frame?.contentWindow) {
-      frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh", regions }, window.location.origin);
+    if (!previewFrameReadyRef.current || !frame?.contentWindow) {
+      // The iframe is still loading its first data; run the refresh once it is ready.
+      pendingPreviewRefreshRef.current = true;
       return;
     }
-    setPreviewKey((key) => key + 1);
+    const regions = takePreviewRegions();
+    setPreviewLoading(true);
+    frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh", regions }, window.location.origin);
   }
 
   const BUILDER_STEPS = [
     { key: "gift", label: "Gift" },
     { key: "details", label: "Details" },
     { key: "payment", label: "Payment" },
+    { key: "review", label: "Review & Publish" },
   ];
 
   function goBuilderStep(key) {
-    if (key !== currentStep) setPreviewLoading(true);
     const params = new URLSearchParams(searchParams.toString());
     params.set("step", key);
     params.set("tab", "edit");
@@ -781,11 +795,21 @@ const FormDetailClient = () => {
 
                   <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                   <div className={`min-w-0 ${mobilePane === "preview" ? "hidden xl:block" : ""}`}>
-                    <WizardPageClient
-                      basePath={`/admin/forms/${formId}`}
-                      embedded
-                      onSaved={() => refreshPreview()}
-                    />
+                    {currentStep === "review" ? (
+                      <FormPublishReview
+                        formId={formId}
+                        campaignId={campaignId}
+                        formKind={formKind}
+                        status={formStatus}
+                        onBack={() => goBuilderStep("payment")}
+                      />
+                    ) : (
+                      <WizardPageClient
+                        basePath={`/admin/forms/${formId}`}
+                        embedded
+                        onSaved={() => refreshPreview()}
+                      />
+                    )}
                   </div>
 
                   <div className={`min-w-0 xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)] ${mobilePane === "form" ? "hidden xl:block" : ""}`}>
@@ -809,13 +833,9 @@ const FormDetailClient = () => {
                     <div className="relative h-[70vh] xl:h-[calc(100%-2.25rem)]">
                       <iframe
                         ref={previewFrameRef}
-                        key={previewKey}
                         src={previewUrl}
                         title="Form preview"
-                        onLoad={() => {
-                          setPreviewFrameReady(true);
-                          setPreviewLoading(false);
-                        }}
+                        onLoad={() => setPreviewLoading(false)}
                         className="h-full w-full rounded-xl border bg-background"
                       />
                     </div>

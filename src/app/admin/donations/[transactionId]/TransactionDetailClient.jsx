@@ -152,36 +152,41 @@ const TransactionDetailClient = () => {
 
   return (
     <main className="min-w-0 space-y-5 p-4 md:p-6">
-      <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
-            <Link
-              href="/admin/donations"
-              className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
-            >
-              <ChevronLeft />
-              Transactions
-            </Link>
-            <h1 className="break-all text-2xl font-semibold tracking-tight text-foreground">
-              Donation from {donor?.name || "donor"}
-            </h1>
-          </div>
-          <p className="mt-1 break-all text-sm text-muted-foreground">
-            {providerRef.label}:{" "}
-            <span className="font-mono text-foreground">{transaction.providerTransactionId || transaction.id}</span>
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2.5">
-            <DonationStatusPill status={transaction.status} />
-            <SourceBadge source={donation?.source} />
-            {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
-            {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
-          </div>
+      <div className="hc-animate-fade-up flex flex-col gap-4">
+        <div>
+          <Link
+            href="/admin/donations"
+            className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
+          >
+            <ChevronLeft />
+            Transactions
+          </Link>
         </div>
 
-        <Button onClick={() => setExcelOpen(true)} className="shrink-0 gap-2">
-          <Download />
-          Download Excel
-        </Button>
+        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="break-all text-2xl font-semibold tracking-tight text-foreground">
+                Donation from {donor?.name || "donor"}
+              </h1>
+            </div>
+            <p className="mt-1 break-all text-sm text-muted-foreground">
+              {providerRef.label}:{" "}
+              <span className="font-mono text-foreground">{transaction.providerTransactionId || transaction.id}</span>
+            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+              <DonationStatusPill status={transaction.status} />
+              <SourceBadge source={donation?.source} />
+              {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
+              {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
+            </div>
+          </div>
+
+          <Button onClick={() => setExcelOpen(true)} className="shrink-0 gap-2">
+            <Download />
+            Download Excel
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
