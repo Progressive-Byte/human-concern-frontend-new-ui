@@ -188,6 +188,7 @@ const AdminFormPreviewStepPage = () => {
   const loadSeqRef = useRef(0);
   const cacheRef = useRef(null);
   const refreshTimerRef = useRef(null);
+  const pendingHintedRef = useRef(new Set());
 
   useEffect(() => {
     mountedRef.current = true;
@@ -197,13 +198,11 @@ const AdminFormPreviewStepPage = () => {
     };
   }, []);
 
-  const loadPreviewData = useCallback(async ({ silent = false } = {}) => {
+  const loadPreviewData = useCallback(async ({ silent = false, hintedRegions = [] } = {}) => {
     const seq = ++loadSeqRef.current;
     if (!silent) {
       setError("");
       setLoading(true);
-    } else {
-      setUpdatingRegions(new Set());
     }
 
     try {
@@ -301,11 +300,12 @@ const AdminFormPreviewStepPage = () => {
           : {}),
       };
 
-      let changedRegions = new Set();
+      let previewRegions = new Set();
       if (silent) {
-        changedRegions = getChangedPreviewRegions(readStoredCampaignData(), campaignData);
-        if (changedRegions.size) {
-          setUpdatingRegions(changedRegions);
+        const diffRegions = getChangedPreviewRegions(readStoredCampaignData(), campaignData);
+        previewRegions = new Set([...hintedRegions, ...diffRegions]);
+        if (previewRegions.size) {
+          setUpdatingRegions(previewRegions);
           await wait(450);
           if (!mountedRef.current || seq !== loadSeqRef.current) return;
         }
@@ -328,9 +328,11 @@ const AdminFormPreviewStepPage = () => {
       setError("");
       setLoading(false);
 
-      if (silent && changedRegions.size) {
-        await wait(300);
-        if (!mountedRef.current || seq !== loadSeqRef.current) return;
+      if (silent) {
+        if (previewRegions.size) {
+          await wait(300);
+          if (!mountedRef.current || seq !== loadSeqRef.current) return;
+        }
         setUpdatingRegions(new Set());
       }
 
@@ -361,9 +363,22 @@ const AdminFormPreviewStepPage = () => {
       if (event.origin !== window.location.origin) return;
       if (event.source !== window.parent) return;
       if (event.data?.type !== "hc-admin-preview:refresh") return;
+
+      const hinted = Array.isArray(event.data?.regions) ? event.data.regions.filter(Boolean) : [];
+      if (hinted.length) {
+        for (const region of hinted) pendingHintedRef.current.add(region);
+        setUpdatingRegions((prev) => {
+          const next = new Set(prev);
+          for (const region of hinted) next.add(region);
+          return next;
+        });
+      }
+
       if (refreshTimerRef.current) window.clearTimeout(refreshTimerRef.current);
       refreshTimerRef.current = window.setTimeout(() => {
-        if (mountedRef.current) void loadPreviewData({ silent: true });
+        const hintedRegions = Array.from(pendingHintedRef.current);
+        pendingHintedRef.current = new Set();
+        if (mountedRef.current) void loadPreviewData({ silent: true, hintedRegions });
       }, 250);
     }
 

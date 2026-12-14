@@ -102,6 +102,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
   useStepAutosave({
     formId,
     deps: [selectedAddOnIds],
+    regions: [["addons"]],
     ready: !loading,
     persist: () => save({ silent: true }),
   });

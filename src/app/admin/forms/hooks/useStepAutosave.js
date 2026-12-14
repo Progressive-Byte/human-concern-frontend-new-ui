@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { useFormEditorGuard } from "../components/FormEditorGuardProvider";
 import { isFormLockedStatus, useWizardFormStatus } from "../components/WizardFormStatus";
+import { reportPreviewRegions } from "../preview/previewChangeBus";
 
 function serialize(value) {
   try {
@@ -23,6 +24,7 @@ function serialize(value) {
 export default function useStepAutosave({
   formId = "",
   deps = [],
+  regions = [],
   ready = true,
   persist,
   intervalMs = 30000,
@@ -36,14 +38,17 @@ export default function useStepAutosave({
   guardRef.current = guard;
 
   const baselineRef = useRef(null);
+  const baselineDepsRef = useRef([]);
   const timerRef = useRef(null);
   const inFlightRef = useRef(null);
   const queuedRef = useRef(false);
   const runSaveRef = useRef(null);
   const persistRef = useRef(persist);
   const depsRef = useRef(deps);
+  const regionsRef = useRef(regions);
   persistRef.current = persist;
   depsRef.current = deps;
+  regionsRef.current = regions;
 
   const snapshot = serialize(deps);
   const locked = isFormLockedStatus(formStatus);
@@ -53,6 +58,7 @@ export default function useStepAutosave({
   useEffect(() => {
     if (!ready) return;
     baselineRef.current = snapshot;
+    baselineDepsRef.current = depsRef.current.map(serialize);
     // Only re-baseline when the step (re)loads, never on every keystroke.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, formId]);
@@ -74,6 +80,7 @@ export default function useStepAutosave({
       try {
         while (true) {
           queuedRef.current = false;
+          const requestDeps = depsRef.current.map(serialize);
           const requestSnapshot = serialize(depsRef.current);
 
           if (requestSnapshot === baselineRef.current) {
@@ -86,9 +93,19 @@ export default function useStepAutosave({
             throw new Error(result.error || "We couldn’t save your changes. Please try again.");
           }
 
+          const changedRegions = [];
+          requestDeps.forEach((value, index) => {
+            if (value === baselineDepsRef.current[index]) return;
+            const mapped = regionsRef.current?.[index];
+            if (Array.isArray(mapped)) changedRegions.push(...mapped);
+            else if (typeof mapped === "string") changedRegions.push(mapped);
+          });
+          if (changedRegions.length) reportPreviewRegions(changedRegions);
+
           // Only the values that were actually sent count as saved. If the admin changed
           // something while the request was running, keep dirty and save the newer state.
           baselineRef.current = requestSnapshot;
+          baselineDepsRef.current = requestDeps;
           const currentSnapshot = serialize(depsRef.current);
           if (currentSnapshot === requestSnapshot && !queuedRef.current) {
             guardRef.current?.markClean?.();

@@ -99,6 +99,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
   useStepAutosave({
     formId,
     deps: [selectedCauseIds, selectedDesignationIds],
+    regions: [["causes"], ["causes"]],
     ready: !loading,
     persist: () => save({ silent: true }),
   });

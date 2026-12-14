@@ -109,6 +109,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
   useStepAutosave({
     formId,
     deps: [showProgressBar, showStartEndDates, showAmountRaised, showTargetAmount, showDonorCount, donateButtonLabel, marketingConsentMode],
+    regions: [[], [], [], [], [], [], ["details"]],
     ready: !loading,
     persist: () => save({ silent: true }),
   });

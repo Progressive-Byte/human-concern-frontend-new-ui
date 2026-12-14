@@ -15,6 +15,7 @@ import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
 import WizardPageClient from "../new/WizardPageClient";
 import FormEditorGuardProvider, { useFormEditorGuard } from "../components/FormEditorGuardProvider";
 import { isFormLockedStatus, useWizardFormStatus, WizardFormStatusProvider } from "../components/WizardFormStatus";
+import { takePreviewRegions } from "../preview/previewChangeBus";
 import WizardStepBasics from "../components/WizardStepBasics";
 import WizardStepGoalsDates from "../components/WizardStepGoalsDates";
 import WizardStepCauses from "../components/WizardStepCauses";
@@ -299,9 +300,10 @@ const FormDetailClient = () => {
 
   function refreshPreview() {
     const frame = previewFrameRef.current;
+    const regions = takePreviewRegions();
     setPreviewLoading(true);
     if (previewFrameReady && frame?.contentWindow) {
-      frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh" }, window.location.origin);
+      frame.contentWindow.postMessage({ type: "hc-admin-preview:refresh", regions }, window.location.origin);
       return;
     }
     setPreviewKey((key) => key + 1);
