@@ -894,25 +894,50 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     }
   }
 
-  function validateRecurringForNext() {
-    if (isPublished || !showRecurring) return { ok: true };
-    const { errors, presetsErrors } = validate({ requireEnabledPreset: true });
-    const hasPresetRowErrors = presetsErrors.some((row) => row && Object.keys(row).length);
-    const ruleError = errors.recurringPresets;
-    if (!hasPresetRowErrors && !ruleError) return { ok: true };
+  function validateSectionForNext() {
+    if (isPublished) return { ok: true };
+    const result = validate({ requireEnabledPreset: showRecurring });
+    const messages = [];
+
+    if (showGift) {
+      if (result.errors.currencies) messages.push(result.errors.currencies);
+      if (result.errors.minimumDonation) messages.push(result.errors.minimumDonation);
+      if (result.errors.maximumDonation) messages.push(result.errors.maximumDonation);
+      if (result.errors.suggestedAmounts) messages.push(result.errors.suggestedAmounts);
+      if ((result.suggErrors || []).some((row) => row && Object.keys(row).length)) {
+        if (!result.errors.suggestedAmounts) messages.push("Check the suggested amounts below.");
+      }
+    }
+
+    if (showDetails) {
+      if (result.errors.customNotes) messages.push(result.errors.customNotes);
+      if ((result.notesErrors || []).some((row) => row && Object.keys(row).length)) {
+        if (!result.errors.customNotes) messages.push("Check the custom questions below.");
+      }
+    }
+
+    if (showRecurring) {
+      if (result.errors.recurringPresets) messages.push(result.errors.recurringPresets);
+      if ((result.presetsErrors || []).some((row) => row && Object.keys(row).length)) {
+        if (!result.errors.recurringPresets) messages.push("Check the recurring presets below.");
+      }
+    }
+
+    if (!messages.length) return { ok: true };
     setShowValidation(true);
-    setRequirePresetOnDisplay(true);
+    setRequirePresetOnDisplay(showRecurring);
     toast.error("Check the highlighted fields below.");
-    return { ok: false, error: ruleError || "Check the recurring presets below." };
+    return { ok: false, error: messages[0] };
   }
 
-  validateNextRef.current = validateRecurringForNext;
+  validateNextRef.current = validateSectionForNext;
 
   useEffect(() => {
-    if (!guard?.registerValidator || !showRecurring) return undefined;
+    if (!guard?.registerValidator) return undefined;
+    if (!showGift && !showDetails && !showRecurring) return undefined;
     const token = guard.registerValidator(() => validateNextRef.current?.() ?? { ok: true });
     return () => guard.clearValidator?.(token);
-  }, [guard?.registerValidator, guard?.clearValidator, showRecurring]);
+  }, [guard?.registerValidator, guard?.clearValidator, showGift, showDetails, showRecurring]);
 
   if (loading) return <LoadingSkeleton />;
 
