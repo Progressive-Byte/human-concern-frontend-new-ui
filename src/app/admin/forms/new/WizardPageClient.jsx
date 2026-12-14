@@ -19,37 +19,31 @@ import { isFormLockedStatus, useWizardFormStatus } from "../components/WizardFor
 import { getAdminCategories, getAdminFormBasics, getAdminFormById, unpublishAdminForm } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { ChevronDown } from "lucide-react";
 
 function BuilderSection({ title, defaultOpen = true, children }) {
-  const [open, setOpen] = useState(defaultOpen);
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
 
   return (
-    <Collapsible
-      open={open}
-      onOpenChange={setOpen}
-      className="overflow-hidden rounded-xl border bg-card"
-    >
-      <CollapsibleTrigger className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3 text-left text-sm font-medium transition-colors hover:bg-muted/40">
-        <span>{title}</span>
-        <ChevronDown
-          className={`size-4 shrink-0 text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </CollapsibleTrigger>
-      <CollapsibleContent
-        keepMounted
-        inert={locked || undefined}
-        aria-disabled={locked || undefined}
-        title={locked ? "This form is published. Move it to Draft to edit." : undefined}
-        className={`border-t p-4 [&_[data-slot=card]]:bg-transparent [&_[data-slot=card]]:py-0 [&_[data-slot=card]]:shadow-none [&_[data-slot=card]]:ring-0 ${locked ? "opacity-70" : ""}`}
-      >
-        {children}
-      </CollapsibleContent>
-    </Collapsible>
+    <Accordion multiple defaultValue={defaultOpen ? ["section"] : []}>
+      <AccordionItem value="section" className="rounded-lg border px-4">
+        <AccordionTrigger>
+          <span className="min-w-0 text-sm font-semibold text-foreground">{title}</span>
+        </AccordionTrigger>
+        <AccordionContent keepMounted>
+          <div
+            inert={locked || undefined}
+            aria-disabled={locked || undefined}
+            title={locked ? "This form is published. Move it to Draft to edit." : undefined}
+            className={`space-y-4 border-t pt-4 ${locked ? "opacity-70" : ""}`}
+          >
+            {children}
+          </div>
+        </AccordionContent>
+      </AccordionItem>
+    </Accordion>
   );
 }
 
