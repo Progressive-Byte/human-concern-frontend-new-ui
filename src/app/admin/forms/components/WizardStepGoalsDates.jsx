@@ -320,7 +320,7 @@ function LoadingSkeleton() {
 const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false, mode = "all", section = "all", hideFooter = false }) => {
   const showGift = section === "all" || section === "gift";
   const showDetails = section === "all" || section === "details";
-  const showPayment = section === "all" || section === "payment";
+  const showPayment = section === "payment";
   const showRecurring = section === "all" || section === "recurring";
   const toast = useToast();
   const guard = useFormEditorGuard();
@@ -1214,10 +1214,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       ) : null}
 
       {showPayment ? (
-      <div className="mt-4">
-        {section === "all" ? (
-          <div className="mb-2 text-sm font-semibold text-foreground">Payment Methods</div>
-        ) : null}
+      <div>
         <div className="rounded-xl border bg-background p-3">
           {paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
