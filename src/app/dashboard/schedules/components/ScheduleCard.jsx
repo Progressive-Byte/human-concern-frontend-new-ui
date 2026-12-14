@@ -1,42 +1,73 @@
 "use client";
 
-import { CalendarIcon, ClockIcon } from "@/components/common/SvgIcon";
+import { CalendarDays, Clock } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import ActionButtons from "./ActionButtons";
 import { formatCurrency } from "@/utils/helpers";
 
 const frequencyLabel = { Weekly: "per week", Monthly: "per month", Daily: "per day" };
 
-const ScheduleCard = ({ s, isActive, isPaused, isCancelled, isCompleted, onPauseResume, onCancel, canModifySchedule = true }) => {
-  return (
-    <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-4 md:p-5 hover:border-red-500/30 hover:shadow-sm transition-all">
-      <div className="flex items-start gap-3 md:gap-4">
-        <div className="shrink-0 w-10 h-10 md:w-11 md:h-11 rounded-xl bg-red-500/10 flex items-center justify-center text-red-600">
-          {CalendarIcon}
-        </div>
+const STATUS_TONES = {
+  active: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  paused: "border-amber-200 bg-amber-50 text-amber-700",
+  cancelled: "border-red-200 bg-red-50 text-red-700",
+  completed: "bg-muted text-muted-foreground",
+};
 
-        <div className="flex-1 min-w-0 flex items-start justify-between gap-3">
+const ScheduleCard = ({
+  s,
+  isActive,
+  isPaused,
+  isCancelled,
+  isCompleted,
+  onPauseResume,
+  onCancel,
+  canModifySchedule = true,
+}) => {
+  const statusKey = String(s.statusKey || "").toLowerCase();
+  const tone = STATUS_TONES[statusKey] || "bg-muted text-muted-foreground";
+  const dotClass = isActive
+    ? "bg-emerald-600 animate-pulse"
+    : isPaused
+      ? "bg-amber-600"
+      : isCancelled
+        ? "bg-red-600"
+        : "bg-muted-foreground";
+
+  return (
+    <Card className="gap-0 p-4 transition-shadow hover:shadow-sm md:p-5">
+      <div className="flex items-start gap-3 md:gap-4">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground md:size-11">
+          <CalendarDays className="size-5" />
+        </span>
+
+        <div className="flex min-w-0 flex-1 items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="flex items-center flex-wrap gap-1.5">
-              <h3 className="font-semibold text-[#111827] text-sm md:text-base leading-snug">{s.title}</h3>
-              <span
-                className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
-                  isActive ? "bg-[#ECFDF5] text-[#047857]" : "bg-[#FFF8EC] text-[#B45309]"
-                }`}
-              >
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-[#047857] animate-pulse" : "bg-[#B45309]"}`} />
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="text-sm font-semibold leading-snug text-foreground md:text-base">
+                {s.title}
+              </h3>
+              <Badge variant="outline" className={`gap-1.5 ${tone}`}>
+                <span className={`size-1.5 rounded-full ${dotClass}`} />
                 {s.status}
-              </span>
+              </Badge>
             </div>
-            <p className="text-xs text-[#6B7280] mt-1">
+            <p className="mt-1 text-xs text-muted-foreground">
               {s.frequency}&nbsp;•&nbsp;{s.cause}&nbsp;•&nbsp;Started {s.started}
             </p>
           </div>
 
-          <div className="shrink-0 flex items-center gap-2 md:gap-3">
+          <div className="flex shrink-0 items-center gap-2 md:gap-3">
             <div className="text-right">
-              <p className="text-xl md:text-2xl font-bold text-[#EA3335] leading-none">{formatCurrency(s.amount, s.currency)}</p>
-              <p className="text-[11px] text-[#6B7280] mt-0.5">{frequencyLabel[s.frequency] ?? s.frequency}</p>
+              <p className="text-xl font-semibold leading-none text-foreground md:text-2xl">
+                {formatCurrency(s.amount, s.currency)}
+              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">
+                {frequencyLabel[s.frequency] ?? s.frequency}
+              </p>
             </div>
+
             <div className="flex items-center gap-1">
               <ActionButtons
                 isActive={isActive}
@@ -53,18 +84,20 @@ const ScheduleCard = ({ s, isActive, isPaused, isCancelled, isCompleted, onPause
         </div>
       </div>
 
-      <div className="mt-3 pt-3 border-t border-[#E5E7EB] flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-[#6B7280]">
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 border-t pt-3 text-xs text-muted-foreground">
         <span className="inline-flex items-center gap-1.5">
-          {ClockIcon}
+          <Clock className="size-3.5" />
           Next donation:&nbsp;
-          <span className="font-semibold text-[#111827]">{s.next}</span>
+          <span className="font-semibold text-foreground">{s.next}</span>
         </span>
         <span>
           Total donated:&nbsp;
-          <span className="font-semibold text-[#111827]">{formatCurrency(s.totalDonated, s.currency)}</span>
+          <span className="font-semibold text-foreground">
+            {formatCurrency(s.totalDonated, s.currency)}
+          </span>
         </span>
       </div>
-    </div>
+    </Card>
   );
 };
 

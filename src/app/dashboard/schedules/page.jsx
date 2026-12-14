@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import { getUserSchedules } from "@/services/donationService";
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import ScheduleCard from "./components/ScheduleCard";
 
 function formatDate(value) {
@@ -85,17 +87,23 @@ const SchedulesPage = () => {
         subtitle="Manage your recurring donation schedules"
       />
 
-      <div className="flex-1 p-4 md:p-6 space-y-4">
+      <div className="flex-1 space-y-4 p-4 md:p-6">
         {error ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
         {loading ? (
-          <SkeletonStack count={3} blockClass="h-24 rounded-2xl" />
+          Array.from({ length: 3 }).map((_, index) => (
+            <Skeleton key={index} className="h-28 w-full rounded-xl" />
+          ))
         ) : schedules.length === 0 ? (
-          <div className="rounded-2xl border border-solid border-[#E5E7EB] bg-white px-5 py-12 text-center text-sm text-[#6B7280]">
-            No schedules found.
-          </div>
+          <Empty className="border-0 bg-card p-10">
+            <EmptyHeader>
+              <EmptyTitle>No schedules found.</EmptyTitle>
+            </EmptyHeader>
+          </Empty>
         ) : (
           schedules.map((s) => {
             const isActive = String(s.statusKey) === "active";
@@ -115,9 +123,15 @@ const SchedulesPage = () => {
                   setItems((prev) =>
                     prev.map((item) =>
                       String(item.scheduleId) === s.id
-                        ? { ...item, status: { key: newStatus, label: newStatus.charAt(0).toUpperCase() + newStatus.slice(1) } }
-                        : item
-                    )
+                        ? {
+                            ...item,
+                            status: {
+                              key: newStatus,
+                              label: newStatus.charAt(0).toUpperCase() + newStatus.slice(1),
+                            },
+                          }
+                        : item,
+                    ),
                   )
                 }
                 onCancel={() =>
@@ -125,8 +139,8 @@ const SchedulesPage = () => {
                     prev.map((item) =>
                       String(item.scheduleId) === s.id
                         ? { ...item, status: { key: "cancelled", label: "Cancelled" } }
-                        : item
-                    )
+                        : item,
+                    ),
                   )
                 }
               />
@@ -136,5 +150,6 @@ const SchedulesPage = () => {
       </div>
     </>
   );
-}
+};
+
 export default SchedulesPage;

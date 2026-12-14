@@ -1,44 +1,52 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Calendar } from "@/components/ui/calendar";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
 
 const CONFIG = {
   pause: {
     title: "Pause Schedule",
     description: "Your future payments will be paused. You can resume at any time.",
-    inputType: "text",
     inputLabel: "Reason",
     inputPlaceholder: "e.g. Temporary financial constraints",
     required: false,
     confirmLabel: "Pause Schedule",
     confirmingLabel: "Pausing…",
     dismissLabel: "Cancel",
-    confirmClass: "bg-amber-500 hover:bg-amber-600",
+    confirmClass: "bg-amber-600 text-white hover:bg-amber-700",
   },
   resume: {
     title: "Resume Schedule",
     description: "Select the date from which your future payments should resume.",
-    inputType: "date",
     inputLabel: "Resume from date",
-    inputPlaceholder: "",
     required: true,
     confirmLabel: "Resume Schedule",
     confirmingLabel: "Resuming…",
     dismissLabel: "Cancel",
-    confirmClass: "bg-emerald-500 hover:bg-emerald-600",
+    confirmClass: "bg-emerald-600 text-white hover:bg-emerald-700",
   },
   cancel: {
     title: "Cancel Schedule",
     description:
       "This will permanently cancel your schedule. Future payments will stop and this action cannot be undone.",
-    inputType: "text",
     inputLabel: "Reason",
     inputPlaceholder: "e.g. No longer needed",
     required: false,
     confirmLabel: "Cancel Schedule",
     confirmingLabel: "Cancelling…",
     dismissLabel: "Keep Schedule",
-    confirmClass: "bg-[#EA3335] hover:bg-red-700",
+    confirmVariant: "destructive",
   },
 };
 
@@ -48,6 +56,13 @@ function toDateInputValue(date) {
   const mm = String(d.getMonth() + 1).padStart(2, "0");
   const dd = String(d.getDate()).padStart(2, "0");
   return `${yyyy}-${mm}-${dd}`;
+}
+
+function parseDate(value) {
+  const text = String(value || "").trim();
+  if (!text) return undefined;
+  const date = new Date(`${text}T00:00:00`);
+  return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
 export function ScheduleActionModal({ mode, open, onClose, onConfirm, loading, error }) {
@@ -67,7 +82,8 @@ export function ScheduleActionModal({ mode, open, onClose, onConfirm, loading, e
 
   if (!open || !cfg) return null;
 
-  const today = toDateInputValue(new Date());
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
 
   const handleConfirm = () => {
     if (mode === "resume") {
@@ -78,56 +94,79 @@ export function ScheduleActionModal({ mode, open, onClose, onConfirm, loading, e
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div
-        className="absolute inset-0 bg-black/40"
-        onClick={!loading ? onClose : undefined}
-      />
-      <div className="relative w-full max-w-md bg-white rounded-2xl shadow-xl p-6">
-        <h2 className="text-base font-semibold text-[#111827]">{cfg.title}</h2>
-        <p className="mt-1 text-sm text-[#6B7280]">{cfg.description}</p>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !loading) onClose();
+      }}
+    >
+      <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>{cfg.title}</DialogTitle>
+          <DialogDescription>{cfg.description}</DialogDescription>
+        </DialogHeader>
 
-        <div className="mt-4">
-          <label className="block text-[13px] font-medium text-[#374151] mb-1.5">
-            {cfg.inputLabel}
-            {!cfg.required && (
-              <span className="text-[#9CA3AF] font-normal"> (optional)</span>
-            )}
-          </label>
-          <input
-            type={cfg.inputType}
-            value={value}
-            min={cfg.inputType === "date" ? today : undefined}
-            onChange={(e) => setValue(e.target.value)}
-            placeholder={cfg.inputPlaceholder || undefined}
-            disabled={loading}
-            className="w-full border border-[#E5E7EB] rounded-xl px-3 py-2.5 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:border-[#EA3335] disabled:opacity-60 cursor-pointer"
-          />
-        </div>
+        <Field>
+          {mode === "resume" ? (
+            <FieldLabel id="schedule-action-resume-label">{cfg.inputLabel}</FieldLabel>
+          ) : (
+            <FieldLabel htmlFor={`schedule-action-${mode}`}>
+              {cfg.inputLabel}
+              {!cfg.required ? (
+                <span className="font-normal text-muted-foreground"> (optional)</span>
+              ) : null}
+            </FieldLabel>
+          )}
+
+          {mode === "resume" ? (
+            <div
+              role="group"
+              aria-labelledby="schedule-action-resume-label"
+              className="rounded-lg border"
+            >
+              <Calendar
+                mode="single"
+                selected={parseDate(value)}
+                onSelect={(day) => {
+                  if (day) setValue(toDateInputValue(day));
+                }}
+                disabled={[{ before: today }]}
+                defaultMonth={parseDate(value)}
+              />
+            </div>
+          ) : (
+            <Input
+              id={`schedule-action-${mode}`}
+              type="text"
+              value={value}
+              onChange={(e) => setValue(e.target.value)}
+              placeholder={cfg.inputPlaceholder}
+              disabled={loading}
+            />
+          )}
+        </Field>
 
         {error ? (
-          <p className="mt-3 text-[13px] text-[#EA3335]">{error}</p>
+          <p role="alert" className="text-sm text-destructive">
+            {error}
+          </p>
         ) : null}
 
-        <div className="mt-5 flex gap-2 justify-end">
-          <button
-            type="button"
-            onClick={onClose}
-            disabled={loading}
-            className="px-4 py-2 rounded-xl border border-[#E5E7EB] text-sm font-medium text-[#374151] hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed"
-          >
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
             {cfg.dismissLabel}
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
+            variant={cfg.confirmVariant || "default"}
             onClick={handleConfirm}
             disabled={loading || (cfg.required && !value)}
-            className={`px-4 py-2 rounded-xl text-sm font-medium text-white disabled:opacity-60 disabled:cursor-not-allowed ${cfg.confirmClass}`}
+            className={cfg.confirmClass}
           >
             {loading ? cfg.confirmingLabel : cfg.confirmLabel}
-          </button>
-        </div>
-      </div>
-    </div>
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
