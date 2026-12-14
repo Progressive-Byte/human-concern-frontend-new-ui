@@ -33,12 +33,12 @@ const nextConfig = (phase) => ({
       {
         source: "/api/v1/:path*",
         // destination: "http://localhost:3001/api/v1/:path*",
-        destination: "https://donation-api.progressivebyte.com/api/v1/:path*",
+        destination: "https://new-ui-donation-api.progressivebyte.com/api/v1/:path*",
       },
       {
         source: "/uploads/:path*",
         // destination: "http://localhost:3001/uploads/:path*",
-        destination: "https://donation-api.progressivebyte.com/uploads/:path*",
+        destination: "https://new-ui-donation-api.progressivebyte.com/uploads/:path*",
       },
     ];
   },
