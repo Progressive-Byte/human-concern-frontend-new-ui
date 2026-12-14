@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useDonation } from "@/context/DonationContext";
 import Field from "@/components/ui/Field";
 import PhoneField from "@/components/ui/PhoneField";
@@ -19,6 +19,18 @@ const PersonalInfoSection = ({
   personalField,
 }) => {
   const { data, update } = useDonation();
+  const allowAnonymousDonations = useMemo(() => {
+    try {
+      const meta = JSON.parse(sessionStorage.getItem("campaignData") || "{}");
+      return Boolean(meta?.goalsDates?.allowAnonymousDonations);
+    } catch {
+      return false;
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!allowAnonymousDonations && data.anonymous) update({ anonymous: false });
+  }, [allowAnonymousDonations, data.anonymous, update]);
   /*
     The tick-box controls whether the organization is part of the donation, not whether the name
     the donor typed exists. Un-ticking used to wipe it, so a mis-click lost the name and re-ticking
@@ -133,15 +145,17 @@ const PersonalInfoSection = ({
           )}
         </div>
 
-        <label className="flex cursor-pointer select-none items-start gap-2.5 py-3">
-          <input
-            type="checkbox"
-            checked={Boolean(data.anonymous)}
-            onChange={(e) => update({ anonymous: e.target.checked })}
-            className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CCCCCC] accent-[#EA3335] focus:ring-[#EA3335]"
-          />
-          <span className="text-[13px] leading-snug text-[#383838]">Give anonymously</span>
-        </label>
+        {allowAnonymousDonations ? (
+          <label className="flex cursor-pointer select-none items-start gap-2.5 py-3">
+            <input
+              type="checkbox"
+              checked={Boolean(data.anonymous)}
+              onChange={(e) => update({ anonymous: e.target.checked })}
+              className="mt-0.5 h-4 w-4 shrink-0 rounded border-[#CCCCCC] accent-[#EA3335] focus:ring-[#EA3335]"
+            />
+            <span className="text-[13px] leading-snug text-[#383838]">Give anonymously</span>
+          </label>
+        ) : null}
       </div>
     </div>
   );

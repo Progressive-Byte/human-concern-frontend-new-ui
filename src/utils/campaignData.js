@@ -50,6 +50,7 @@ export function buildCampaignData(campaign, globalNote = [], causeDropdown = nul
       allowRecurringSplit:     gd.allowRecurringSplit     ?? true,
       allowCustomRecurringSchedule: gd.allowCustomRecurringSchedule ?? true,
       enableTipping:           gd.enableTipping           ?? false,
+      allowAnonymousDonations: gd.allowAnonymousDonations ?? false,
       minimumDonation:         gd.minimumDonation         ?? 0,
       maximumDonation:         gd.maximumDonation         ?? null,
       customNotes:             gd.customNotes             ?? [],

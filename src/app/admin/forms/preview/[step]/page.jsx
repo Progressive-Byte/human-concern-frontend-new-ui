@@ -292,6 +292,10 @@ const AdminFormPreviewStepPage = () => {
               recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
               showGlobalNote:
                 goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
+              allowAnonymousDonations:
+                goalsDatesRaw?.allowAnonymousDonations === undefined
+                  ? campaignData.goalsDates?.allowAnonymousDonations
+                  : Boolean(goalsDatesRaw.allowAnonymousDonations),
               paymentMethods: Array.isArray(goalsDatesRaw?.paymentMethods)
                 ? goalsDatesRaw.paymentMethods
                 : campaignData.goalsDates?.paymentMethods || [],
