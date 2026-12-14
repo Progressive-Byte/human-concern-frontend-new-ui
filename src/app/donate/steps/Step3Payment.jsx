@@ -44,9 +44,8 @@ const Step3Payment = () => {
     catch { return {}; }
   }, []);
 
-  const goalsDatesCompleted = Boolean(campaignMeta.sectionsCompleted?.goalsDates);
   const enableTipping = isPreview
-    ? (goalsDatesCompleted ? Boolean(campaignMeta.goalsDates?.enableTipping) : false)
+    ? Boolean(campaignMeta.goalsDates?.enableTipping)
     : (campaignMeta.goalsDates?.enableTipping ?? true);
   const allowRecurring = campaignMeta.goalsDates?.allowRecurringDonations ?? true;
   const paymentMethods = campaignMeta.goalsDates?.paymentMethods ?? [];

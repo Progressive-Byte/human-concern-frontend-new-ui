@@ -274,6 +274,25 @@ function toIsoDateString(value) {
   return new Date(t).toISOString();
 }
 
+/*
+  The visual builder mounts the gift step's "amounts" and "recurring" panels together, and each
+  panel keeps its own copy of this step. Saving the full payload from both means the panel that
+  saves last overwrites the other panel's fields with its stale copy. So each section sends only
+  the fields it owns; "all" (the standalone step and the details tab) still sends everything.
+*/
+const SECTION_PAYLOAD_KEYS = {
+  gift: ["currency", "currencies", "minimumDonation", "maximumDonation", "allowOneTimeDonations", "suggestedAmounts", "enableTipping"],
+  recurring: ["allowRecurringDonations", "allowRecurringSplit", "allowFlexibleRecurringSchedule", "allowCustomRecurringSchedule", "recurringPresets"],
+  details: ["customNotes", "allowAnonymousDonations", "showGlobalNote"],
+  payment: ["paymentMethods"],
+};
+
+function scopeGoalsDatesPayload(payload, section) {
+  const keys = SECTION_PAYLOAD_KEYS[section];
+  if (!keys) return payload;
+  return Object.fromEntries(Object.entries(payload).filter(([key]) => keys.includes(key)));
+}
+
 function SettingSwitch({ title, description, checked, onChange, error, disabled }) {
   return (
     <div className="rounded-lg border bg-background px-3.5 py-3">
@@ -843,6 +862,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     const { errors, payload, suggErrors, presetsErrors, notesErrors } = validate({
       requireEnabledPreset: Boolean(goNext),
     });
+    const scopedPayload = scopeGoalsDatesPayload(payload, section);
 
     const hadErrors = Boolean(
       Object.keys(shownFieldErrors).length ||
@@ -866,7 +886,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
     if (!silent) setSaving(true);
     try {
-      await updateAdminFormGoalsDates(formId, payload);
+      await updateAdminFormGoalsDates(formId, scopedPayload);
       if (!silent) {
         try {
           const res = await getAdminFormGoalsDates(formId);

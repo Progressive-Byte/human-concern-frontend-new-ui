@@ -48,9 +48,6 @@ export function useGiftAmountSchedule({
     try {
       const meta       = JSON.parse(sessionStorage.getItem("campaignData") || "{}");
       const goalsDates = meta.goalsDates ?? {};
-      const completed  = Boolean(meta.sectionsCompleted?.goalsDates);
-
-      if (isPreview && !completed) return fallbackPreview;
 
       const suggestedRaw = meta.suggestedAmounts;
       const suggestedList = Array.isArray(suggestedRaw) ? suggestedRaw : [];

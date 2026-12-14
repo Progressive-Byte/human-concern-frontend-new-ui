@@ -124,9 +124,8 @@ const Step1Gift = ({ campaignSlug }) => {
     try { return JSON.parse(sessionStorage.getItem("campaignData") || "{}"); }
     catch { return {}; }
   }, []);
-  const goalsDatesCompleted = Boolean(campaignMeta.sectionsCompleted?.goalsDates);
   const enableTipping = isPreview
-    ? (goalsDatesCompleted ? Boolean(campaignMeta.goalsDates?.enableTipping) : false)
+    ? Boolean(campaignMeta.goalsDates?.enableTipping)
     : (campaignMeta.goalsDates?.enableTipping ?? true);
 
   // The platform support slider lives here, beside the amount it is a percentage of.

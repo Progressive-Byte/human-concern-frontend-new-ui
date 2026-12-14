@@ -23,9 +23,7 @@ const DonationPreview = ({ currentStep, showHeading = true }) => {
   const enableTipping = useMemo(() => {
     try {
       const meta = JSON.parse(sessionStorage.getItem("campaignData") || "{}");
-      const completed = Boolean(meta.sectionsCompleted?.goalsDates);
-      if (isPreview && !completed) return false;
-      return meta.goalsDates?.enableTipping ?? true;
+      return isPreview ? Boolean(meta.goalsDates?.enableTipping) : (meta.goalsDates?.enableTipping ?? true);
     } catch { return true; }
   }, [isPreview]);
 

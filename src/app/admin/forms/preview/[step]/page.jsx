@@ -309,40 +309,34 @@ const AdminFormPreviewStepPage = () => {
       campaignData.currenciesWithRates = currenciesWithRates;
       const primaryCurrency = currenciesWithRates[0]?.currency || "USD";
 
-      const goalsDatesCompleted = Boolean(campaignData?.sectionsCompleted?.goalsDates);
-      const overrideSuggested = goalsDatesCompleted ? normalizeSuggestedNumbers(goalsDatesRaw?.suggestedAmounts) : [];
-      campaignData.suggestedAmounts = overrideSuggested;
-      campaignData.suggestedAmountsData = goalsDatesCompleted ? normalizeSuggestedData(goalsDatesRaw?.suggestedAmounts) : [];
+      campaignData.suggestedAmounts = normalizeSuggestedNumbers(goalsDatesRaw?.suggestedAmounts);
+      campaignData.suggestedAmountsData = normalizeSuggestedData(goalsDatesRaw?.suggestedAmounts);
       campaignData.goalsDates = {
         ...(campaignData.goalsDates || {}),
-        ...(goalsDatesCompleted
-          ? {
-              allowOneTimeDonations:
-                goalsDatesRaw?.allowOneTimeDonations === undefined ? campaignData.goalsDates?.allowOneTimeDonations : Boolean(goalsDatesRaw.allowOneTimeDonations),
-              allowRecurringDonations:
-                goalsDatesRaw?.allowRecurringDonations === undefined ? campaignData.goalsDates?.allowRecurringDonations : Boolean(goalsDatesRaw.allowRecurringDonations),
-              allowRecurringSplit:
-                goalsDatesRaw?.allowRecurringSplit === undefined ? campaignData.goalsDates?.allowRecurringSplit : Boolean(goalsDatesRaw.allowRecurringSplit),
-              allowCustomRecurringSchedule:
-                goalsDatesRaw?.allowCustomRecurringSchedule === undefined ? campaignData.goalsDates?.allowCustomRecurringSchedule : Boolean(goalsDatesRaw.allowCustomRecurringSchedule),
-              enableTipping:
-                goalsDatesRaw?.enableTipping === undefined ? campaignData.goalsDates?.enableTipping : Boolean(goalsDatesRaw.enableTipping),
-              minimumDonation: goalsDatesRaw?.minimumDonation ?? campaignData.goalsDates?.minimumDonation ?? 0,
-              maximumDonation: goalsDatesRaw?.maximumDonation ?? campaignData.goalsDates?.maximumDonation ?? null,
-              customNotes: Array.isArray(goalsDatesRaw?.customNotes) ? goalsDatesRaw.customNotes : campaignData.goalsDates?.customNotes || [],
-              recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
-              showGlobalNote:
-                goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
-              allowAnonymousDonations:
-                goalsDatesRaw?.allowAnonymousDonations === undefined
-                  ? campaignData.goalsDates?.allowAnonymousDonations
-                  : Boolean(goalsDatesRaw.allowAnonymousDonations),
-              paymentMethods: Array.isArray(goalsDatesRaw?.paymentMethods)
-                ? goalsDatesRaw.paymentMethods
-                : campaignData.goalsDates?.paymentMethods || [],
-              endAt: goalsDatesRaw?.endAt ?? campaignData.goalsDates?.endAt ?? null,
-            }
-          : {}),
+        allowOneTimeDonations:
+          goalsDatesRaw?.allowOneTimeDonations === undefined ? campaignData.goalsDates?.allowOneTimeDonations : Boolean(goalsDatesRaw.allowOneTimeDonations),
+        allowRecurringDonations:
+          goalsDatesRaw?.allowRecurringDonations === undefined ? campaignData.goalsDates?.allowRecurringDonations : Boolean(goalsDatesRaw.allowRecurringDonations),
+        allowRecurringSplit:
+          goalsDatesRaw?.allowRecurringSplit === undefined ? campaignData.goalsDates?.allowRecurringSplit : Boolean(goalsDatesRaw.allowRecurringSplit),
+        allowCustomRecurringSchedule:
+          goalsDatesRaw?.allowCustomRecurringSchedule === undefined ? campaignData.goalsDates?.allowCustomRecurringSchedule : Boolean(goalsDatesRaw.allowCustomRecurringSchedule),
+        enableTipping:
+          goalsDatesRaw?.enableTipping === undefined ? campaignData.goalsDates?.enableTipping : Boolean(goalsDatesRaw.enableTipping),
+        minimumDonation: goalsDatesRaw?.minimumDonation ?? campaignData.goalsDates?.minimumDonation ?? 0,
+        maximumDonation: goalsDatesRaw?.maximumDonation ?? campaignData.goalsDates?.maximumDonation ?? null,
+        customNotes: Array.isArray(goalsDatesRaw?.customNotes) ? goalsDatesRaw.customNotes : campaignData.goalsDates?.customNotes || [],
+        recurringPresets: Array.isArray(goalsDatesRaw?.recurringPresets) ? goalsDatesRaw.recurringPresets : campaignData.goalsDates?.recurringPresets || [],
+        showGlobalNote:
+          goalsDatesRaw?.showGlobalNote === undefined ? campaignData.goalsDates?.showGlobalNote : Boolean(goalsDatesRaw.showGlobalNote),
+        allowAnonymousDonations:
+          goalsDatesRaw?.allowAnonymousDonations === undefined
+            ? campaignData.goalsDates?.allowAnonymousDonations
+            : Boolean(goalsDatesRaw.allowAnonymousDonations),
+        paymentMethods: Array.isArray(goalsDatesRaw?.paymentMethods)
+          ? goalsDatesRaw.paymentMethods
+          : campaignData.goalsDates?.paymentMethods || [],
+        endAt: goalsDatesRaw?.endAt ?? campaignData.goalsDates?.endAt ?? null,
       };
 
       let previewRegions = new Set();
