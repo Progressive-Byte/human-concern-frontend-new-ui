@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import DashboardHeader from "@/components/layout/DashboardHeader";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getUserProfile, updateUserNotificationPreferences, updateUserProfile } from "@/services/donationService";
 import { changePassword } from "@/services/authService";
 import { useAuth } from "@/context/AuthContext";
@@ -178,12 +179,16 @@ const ProfilePage = () => {
         subtitle="Manage your account information and preferences"
       />
 
-      <div className="flex-1 p-4 md:p-6 space-y-5">
+      <div className="flex-1 space-y-5 p-4 md:p-6">
         {error ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
         {success ? (
-          <div className="rounded-2xl border border-solid border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700">{success}</div>
+          <Alert className="border-emerald-200 bg-emerald-50 text-emerald-700">
+            <AlertDescription className="text-emerald-700">{success}</AlertDescription>
+          </Alert>
         ) : null}
 
         <PersonalInfoCard

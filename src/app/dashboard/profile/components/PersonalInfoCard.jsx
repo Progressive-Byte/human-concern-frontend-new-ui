@@ -1,15 +1,30 @@
 import { useEffect, useMemo, useState } from "react";
 import { Country } from "country-state-city";
-import { UserIcon, SaveIcon } from "@/components/common/SvgIcon";
-import UserSectionHeader from "@/components/ui/UserSectionHeader";
-import Field from "@/components/ui/Field";
-import PhoneField from "@/components/ui/PhoneField";
+import { Loader2, Save } from "lucide-react";
 import CustomDropdown from "@/components/common/CustomDropdown";
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import PhoneField from "@/components/ui/PhoneField";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Skeleton } from "@/components/ui/skeleton";
 import { resolveCountryIso } from "@/utils/isoHelpers";
 import { loadCountryGeo, stateOptionsFrom, cityOptionsFrom, stateNameFromCode, stateCodeFromName } from "@/utils/geoData";
 
-const LABEL_CLASS = "text-[13px] font-medium text-[#111827] mb-1.5 block";
+function ProfileField({ label, value, onChange, placeholder = "", type = "text", readOnly }) {
+  return (
+    <div className="space-y-1.5">
+      {label ? <Label>{label}</Label> : null}
+      <Input
+        type={type}
+        value={value}
+        onChange={readOnly ? undefined : onChange}
+        readOnly={readOnly}
+        placeholder={placeholder}
+      />
+    </div>
+  );
+}
 
 export function PersonalInfoCard({ loading, savingProfile, form, setField, setAddress, setAddressValue, onSave }) {
   const savedCountry = form.address?.country || "";
@@ -81,35 +96,40 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
   const cityIsPicklist  = Boolean(stateCode) && cityOptions.length > 0 && !geoLoading;
 
   return (
-    <section className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <UserSectionHeader icon={UserIcon} title="Personal Information" variant="user" />
-
-      <div className="mt-5 space-y-4">
+    <Card>
+      <CardHeader>
+        <CardTitle>Personal Information</CardTitle>
+      </CardHeader>
+      <CardContent>
         {loading ? (
-          <SkeletonStack count={6} />
+          <div className="space-y-3">
+            {Array.from({ length: 6 }).map((_, index) => (
+              <Skeleton key={index} className="h-10 w-full rounded-lg" />
+            ))}
+          </div>
         ) : (
-          <>
-            <Field label="Organization" value={form.organization} onChange={setField("organization")} placeholder="Organization" />
+          <div className="space-y-4">
+            <ProfileField label="Organization" value={form.organization} onChange={setField("organization")} placeholder="Organization" />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="First Name" value={form.firstName} onChange={setField("firstName")} placeholder="First name" />
-              <Field label="Last Name"  value={form.lastName}  onChange={setField("lastName")}  placeholder="Last name" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <ProfileField label="First Name" value={form.firstName} onChange={setField("firstName")} placeholder="First name" />
+              <ProfileField label="Last Name"  value={form.lastName}  onChange={setField("lastName")}  placeholder="Last name" />
             </div>
 
-            <Field label="Email Address" value={form.email} type="email" readOnly />
+            <ProfileField label="Email Address" value={form.email} type="email" readOnly />
             <PhoneField label="Phone Number" value={form.phone} onChange={setField("phone")} />
 
             <div className="pt-2">
-              <p className="text-[13px] font-semibold text-[#111827]">Address</p>
-              <p className="mt-1 text-[12px] text-[#6B7280]">Used for receipts and billing where applicable</p>
+              <p className="text-sm font-semibold text-foreground">Address</p>
+              <p className="mt-1 text-xs text-muted-foreground">Used for receipts and billing where applicable</p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <Field label="Address Line 1" value={form.address?.line1 || ""}      onChange={setAddress("line1")}      placeholder="12 Main St" />
-              <Field label="Street Name"    value={form.address?.streetName || ""} onChange={setAddress("streetName")} placeholder="Main St" />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <ProfileField label="Address Line 1" value={form.address?.line1 || ""}      onChange={setAddress("line1")}      placeholder="12 Main St" />
+              <ProfileField label="Street Name"    value={form.address?.streetName || ""} onChange={setAddress("streetName")} placeholder="Main St" />
 
-              <div>
-                <label className={LABEL_CLASS}>Country</label>
+              <div className="space-y-1.5">
+                <Label>Country</Label>
                 <CustomDropdown
                   variant="form"
                   options={countryOptions}
@@ -121,8 +141,8 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
                 />
               </div>
 
-              <div>
-                <label className={LABEL_CLASS}>State</label>
+              <div className="space-y-1.5">
+                <Label>State</Label>
                 {stateIsPicklist ? (
                   <CustomDropdown
                     variant="form"
@@ -134,8 +154,7 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
                     maxHeight="220px"
                   />
                 ) : (
-                  <Field
-                    label=""
+                  <ProfileField
                     value={form.address?.state || ""}
                     onChange={setAddress("state")}
                     placeholder={countryCode ? "No states listed — type manually" : "Select country first"}
@@ -144,8 +163,8 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
                 )}
               </div>
 
-              <div>
-                <label className={LABEL_CLASS}>City</label>
+              <div className="space-y-1.5">
+                <Label>City</Label>
                 {cityIsPicklist ? (
                   <CustomDropdown
                     variant="form"
@@ -157,8 +176,7 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
                     maxHeight="220px"
                   />
                 ) : (
-                  <Field
-                    label=""
+                  <ProfileField
                     value={form.address?.city || ""}
                     onChange={setAddress("city")}
                     placeholder={stateCode ? "No cities listed — type manually" : "Select state first"}
@@ -167,23 +185,23 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
                 )}
               </div>
 
-              <Field label="Postal Code" value={form.address?.postalCode || ""} onChange={setAddress("postalCode")} placeholder="00000" />
+              <ProfileField label="Postal Code" value={form.address?.postalCode || ""} onChange={setAddress("postalCode")} placeholder="00000" />
             </div>
 
             <div className="pt-1">
-              <button
+              <Button
                 type="button"
                 disabled={savingProfile}
                 onClick={onSave}
-                className="inline-flex items-center gap-2 rounded-xl bg-[#EA3335] px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+                className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
               >
-                {SaveIcon}
+                {savingProfile ? <Loader2 className="animate-spin" /> : <Save />}
                 {savingProfile ? "Saving..." : "Save Changes"}
-              </button>
+              </Button>
             </div>
-          </>
+          </div>
         )}
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }

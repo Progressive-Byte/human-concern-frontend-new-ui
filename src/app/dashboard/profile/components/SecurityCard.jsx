@@ -1,29 +1,35 @@
-import { LockIcon } from "@/components/common/SvgIcon";
-import UserSectionHeader from "@/components/ui/UserSectionHeader";
-import OutlineButton from "@/components/ui/OutlineButton";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export function SecurityCard({ onChangePassword }) {
   return (
-    <section className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <UserSectionHeader icon={LockIcon} title="Security" variant="lock" />
-
-      <div className="mt-4 divide-y divide-[#E5E7EB]">
-        <div className="flex items-center justify-between py-4">
-          <div className="min-w-0 pr-4">
-            <p className="text-sm font-medium text-[#111827]">Password</p>
-            <p className="text-xs text-[#6B7280] mt-0.5">Update your account password</p>
+    <Card>
+      <CardHeader>
+        <CardTitle>Security</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="divide-y">
+          <div className="flex items-center justify-between py-4">
+            <div className="min-w-0 pr-4">
+              <p className="text-sm font-medium text-foreground">Password</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Update your account password</p>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={onChangePassword}>
+              Change Password
+            </Button>
           </div>
-          <OutlineButton onClick={onChangePassword}>Change Password</OutlineButton>
-        </div>
 
-        <div className="flex items-center justify-between py-4">
-          <div className="min-w-0 pr-4">
-            <p className="text-sm font-medium text-[#111827]">Two-Factor Authentication</p>
-            <p className="text-xs text-[#6B7280] mt-0.5">Add an extra layer of security</p>
+          <div className="flex items-center justify-between py-4">
+            <div className="min-w-0 pr-4">
+              <p className="text-sm font-medium text-foreground">Two-Factor Authentication</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Add an extra layer of security</p>
+            </div>
+            <Button type="button" variant="outline" size="sm">
+              Enable
+            </Button>
           </div>
-          <OutlineButton>Enable</OutlineButton>
         </div>
-      </div>
-    </section>
+      </CardContent>
+    </Card>
   );
 }

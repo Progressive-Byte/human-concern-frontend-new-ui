@@ -1,53 +1,69 @@
-import { BellIcon, SaveIcon } from "@/components/common/SvgIcon";
-import UserSectionHeader from "@/components/ui/UserSectionHeader";
-import UserToggle from "@/components/ui/UserToggle";
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import { Loader2, Save } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
+
+function PrefRow({ label, description, checked, onChange }) {
+  return (
+    <div className="flex items-center justify-between gap-4 rounded-lg px-3 py-3">
+      <div className="min-w-0">
+        <p className="text-sm font-medium text-foreground">{label}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
+      </div>
+      <Switch checked={checked} onCheckedChange={onChange} />
+    </div>
+  );
+}
 
 export function NotificationPrefsCard({ loading, savingPrefs, prefs, setPref, onSave }) {
   return (
-    <section className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <UserSectionHeader icon={BellIcon} title="Notification Preferences" variant="bell" />
+    <Card>
+      <CardHeader>
+        <CardTitle>Notification Preferences</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="space-y-2">
+          {loading ? (
+            Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-12 w-full rounded-lg" />
+            ))
+          ) : (
+            <>
+              <PrefRow
+                label="Email Notifications"
+                description="Receive important updates via email"
+                checked={prefs.emailNotifications}
+                onChange={setPref("emailNotifications")}
+              />
+              <PrefRow
+                label="Donation Receipts"
+                description="Receive email receipts for every donation"
+                checked={prefs.donationReceipts}
+                onChange={setPref("donationReceipts")}
+              />
+              <PrefRow
+                label="Campaign Updates"
+                description="Get notified about campaign progress and impact"
+                checked={prefs.campaignUpdates}
+                onChange={setPref("campaignUpdates")}
+              />
+            </>
+          )}
+        </div>
 
-      <div className="mt-4 space-y-2">
-        {loading ? (
-          <SkeletonStack count={3} blockClass="h-12 rounded-xl" />
-        ) : (
-          <>
-            <UserToggle
-              label="Email Notifications"
-              desc="Receive important updates via email"
-              checked={prefs.emailNotifications}
-              onChange={setPref("emailNotifications")}
-            />
-            <UserToggle
-              label="Donation Receipts"
-              desc="Receive email receipts for every donation"
-              checked={prefs.donationReceipts}
-              onChange={setPref("donationReceipts")}
-            />
-            <UserToggle
-              label="Campaign Updates"
-              desc="Get notified about campaign progress and impact"
-              checked={prefs.campaignUpdates}
-              onChange={setPref("campaignUpdates")}
-            />
-          </>
-        )}
-      </div>
-
-      {!loading && (
-        <div className="pt-4">
-          <button
+        {!loading ? (
+          <Button
             type="button"
             disabled={savingPrefs}
             onClick={onSave}
-            className="inline-flex items-center gap-2 rounded-xl bg-[#EA3335] px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
+            className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
           >
-            {SaveIcon}
+            {savingPrefs ? <Loader2 className="animate-spin" /> : <Save />}
             {savingPrefs ? "Saving..." : "Save Preferences"}
-          </button>
-        </div>
-      )}
-    </section>
+          </Button>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }

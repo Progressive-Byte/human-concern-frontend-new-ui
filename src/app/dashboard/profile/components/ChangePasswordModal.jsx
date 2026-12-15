@@ -1,82 +1,102 @@
 "use client";
 
-import { CloseModal, SaveIcon } from "@/components/common/SvgIcon";
-import Field from "@/components/ui/Field";
+import { Loader2, Save } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+function PasswordInput({ id, label, value, onChange, placeholder, disabled }) {
+  return (
+    <div className="space-y-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      <Input
+        id={id}
+        type="password"
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        disabled={disabled}
+      />
+    </div>
+  );
+}
 
 export function ChangePasswordModal({ saving, error, success, form, onFormChange, onClose, onSave }) {
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4"
-      onClick={(e) => { if (e.target === e.currentTarget && !saving) onClose(); }}
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next && !saving) onClose();
+      }}
     >
-      <div className="relative w-full max-w-[520px] bg-white rounded-[24px] px-6 sm:px-8 py-7 shadow-2xl">
-        <button
-          type="button"
-          onClick={onClose}
-          disabled={saving}
-          className="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full hover:bg-[#F5F5F5] text-[#737373] transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {CloseModal}
-        </button>
-
-        <h2 className="text-[18px] font-semibold text-[#111827]">Change Password</h2>
-        <p className="mt-1 text-[13px] text-[#6B7280]">Use a strong password you don't use elsewhere.</p>
+      <DialogContent className="sm:max-w-[520px]">
+        <DialogHeader>
+          <DialogTitle>Change Password</DialogTitle>
+          <DialogDescription>Use a strong password you don&apos;t use elsewhere.</DialogDescription>
+        </DialogHeader>
 
         {error ? (
-          <div className="mt-4 rounded-xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
         {success ? (
-          <div className="mt-4 rounded-xl border border-solid border-emerald-500/30 bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700">
-            {success}
-          </div>
+          <Alert className="border-emerald-200 bg-emerald-50 text-emerald-700">
+            <AlertDescription className="text-emerald-700">{success}</AlertDescription>
+          </Alert>
         ) : null}
 
-        <div className="mt-5 space-y-4">
-          <Field
+        <div className="space-y-4">
+          <PasswordInput
+            id="current-password"
             label="Current Password"
-            type="password"
             value={form.currentPassword}
             onChange={onFormChange("currentPassword")}
             placeholder="Current password"
+            disabled={saving}
           />
-          <Field
+          <PasswordInput
+            id="new-password"
             label="New Password"
-            type="password"
             value={form.newPassword}
             onChange={onFormChange("newPassword")}
             placeholder="New password"
+            disabled={saving}
           />
-          <Field
+          <PasswordInput
+            id="confirm-password"
             label="Confirm New Password"
-            type="password"
             value={form.confirmPassword}
             onChange={onFormChange("confirmPassword")}
             placeholder="Confirm new password"
+            disabled={saving}
           />
-
-          <div className="pt-1 flex items-center justify-end gap-2">
-            <button
-              type="button"
-              disabled={saving}
-              onClick={onClose}
-              className="rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-medium text-[#111827] hover:bg-[#F9FAFB] transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              Cancel
-            </button>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={onSave}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#EA3335] px-4 py-2.5 text-sm font-medium text-white hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {SaveIcon}
-              {saving ? "Saving..." : "Update Password"}
-            </button>
-          </div>
         </div>
-      </div>
-    </div>
+
+        <DialogFooter>
+          <Button type="button" variant="outline" onClick={onClose} disabled={saving}>
+            Cancel
+          </Button>
+          <Button
+            type="button"
+            onClick={onSave}
+            disabled={saving}
+            className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
+          >
+            {saving ? <Loader2 className="animate-spin" /> : <Save />}
+            {saving ? "Saving..." : "Update Password"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
