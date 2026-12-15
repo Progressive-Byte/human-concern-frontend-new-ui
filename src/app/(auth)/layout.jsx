@@ -2,7 +2,7 @@ import Link from "next/link";
 
 const AuthLayout = ({ children }) => {
   return (
-    <div className="min-h-screen flex items-center justify-center py-[140px] bg-[url('/images/bg/registration-bg.png')] bg-cover bg-center bg-no-repeat">
+    <div className="min-h-screen flex items-center justify-center px-4 py-8 sm:py-12 bg-[url('/images/bg/registration-bg.png')] bg-cover bg-center bg-no-repeat">
       <div className="dark w-full max-w-[480px] backdrop-blur-[80px] bg-[#383838CC] rounded-2xl overflow-hidden">
         <div className="px-8 pt-8">
           <Link href="/">
