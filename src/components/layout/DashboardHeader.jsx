@@ -43,7 +43,7 @@ const DashboardHeader = ({ title, subtitle, actions }) => {
           </Button>
           <SheetContent
             side="left"
-            className="w-[280px] gap-0 bg-background p-0"
+            className="w-[280px] gap-0 bg-gradient-to-b from-[#FFF8F8] via-[#FCFCFD] to-[#F0F2F5] p-0"
           >
             <SheetTitle className="sr-only">Dashboard menu</SheetTitle>
             <DashboardNav onNavigate={() => setMenuOpen(false)} />
