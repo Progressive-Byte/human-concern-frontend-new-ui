@@ -498,6 +498,23 @@ const WizardContent = ({
             onExit={() => undefined}
           />
           </BuilderSection>
+
+          <BuilderSection
+            title="Custom notes"
+            sectionKey="notes"
+            openSignal={focusSection === "notes" ? focusNonce : 0}
+            highlighted={highlightSection === "notes"}
+          >
+          <WizardStepGoalsDates
+            campaignId={campaignId}
+            formId={initialFormId}
+            mode="donation"
+            section="notes"
+            hideFooter
+            onSaved={() => scheduleRefreshFormMeta(initialFormId)}
+            onExit={() => undefined}
+          />
+          </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
             onBack={() => navigateToStep("gift", initialFormId)}

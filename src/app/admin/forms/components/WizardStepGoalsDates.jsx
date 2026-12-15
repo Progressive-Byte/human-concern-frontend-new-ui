@@ -284,7 +284,8 @@ function toIsoDateString(value) {
 const SECTION_PAYLOAD_KEYS = {
   gift: ["currency", "currencies", "minimumDonation", "maximumDonation", "allowOneTimeDonations", "suggestedAmounts", "enableTipping"],
   recurring: ["allowRecurringDonations", "allowRecurringSplit", "allowFlexibleRecurringSchedule", "allowCustomRecurringSchedule", "recurringPresets"],
-  details: ["customNotes", "allowAnonymousDonations", "showGlobalNote"],
+  details: ["allowAnonymousDonations", "showGlobalNote"],
+  notes: ["customNotes"],
   payment: ["paymentMethods"],
 };
 
@@ -326,6 +327,7 @@ function LoadingSkeleton() {
 const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisabled = false, mode = "all", section = "all", hideFooter = false }) => {
   const showGift = section === "all" || section === "gift";
   const showDetails = section === "all" || section === "details";
+  const showNotes = section === "all" || section === "notes";
   const showPayment = section === "payment";
   const showRecurring = section === "all" || section === "recurring";
   const toast = useToast();
@@ -933,7 +935,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       }
     }
 
-    if (showDetails) {
+    if (showNotes) {
       if (result.errors.customNotes) messages.push(result.errors.customNotes);
       if ((result.notesErrors || []).some((row) => row && Object.keys(row).length)) {
         if (!result.errors.customNotes) messages.push("Check the custom questions below.");
@@ -958,10 +960,10 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
   useEffect(() => {
     if (!guard?.registerValidator) return undefined;
-    if (!showGift && !showDetails && !showRecurring) return undefined;
+    if (!showGift && !showDetails && !showRecurring && !showNotes) return undefined;
     const token = guard.registerValidator(() => validateNextRef.current?.() ?? { ok: true });
     return () => guard.clearValidator?.(token);
-  }, [guard?.registerValidator, guard?.clearValidator, showGift, showDetails, showRecurring]);
+  }, [guard?.registerValidator, guard?.clearValidator, showGift, showDetails, showRecurring, showNotes]);
 
   if (loading) return <LoadingSkeleton />;
 
@@ -1090,7 +1092,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       </div>
       ) : null}
 
-      {(showGift || showDetails || showRecurring) && mode !== "page" ? (
+      {(showGift || showDetails || showRecurring || showNotes) && mode !== "page" ? (
       <>
       {showGift ? (
       <div className="space-y-5">
@@ -1211,7 +1213,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       </>
       ) : null}
 
-      {showDetails ? (
+      {showNotes ? (
       <CustomNotesEditor value={customNotes} onChange={setCustomNotes} disabled={disabled} errors={shownCustomNotesErrors} />
       ) : null}
 

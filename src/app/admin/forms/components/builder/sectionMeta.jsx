@@ -38,7 +38,11 @@ export const BUILDER_SECTION_META = {
   },
   details: {
     Icon: SlidersHorizontal,
-    description: "Custom questions and donor privacy settings.",
+    description: "Donor privacy settings.",
+  },
+  notes: {
+    Icon: FileText,
+    description: "Extra questions shown to donors on the form.",
   },
   payment: {
     Icon: CreditCard,

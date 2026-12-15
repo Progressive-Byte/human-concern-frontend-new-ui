@@ -87,7 +87,7 @@ export const PREVIEW_REGION_TO_BUILDER_SECTION = {
   causes: "causes",
   addons: "addons",
   marketing: "marketing",
-  notes: "details",
+  notes: "notes",
   anonymous: "details",
   payment: "payment",
 };
