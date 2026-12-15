@@ -1286,10 +1286,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           </div>
         )}
 
-        <SettingsGroup
-          title="One-time upsell"
-          description="Offer one-time donors a monthly gift instead."
-        >
+        <SettingsGroup>
           <SettingsRows>
             <SettingsRow
               title={<>Show “Make your impact ongoing”</>}
