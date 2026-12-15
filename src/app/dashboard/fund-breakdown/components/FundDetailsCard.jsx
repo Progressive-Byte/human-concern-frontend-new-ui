@@ -1,4 +1,5 @@
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 
 const KNOWN_COLORS = {
@@ -29,26 +30,23 @@ function FundDetailItem({ it, idx, hovered, onHover, currency }) {
 
   return (
     <div
-      className={`flex items-center justify-between px-4 py-3.5 rounded-xl border border-solid transition-all cursor-pointer ${
-        isDimmed ? "opacity-[0.45]" : "opacity-100"
-      }`}
-      style={{
-        backgroundColor: isHovered ? style.bg : "#F9FAFB",
-        borderColor:     isHovered ? `${style.color}40` : "#E5E7EB",
-      }}
+      className={`flex cursor-pointer items-center justify-between rounded-lg border px-4 py-3.5 transition-all ${
+        isDimmed ? "opacity-45" : "opacity-100"
+      } ${isHovered ? "" : "bg-muted/40"}`}
+      style={isHovered ? { backgroundColor: style.bg, borderColor: `${style.color}40` } : undefined}
       onMouseEnter={() => onHover(label)}
       onMouseLeave={() => onHover(null)}
     >
-      <div className="flex items-center gap-3 min-w-0">
-        <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: style.color }} />
+      <div className="flex min-w-0 items-center gap-3">
+        <span className="size-2.5 shrink-0 rounded-full" style={{ backgroundColor: style.color }} />
         <div className="min-w-0">
-          <p className="text-sm font-medium text-[#111827]">{label}</p>
-          <p className="text-xs text-[#6B7280] mt-0.5">{pct.toFixed(1)}% of total</p>
+          <p className="text-sm font-medium text-foreground">{label}</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{pct.toFixed(1)}% of total</p>
         </div>
       </div>
       <p
-        className="font-semibold shrink-0 ml-3 transition-colors"
-        style={{ color: isHovered ? style.color : "#111827" }}
+        className="ml-3 shrink-0 font-semibold text-foreground transition-colors"
+        style={isHovered ? { color: style.color } : undefined}
       >
         {formatCurrency(amount, it?.currency || currency)}
       </p>
@@ -58,34 +56,39 @@ function FundDetailItem({ it, idx, hovered, onHover, currency }) {
 
 export function FundDetailsCard({ loading, items, hovered, onHover, totalDonated, currency }) {
   return (
-    <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <h2 className="text-lg font-semibold text-[#111827] mb-5">Fund Details</h2>
+    <Card>
+      <CardHeader>
+        <CardTitle>Fund Details</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="space-y-2">
+          {loading ? (
+            Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-12 w-full rounded-lg" />
+            ))
+          ) : items.length ? (
+            items.map((it, idx) => (
+              <FundDetailItem
+                key={String(it?.causeId || idx)}
+                it={it}
+                idx={idx}
+                hovered={hovered}
+                onHover={onHover}
+                currency={currency}
+              />
+            ))
+          ) : (
+            <div className="py-10 text-center text-sm text-muted-foreground">No data available.</div>
+          )}
+        </div>
 
-      <div className="space-y-2">
-        {loading ? (
-          <SkeletonStack count={3} blockClass="h-12 rounded-xl" />
-        ) : items.length ? (
-          items.map((it, idx) => (
-            <FundDetailItem
-              key={String(it?.causeId || idx)}
-              it={it}
-              idx={idx}
-              hovered={hovered}
-              onHover={onHover}
-              currency={currency}
-            />
-          ))
-        ) : (
-          <div className="py-10 text-center text-sm text-[#6B7280]">No data available.</div>
-        )}
-      </div>
-
-      <div className="flex items-center justify-between mt-4 pt-4 border-t border-solid border-[#E5E7EB]">
-        <p className="font-semibold text-[#111827]">Total Donated</p>
-        <p className="text-lg font-bold text-[#EA3335]">
-          {loading ? "—" : formatCurrency(totalDonated, currency)}
-        </p>
-      </div>
-    </div>
+        <div className="mt-4 flex items-center justify-between border-t pt-4">
+          <p className="font-semibold text-foreground">Total Donated</p>
+          <p className="text-lg font-bold text-[#EA3335]">
+            {loading ? "—" : formatCurrency(totalDonated, currency)}
+          </p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

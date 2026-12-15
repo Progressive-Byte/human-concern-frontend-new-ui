@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import DashboardHeader from "@/components/layout/DashboardHeader";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getUserFundBreakdown } from "@/services/donationService";
 import { DistributionOverviewCard } from "./components/DistributionOverviewCard";
 import { FundDetailsCard } from "./components/FundDetailsCard";
@@ -103,14 +104,14 @@ const FundBreakdownPage = () => {
         subtitle="See how your donations are distributed across different funds"
       />
 
-      <div className="flex-1 p-4 md:p-6 space-y-5">
+      <div className="flex-1 space-y-5 p-4 md:p-6">
         {error ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
           <DistributionOverviewCard
             loading={loading}
             segments={segments}
