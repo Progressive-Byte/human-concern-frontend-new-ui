@@ -121,6 +121,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
   const basics = form.basics || {};
   const goals = form.goalsDates || {};
   const causes = Array.isArray(form.causes) ? form.causes : [];
+  const categories = Array.isArray(form.categories) ? form.categories : [];
   const objectives = Array.isArray(form.objectives) ? form.objectives : [];
   const addOns = Array.isArray(form.addOns) ? form.addOns : [];
   const errorsBySection = review?.errorsBySection || {};
@@ -230,9 +231,31 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                     {String(basics.description).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim()}
                   </div>
                 ) : null}
-                {basics.campaignType ? (
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <Chip>{basics.campaignType}</Chip>
+              </SummaryCard>
+
+              <SummaryCard label="Campaign details" errors={errorsBySection?.campaignDetails} onEdit={() => goTo("details", "campaign-details")}>
+                <div className="flex flex-wrap gap-2">
+                  <Chip>
+                    {basics.campaignType
+                      ? basics.campaignType[0].toUpperCase() + basics.campaignType.slice(1)
+                      : "Normal"}
+                  </Chip>
+                  {categories.map((category) => (
+                    <Chip key={category.id || category.name}>
+                      {category.iconEmoji ? <span className="mr-1">{category.iconEmoji}</span> : null}
+                      {category.name || "—"}
+                    </Chip>
+                  ))}
+                </div>
+                {categories.length === 0 ? (
+                  <div className="mt-1 text-xs text-muted-foreground">No categories selected.</div>
+                ) : null}
+                {basics.collaborationOrganizationName || basics.collaborationOrganizationImage ? (
+                  <div className="mt-2 text-xs text-muted-foreground">
+                    Collaborating with{" "}
+                    <span className="font-medium text-foreground">
+                      {basics.collaborationOrganizationName || "a partner organization"}
+                    </span>
                   </div>
                 ) : null}
               </SummaryCard>
