@@ -7,11 +7,11 @@ import useStepAutosave from "../hooks/useStepAutosave";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import StepErrorSummary from "./StepErrorSummary";
 import WizardFooterNav from "./WizardFooterNav";
-import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
 
@@ -265,22 +265,53 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
         title="Consent default"
         description="The “email updates” checkbox on this form's donation form."
       >
-        <div className="max-w-md space-y-1.5">
-          <Label>Default state</Label>
-          <AdminSelect
-            value={marketingConsentMode}
-            onChange={setMarketingConsentMode}
-            options={[
-              { value: "checked", label: "Checked by default (donor can uncheck)" },
-              { value: "unchecked", label: "Unchecked by default (donor can check)" },
-              { value: "hidden", label: "Hidden (collect no consent)" },
-            ]}
-            className="w-full"
+        <div className="space-y-4">
+          <SwitchRow
+            title="Show email updates consent"
+            description="When off, the checkbox is hidden and no consent is collected."
+            checked={marketingConsentMode !== "hidden"}
+            onChange={(on) =>
+              setMarketingConsentMode((prev) =>
+                on ? (prev === "hidden" ? "checked" : prev) : "hidden"
+              )
+            }
+            disabled={controlsDisabled}
           />
-          <div className="text-xs text-muted-foreground">
-            Forms that never set this stay on “Checked by default”. The donor&apos;s final choice is
-            stored with every donation.
-          </div>
+
+          {marketingConsentMode !== "hidden" ? (
+            <div className="space-y-1.5">
+              <Label>Default state</Label>
+              <RadioGroup
+                value={marketingConsentMode}
+                onValueChange={setMarketingConsentMode}
+                disabled={controlsDisabled}
+                className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+              >
+                <div
+                  onClick={() => !controlsDisabled && setMarketingConsentMode("checked")}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                    marketingConsentMode === "checked" ? "border-primary bg-primary/5" : "border-border"
+                  }`}
+                >
+                  <RadioGroupItem value="checked" id="consent-default-checked" disabled={controlsDisabled} />
+                  <Label htmlFor="consent-default-checked" className="cursor-pointer text-sm font-medium">
+                    Checked by default
+                  </Label>
+                </div>
+                <div
+                  onClick={() => !controlsDisabled && setMarketingConsentMode("unchecked")}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                    marketingConsentMode === "unchecked" ? "border-primary bg-primary/5" : "border-border"
+                  }`}
+                >
+                  <RadioGroupItem value="unchecked" id="consent-default-unchecked" disabled={controlsDisabled} />
+                  <Label htmlFor="consent-default-unchecked" className="cursor-pointer text-sm font-medium">
+                    Unchecked by default
+                  </Label>
+                </div>
+              </RadioGroup>
+            </div>
+          ) : null}
         </div>
       </SettingsGroup>
       ) : null}
