@@ -10,6 +10,19 @@ import {
   markUserNotificationRead,
   markAllUserNotificationsRead,
 } from "@/services/notificationService";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const PAGE_SIZE = 20;
 
@@ -76,94 +89,97 @@ const NotificationsPage = () => {
     <>
       <DashboardHeader title="Notifications" subtitle="Updates about your donations and payments" />
 
-      <div className="flex-1 p-4 md:p-6 space-y-5">
+      <div className="flex-1 space-y-5 p-4 md:p-6">
         {error ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
-        <section className="rounded-2xl border border-solid border-[#E5E7EB] bg-white">
-          <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-            <div>
-              <h2 className="text-[16px] font-bold text-[#111827]">All notifications</h2>
-              <p className="mt-0.5 text-[13px] text-[#6B7280]">
-                {unread > 0 ? `${unread} unread` : "You're all caught up"}
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={onMarkAllRead}
-              disabled={unread === 0}
-              className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-medium text-[#111827] transition-colors hover:border-red-500/40 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              Mark all as read
-            </button>
-          </div>
+        <Card>
+          <CardHeader>
+            <CardTitle>All notifications</CardTitle>
+            <CardDescription>
+              {unread > 0 ? `${unread} unread` : "You're all caught up"}
+            </CardDescription>
+            <CardAction>
+              <Button type="button" variant="outline" size="sm" onClick={onMarkAllRead} disabled={unread === 0}>
+                Mark all as read
+              </Button>
+            </CardAction>
+          </CardHeader>
 
-          {loading ? (
-            <div className="space-y-3 px-5 pb-5">
-              <div className="h-12 animate-pulse rounded-2xl bg-[#F3F4F6]" />
-              <div className="h-12 animate-pulse rounded-2xl bg-[#F3F4F6]" />
-              <div className="h-12 animate-pulse rounded-2xl bg-[#F3F4F6]" />
-            </div>
-          ) : items.length === 0 ? (
-            <div className="px-5 py-10 text-center text-sm text-[#6B7280]">No notifications yet</div>
-          ) : (
-            <ul className="px-3 pb-3">
-              {items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => onOpenItem(item)}
-                    className={`flex w-full cursor-pointer items-start gap-3 rounded-2xl px-3 py-3 text-left transition-colors hover:bg-[#F9FAFB] ${
-                      item.read ? "" : "bg-[#F9FAFB]"
-                    }`}
-                  >
-                    <span
-                      className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
-                        item.read ? "bg-transparent" : "bg-[#EA3335]"
+          <CardContent>
+            {loading ? (
+              <div className="space-y-3">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <Skeleton key={index} className="h-12 w-full rounded-lg" />
+                ))}
+              </div>
+            ) : items.length === 0 ? (
+              <Empty className="border-0">
+                <EmptyHeader>
+                  <EmptyTitle>No notifications yet</EmptyTitle>
+                </EmptyHeader>
+              </Empty>
+            ) : (
+              <ul className="space-y-1">
+                {items.map((item) => (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => onOpenItem(item)}
+                      className={`flex w-full items-start gap-3 rounded-lg px-3 py-3 text-left transition-colors hover:bg-muted/50 ${
+                        item.read ? "" : "bg-muted/40"
                       }`}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-sm font-semibold text-[#111827]">{item.title}</span>
-                        <span className="text-[12px] text-[#9CA3AF]">{relativeTime(item.createdAt)}</span>
+                    >
+                      <span
+                        className={`mt-1.5 size-2 shrink-0 rounded-full ${
+                          item.read ? "bg-transparent" : "bg-[#EA3335]"
+                        }`}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-foreground">{item.title}</span>
+                          <span className="text-xs text-muted-foreground">{relativeTime(item.createdAt)}</span>
+                        </span>
+                        {item.body ? (
+                          <span className="mt-0.5 block text-sm text-muted-foreground">{item.body}</span>
+                        ) : null}
                       </span>
-                      {item.body ? (
-                        <span className="mt-0.5 block text-[13px] text-[#6B7280]">{item.body}</span>
-                      ) : null}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
 
           {totalPages > 1 ? (
-            <div className="flex items-center justify-between gap-3 border-t border-solid border-[#E5E7EB] px-5 py-4">
-              <div className="text-[13px] text-[#6B7280]">{`Showing page ${page} of ${totalPages}`}</div>
+            <CardFooter className="justify-between">
+              <div className="text-sm text-muted-foreground">{`Showing page ${page} of ${totalPages}`}</div>
               <div className="flex items-center gap-2">
-                <button
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => load(page - 1)}
                   disabled={page <= 1}
-                  className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] transition-colors hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Previous
-                </button>
-                <button
+                </Button>
+                <Button
                   type="button"
+                  variant="outline"
+                  size="sm"
                   onClick={() => load(page + 1)}
                   disabled={page >= totalPages}
-                  className="cursor-pointer rounded-xl border border-solid border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] transition-colors hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Next
-                </button>
+                </Button>
               </div>
-            </div>
+            </CardFooter>
           ) : null}
-        </section>
+        </Card>
       </div>
     </>
   );
