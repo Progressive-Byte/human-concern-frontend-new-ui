@@ -145,10 +145,15 @@ function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = fal
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
   const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
+  const [highlighted, setHighlighted] = useState(false);
   const meta = DETAILS_SECTION_META[sectionKey] || {};
 
   useEffect(() => {
-    if (openWhen) setOpenValues(["section"]);
+    if (!openWhen) return undefined;
+    setOpenValues(["section"]);
+    setHighlighted(true);
+    const timer = window.setTimeout(() => setHighlighted(false), 2000);
+    return () => window.clearTimeout(timer);
   }, [openWhen]);
 
   return (
@@ -156,7 +161,10 @@ function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = fal
       <AccordionItem
         id={sectionKey ? `details-section-${sectionKey}` : undefined}
         value="section"
-        className="scroll-mt-4 rounded-xl border px-3.5 sm:px-4"
+        data-highlighted={highlighted || undefined}
+        className={`scroll-mt-4 rounded-xl border px-3.5 transition-shadow sm:px-4 ${
+          highlighted ? "border-primary ring-2 ring-primary/40" : ""
+        }`}
       >
         <AccordionTrigger className="py-3 hover:decoration-transparent">
           <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
@@ -449,6 +457,13 @@ const FormDetailClient = () => {
     const el = document.getElementById(`builder-section-${detailsSection}`);
     if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [tab, detailsSection, currentStep, loading]);
+
+  // The review's "Edit" links arrive with ?section=..., which must open the matching builder
+  // collapsible too. Preview region clicks set this state directly; URL navigation needs the same.
+  useEffect(() => {
+    if (tab !== "edit" || !detailsSection) return;
+    setBuilderFocus((prev) => ({ section: detailsSection, nonce: prev.nonce + 1 }));
+  }, [tab, detailsSection]);
 
   useEffect(() => {
     if (tab === "edit" && currentStep === "review") openTab("review");
