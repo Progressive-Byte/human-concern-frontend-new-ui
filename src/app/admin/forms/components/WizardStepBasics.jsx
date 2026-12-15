@@ -1,36 +1,23 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { Search } from "lucide-react";
-import { createAdminCampaignForm, getAdminCategories, getAdminFormBasics, getAdminForms, updateAdminFormBasics } from "@/services/admin";
+import { useEffect, useState } from "react";
+import { createAdminCampaignForm, getAdminFormBasics, getAdminForms, updateAdminFormBasics } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
-import { siteUrl } from "@/utils/constants";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import FieldError from "./FieldError";
 import StepErrorSummary from "./StepErrorSummary";
 import RichTextEditor from "./RichTextEditor";
 import WizardFooterNav from "./WizardFooterNav";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 import { SettingsGroup, SettingsRow, SettingsRows } from "./builder/SettingsBlocks";
-
-// Hardcoded for now. "Special" is a UI grouping only — the stored value is always the concrete type.
-// "Normal" is deliberately absent: it's already the top-level option, so repeating it inside the
-// special list was redundant. Disabled entries are placeholders — they can't be selected, so their
-// `value` is only a React key and never reaches the API.
-const SPECIAL_TYPES = [
-  { value: "ramadan", label: "Ramadan Campaign", hint: "Extra requirements apply" },
-  { value: "qurbani", label: "Qurbani Campaign", hint: "Coming soon", disabled: true },
-  { value: "other", label: "Other Special Campaign", hint: "Coming soon", disabled: true },
-];
 
 /* The stored description is HTML. The 500 limit counts the words the admin sees, not the tags. */
 function plainTextLength(value) {
@@ -47,10 +34,6 @@ function plainTextLength(value) {
   return text.replace(/\s+/g, " ").trim().length;
 }
 
-function isMongoId(value) {
-  return /^[a-fA-F0-9]{24}$/.test(String(value || "").trim());
-}
-
 function isInternalCampaignId(value) {
   return /^[0-9]+(-[0-9]+)*$/.test(String(value || "").trim());
 }
@@ -60,28 +43,8 @@ function buildGeneratedInternalCampaignId() {
   return `1-${suffix}`;
 }
 
-function resolveAssetUrl(value) {
-  const raw =
-    typeof value === "string"
-      ? value
-      : value && typeof value === "object"
-        ? value?.url || value?.path || value?.location || value?.src
-        : "";
-  const p = String(raw || "").trim();
-  if (!p) return "";
-  if (p.startsWith("http://") || p.startsWith("https://")) return p;
-  if (p.startsWith("/")) return `${siteUrl}${p}`;
-  return `${siteUrl}/${p}`;
-}
-
 function normalizeBasicsResponse(res) {
   return res?.data?.data || res?.data?.item || res?.data?.basics || res?.data || {};
-}
-
-function isActiveCategory(cat) {
-  const status = String(cat?.status || "").trim().toLowerCase();
-  if (!status) return true;
-  return status === "active";
 }
 
 // Internal Basics fields hidden from the UI.
@@ -118,24 +81,9 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
 
   const [displayName, setDisplayName] = useState("");
   const [description, setDescription] = useState("");
-  const [collaborating, setCollaborating] = useState(false);
-  const [collaborationOrganizationName, setCollaborationOrganizationName] = useState("");
-  const [collaborationOrganizationImage, setCollaborationOrganizationImage] = useState("");
-  const [collaborationImageFile, setCollaborationImageFile] = useState(null);
-  const [collaborationImagePreview, setCollaborationImagePreview] = useState("");
-  const [collaborationImageRemoved, setCollaborationImageRemoved] = useState(false);
-  const [campaignType, setCampaignType] = useState("normal");
-  const [specialOpen, setSpecialOpen] = useState(false);
-  const isSpecialType = campaignType === "ramadan" || campaignType === "qurbani";
-  const [categoryIds, setCategoryIds] = useState([]);
   const [featured, setFeatured] = useState(false);
   // Listed = shown in public listings. Unlisted stays reachable by direct link and donatable.
   const [listed, setListed] = useState(true);
-
-  const [categories, setCategories] = useState([]);
-  const [categoriesLoading, setCategoriesLoading] = useState(true);
-  const [categoriesError, setCategoriesError] = useState("");
-  const [categoryQuery, setCategoryQuery] = useState("");
 
   // Autosave only once the draft exists — creating it stays an explicit action.
   useStepAutosave({
@@ -149,10 +97,6 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
       shortDescription,
       displayName,
       description,
-      collaborating,
-      collaborationOrganizationName,
-      campaignType,
-      categoryIds,
       featured,
       listed,
     ],
@@ -230,62 +174,6 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
     }
   }, [formId, campaignId, internalCampaignId]);
 
-  const categoryOptions = useMemo(() => (Array.isArray(categories) ? categories : []), [categories]);
-  const filteredCategoryOptions = useMemo(() => {
-    const q = String(categoryQuery || "").trim().toLowerCase();
-    if (!q) return categoryOptions;
-    return categoryOptions.filter((c) => {
-      const name = String(c?.name || c?.title || c?.slug || "").toLowerCase();
-      const id = String(c?.id || c?._id || "").toLowerCase();
-      return name.includes(q) || id.includes(q);
-    });
-  }, [categoryOptions, categoryQuery]);
-  const categoryNameById = useMemo(() => {
-    const map = new Map();
-    for (const c of categoryOptions) {
-      const id = String(c?.id || c?._id || "").trim();
-      if (!id) continue;
-      map.set(id, String(c?.name || c?.title || c?.slug || "Category"));
-    }
-    return map;
-  }, [categoryOptions]);
-
-  useEffect(() => {
-    let alive = true;
-    setCategoriesLoading(true);
-    setCategoriesError("");
-    (async () => {
-      try {
-        const res = await getAdminCategories({ page: "1", limit: "200", order: "asc", status: "active" });
-        if (!alive) return;
-        const items = res?.data?.items || res?.data?.data?.items || res?.items || [];
-        const list = Array.isArray(items) ? items : [];
-        setCategories(list.filter(isActiveCategory));
-      } catch (e) {
-        if (!alive) return;
-        setCategories([]);
-        setCategoriesError(getFormErrorMessage(e, "We couldn’t load the categories. Please try again."));
-      } finally {
-        if (!alive) return;
-        setCategoriesLoading(false);
-      }
-    })();
-    return () => {
-      alive = false;
-    };
-  }, []);
-
-  useEffect(() => {
-    if (categoriesLoading) return;
-    const idSet = new Set(
-      categoryOptions
-        .map((c) => String(c?.id || c?._id || "").trim())
-        .filter(Boolean)
-    );
-    if (!idSet.size) return;
-    setCategoryIds((prev) => (Array.isArray(prev) ? prev.filter((id) => idSet.has(String(id).trim())) : []));
-  }, [categoriesLoading, categoryOptions]);
-
   useEffect(() => {
     if (!formId) return;
     let alive = true;
@@ -308,27 +196,6 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
 
         setDisplayName(String(pub?.displayName || ""));
         setDescription(String(pub?.description || ""));
-        const orgName = String(pub?.collaborationOrganizationName || "").trim();
-        const orgImageRaw = pub?.collaborationOrganizationImage;
-        const orgImage =
-          typeof orgImageRaw === "string"
-            ? orgImageRaw.trim()
-            : String(orgImageRaw?.path || orgImageRaw?.url || orgImageRaw?.location || "").trim();
-        setCollaborationOrganizationName(orgName);
-        setCollaborationOrganizationImage(orgImage);
-        setCollaborationImageFile(null);
-        setCollaborationImagePreview("");
-        setCollaborationImageRemoved(false);
-        setCollaborating(Boolean(orgName) || Boolean(orgImage));
-        const storedType = String(pub?.campaignType || "normal");
-        // Legacy durations are no longer a type — duration comes from the start/end dates.
-        setCampaignType(storedType === "seasonal" || storedType === "ongoing" ? "normal" : storedType);
-        setSpecialOpen(storedType === "ramadan" || storedType === "qurbani");
-        setCategoryIds(
-          Array.isArray(pub?.categoryIds)
-            ? pub.categoryIds.map((x) => String(x).trim()).filter(Boolean)
-            : []
-        );
         setFeatured(Boolean(pub?.featured));
         // Defaults ON when never set.
         setListed(pub?.listed !== false);
@@ -363,10 +230,6 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
     const pub = {
       displayName: String(displayName || "").trim(),
       description: String(description || "").trim(),
-      collaborationOrganizationName: String(collaborationOrganizationName || "").trim(),
-      collaborationOrganizationImage: String(collaborationOrganizationImage || "").trim(),
-      campaignType: String(campaignType || "").trim(),
-      categoryIds: Array.isArray(categoryIds) ? categoryIds : [],
       featured: Boolean(featured),
       listed: Boolean(listed),
     };
@@ -384,93 +247,26 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
 
     if (pub.description && plainTextLength(pub.description) > 500) errors["public.description"] = "Use 500 characters or fewer.";
 
-    // Collaboration is stored as the name/image pair, so "switched on with nothing entered" isn't
-    // representable server-side: the payload would carry neither key, and the post-save refresh
-    // (which re-derives the toggle from those fields) would flip it straight back off.
-    if (
-      collaborating
-      && !pub.collaborationOrganizationName
-      && !pub.collaborationOrganizationImage
-      && !collaborationImageFile
-    ) {
-      errors["public.collaborationOrganizationName"] = "Add an organization name or logo.";
+    const publicPayload = {
+      displayName: pub.displayName,
+      // Keep '' (cleared) rather than dropping the key — an omitted description means
+      // "leave unchanged", so clearing it would otherwise never save.
+      description: pub.description ?? undefined,
+      // Always send the booleans — `false || undefined` would drop the key and leave the switch on.
+      featured: pub.featured,
+      listed: pub.listed,
+    };
+
+    // The create endpoint needs a campaign type and category list. These are edited in the
+    // separate "Campaign details" section once the draft exists, so a new draft starts plain.
+    if (!formId) {
+      publicPayload.campaignType = "normal";
+      publicPayload.categoryIds = [];
     }
 
-    if (!["normal", "ramadan", "qurbani"].includes(pub.campaignType)) errors["public.campaignType"] = "Choose a campaign type.";
-
-    const uniqueCats = Array.from(new Set(pub.categoryIds.map((x) => String(x).trim()).filter(Boolean)));
-    if (uniqueCats.length < 1) errors["public.categoryIds"] = "Choose at least one category.";
-    if (uniqueCats.length > 10) errors["public.categoryIds"] = "Choose no more than 10 categories.";
-    if (uniqueCats.some((id) => !isMongoId(id))) errors["public.categoryIds"] = "One selected category is invalid. Remove it and choose again.";
-
-    const payload = {
-      internal,
-      public: {
-        displayName: pub.displayName,
-        // Keep '' (cleared) rather than dropping the key — an omitted description means
-        // "leave unchanged", so clearing it would otherwise never save.
-        description: pub.description ?? undefined,
-        // Always sent — null explicitly clears. Omitting the key means "leave unchanged", so
-        // switching Collaboration off would never clear the stored name/image, and the post-save
-        // refresh (which re-derives the toggle from those fields) would flip it back on.
-        collaborationOrganizationName: collaborating
-          ? pub.collaborationOrganizationName || undefined
-          : null,
-        collaborationOrganizationImage: collaborating
-          ? collaborationImageRemoved
-            ? null
-            : pub.collaborationOrganizationImage
-              ? { path: pub.collaborationOrganizationImage }
-              : undefined
-          : null,
-        campaignType: pub.campaignType,
-        categoryIds: uniqueCats,
-        // Always send the boolean — `false || undefined` would drop the key and leave "Featured" on.
-        featured: pub.featured,
-        listed: pub.listed,
-      },
-    };
+    const payload = { internal, public: publicPayload };
 
     return { errors, payload };
-  }
-
-  useEffect(() => {
-    if (!collaborationImageFile) {
-      setCollaborationImagePreview("");
-      return;
-    }
-    const url = URL.createObjectURL(collaborationImageFile);
-    setCollaborationImagePreview(url);
-    return () => {
-      URL.revokeObjectURL(url);
-    };
-  }, [collaborationImageFile]);
-
-  function buildBasicsFormData(payload) {
-    const fd = new FormData();
-    fd.append("internal", JSON.stringify(payload?.internal || {}));
-    const pub = { ...(payload?.public || {}) };
-    if (collaborationImageFile) {
-      delete pub.collaborationOrganizationImage;
-    }
-    fd.append("public", JSON.stringify(pub));
-    if (collaborationImageFile) fd.append("collaborationOrganizationImage", collaborationImageFile);
-    return fd;
-  }
-
-  function toggleCategoryId(id) {
-    const key = String(id || "").trim();
-    if (!key) return;
-
-    setCategoryIds((prev) => {
-      const current = Array.isArray(prev) ? prev.map((x) => String(x).trim()).filter(Boolean) : [];
-      if (current.includes(key)) return current.filter((x) => x !== key);
-      if (current.length >= 10) {
-        toast.error("Choose no more than 10 categories.");
-        return current;
-      }
-      return [...current, key];
-    });
   }
 
   async function save({ goNext = false, silent = false } = {}) {
@@ -493,64 +289,20 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
       return { ok: false, error: "This form is not linked to a campaign." };
     }
 
-    const hasCollaborationDetails = Boolean(
-      String(collaborationOrganizationName || "").trim() ||
-      String(collaborationOrganizationImage || "").trim() ||
-      collaborationImageFile
-    );
-    // Collaboration is stored only as the name/logo pair. When the admin has just switched it on
-    // and has not entered either yet, keep the local switch instead of re-reading it as off.
-    const keepLocalCollaboration = collaborating && !hasCollaborationDetails;
-
     if (!silent) setSaving(true);
     try {
-      const refreshBasics = async (id) => {
-        try {
-          const res = await getAdminFormBasics(id);
-          const d = normalizeBasicsResponse(res);
-          const internal = d?.internal || {};
-          const pub = d?.public || {};
-          const orgName = String(pub?.collaborationOrganizationName || "").trim();
-          const orgImageRaw = pub?.collaborationOrganizationImage;
-          const orgImage =
-            typeof orgImageRaw === "string"
-              ? orgImageRaw.trim()
-              : String(orgImageRaw?.path || orgImageRaw?.url || orgImageRaw?.location || "").trim();
-          setInternalCampaignId(String(internal?.campaignId || ""));
-          setCollaborationOrganizationName(orgName);
-          setCollaborationOrganizationImage(orgImage);
-          setCollaborating(Boolean(orgName) || Boolean(orgImage));
-          setCollaborationImageFile(null);
-          setCollaborationImagePreview("");
-          setCollaborationImageRemoved(false);
-        } catch {}
-      };
-
       if (!formId) {
         const res = await createAdminCampaignForm(campaignId, payload);
         const createdId =
           res?.data?.formId || res?.data?.id || res?.data?.data?.formId || res?.data?.data?.id || res?.formId || res?.id;
         if (createdId) setFormId(String(createdId));
-        if (createdId && collaborating && collaborationImageFile) {
-          const fd = buildBasicsFormData(payload);
-          await updateAdminFormBasics(String(createdId), fd);
-        }
-        if (createdId && !keepLocalCollaboration) {
-          await refreshBasics(String(createdId));
-        }
         onSaved?.(createdId || null);
         setFieldErrors({});
         if (!silent) toast.success("Basics saved");
         return { ok: true, formId: createdId || null };
       }
 
-      if (collaborating && collaborationImageFile) {
-        const fd = buildBasicsFormData(payload);
-        await updateAdminFormBasics(formId, fd);
-      } else {
-        await updateAdminFormBasics(formId, payload);
-      }
-      if (!silent && !keepLocalCollaboration) await refreshBasics(formId);
+      await updateAdminFormBasics(formId, payload);
       onSaved?.(formId);
       setFieldErrors({});
       if (!silent) toast.success("Basics saved");
@@ -619,7 +371,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
 
   return (
     <div className="space-y-4 md:space-y-6">
-      <StepErrorSummary topError={topError} errors={[shownErrors, categoriesError]} />
+      <StepErrorSummary topError={topError} errors={[shownErrors]} />
 
       <SettingsGroup
         title="Internal basics"
@@ -717,6 +469,8 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
         </div>
       </SettingsGroup>
 
+      <Separator />
+
       <SettingsGroup
         title="Public basics"
         description="Public-facing information for this form."
@@ -783,240 +537,10 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
               </div>
               <FieldError message={shownErrors["public.description"]} />
             </div>
-
-            <div className="border-t pt-5">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-sm font-medium text-foreground">Collaborating with</div>
-                  <div className="mt-0.5 text-xs text-muted-foreground">Show a partner organization on the donation form. Optional.</div>
-                </div>
-                <Switch
-                  checked={collaborating}
-                  disabled={saving}
-                  onCheckedChange={(next) => {
-                    setCollaborating(Boolean(next));
-                    if (!next) {
-                      setCollaborationOrganizationName("");
-                      setCollaborationOrganizationImage("");
-                      setCollaborationImageFile(null);
-                      setCollaborationImagePreview("");
-                      setCollaborationImageRemoved(false);
-                    }
-                  }}
-                />
-              </div>
-
-              {collaborating ? (
-                <div className="mt-4 grid grid-cols-1 gap-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="collaboration-name">Collaboration Organization Name</Label>
-                    <Input
-                      id="collaboration-name"
-                      value={collaborationOrganizationName}
-                      onChange={(e) => setCollaborationOrganizationName(e.target.value)}
-                      placeholder="e.g. Human Concern International"
-                      disabled={saving}
-                    />
-                    <FieldError message={shownErrors["public.collaborationOrganizationName"]} />
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="collaboration-image">Collaboration Organization Image</Label>
-                    <div className="flex flex-col gap-3">
-                      <Input
-                        id="collaboration-image"
-                        type="file"
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0] || null;
-                          setCollaborationImageFile(file);
-                          setCollaborationImageRemoved(false);
-                        }}
-                        disabled={saving}
-                      />
-
-                      {collaborationImagePreview || collaborationOrganizationImage ? (
-                        <div className="overflow-hidden rounded-xl border bg-background p-2">
-                          <img
-                            src={collaborationImagePreview || resolveAssetUrl(collaborationOrganizationImage)}
-                            alt=""
-                            className="h-28 w-full rounded-lg bg-muted object-contain"
-                          />
-                        </div>
-                      ) : null}
-
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div className="text-xs text-muted-foreground">Optional. Upload a PNG/JPG image.</div>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            setCollaborationImageFile(null);
-                            setCollaborationImagePreview("");
-                            setCollaborationOrganizationImage("");
-                            setCollaborationImageRemoved(true);
-                          }}
-                          disabled={saving || (!collaborationImagePreview && !collaborationOrganizationImage)}
-                        >
-                          Remove
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ) : null}
-            </div>
           </div>
 
           <div className="space-y-6 lg:col-span-5">
-            <div className="space-y-2">
-              <Label>
-                Campaign Type <span className="text-destructive">*</span>
-              </Label>
-              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-pressed={!isSpecialType}
-                  onClick={() => {
-                    setCampaignType("normal");
-                    setSpecialOpen(false);
-                  }}
-                  disabled={saving}
-                  className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-                    !isSpecialType ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
-                  }`}
-                >
-                  <div className="text-sm font-medium text-foreground">Normal Campaign</div>
-                  <div className="text-xs font-normal text-muted-foreground">Standard campaign, with or without an end date</div>
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  aria-pressed={isSpecialType}
-                  onClick={() => {
-                    setSpecialOpen(true);
-                    if (!isSpecialType) setCampaignType("normal");
-                  }}
-                  disabled={saving}
-                  className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-                    isSpecialType ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
-                  }`}
-                >
-                  <div className="text-sm font-medium text-foreground">Special Campaign</div>
-                  <div className="text-xs font-normal text-muted-foreground">Ramadan, Qurbani and other special campaigns</div>
-                </Button>
-              </div>
-
-              {specialOpen ? (
-                <div className="rounded-lg bg-muted/40 p-2.5">
-                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">Choose a special type</div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                    {SPECIAL_TYPES.map((type) => (
-                      <Button
-                        key={type.value}
-                        type="button"
-                        variant="outline"
-                        aria-pressed={campaignType === type.value}
-                        onClick={() => {
-                          if (type.disabled) return;
-                          setCampaignType(type.value);
-                        }}
-                        disabled={saving || type.disabled}
-                        title={type.disabled ? "Not available yet" : undefined}
-                        className={`h-auto flex-col items-start gap-0.5 whitespace-normal rounded-md px-2.5 py-2 text-left ${
-                          type.disabled
-                            ? "opacity-60"
-                            : campaignType === type.value
-                              ? "border-primary/40 bg-primary/5"
-                              : "bg-background hover:bg-muted/50"
-                        }`}
-                      >
-                        <div className="text-xs font-medium text-foreground">{type.label}</div>
-                        <div className="text-[11px] font-normal text-muted-foreground">{type.hint}</div>
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
-              <FieldError message={shownErrors["public.campaignType"]} />
-            </div>
-
-            <div className="space-y-2">
-              <div className="flex items-center justify-between gap-3">
-                <div className="text-sm font-semibold text-foreground">
-                  Categories <span className="text-destructive">*</span>
-                </div>
-                <span className="text-xs text-muted-foreground">
-                  {Array.isArray(categoryIds) ? categoryIds.length : 0}/10 selected
-                </span>
-              </div>
-
-              <div className="overflow-hidden rounded-lg border bg-background">
-                <div className="border-b p-2">
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-                    <Input
-                      value={categoryQuery}
-                      onChange={(e) => setCategoryQuery(e.target.value)}
-                      placeholder="Search categories..."
-                      className="pl-9"
-                      disabled={saving || categoriesLoading}
-                    />
-                  </div>
-                </div>
-
-                {Array.isArray(categoryIds) && categoryIds.length ? (
-                  <div className="flex flex-wrap gap-1.5 border-b px-2.5 py-2">
-                    {categoryIds.map((id) => (
-                      <Badge key={id} variant="secondary">
-                        {categoryNameById.get(String(id)) || String(id)}
-                      </Badge>
-                    ))}
-                  </div>
-                ) : null}
-
-                <div className="max-h-56 overflow-auto">
-                  {categoriesLoading ? (
-                    <div className="px-3 py-3 text-sm text-muted-foreground">Loading categories...</div>
-                  ) : filteredCategoryOptions.length === 0 ? (
-                    <div className="px-3 py-3 text-sm text-muted-foreground">No categories found</div>
-                  ) : (
-                    <div className="divide-y">
-                      {filteredCategoryOptions.map((c) => {
-                        const id = String(c?.id || c?._id || "").trim();
-                        if (!id) return null;
-                        const label = String(c?.name || c?.title || c?.slug || "Category");
-                        const checked = Array.isArray(categoryIds) && categoryIds.map(String).includes(id);
-
-                        return (
-                          <label
-                            key={id}
-                            className="flex cursor-pointer items-center gap-2.5 px-3 py-2 text-sm text-foreground transition hover:bg-muted/50"
-                          >
-                            <Checkbox
-                              checked={checked}
-                              onCheckedChange={() => toggleCategoryId(id)}
-                              disabled={saving}
-                            />
-                            <span className="truncate">{label}</span>
-                          </label>
-                        );
-                      })}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {categoriesError ? <div className="text-xs text-destructive">{categoriesError}</div> : null}
-              <div className="text-xs text-muted-foreground">
-                Select 1–10 categories{categoriesLoading ? " (loading...)" : ""}.
-              </div>
-              <FieldError message={shownErrors["public.categoryIds"]} />
-            </div>
-
-            <div className="border-t pt-5">
+            <div>
               <div className="mb-1 text-sm font-medium text-foreground">Visibility</div>
               <SettingsRows>
                 <SettingsRow

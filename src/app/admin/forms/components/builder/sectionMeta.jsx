@@ -56,6 +56,10 @@ export const DETAILS_SECTION_META = {
     Icon: FileText,
     description: "Internal and public information for this form.",
   },
+  "campaign-details": {
+    Icon: SlidersHorizontal,
+    description: "Campaign type, categories and partner branding.",
+  },
   goals: {
     Icon: CircleDollarSign,
     description: "Fundraising goal and campaign dates.",

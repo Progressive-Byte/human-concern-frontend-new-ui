@@ -19,6 +19,7 @@ import { isFormLockedStatus, useWizardFormStatus, WizardFormStatusProvider } fro
 import { takePreviewRegions } from "../preview/previewChangeBus";
 import { builderSectionForRegion } from "../preview/previewRegions";
 import WizardStepBasics from "../components/WizardStepBasics";
+import BasicsCampaignSection from "../components/BasicsCampaignSection";
 import WizardStepGoalsDates from "../components/WizardStepGoalsDates";
 import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
@@ -801,6 +802,10 @@ const FormDetailClient = () => {
                   onExit={() => undefined}
                   onSaved={isCreate ? handleFormCreated : () => undefined}
                 />
+              </DetailsSection>
+
+              <DetailsSection title="Campaign details" sectionKey="campaign-details" openWhen={detailsSection === "campaign-details"}>
+                <BasicsCampaignSection formId={formId} />
               </DetailsSection>
 
               <DetailsSection title="Goals & Dates" sectionKey="goals" openWhen={detailsSection === "goals"}>
