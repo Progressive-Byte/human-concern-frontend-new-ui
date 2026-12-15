@@ -1,18 +1,19 @@
 "use client";
 
 import { AdminAuthProvider } from "@/context/AdminAuthContext";
+import { Badge } from "@/components/ui/badge";
 
 const AdminAuthLayout = ({ children }) => {
   return (
     <AdminAuthProvider>
-      <div className="mb-5 rounded-lg bg-[#EA3335]/10 border border-[#EA3335]/20 px-3 py-1.5 text-center">
-        <span className="text-[11px] font-semibold uppercase tracking-widest text-[#EA3335]/70">
+      <div className="mb-5 flex justify-center">
+        <Badge variant="outline" className="border-[#EA3335]/20 bg-[#EA3335]/10 text-[#EA3335]">
           Admin Portal
-        </span>
+        </Badge>
       </div>
       {children}
     </AdminAuthProvider>
   );
-}
+};
 
-export default AdminAuthLayout
+export default AdminAuthLayout;

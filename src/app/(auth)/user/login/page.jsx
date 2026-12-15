@@ -2,9 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import { AlertIcon, EyeIcon, EyeOffIcon, GoogleIcon, Spinner } from "@/components/common/SvgIcon";
-import { FormField, FormInput, validateLogin } from "@/components/common/FormInput";
+import { GoogleIcon } from "@/components/common/SvgIcon";
+import { validateLogin } from "@/components/common/FormInput";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -70,105 +76,94 @@ const LoginPage = () => {
 
   return (
     <div>
-      <h2 className="text-[22px] font-semibold text-white mb-6">Nice to see you again</h2>
+      <h1 className="mb-6 text-xl font-semibold tracking-tight text-foreground">Nice to see you again</h1>
 
-      {justRegistered && !serverError && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-2.5">
-          <AlertIcon size={14} />
-          <p className="text-sm text-emerald-300 leading-snug">
+      {justRegistered && !serverError ? (
+        <Alert className="mb-4 border-emerald-500/30 bg-emerald-500/10">
+          <AlertDescription className="text-emerald-300">
             Account created. We&apos;ve sent a verification link to your email — please verify it before signing in. If you don&apos;t see it, check your spam folder.
-          </p>
-        </div>
-      )}
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
-      {serverError && (
-        <div className="mb-4 flex items-start gap-2 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2.5">
-          <AlertIcon size={14} />
-          <p className="text-sm text-red-400 leading-snug">{serverError}</p>
-        </div>
-      )}
+      {serverError ? (
+        <Alert variant="destructive" className="mb-4">
+          <AlertDescription>{serverError}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
-        <FormField label="Email" error={fieldError("email")}>
-          <FormInput
+        <div className="space-y-1.5">
+          <Label htmlFor="email">Email</Label>
+          <Input
             id="email" name="email" type="email" autoComplete="email"
             placeholder="you@example.com" value={values.email}
             onChange={handleChange} onBlur={handleBlur}
-            hasError={Boolean(fieldError("email"))}
+            aria-invalid={fieldError("email") ? true : undefined}
           />
-        </FormField>
+          {fieldError("email") ? <p className="text-sm text-destructive">{fieldError("email")}</p> : null}
+        </div>
 
-        <FormField label="Password" error={fieldError("password")}>
+        <div className="space-y-1.5">
+          <Label htmlFor="password">Password</Label>
           <div className="relative">
-            <FormInput
+            <Input
               id="password" name="password"
               type={showPassword ? "text" : "password"} autoComplete="current-password"
               placeholder="••••••••" value={values.password}
               onChange={handleChange} onBlur={handleBlur}
-              hasError={Boolean(fieldError("password"))} className="pr-11"
+              aria-invalid={fieldError("password") ? true : undefined}
+              className="pr-10"
             />
             <button
               type="button"
               onClick={() => setShowPassword((v) => !v)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
               aria-label={showPassword ? "Hide password" : "Show password"}
             >
-              {showPassword ? EyeOffIcon : EyeIcon}
+              {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
             </button>
           </div>
-        </FormField>
+          {fieldError("password") ? <p className="text-sm text-destructive">{fieldError("password")}</p> : null}
+        </div>
 
-        <div className="flex items-center justify-between pt-1">
-          <label className="flex items-center gap-2.5 cursor-pointer select-none">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={rememberMe}
-              onClick={() => setRememberMe((v) => !v)}
-              className={`relative w-10 h-[22px] rounded-full transition-colors duration-200 focus:outline-none ${rememberMe ? "bg-[#EA3335]" : "bg-white/20"}`}
-            >
-              <span className={`absolute top-[3px] left-[3px] w-4 h-4 rounded-full bg-white shadow transition-transform duration-200 ${rememberMe ? "translate-x-[18px]" : "translate-x-0"}`} />
-            </button>
-            <span className="text-[13px] text-white/70">Remember me</span>
-          </label>
-
-          <Link href="/user/forgot-password" className="text-[13px] text-white/60 hover:text-white transition-colors">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Switch id="remember-me" checked={rememberMe} onCheckedChange={setRememberMe} />
+            <Label htmlFor="remember-me" className="text-sm font-normal text-muted-foreground">
+              Remember me
+            </Label>
+          </div>
+          <Link href="/user/forgot-password" className="text-sm text-muted-foreground transition-colors hover:text-foreground">
             Forgot password?
           </Link>
         </div>
 
-        <button
-          type="submit"
-          disabled={isLoading}
-          className="w-full rounded-lg py-3 text-[15px] font-semibold text-white bg-[#EA3335] hover:bg-red-700 transition-colors disabled:opacity-60 disabled:cursor-not-allowed mt-1 cursor-pointer"
-        >
-          {isLoading ? (
-            <span className="flex items-center justify-center gap-2">{Spinner}Signing in…</span>
-          ) : "Sign in"}
-        </button>
+        <Button type="submit" disabled={isLoading} className="w-full">
+          {isLoading ? <Loader2 className="animate-spin" /> : null}
+          {isLoading ? "Signing in…" : "Sign in"}
+        </Button>
       </form>
 
       <div className="my-5 flex items-center gap-3">
-        <div className="flex-1 h-px bg-white/10" />
-        <span className="text-xs text-white/40">or</span>
-        <div className="flex-1 h-px bg-white/10" />
+        <div className="h-px flex-1 bg-border" />
+        <span className="text-xs text-muted-foreground">or</span>
+        <div className="h-px flex-1 bg-border" />
       </div>
 
-      <button
-        type="button"
-        className="w-full flex items-center justify-center gap-3 rounded-lg py-3 text-[14px] font-medium text-white/80 border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
-      >
+      <Button type="button" variant="outline" className="w-full gap-2">
         {GoogleIcon}
         Or sign in with Google
-      </button>
+      </Button>
 
-      <p className="text-center text-[13px] text-white/50 mt-5">
-        Don't have an account?{" "}
-        <Link href="/user/register" className="text-white/80 font-medium hover:text-white transition-colors">
+      <p className="mt-5 text-center text-sm text-muted-foreground">
+        Don&apos;t have an account?{" "}
+        <Link href="/user/register" className="font-medium text-foreground hover:underline">
           Sign up now
         </Link>
       </p>
     </div>
   );
-}
+};
+
 export default LoginPage;
