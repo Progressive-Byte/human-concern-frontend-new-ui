@@ -1,22 +1,27 @@
 import Link from "next/link";
+import Image from "next/image";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 const AuthLayout = ({ children }) => {
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-8 sm:py-12 bg-[url('/images/bg/registration-bg.png')] bg-cover bg-center bg-no-repeat">
-      <div className="dark w-full max-w-[480px] backdrop-blur-[80px] bg-[#383838CC] rounded-2xl overflow-hidden">
-        <div className="px-8 pt-8">
-          <Link href="/">
-            <img
-              src="/icons/hcu-icon-light.png"
+    <div
+      className="flex items-center justify-center bg-[url('/images/bg/registration-bg.png')] bg-cover bg-center bg-no-repeat px-4 py-8"
+      style={{ minHeight: "calc(100dvh / var(--hc-site-zoom))" }}
+    >
+      <Card className="w-full max-w-[480px]">
+        <CardHeader>
+          <Link href="/" className="inline-flex w-fit items-center">
+            <Image
+              src="/icons/hcu-icon.png"
               alt="Human Concern USA"
-              className="h-[60px] w-auto object-contain"
+              width={860}
+              height={216}
+              className="h-14 w-auto object-contain"
             />
           </Link>
-        </div>
-
-        {/* Form content */}
-        <div className="px-8 py-7">{children}</div>
-      </div>
+        </CardHeader>
+        <CardContent>{children}</CardContent>
+      </Card>
     </div>
   );
 };

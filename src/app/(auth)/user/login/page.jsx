@@ -79,8 +79,8 @@ const LoginPage = () => {
       <h1 className="mb-6 text-xl font-semibold tracking-tight text-foreground">Nice to see you again</h1>
 
       {justRegistered && !serverError ? (
-        <Alert className="mb-4 border-emerald-500/30 bg-emerald-500/10">
-          <AlertDescription className="text-emerald-300">
+        <Alert className="mb-4 border-emerald-200 bg-emerald-50">
+          <AlertDescription className="text-emerald-700">
             Account created. We&apos;ve sent a verification link to your email — please verify it before signing in. If you don&apos;t see it, check your spam folder.
           </AlertDescription>
         </Alert>

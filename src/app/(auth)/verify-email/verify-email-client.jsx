@@ -3,8 +3,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertIcon, ProgressCheckIcon, Spinner } from "@/components/common/SvgIcon";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { apiBase } from "@/utils/constants";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 function getErrorMessage(err) {
   if (!err) return "Something went wrong. Please try again.";
@@ -108,80 +110,63 @@ const VerifyEmailClient = () => {
 
   return (
     <div>
-      <h2 className="text-[22px] font-semibold text-white mb-2">Verify your email</h2>
-      <p className="text-[13px] text-white/60 mb-6">
-        {status === "loading"
-          ? "Confirming your email address…"
-          : status === "success"
-            ? "You can now sign in to your account."
-            : "We couldn’t verify your email address."}
-      </p>
+      <div className="mb-6">
+        <h1 className="text-xl font-semibold tracking-tight text-foreground">Verify your email</h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {status === "loading"
+            ? "Confirming your email address…"
+            : status === "success"
+              ? "You can now sign in to your account."
+              : "We couldn’t verify your email address."}
+        </p>
+      </div>
 
       {status === "loading" ? (
-        <div className="flex items-center gap-2 rounded-lg border border-white/10 bg-white/5 px-3 py-3 text-sm text-white/80">
-          <span className="text-white/80">{Spinner}</span>
+        <div className="flex items-center gap-2 rounded-lg border bg-muted/40 px-3 py-3 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" />
           <span>Verifying…</span>
         </div>
       ) : null}
 
       {status === "success" ? (
-        <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3 py-3">
-          <div className="flex items-start gap-2">
-            <span className="mt-1 text-emerald-200">{ProgressCheckIcon}</span>
-            <div className="min-w-0">
-              <p className="text-sm text-emerald-200 leading-snug">{message}</p>
-              <p className="text-[13px] text-white/60 mt-2">
-                Redirecting to sign in{secondsLeft > 0 ? ` in ${secondsLeft}s` : ""}…
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={() => router.replace("/user/login")}
-              className="rounded-lg px-4 py-2 text-[13px] font-semibold text-white bg-[#EA3335] hover:bg-red-700 transition-colors cursor-pointer"
-            >
+        <Alert className="border-emerald-200 bg-emerald-50">
+          <CheckCircle2 className="text-emerald-600" />
+          <AlertDescription className="text-emerald-700">
+            <p>{message}</p>
+            <p className="mt-2">
+              Redirecting to sign in{secondsLeft > 0 ? ` in ${secondsLeft}s` : ""}…
+            </p>
+          </AlertDescription>
+          <div className="col-start-2 mt-4 flex flex-wrap gap-3">
+            <Button type="button" size="sm" onClick={() => router.replace("/user/login")}>
               Continue to Sign In
-            </button>
-            <Link
-              href="/"
-              className="rounded-lg px-4 py-2 text-[13px] font-semibold text-white/80 border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
-            >
+            </Button>
+            <Link href="/" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Back to Home
             </Link>
           </div>
-        </div>
+        </Alert>
       ) : null}
 
       {status === "error" ? (
-        <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-3">
-          <div className="flex items-start gap-2">
-            <AlertIcon size={14} />
-            <div className="min-w-0">
-              <p className="text-sm text-red-200 leading-snug">{message || "Verification failed."}</p>
-              <p className="text-[13px] text-white/60 mt-2">
-                If this link has expired, request a new one or sign in and try again.
-              </p>
-            </div>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-3">
-            <button
-              type="button"
-              onClick={runVerify}
-              className="rounded-lg px-4 py-2 text-[13px] font-semibold text-white bg-[#EA3335] hover:bg-red-700 transition-colors cursor-pointer"
-            >
+        <Alert variant="destructive">
+          <AlertCircle />
+          <AlertDescription>
+            <p>{message || "Verification failed."}</p>
+            <p className="mt-2">If this link has expired, request a new one or sign in and try again.</p>
+          </AlertDescription>
+          <div className="col-start-2 mt-4 flex flex-wrap gap-3">
+            <Button type="button" size="sm" onClick={runVerify}>
               Try Again
-            </button>
-            <Link
-              href="/user/login"
-              className="rounded-lg px-4 py-2 text-[13px] font-semibold text-white/80 border border-white/10 bg-white/5 hover:bg-white/10 transition-colors"
-            >
+            </Button>
+            <Link href="/user/login" className={buttonVariants({ variant: "outline", size: "sm" })}>
               Go to Sign In
             </Link>
           </div>
-        </div>
+        </Alert>
       ) : null}
     </div>
   );
-}
+};
+
 export default VerifyEmailClient;
