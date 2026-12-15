@@ -2,10 +2,15 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { Loader2, RefreshCw, SkipForward, Trash2 } from "lucide-react";
 import { OrchestrationStatusBadge } from "@/components/common/OrchestrationStatusBadge";
 import CountdownTimer from "@/components/common/CountdownTimer";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { AlertIcon, Spinner } from "@/components/common/SvgIcon";
+import { ScheduleActionModal } from "@/components/common/ScheduleActionModal";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { classifyBankFailure, getUserFacingErrorMessage } from "@/utils/errorMaps";
 import { cancelUserSchedule } from "@/services/donationService";
 
@@ -57,7 +62,6 @@ export function ScheduleOrchestrationStatusCard({ loading, schedule, scheduleId,
   const [skipLoading, setSkipLoading] = useState(false);
   const [cancelLoading, setCancelLoading] = useState(false);
   const [cancelOpen, setCancelOpen] = useState(false);
-  const [cancelReason, setCancelReason] = useState("");
   const [localError, setLocalError] = useState("");
 
   const rawStatusKey = useMemo(() => getStatusKey(schedule), [schedule]);
@@ -119,14 +123,13 @@ export function ScheduleOrchestrationStatusCard({ loading, schedule, scheduleId,
     }
   };
 
-  const handleCancelConfirm = async () => {
+  const handleCancelConfirm = async (reason) => {
     if (!scheduleId || cancelLoading) return;
     setCancelLoading(true);
     setLocalError("");
     try {
-      await cancelUserSchedule(scheduleId, cancelReason.trim() || "Donor requested cancel");
+      await cancelUserSchedule(scheduleId, String(reason || "").trim() || "Donor requested cancel");
       setCancelOpen(false);
-      setCancelReason("");
       onCancel?.();
       onRefresh?.();
     } catch (e) {
@@ -138,11 +141,13 @@ export function ScheduleOrchestrationStatusCard({ loading, schedule, scheduleId,
 
   if (loading) {
     return (
-      <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-        <SkeletonBlock className="h-6 w-1/2 rounded-lg mb-4" />
-        <SkeletonBlock className="h-20 rounded-xl mb-3" />
-        <SkeletonBlock className="h-12 rounded-xl" />
-      </div>
+      <Card>
+        <CardContent className="space-y-3">
+          <Skeleton className="h-6 w-1/2 rounded-lg" />
+          <Skeleton className="h-20 rounded-lg" />
+          <Skeleton className="h-12 rounded-lg" />
+        </CardContent>
+      </Card>
     );
   }
 
@@ -151,145 +156,110 @@ export function ScheduleOrchestrationStatusCard({ loading, schedule, scheduleId,
   const needsNewCard = failureClass === "non_retriable" || challengeCategory === "retriable_but_waiting_donor_action" || challengeCategory === "permanently_failed_max_retries";
 
   return (
-    <div className="bg-white rounded-2xl border border-[#FED7AA] bg-gradient-to-b from-[#FFF8EC] to-white p-5 md:p-6 shadow-[0_1px_3px_rgba(180,83,9,0.06)]">
-      <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2">
-            <h3 className="text-base font-bold text-[#92400E]">Orchestration Status</h3>
-            <OrchestrationStatusBadge type="challenge" value={challengeCategory} />
-          </div>
-          <p className="mt-1 text-[13px] text-[#B45309]">
-            This installment is in a challenge state and may require your input.
-          </p>
+    <Card className="border-amber-200 bg-amber-50/40">
+      <CardHeader>
+        <div className="flex flex-wrap items-center gap-2">
+          <CardTitle className="text-amber-900">Orchestration Status</CardTitle>
+          <OrchestrationStatusBadge type="challenge" value={challengeCategory} />
         </div>
-        <OrchestrationStatusBadge type="circuit" value={circuitMode} />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
-        <div className="bg-white rounded-xl border border-solid border-[#FED7AA] p-3.5">
-          <p className="text-[11px] font-semibold tracking-widest uppercase text-[#B45309] mb-1.5">Next Retry</p>
-          {nextRetryAt ? (
-            <CountdownTimer expiresAt={nextRetryAt} size="sm" />
-          ) : (
-            <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-600">Not scheduled</span>
-          )}
-        </div>
-        <div className="bg-white rounded-xl border border-solid border-[#FED7AA] p-3.5">
-          <p className="text-[11px] font-semibold tracking-widest uppercase text-[#B45309] mb-1.5">Fail Count</p>
-          <p className="text-xl font-bold text-[#B45309]">
-            {failCount}
-            <span className="text-xs font-semibold text-[#9CA3AF] ml-1">/ 3</span>
-          </p>
-        </div>
-        <div className="bg-white rounded-xl border border-solid border-[#FED7AA] p-3.5">
-          <p className="text-[11px] font-semibold tracking-widest uppercase text-[#B45309] mb-1.5">Circuit Status</p>
+        <p className="text-xs text-amber-700">
+          This installment is in a challenge state and may require your input.
+        </p>
+        <CardAction>
           <OrchestrationStatusBadge type="circuit" value={circuitMode} />
-        </div>
-      </div>
+        </CardAction>
+      </CardHeader>
 
-      {tripReason ? (
-        <div className="mb-4 border border-solid border-red-500/20 bg-red-500/5 rounded-xl px-4 py-3">
-          <div className="flex items-start gap-2">
-            <span className="mt-0.5 shrink-0 text-red-600">
-              {AlertIcon && <span><AlertIcon size={14} /></span>}
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-[12px] font-semibold text-red-800">Last failure</p>
-              <p className="mt-0.5 text-[13px] text-red-700">
-                {getUserFacingErrorMessage(tripReason, tripReason)}
-              </p>
-              {failureClass !== "unknown" && (
-                <p className="mt-1.5 text-[11px]">
-                  <span className="font-semibold text-red-700">
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-amber-200 bg-card p-3.5">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">Next Retry</p>
+            {nextRetryAt ? (
+              <CountdownTimer expiresAt={nextRetryAt} size="sm" />
+            ) : (
+              <Badge variant="secondary">Not scheduled</Badge>
+            )}
+          </div>
+          <div className="rounded-lg border border-amber-200 bg-card p-3.5">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">Fail Count</p>
+            <p className="text-xl font-bold text-amber-700">
+              {failCount}
+              <span className="ml-1 text-xs font-semibold text-muted-foreground">/ 3</span>
+            </p>
+          </div>
+          <div className="rounded-lg border border-amber-200 bg-card p-3.5">
+            <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-amber-700">Circuit Status</p>
+            <OrchestrationStatusBadge type="circuit" value={circuitMode} />
+          </div>
+        </div>
+
+        {tripReason ? (
+          <Alert variant="destructive">
+            <AlertDescription>
+              <p className="font-semibold">Last failure</p>
+              <p className="mt-0.5">{getUserFacingErrorMessage(tripReason, tripReason)}</p>
+              {failureClass !== "unknown" ? (
+                <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="font-semibold">
                     Classification: {failureClass === "non_retriable" ? "Non-retriable" : failureClass === "retriable_temporary" ? "Temporary / Retriable" : "Unknown"}
                   </span>
-                  {needsNewCard && (
-                    <span className="ml-2 inline-flex items-center rounded-full bg-red-600/10 px-2 py-0.5 text-[10px] font-bold text-red-800">
+                  {needsNewCard ? (
+                    <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
                       UPDATE PAYMENT METHOD
-                    </span>
-                  )}
+                    </Badge>
+                  ) : null}
                 </p>
-              )}
-            </div>
-          </div>
-        </div>
-      ) : null}
+              ) : null}
+            </AlertDescription>
+          </Alert>
+        ) : null}
 
-      {localError && (
-        <div className="mb-4 rounded-xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-2.5 text-sm text-red-600">
-          {localError}
-        </div>
-      )}
+        {localError ? (
+          <Alert variant="destructive">
+            <AlertDescription>{localError}</AlertDescription>
+          </Alert>
+        ) : null}
 
-      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-        <Link
-          href={retryHref}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#EA3335] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-red-700 shadow-sm min-w-[140px]"
-        >
-          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-            <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          {needsNewCard ? "Update Payment Method" : "Retry Now"}
-        </Link>
-        <button
-          type="button"
-          onClick={handleSkip}
-          disabled={skipLoading}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-[#FCD34D] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#B45309] transition-colors hover:bg-[#FFFBEB] disabled:opacity-60 disabled:cursor-not-allowed min-w-[140px]"
-        >
-          {skipLoading ? <span className="inline-flex items-center gap-2">{Spinner}Processing…</span> : (
-            <>
-              <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-                <path d="M13 5l7 7-7 7M5 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              Skip This Retry
-            </>
-          )}
-        </button>
-        <button
-          type="button"
-          onClick={() => setCancelOpen(true)}
-          disabled={cancelLoading}
-          className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-red-500/20 bg-red-50 px-4 py-2.5 text-[13px] font-semibold text-[#EA3335] transition-colors hover:bg-red-100 disabled:opacity-60 disabled:cursor-not-allowed min-w-[140px]"
-        >
-          <svg viewBox="0 0 24 24" fill="none" className="h-4 w-4">
-            <path d="M6 7V5a2 2 0 012-2h8a2 2 0 012 2v2M4 7h16l-1.07 12.81a2 2 0 01-1.998 1.86H7.07a2 2 0 01-2-1.86L4 7zM10 11v6M14 11v6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-          Cancel Schedule
-        </button>
-      </div>
-
-      {cancelOpen && (
-        <div className="mt-4 border border-solid border-red-500/30 bg-red-50 rounded-xl p-4">
-          <p className="text-sm font-semibold text-red-800 mb-2">Confirm cancel this schedule?</p>
-          <textarea
-            value={cancelReason}
-            onChange={(e) => setCancelReason(e.target.value)}
-            placeholder="Optional reason for cancellation…"
-            className="w-full rounded-lg border border-[#FECACA] bg-white px-3 py-2 text-sm text-[#111827] placeholder:text-[#9CA3AF] focus:outline-none focus:ring-2 focus:ring-red-500/30 resize-none h-20"
-          />
-          <div className="mt-3 flex items-center gap-2 justify-end">
-            <button
-              type="button"
-              onClick={() => { setCancelOpen(false); setCancelReason(""); setLocalError(""); }}
-              disabled={cancelLoading}
-              className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2 text-sm font-semibold text-[#111827] hover:bg-[#F9FAFB] disabled:opacity-60"
-            >
-              Nevermind
-            </button>
-            <button
-              type="button"
-              onClick={handleCancelConfirm}
-              disabled={cancelLoading}
-              className="rounded-xl bg-[#EA3335] px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60 inline-flex items-center gap-2"
-            >
-              {cancelLoading && Spinner}
-              {cancelLoading ? "Cancelling…" : "Yes, cancel schedule"}
-            </button>
-          </div>
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+          <Link
+            href={retryHref}
+            className={buttonVariants({ className: "min-w-[140px] flex-1 bg-[#EA3335] text-white hover:bg-[#C52B2D]" })}
+          >
+            <RefreshCw />
+            {needsNewCard ? "Update Payment Method" : "Retry Now"}
+          </Link>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleSkip}
+            disabled={skipLoading}
+            className="min-w-[140px] flex-1 border-amber-300 text-amber-700 hover:bg-amber-50"
+          >
+            {skipLoading ? <Loader2 className="animate-spin" /> : <SkipForward />}
+            {skipLoading ? "Processing…" : "Skip This Retry"}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={() => setCancelOpen(true)}
+            disabled={cancelLoading}
+            className="min-w-[140px] flex-1"
+          >
+            <Trash2 />
+            Cancel Schedule
+          </Button>
         </div>
-      )}
-    </div>
+      </CardContent>
+
+      <ScheduleActionModal
+        mode="cancel"
+        open={cancelOpen}
+        onClose={() => { if (!cancelLoading) setCancelOpen(false); }}
+        onConfirm={handleCancelConfirm}
+        loading={cancelLoading}
+        error={localError}
+      />
+    </Card>
   );
 }
 

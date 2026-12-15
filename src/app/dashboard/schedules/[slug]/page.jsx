@@ -6,6 +6,8 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import { BacklinkIcon } from "@/components/common/SvgIcon";
 import { getUserInstallmentAction, getUserScheduleById } from "@/services/donationService";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { buttonVariants } from "@/components/ui/button";
 import { ActionBanner } from "./components/ActionBanner";
 import { ScheduleDetailsCard } from "./components/ScheduleDetailsCard";
 import { AllocatedCausesCard } from "./components/AllocatedCausesCard";
@@ -157,16 +159,16 @@ const ScheduleDetailPage = () => {
     <>
       <DashboardHeader title={String(schedule?.title || "").trim() || "Schedule"} subtitle={null} />
 
-      <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-5">
+      <div className="flex-1 space-y-4 p-4 md:space-y-5 md:p-6">
         {error ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-            {error}
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
         ) : null}
 
         <Link
           href="/dashboard/schedules"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#EA3335] hover:text-red-700 transition-colors"
+          className={buttonVariants({ variant: "link", size: "sm", className: "h-auto gap-1.5 px-0 text-[#EA3335] hover:text-[#C52B2D]" })}
         >
           {BacklinkIcon}
           Back to Schedules
@@ -195,7 +197,7 @@ const ScheduleDetailPage = () => {
           onCancel={() => refreshRef.current?.()}
         />
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_300px] xl:grid-cols-[1fr_320px] gap-4 md:gap-5 items-start">
+        <div className="grid grid-cols-1 items-start gap-4 md:gap-5 lg:grid-cols-[1fr_300px] xl:grid-cols-[1fr_320px]">
           <div className="min-w-0 space-y-4 md:space-y-5">
             <ScheduleDetailsCard
               loading={loading}

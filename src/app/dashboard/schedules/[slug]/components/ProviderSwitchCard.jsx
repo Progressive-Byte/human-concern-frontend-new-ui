@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { CardElement, Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { Loader2 } from "lucide-react";
 import { apiRequest } from "@/services/api";
 import { postFinalizeSplit, startSchedulePaymentMethodSwitch } from "@/services/donationService";
-import { Spinner } from "@/components/common/SvgIcon";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 let stripePromise = null;
 async function getStripe() {
@@ -62,19 +65,19 @@ function StripeVaultForm({ clientSecret, authChallengeId, frontendReturnPayloadI
 
   return (
     <div className="mt-4 space-y-3">
-      <div className="rounded-xl border border-solid border-[#E5E7EB] px-3.5 py-3">
+      <div className="rounded-lg border px-3.5 py-3">
         <CardElement options={{ hidePostalCode: true }} />
       </div>
-      <button
+      <Button
         type="button"
         onClick={handleConfirm}
         disabled={submitting || !stripe}
-        className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA3335] px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed"
+        className="w-full bg-[#EA3335] text-white hover:bg-[#C52B2D]"
       >
-        {submitting ? Spinner : null}
+        {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
         {submitting ? "Saving card…" : "Save card & continue"}
-      </button>
-      <p className="text-[11px] text-[#6B7280]">
+      </Button>
+      <p className="text-xs text-muted-foreground">
         Your future scheduled donations will be charged to this card.
       </p>
     </div>
@@ -129,48 +132,47 @@ export function ProviderSwitchCard({ scheduleId, currentProvider, alternateProvi
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-solid border-[#EA3335]/40 p-5 md:p-6">
-      <h2 className="text-base font-semibold text-[#111827]">Action needed: payment provider unavailable</h2>
-      <p className="mt-1 text-sm text-[#6B7280]">
-        {currentProvider
-          ? `${String(currentProvider)} is currently unavailable, so this schedule can't be charged. Add ${target} to keep your donations going.`
-          : "Your payment provider is currently unavailable. Add another payment method to keep your donations going."}
-      </p>
+    <Card className="border-[#EA3335]/40">
+      <CardHeader>
+        <CardTitle>Action needed: payment provider unavailable</CardTitle>
+        <CardDescription>
+          {currentProvider
+            ? `${String(currentProvider)} is currently unavailable, so this schedule can't be charged. Add ${target} to keep your donations going.`
+            : "Your payment provider is currently unavailable. Add another payment method to keep your donations going."}
+        </CardDescription>
+      </CardHeader>
 
-      {error ? (
-        <div className="mt-3 rounded-xl border border-solid border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-sm text-red-600">
-          {error}
-        </div>
-      ) : null}
+      <CardContent className="space-y-3">
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
 
-      {!challenge ? (
-        <button
-          type="button"
-          onClick={handleStart}
-          disabled={loading}
-          className="mt-4 inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed"
-        >
-          {loading ? Spinner : null}
-          {loading ? "Starting…" : `Add ${target} & continue`}
-        </button>
-      ) : null}
+        {!challenge ? (
+          <Button type="button" variant="outline" onClick={handleStart} disabled={loading}>
+            {loading ? <Loader2 className="size-4 animate-spin" /> : null}
+            {loading ? "Starting…" : `Add ${target} & continue`}
+          </Button>
+        ) : null}
 
-      {challenge?.clientSecret && stripeObj ? (
-        <Elements stripe={stripeObj}>
-          <StripeVaultForm
-            clientSecret={challenge.clientSecret}
-            authChallengeId={challenge.authChallengeId}
-            frontendReturnPayloadId={challenge.frontendReturnPayloadId}
-            onDone={() => { setChallenge(null); setOpen(false); onDone?.(); }}
-            onError={setError}
-          />
-        </Elements>
-      ) : null}
+        {challenge?.clientSecret && stripeObj ? (
+          <Elements stripe={stripeObj}>
+            <StripeVaultForm
+              clientSecret={challenge.clientSecret}
+              authChallengeId={challenge.authChallengeId}
+              frontendReturnPayloadId={challenge.frontendReturnPayloadId}
+              onDone={() => { setChallenge(null); setOpen(false); onDone?.(); }}
+              onError={setError}
+            />
+          </Elements>
+        ) : null}
 
-      {loading || (challenge && !stripeObj) ? (
-        <p className="mt-3 text-xs text-[#6B7280]">Preparing secure form…</p>
-      ) : null}
-    </div>
+        {loading || (challenge && !stripeObj) ? (
+          <p className="text-xs text-muted-foreground">Preparing secure form…</p>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
 

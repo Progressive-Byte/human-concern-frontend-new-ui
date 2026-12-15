@@ -2,12 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { formatCurrency } from "@/utils/helpers";
-import { EditIcon, PauseIcon, PlayIcon, Spinner } from "@/components/common/SvgIcon";
+import { Loader2 } from "lucide-react";
+import { EditIcon, PauseIcon, PlayIcon } from "@/components/common/SvgIcon";
+import { ScheduleActionModal } from "@/components/common/ScheduleActionModal";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { pauseUserSchedule, resumeUserSchedule, cancelUserSchedule } from "@/services/donationService";
 import { openScheduleEditSession } from "@/services/scheduleEditSession";
-import { ScheduleActionModal } from "@/components/common/ScheduleActionModal";
+import { formatCurrency } from "@/utils/helpers";
 
 export function ScheduleSidebar({ loading, totalDonated, currency, nextShort, frequency, nextAmount, statusKey, scheduleId, onPauseResume, onCancel, canModifySchedule = true }) {
   const router = useRouter();
@@ -65,92 +68,90 @@ export function ScheduleSidebar({ loading, totalDonated, currency, nextShort, fr
   };
 
   return (
-    <div className="w-full">
-      <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] overflow-hidden">
-        {loading ? (
-          <div className="space-y-3 p-4">
-            <SkeletonBlock className="h-24 rounded-2xl" />
-            <SkeletonBlock className="h-16 rounded-xl" />
-            <SkeletonBlock className="h-20 rounded-xl" />
+    <Card className="w-full overflow-hidden">
+      {loading ? (
+        <CardContent className="space-y-3">
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-16 rounded-lg" />
+          <Skeleton className="h-20 rounded-lg" />
+        </CardContent>
+      ) : (
+        <CardContent className="space-y-0">
+          <div className="rounded-xl bg-foreground px-5 py-4 text-background">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-background/70">Donated on This Plan</p>
+            <p className="text-3xl font-bold">{formatCurrency(totalDonated, currency)}</p>
+            <p className="mt-1 text-xs text-background/60">Total for this recurring donation</p>
           </div>
-        ) : (
-          <div className="px-4 py-4 space-y-0">
-            <div className="bg-[#1A1A1A] px-5 py-4 rounded-2xl">
-              <p className="text-xs font-semibold tracking-widest uppercase text-[#9CA3AF] mb-1">Donated on This Plan</p>
-              <p className="text-3xl font-bold text-white">{formatCurrency(totalDonated, currency)}</p>
-              <p className="mt-1 text-xs text-[#6B7280]">Total for this recurring donation</p>
-            </div>
 
-            <div className="border-b px-5 py-4 border-solid border-[#E5E7EB]">
-              <p className="text-[11px] font-semibold tracking-widest uppercase text-[#6B7280] mb-1">Next Donation</p>
-              <p className="text-sm font-semibold text-[#111827]">{nextShort}</p>
-              <div className="mt-3 pt-3 border-t border-solid border-[#E5E7EB] flex items-center justify-between text-xs text-[#6B7280]">
-                <span>{frequency}</span>
-                <span className="font-semibold text-[#EA3335]">{formatCurrency(nextAmount, currency)}</span>
-              </div>
-            </div>
-
-            <div className="px-5 pt-4 pb-2">
-              <p className="text-[11px] font-semibold tracking-widest uppercase text-[#6B7280] mb-3">Actions</p>
-              <div className="space-y-2">
-                <button
-                  type="button"
-                  onClick={canEdit ? handleEdit : undefined}
-                  disabled={editLoading}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
-                    canEdit
-                      ? "bg-[#F3F4F6] text-[#111827] hover:bg-[#E5E7EB] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                      : "bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed opacity-50"
-                  }`}
-                >
-                  {editLoading ? Spinner : EditIcon}
-                  {editLoading ? "Loading..." : "Edit Schedule"}
-                </button>
-                <button
-                  type="button"
-                  disabled={!canPauseResume || modalLoading}
-                  onClick={handlePauseClick}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
-                    canPauseResume
-                      ? "bg-[#F3F4F6] text-[#111827] hover:bg-[#E5E7EB] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                      : "bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed opacity-50"
-                  }`}
-                >
-                  {modalLoading && (activeModal === "pause" || activeModal === "resume") ? Spinner : isActive ? PauseIcon : PlayIcon}
-                  {modalLoading && activeModal === "pause" ? "Pausing…" : modalLoading && activeModal === "resume" ? "Resuming…" : isActive ? "Pause Schedule" : "Resume Schedule"}
-                </button>
-
-                <button
-                  type="button"
-                  disabled={!canCancel || modalLoading}
-                  onClick={() => canCancel && !modalLoading && openModal("cancel")}
-                  className={`w-full inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium transition-colors ${
-                    canCancel
-                      ? "bg-red-50 text-[#EA3335] hover:bg-red-100 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                      : "bg-[#F3F4F6] text-[#9CA3AF] cursor-not-allowed opacity-50"
-                  }`}
-                >
-                  {modalLoading && activeModal === "cancel" ? Spinner : null}
-                  {modalLoading && activeModal === "cancel" ? "Cancelling…" : "Cancel Schedule"}
-                </button>
-
-                {modalError && !activeModal ? (
-                  <p className="text-[12px] text-[#EA3335] px-1">{modalError}</p>
-                ) : null}
-
-                <ScheduleActionModal
-                  mode={activeModal}
-                  open={activeModal !== null}
-                  onClose={closeModal}
-                  onConfirm={handleModalConfirm}
-                  loading={modalLoading}
-                  error={modalError}
-                />
-              </div>
+          <div className="border-b px-5 py-4">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Next Donation</p>
+            <p className="text-sm font-semibold text-foreground">{nextShort}</p>
+            <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
+              <span>{frequency}</span>
+              <span className="font-semibold text-[#EA3335]">{formatCurrency(nextAmount, currency)}</span>
             </div>
           </div>
-        )}
-      </div>
-    </div>
+
+          <div className="px-5 pb-2 pt-4">
+            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Actions</p>
+            <div className="space-y-2">
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full"
+                disabled={!canEdit || editLoading}
+                onClick={handleEdit}
+              >
+                {editLoading ? <Loader2 className="size-4 animate-spin" /> : EditIcon}
+                {editLoading ? "Loading..." : "Edit Schedule"}
+              </Button>
+
+              <Button
+                type="button"
+                variant="secondary"
+                className="w-full"
+                disabled={!canPauseResume || modalLoading}
+                onClick={handlePauseClick}
+              >
+                {modalLoading && (activeModal === "pause" || activeModal === "resume") ? (
+                  <Loader2 className="size-4 animate-spin" />
+                ) : isActive ? PauseIcon : PlayIcon}
+                {modalLoading && activeModal === "pause"
+                  ? "Pausing…"
+                  : modalLoading && activeModal === "resume"
+                    ? "Resuming…"
+                    : isActive
+                      ? "Pause Schedule"
+                      : "Resume Schedule"}
+              </Button>
+
+              <Button
+                type="button"
+                variant="destructive"
+                className="w-full"
+                disabled={!canCancel || modalLoading}
+                onClick={() => canCancel && !modalLoading && openModal("cancel")}
+              >
+                {modalLoading && activeModal === "cancel" ? <Loader2 className="size-4 animate-spin" /> : null}
+                {modalLoading && activeModal === "cancel" ? "Cancelling…" : "Cancel Schedule"}
+              </Button>
+
+              {modalError && !activeModal ? (
+                <p className="px-1 text-xs text-destructive">{modalError}</p>
+              ) : null}
+
+              <ScheduleActionModal
+                mode={activeModal}
+                open={activeModal !== null}
+                onClose={closeModal}
+                onConfirm={handleModalConfirm}
+                loading={modalLoading}
+                error={modalError}
+              />
+            </div>
+          </div>
+        </CardContent>
+      )}
+    </Card>
   );
 }

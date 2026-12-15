@@ -1,5 +1,5 @@
-import DetailRow from "@/components/ui/DetailRow";
-import { SkeletonStack } from "@/components/ui/Skeleton";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 import { OrchestrationStatusBadge } from "@/components/common/OrchestrationStatusBadge";
 
@@ -30,7 +30,7 @@ function StatusDisplay({ statusLabel, statusKey }) {
       <div className="flex flex-wrap items-center gap-2">
         <OrchestrationStatusBadge type="challenge" value={challengeCategory} />
         {statusLabel && statusLabel.toLowerCase().replace(/\s+/g, "_") !== challengeCategory && (
-          <span className="text-[12px] text-[#6B7280]">({statusLabel})</span>
+          <span className="text-xs text-muted-foreground">({statusLabel})</span>
         )}
       </div>
     );
@@ -40,29 +40,46 @@ function StatusDisplay({ statusLabel, statusKey }) {
   if (rawCategory) {
     return <OrchestrationStatusBadge type="challenge" value={rawCategory} />;
   }
-  return <span>{statusLabel || "—"}</span>;
+  return <span className="text-sm font-medium text-foreground">{statusLabel || "—"}</span>;
+}
+
+function Detail({ label, value, valueClass = "text-sm font-medium text-foreground" }) {
+  return (
+    <div>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
+      <div className={`mt-1 ${valueClass}`}>{value}</div>
+    </div>
+  );
 }
 
 export function ScheduleDetailsCard({ loading, statusLabel, statusKey, frequency, nextDonationAmount, nextDate, totalDonated, startedAt, currency }) {
   return (
-    <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <h2 className="text-base font-semibold text-[#111827] mb-5">Schedule Details</h2>
-      {loading ? (
-        <SkeletonStack />
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-5">
-          <DetailRow label="Status" value={<StatusDisplay statusLabel={statusLabel} statusKey={statusKey} />} />
-          <DetailRow label="Frequency" value={frequency} />
-          <DetailRow
-            label="Next Donation Amount"
-            value={formatCurrency(nextDonationAmount, currency)}
-            valueClass="text-2xl font-bold text-[#EA3335]"
-          />
-          <DetailRow label="Next Donation" value={nextDate} />
-          <DetailRow label="Donated on This Plan" value={formatCurrency(totalDonated, currency)} />
-          <DetailRow label="Created On" value={startedAt} />
-        </div>
-      )}
-    </div>
+    <Card>
+      <CardHeader>
+        <CardTitle>Schedule Details</CardTitle>
+      </CardHeader>
+      <CardContent>
+        {loading ? (
+          <div className="space-y-3">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <Skeleton key={index} className="h-10 w-full rounded-lg" />
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-x-8 gap-y-5 sm:grid-cols-2">
+            <Detail label="Status" value={<StatusDisplay statusLabel={statusLabel} statusKey={statusKey} />} />
+            <Detail label="Frequency" value={frequency} />
+            <Detail
+              label="Next Donation Amount"
+              value={formatCurrency(nextDonationAmount, currency)}
+              valueClass="text-2xl font-semibold text-[#EA3335]"
+            />
+            <Detail label="Next Donation" value={nextDate} />
+            <Detail label="Donated on This Plan" value={formatCurrency(totalDonated, currency)} />
+            <Detail label="Created On" value={startedAt} />
+          </div>
+        )}
+      </CardContent>
+    </Card>
   );
 }

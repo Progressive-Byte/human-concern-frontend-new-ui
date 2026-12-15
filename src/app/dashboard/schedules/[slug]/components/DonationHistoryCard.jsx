@@ -1,15 +1,37 @@
 "use client";
 
 import { useState } from "react";
-import { SkeletonRows } from "@/components/ui/Skeleton";
-import { DownloadIcon, EditIcon } from "@/components/common/SvgIcon";
+import { Download, Loader2, Pencil } from "lucide-react";
+import { cn } from "cn";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { formatCurrency } from "@/utils/helpers";
 import { downloadReceipt, retryUserInstallment, skipUserInstallment, updateUserInstallmentAmount } from "@/services/donationService";
+
 const causeBadgeStyles = {
-  Zakat:     "bg-[#ECFDF5] text-[#047857]",
-  Sadaqah:   "bg-[#FFF8EC] text-[#B45309]",
-  Emergency: "bg-[#FFF5F5] text-[#EA3335]",
-  Fitrana:   "bg-[#EFF6FF] text-[#1D4ED8]",
+  Zakat:     "border-emerald-200 bg-emerald-50 text-emerald-700",
+  Sadaqah:   "border-amber-200 bg-amber-50 text-amber-700",
+  Emergency: "border-red-200 bg-red-50 text-red-700",
+  Fitrana:   "border-blue-200 bg-blue-50 text-blue-700",
 };
 
 // The API sends a derived `state` covering every payment outcome; the label the donor sees comes
@@ -28,22 +50,24 @@ const STATE_LABELS = {
   pending: "Pending",
 };
 
-function statusClass(key) {
-  const s = String(key || "").toLowerCase();
-  if (s === "successful" || s === "succeeded") return "text-[#047857]";
-  if (s === "failed" || s === "missed") return "text-[#EA3335]";
-  if (s === "pending" || s === "processing" || s === "requires_action") return "text-[#B45309]";
-  if (s === "refunded" || s === "scheduled" || s === "skipped" || s === "superseded") return "text-[#6B7280]";
-  return "text-[#047857]";
+const STATE_TONES = {
+  successful: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  succeeded: "border-emerald-200 bg-emerald-50 text-emerald-700",
+  failed: "border-red-200 bg-red-50 text-red-700",
+  missed: "border-red-200 bg-red-50 text-red-700",
+  pending: "border-amber-200 bg-amber-50 text-amber-700",
+  processing: "border-amber-200 bg-amber-50 text-amber-700",
+  requires_action: "border-amber-200 bg-amber-50 text-amber-700",
+  refunded: "bg-muted text-muted-foreground",
+  scheduled: "bg-muted text-muted-foreground",
+  skipped: "bg-muted text-muted-foreground",
+  superseded: "bg-muted text-muted-foreground",
+};
+
+function toneFor(key) {
+  return STATE_TONES[String(key || "").toLowerCase()] || "bg-muted text-muted-foreground";
 }
-function statusDotClass(key) {
-  const s = String(key || "").toLowerCase();
-  if (s === "successful" || s === "succeeded") return "bg-[#047857]";
-  if (s === "failed" || s === "missed") return "bg-[#EA3335]";
-  if (s === "pending" || s === "processing" || s === "requires_action") return "bg-[#B45309]";
-  if (s === "refunded" || s === "scheduled" || s === "skipped" || s === "superseded") return "bg-[#6B7280]";
-  return "bg-[#047857]";
-}
+
 function formatShortDate(value) {
   if (!value) return "";
   try {
@@ -161,26 +185,18 @@ function HistoryRow({ row, currency, donationId, onError, onSaved, scheduleStatu
   };
 
   return (
-    <tr className={isSkipped ? "opacity-60" : "hover:bg-[#F9FAFB] transition-colors"}>
-      <td className="py-3.5 px-2 first:pl-0 text-[#111827] font-medium">
+    <TableRow className={isSkipped ? "opacity-60" : "hover:bg-muted/50"}>
+      <TableCell className="font-medium text-foreground">
         <div className="flex items-center gap-2">
           <span>{date}</span>
-          {isSkipped ? (
-            <span className="rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">
-              Skipped
-            </span>
-          ) : null}
-          {isMissed && !isSkipped ? (
-            <span className="rounded-full bg-[#FFF5F5] px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#EA3335]">
-              Missed
-            </span>
-          ) : null}
+          {isSkipped ? <Badge variant="secondary">Skipped</Badge> : null}
+          {isMissed && !isSkipped ? <Badge variant="destructive">Missed</Badge> : null}
         </div>
-      </td>
-      <td className="py-3.5 px-2">
+      </TableCell>
+      <TableCell>
         {editing ? (
           <div className="flex items-center gap-1.5">
-            <input
+            <Input
               type="number"
               min="0.01"
               step="0.01"
@@ -192,123 +208,111 @@ function HistoryRow({ row, currency, donationId, onError, onSaved, scheduleStatu
                 if (e.key === "Enter") saveAmount();
                 if (e.key === "Escape") cancelEditing();
               }}
-              className="w-24 rounded-lg border border-[#E5E7EB] px-2 py-1.5 text-[13px] text-[#111827] outline-none focus:border-[#EA3335] disabled:bg-[#F9FAFB]"
+              className="h-8 w-24"
             />
-            <button
-              type="button"
-              onClick={saveAmount}
-              disabled={saving}
-              className="cursor-pointer rounded-lg bg-[#EA3335] px-2.5 py-1.5 text-[12px] font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+            <Button type="button" size="xs" onClick={saveAmount} disabled={saving}>
               {saving ? "…" : "Save"}
-            </button>
-            <button
-              type="button"
-              onClick={cancelEditing}
-              disabled={saving}
-              className="cursor-pointer rounded-lg px-2 py-1.5 text-[12px] font-medium text-[#6B7280] transition-colors hover:text-[#111827] disabled:opacity-60"
-            >
+            </Button>
+            <Button type="button" variant="ghost" size="xs" onClick={cancelEditing} disabled={saving}>
               Cancel
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex items-center gap-2">
-            <span className="text-[#111827] font-semibold whitespace-nowrap">{formatCurrency(amount, cur)}</span>
+            <span className="whitespace-nowrap font-semibold text-foreground">{formatCurrency(amount, cur)}</span>
             {extras > 0 ? (
               <span
-                className="text-[11px] text-[#6B7280] whitespace-nowrap"
+                className="whitespace-nowrap text-xs text-muted-foreground"
                 title="Add-ons are charged once with the first payment; the platform tip is added to every payment"
               >
                 incl. {formatCurrency(extras, cur)}
               </span>
             ) : null}
             {!isSkipped && isCustomAmount ? (
-              <span
-                className="rounded-full bg-[#EFF6FF] px-2 py-0.5 text-[10px] font-semibold text-[#1D4ED8]"
-                title="This payment's amount was changed"
-              >
+              <Badge variant="outline" className="border-blue-200 bg-blue-50 text-blue-700" title="This payment's amount was changed">
                 Custom
-              </span>
+              </Badge>
             ) : null}
             {canRetry ? (
-              <button
+              <Button
                 type="button"
+                size="xs"
                 onClick={() => onRequestRetry?.(row)}
                 title="Retry this payment"
                 aria-label="Retry this payment"
-                className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg bg-[#EA3335] px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-red-700"
+                className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
               >
                 Retry Payment
-              </button>
+              </Button>
             ) : null}
             {canEdit ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="icon-xs"
                 onClick={startEditing}
                 title="Change this payment's amount"
                 aria-label="Change this payment's amount"
-                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#EA3335]"
               >
-                {EditIcon}
-              </button>
+                <Pencil />
+              </Button>
             ) : null}
             {canSkip ? (
-              <button
+              <Button
                 type="button"
+                variant="ghost"
+                size="xs"
                 onClick={() => onRequestSkip?.(row)}
                 title="Skip this payment"
                 aria-label="Skip this payment"
-                className="shrink-0 cursor-pointer whitespace-nowrap rounded-lg px-2 py-1 text-[11px] font-semibold text-[#6B7280] transition-colors hover:bg-[#F3F4F6] hover:text-[#EA3335]"
               >
                 Skip
-              </button>
+              </Button>
             ) : null}
           </div>
         )}
-      </td>
-      <td className="py-3.5 px-2">
-        <span className={`text-[11px] font-semibold px-2.5 py-1 rounded-full ${causeBadgeStyles[causeLabel] ?? "bg-[#F3F4F6] text-[#6B7280]"}`}>
+      </TableCell>
+      <TableCell>
+        <Badge variant="outline" className={causeBadgeStyles[causeLabel] ?? "bg-muted text-muted-foreground"}>
           {causeLabel}
-        </span>
-      </td>
-      <td className="py-3.5 px-2">
+        </Badge>
+      </TableCell>
+      <TableCell>
         <div className="flex items-center gap-2">
-          <span className={`inline-flex items-center gap-1.5 text-xs font-medium ${statusClass(stateKey)}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${statusDotClass(stateKey)}`} />
+          <Badge variant="outline" className={cn("gap-1.5", toneFor(stateKey))}>
+            <span className="size-1.5 rounded-full bg-current" />
             {stateLabel}
-          </span>
+          </Badge>
           {retryCount > 0 ? (
-            <span
-              className="rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[10px] font-semibold text-[#6B7280]"
-              title={`Retried ${retryCount} time${retryCount === 1 ? "" : "s"}`}
-            >
+            <Badge variant="secondary" title={`Retried ${retryCount} time${retryCount === 1 ? "" : "s"}`}>
               Retried ×{retryCount}
-            </span>
+            </Badge>
           ) : null}
         </div>
-      </td>
-      <td className="py-3.5 px-2 last:pr-0">
+      </TableCell>
+      <TableCell>
         {receiptAvailable && transactionId ? (
-          <button
+          <Button
             type="button"
+            variant="ghost"
+            size="icon-xs"
             onClick={handleDownload}
             disabled={busy || !targetDonationId}
             title="Download receipt"
             aria-label="Download receipt"
-            className="inline-flex items-center justify-center w-7 h-7 rounded-lg text-[#6B7280] hover:text-red-600 hover:bg-red-500/10 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer"
           >
-            {busy ? <span className="animate-pulse">{DownloadIcon}</span> : DownloadIcon}
-          </button>
+            {busy ? <Loader2 className="animate-pulse" /> : <Download />}
+          </Button>
         ) : (
           <span
-            className="text-[#6B7280]"
+            className="text-muted-foreground"
             title={receiptAvailable ? undefined : "Receipt is available once the payment is confirmed."}
           >
             —
           </span>
         )}
-      </td>
-    </tr>
+      </TableCell>
+    </TableRow>
   );
 }
 
@@ -357,37 +361,39 @@ export function DonationHistoryCard({
   const isRetryAction = pendingAction?.type === "retry";
 
   return (
-    <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
-        <h2 className="text-base font-semibold text-[#111827]">Donation History</h2>
-      </div>
-      {openEnded ? (
-        <p className="mb-4 rounded-xl bg-[#FFF8EC] px-4 py-3 text-[12px] text-[#B45309]">
-          This recurring donation runs forever until you cancel it, so payments keep being taken every period.
-          Only completed payments and the next scheduled one are shown.
-        </p>
-      ) : null}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm min-w-120">
-          <thead>
-            <tr className="text-left border-b border-[#E5E7EB]">
-              {HEADERS.map((h) => (
-                <th
-                  key={h}
-                  className="pb-3 px-2 first:pl-0 last:pr-0 text-[11px] font-semibold tracking-widest uppercase text-[#6B7280]"
-                >
-                  {h}
-                </th>
+    <Card>
+      <CardHeader>
+        <CardTitle>Donation History</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {openEnded ? (
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-xs text-amber-700">
+            This recurring donation runs forever until you cancel it, so payments keep being taken every period.
+            Only completed payments and the next scheduled one are shown.
+          </div>
+        ) : null}
+
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {HEADERS.map((header) => (
+                <TableHead key={header}>{header}</TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[#E5E7EB]">
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {loading ? (
-              <SkeletonRows rows={4} cols={5} cellClass="px-2 py-2.5" />
+              Array.from({ length: 4 }).map((_, index) => (
+                <TableRow key={index}>
+                  <TableCell colSpan={5}>
+                    <Skeleton className="h-8 w-full" />
+                  </TableCell>
+                </TableRow>
+              ))
             ) : history.length ? (
-              history.map((row, i) => (
+              history.map((row, index) => (
                 <HistoryRow
-                  key={String(row?.transactionId || i)}
+                  key={String(row?.transactionId || index)}
                   row={row}
                   currency={currency}
                   donationId={donationId}
@@ -403,72 +409,67 @@ export function DonationHistoryCard({
                 />
               ))
             ) : (
-              <tr>
-                <td colSpan={5} className="py-8 text-center text-sm text-[#6B7280]">
+              <TableRow>
+                <TableCell colSpan={5} className="py-8 text-center text-sm text-muted-foreground">
                   No donations found.
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
-          </tbody>
-        </table>
-      </div>
+          </TableBody>
+        </Table>
+      </CardContent>
 
-      {pendingAction ? (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="history-action-title"
-        >
-          <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
-            <h3 id="history-action-title" className="text-base font-semibold text-[#111827]">
-              {isRetryAction ? "Retry this payment?" : "Skip this payment?"}
-            </h3>
-            {isRetryAction ? (
-              <p className="mt-2 text-sm text-[#4B5563]">
-                We&apos;ll try to charge{" "}
-                <span className="font-semibold text-[#111827]">
-                  {formatCurrency(Number(pendingAction.row?.amount) || 0, currency)}
-                </span>{" "}
-                for the payment on {formatShortDate(pendingAction.row?.date) || "this date"} again, using your
-                saved payment method.
-              </p>
-            ) : (
-              <p className="mt-2 text-sm text-[#4B5563]">
-                Skip the payment on {formatShortDate(pendingAction.row?.date) || "this date"}? Your schedule total
-                drops from{" "}
-                <span className="font-semibold text-[#111827]">{formatCurrency(totalPlanned, currency)}</span> to{" "}
-                <span className="font-semibold text-[#111827]">{formatCurrency(newTotal, currency)}</span>. This
-                can&apos;t be undone.
-              </p>
-            )}
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setPendingAction(null)}
-                disabled={working}
-                className="cursor-pointer rounded-lg px-3 py-2 text-[13px] font-semibold text-[#6B7280] transition-colors hover:text-[#111827] disabled:opacity-60"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={confirmAction}
-                disabled={working}
-                className="cursor-pointer rounded-lg bg-[#EA3335] px-3 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
-              >
-                {working
-                  ? isRetryAction
-                    ? "Retrying…"
-                    : "Skipping…"
-                  : isRetryAction
-                    ? "Retry payment"
-                    : "Skip payment"}
-              </button>
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </div>
+      <Dialog
+        open={Boolean(pendingAction)}
+        onOpenChange={(open) => {
+          if (!open && !working) setPendingAction(null);
+        }}
+      >
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>{isRetryAction ? "Retry this payment?" : "Skip this payment?"}</DialogTitle>
+            <DialogDescription>
+              {isRetryAction ? (
+                <>
+                  We&apos;ll try to charge{" "}
+                  <span className="font-semibold text-foreground">
+                    {formatCurrency(Number(pendingAction?.row?.amount) || 0, currency)}
+                  </span>{" "}
+                  for the payment on {formatShortDate(pendingAction?.row?.date) || "this date"} again, using your
+                  saved payment method.
+                </>
+              ) : (
+                <>
+                  Skip the payment on {formatShortDate(pendingAction?.row?.date) || "this date"}? Your schedule total
+                  drops from{" "}
+                  <span className="font-semibold text-foreground">{formatCurrency(totalPlanned, currency)}</span> to{" "}
+                  <span className="font-semibold text-foreground">{formatCurrency(newTotal, currency)}</span>. This
+                  can&apos;t be undone.
+                </>
+              )}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button type="button" variant="outline" onClick={() => setPendingAction(null)} disabled={working}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant={isRetryAction ? "default" : "destructive"}
+              onClick={confirmAction}
+              disabled={working}
+            >
+              {working
+                ? isRetryAction
+                  ? "Retrying…"
+                  : "Skipping…"
+                : isRetryAction
+                  ? "Retry payment"
+                  : "Skip payment"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Card>
   );
 }

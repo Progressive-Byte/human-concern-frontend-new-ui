@@ -2,11 +2,15 @@
 
 import { useState } from "react";
 import { loadStripe } from "@stripe/stripe-js";
-import { AlertIcon, Spinner } from "@/components/common/SvgIcon";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
+import { Loader2 } from "lucide-react";
 import { apiRequest } from "@/services/api";
 import { syncUserInstallment } from "@/services/donationService";
 import { formatCurrency } from "@/utils/helpers";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+
 function formatShortDate(value) {
   if (!value) return "";
   try {
@@ -77,74 +81,65 @@ export function ActionBanner({
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div className="min-w-0">
-          <h2 className="text-base font-semibold text-[#111827]">Action required to complete your payment</h2>
-          <p className="mt-1 text-sm text-[#6B7280]">
-            Complete authentication to finish your scheduled installment.
+    <Card>
+      <CardHeader>
+        <CardTitle>Action required to complete your payment</CardTitle>
+        <CardDescription>Complete authentication to finish your scheduled installment.</CardDescription>
+        <CardAction>
+          <Button type="button" variant="outline" size="sm" onClick={onDismiss}>
+            Dismiss
+          </Button>
+        </CardAction>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {actionError ? (
+          <Alert variant="destructive">
+            <AlertDescription>{actionError}</AlertDescription>
+          </Alert>
+        ) : null}
+
+        {actionLoading ? (
+          <Skeleton className="h-16 w-full rounded-lg" />
+        ) : (
+          <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-foreground">
+                {typeof actionData?.amount === "number"
+                  ? formatCurrency(actionData.amount, String(actionData?.currency || currency))
+                  : "—"}
+                <span className="font-medium text-muted-foreground">
+                  {actionData?.dueDate ? ` • Due ${formatShortDate(actionData.dueDate)}` : ""}
+                </span>
+              </div>
+              <div className="mt-1 truncate text-xs text-muted-foreground">
+                {actionData?.title ? String(actionData.title) : ""}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button
+                type="button"
+                disabled={busy || actionLoading}
+                onClick={handleCompleteVerification}
+                className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
+              >
+                {busy ? <Loader2 className="size-4 animate-spin" /> : null}
+                {busy ? "Processing…" : "Complete verification"}
+              </Button>
+              <Button type="button" variant="outline" disabled={busy || actionLoading} onClick={onRefresh}>
+                Refresh
+              </Button>
+            </div>
+          </div>
+        )}
+
+        {syncStatus ? (
+          <p className="text-xs text-muted-foreground">
+            Status: <span className="font-semibold text-foreground">{syncStatus}</span>
           </p>
-        </div>
-        <button
-          type="button"
-          onClick={onDismiss}
-          className="shrink-0 rounded-xl border border-[#E5E7EB] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB]"
-        >
-          Dismiss
-        </button>
-      </div>
-
-      {actionError ? (
-        <div className="mt-4 flex items-start gap-2 rounded-xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">
-          <span className="mt-0.5 shrink-0"><AlertIcon size={14} /></span>
-          <span className="min-w-0">{actionError}</span>
-        </div>
-      ) : null}
-
-      {actionLoading ? (
-        <SkeletonBlock className="mt-4 h-16 rounded-xl" />
-      ) : (
-        <div className="mt-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div className="min-w-0">
-            <div className="text-sm font-semibold text-[#111827]">
-              {typeof actionData?.amount === "number"
-                ? formatCurrency(actionData.amount, String(actionData?.currency || currency))
-                : "—"}
-              <span className="text-[#6B7280] font-medium">
-                {actionData?.dueDate ? ` • Due ${formatShortDate(actionData.dueDate)}` : ""}
-              </span>
-            </div>
-            <div className="mt-1 text-xs text-[#6B7280] truncate">
-              {actionData?.title ? String(actionData.title) : ""}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              disabled={busy || actionLoading}
-              onClick={handleCompleteVerification}
-              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA3335] px-4 py-2.5 text-[13px] font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              {busy ? <span className="inline-flex items-center gap-2">{Spinner}Processing…</span> : "Complete verification"}
-            </button>
-            <button
-              type="button"
-              disabled={busy || actionLoading}
-              onClick={onRefresh}
-              className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-[13px] font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed"
-            >
-              Refresh
-            </button>
-          </div>
-        </div>
-      )}
-
-      {syncStatus ? (
-        <div className="mt-3 text-xs text-[#6B7280]">
-          Status: <span className="font-semibold text-[#111827]">{syncStatus}</span>
-        </div>
-      ) : null}
-    </div>
+        ) : null}
+      </CardContent>
+    </Card>
   );
 }
