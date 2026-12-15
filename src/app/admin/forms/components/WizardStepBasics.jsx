@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createAdminCampaignForm, getAdminFormBasics, getAdminForms, updateAdminFormBasics } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
@@ -85,7 +85,12 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
   // Listed = shown in public listings. Unlisted stays reachable by direct link and donatable.
   const [listed, setListed] = useState(true);
 
-  // Autosave only once the draft exists — creating it stays an explicit action.
+  // A new complex form creates its draft as soon as the admin starts typing, then normal
+  // autosave takes over. These refs stop a second create and persist later edits.
+  const creatingRef = useRef(false);
+  const autoCreatedRef = useRef(false);
+
+  // Autosave once the draft exists; the draft itself is created automatically when typing starts.
   useStepAutosave({
     formId,
     deps: [
@@ -103,6 +108,44 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
     ready: !loading,
     persist: () => save({ silent: true }),
   });
+
+  const hasInput = Boolean(
+    String(shortDescription || "").trim() ||
+    String(displayName || "").trim() ||
+    String(description || "").trim() ||
+    featured ||
+    !listed
+  );
+  const draftSnapshot = `${shortDescription}|${displayName}|${description}|${featured}|${listed}`;
+
+  // Create the draft once the admin starts typing, so they never have to press a Save button
+  // just to begin. Debounced so the first request already carries a little of what they typed.
+  useEffect(() => {
+    if (formId || loading) return undefined;
+    if (!campaignId) return undefined;
+    if (!String(internalCampaignId || "").trim()) return undefined;
+    if (!hasInput) return undefined;
+    if (creatingRef.current) return undefined;
+
+    const timer = setTimeout(() => {
+      if (creatingRef.current || formId) return;
+      creatingRef.current = true;
+      void save({ silent: true }).finally(() => {
+        creatingRef.current = false;
+      });
+    }, 600);
+
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formId, loading, campaignId, internalCampaignId, hasInput, draftSnapshot]);
+
+  // Catch anything typed while the create request was running, now that the draft has an id.
+  useEffect(() => {
+    if (!formId || !autoCreatedRef.current) return;
+    autoCreatedRef.current = false;
+    void save({ silent: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [formId]);
 
   /**
    * Duplicate-form hint while typing the public name.
@@ -295,7 +338,10 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
         const res = await createAdminCampaignForm(campaignId, payload);
         const createdId =
           res?.data?.formId || res?.data?.id || res?.data?.data?.formId || res?.data?.data?.id || res?.formId || res?.id;
-        if (createdId) setFormId(String(createdId));
+        if (createdId) {
+          autoCreatedRef.current = true;
+          setFormId(String(createdId));
+        }
         onSaved?.(createdId || null);
         setFieldErrors({});
         if (!silent) toast.success("Basics saved");

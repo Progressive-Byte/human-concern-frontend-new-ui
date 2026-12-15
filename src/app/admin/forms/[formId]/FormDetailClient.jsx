@@ -798,7 +798,7 @@ const FormDetailClient = () => {
                 <WizardStepBasics
                   campaignId={campaignId}
                   initialFormId={formId}
-                  hideFooter={!isCreate || Boolean(formId)}
+                  hideFooter
                   onExit={() => undefined}
                   onSaved={isCreate ? handleFormCreated : () => undefined}
                 />
@@ -882,8 +882,8 @@ const FormDetailClient = () => {
                 <SimpleFormPageClient />
               ) : !formId ? (
                 <DraftRequiredState
-                  title="Nothing to build yet"
-                  description="A draft form is created when you save the Basics section. Add the form details first, then the visual builder and live preview will appear here."
+                  title="Save Basics first"
+                  description="Fill in the Basics section. Then the builder and live preview will show here."
                   onGoToDetails={() => openTab("details")}
                 />
               ) : (
@@ -1048,8 +1048,8 @@ const FormDetailClient = () => {
         <TabsContent value="review" className="space-y-6 pt-2">
           {!formId ? (
             <DraftRequiredState
-              title="Nothing to review yet"
-              description="Save the Basics section in Form details first. Once the draft exists, you can review it and publish."
+              title="Save Basics first"
+              description="Fill in the Basics section. Then come back here to review and publish."
               onGoToDetails={() => openTab("details")}
             />
           ) : (
