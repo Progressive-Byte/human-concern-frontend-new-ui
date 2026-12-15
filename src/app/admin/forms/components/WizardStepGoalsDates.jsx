@@ -286,7 +286,7 @@ const SECTION_PAYLOAD_KEYS = {
   recurring: ["allowRecurringDonations", "allowRecurringSplit", "allowFlexibleRecurringSchedule", "allowCustomRecurringSchedule", "recurringPresets"],
   details: ["allowAnonymousDonations", "showGlobalNote"],
   notes: ["customNotes"],
-  payment: ["paymentMethods"],
+  payment: ["paymentMethods", "showOneTimeUpsell"],
 };
 
 function scopeGoalsDatesPayload(payload, section) {
@@ -362,6 +362,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
   const [enableTipping, setEnableTipping] = useState(false);
   const [allowAnonymousDonations, setAllowAnonymousDonations] = useState(false);
   const [showGlobalNote, setShowGlobalNote] = useState(false);
+  const [showOneTimeUpsell, setShowOneTimeUpsell] = useState(true);
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [paymentMethodOptions, setPaymentMethodOptions] = useState([]);
 
@@ -387,6 +388,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       allowAnonymousDonations,
       showGlobalNote,
       paymentMethods,
+      showOneTimeUpsell,
     ],
     regions: [
       ["amount"],
@@ -406,6 +408,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       ["tipping"],
       ["anonymous"],
       ["notes"],
+      ["payment"],
       ["payment"],
     ],
     ready: !loading,
@@ -456,6 +459,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         setEnableTipping(Boolean(d?.enableTipping));
         setAllowAnonymousDonations(Boolean(d?.allowAnonymousDonations));
         setShowGlobalNote(Boolean(d?.showGlobalNote));
+        setShowOneTimeUpsell(d?.showOneTimeUpsell === undefined ? true : Boolean(d?.showOneTimeUpsell));
         setPaymentMethodOptions(enabledMethods);
         setPaymentMethods(filterPaymentMethodsToOptions(d?.paymentMethods, enabledMethods));
       } catch (e) {
@@ -821,6 +825,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       enableTipping: Boolean(enableTipping),
       allowAnonymousDonations: Boolean(allowAnonymousDonations),
       showGlobalNote: Boolean(showGlobalNote),
+      showOneTimeUpsell: Boolean(showOneTimeUpsell),
     };
 
     return { errors, payload, suggErrors, presetsErrors, notesErrors };
@@ -1243,7 +1248,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       ) : null}
 
       {showPayment ? (
-        paymentMethodOptions.length ? (
+        <>
+        {paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
               {paymentMethodOptions.map((method) => {
                 const key = `${method.provider}:${method.configurationId}`;
@@ -1278,7 +1284,31 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
             No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.
           </div>
-        )
+        )}
+
+        <SettingsGroup
+          title="One-time upsell"
+          description="Offer one-time donors a monthly gift instead."
+        >
+          <SettingsRows>
+            <SettingsRow
+              title={<>Show “Make your impact ongoing”</>}
+              description={
+                allowRecurringDonations
+                  ? "Shown on the payment step after a one-time gift is chosen."
+                  : "Turn on monthly donations in the Gift step to use this."
+              }
+              control={
+                <Switch
+                  checked={Boolean(showOneTimeUpsell)}
+                  onCheckedChange={disabled || !allowRecurringDonations ? () => {} : setShowOneTimeUpsell}
+                  disabled={disabled || !allowRecurringDonations}
+                />
+              }
+            />
+          </SettingsRows>
+        </SettingsGroup>
+        </>
       ) : null}
 
       {hideFooter ? null : (

@@ -56,6 +56,7 @@ export function buildCampaignData(campaign, globalNote = [], causeDropdown = nul
       customNotes:             gd.customNotes             ?? [],
       recurringPresets:        gd.recurringPresets        ?? [],
       showGlobalNote:          gd.showGlobalNote          ?? false,
+      showOneTimeUpsell:       gd.showOneTimeUpsell       ?? true,
       paymentMethods:          gd.paymentMethods          ?? [],
       /*
         `goalsDates.endAt` is the real end date the form uses for its rules. The top-level

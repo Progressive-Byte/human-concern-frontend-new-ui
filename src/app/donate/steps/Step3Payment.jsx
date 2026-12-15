@@ -48,6 +48,7 @@ const Step3Payment = () => {
     ? Boolean(campaignMeta.goalsDates?.enableTipping)
     : (campaignMeta.goalsDates?.enableTipping ?? true);
   const allowRecurring = campaignMeta.goalsDates?.allowRecurringDonations ?? true;
+  const showOneTimeUpsell = campaignMeta.goalsDates?.showOneTimeUpsell ?? true;
   const paymentMethods = campaignMeta.goalsDates?.paymentMethods ?? [];
 
   const currency     = data.currency     ?? "USD";
@@ -458,7 +459,7 @@ const Step3Payment = () => {
           />
         ) : null}
 
-        {isOneTime && allowRecurring && (
+        {isOneTime && allowRecurring && showOneTimeUpsell && (
           <OneTimeUpsell
             amount={amountTier}
             currency={currency}

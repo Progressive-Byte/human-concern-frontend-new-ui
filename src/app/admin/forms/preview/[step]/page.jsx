@@ -164,6 +164,7 @@ function buildCampaignDataFromAdminReview(review, formId, globalNote = [], cause
       recurringPresets: Array.isArray(goalsDates?.recurringPresets) ? goalsDates.recurringPresets : [],
       allowAnonymousDonations: goalsDates?.allowAnonymousDonations === undefined ? false : Boolean(goalsDates.allowAnonymousDonations),
       showGlobalNote: goalsDates?.showGlobalNote === undefined ? false : Boolean(goalsDates.showGlobalNote),
+      showOneTimeUpsell: goalsDates?.showOneTimeUpsell === undefined ? true : Boolean(goalsDates.showOneTimeUpsell),
       endAt: goalsDates?.endAt ?? form?.endAt ?? null,
     },
     causes,
