@@ -276,7 +276,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                 </div>
               </SummaryCard>
 
-              <SummaryCard label="Donation amounts" onEdit={() => goTo("gift", "amount")}>
+              <SummaryCard label="Donation amounts" errors={errorsBySection?.amount} onEdit={() => goTo("gift", "amount")}>
                 <div className="flex flex-wrap gap-2">
                   {currencies.map((code) => (
                     <Chip key={code}>{getCurrencyLabel(code)}</Chip>
