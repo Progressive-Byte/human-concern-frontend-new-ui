@@ -18,10 +18,10 @@ const DashboardNav = ({ onNavigate }) => {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-2 border-b border-border px-4 py-5">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[#EA3335] text-white">
+        <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground">
           <HeartHandshake className="size-4" />
         </span>
-        <span className="min-w-0 truncate text-[15px] font-semibold text-foreground">
+        <span className="min-w-0 truncate text-sm font-semibold text-foreground">
           Human Concern USA
         </span>
       </div>
@@ -41,9 +41,9 @@ const DashboardNav = ({ onNavigate }) => {
               onClick={onNavigate}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "relative flex items-center gap-3 rounded-xl px-3 py-3 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                "relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                 active
-                  ? "bg-muted font-semibold text-foreground before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-[#EA3335]"
+                  ? "bg-muted font-semibold text-foreground before:absolute before:left-0 before:top-1/2 before:h-5 before:w-[3px] before:-translate-y-1/2 before:rounded-full before:bg-primary"
                   : "text-muted-foreground hover:bg-muted hover:text-foreground",
               )}
             >

@@ -135,7 +135,7 @@ const NotificationsPage = () => {
                     >
                       <span
                         className={`mt-1.5 size-2 shrink-0 rounded-full ${
-                          item.read ? "bg-transparent" : "bg-[#EA3335]"
+                          item.read ? "bg-transparent" : "bg-primary"
                         }`}
                       />
                       <span className="min-w-0 flex-1">

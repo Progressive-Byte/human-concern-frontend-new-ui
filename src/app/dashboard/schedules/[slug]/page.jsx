@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import DashboardHeader from "@/components/layout/DashboardHeader";
-import { BacklinkIcon } from "@/components/common/SvgIcon";
 import { getUserInstallmentAction, getUserScheduleById } from "@/services/donationService";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
@@ -168,9 +168,9 @@ const ScheduleDetailPage = () => {
 
         <Link
           href="/dashboard/schedules"
-          className={buttonVariants({ variant: "link", size: "sm", className: "h-auto gap-1.5 px-0 text-[#EA3335] hover:text-[#C52B2D]" })}
+          className={buttonVariants({ variant: "link", size: "sm", className: "h-auto gap-1.5 px-0" })}
         >
-          {BacklinkIcon}
+          <ArrowLeft />
           Back to Schedules
         </Link>
 

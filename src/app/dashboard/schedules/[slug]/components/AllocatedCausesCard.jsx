@@ -33,7 +33,7 @@ export function AllocatedCausesCard({ loading, allocated, currency, perLabel }) 
                   <Badge variant="outline" className={causeBadgeStyles[label] ?? "bg-muted text-muted-foreground"}>
                     {label}
                   </Badge>
-                  <span className="text-sm font-semibold text-[#EA3335]">
+                  <span className="text-sm font-semibold text-foreground">
                     {formatCurrency(amount, cur)}&nbsp;/&nbsp;{perLabel}
                   </span>
                 </div>

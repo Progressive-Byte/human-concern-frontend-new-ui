@@ -72,7 +72,7 @@ function StripeVaultForm({ clientSecret, authChallengeId, frontendReturnPayloadI
         type="button"
         onClick={handleConfirm}
         disabled={submitting || !stripe}
-        className="w-full bg-[#EA3335] text-white hover:bg-[#C52B2D]"
+        className="w-full"
       >
         {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
         {submitting ? "Saving card…" : "Save card & continue"}
@@ -132,7 +132,7 @@ export function ProviderSwitchCard({ scheduleId, currentProvider, alternateProvi
   };
 
   return (
-    <Card className="border-[#EA3335]/40">
+    <Card className="border-destructive/30">
       <CardHeader>
         <CardTitle>Action needed: payment provider unavailable</CardTitle>
         <CardDescription>

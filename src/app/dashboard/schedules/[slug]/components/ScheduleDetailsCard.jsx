@@ -72,7 +72,7 @@ export function ScheduleDetailsCard({ loading, statusLabel, statusKey, frequency
             <Detail
               label="Next Donation Amount"
               value={formatCurrency(nextDonationAmount, currency)}
-              valueClass="text-2xl font-semibold text-[#EA3335]"
+              valueClass="text-2xl font-semibold text-foreground"
             />
             <Detail label="Next Donation" value={nextDate} />
             <Detail label="Donated on This Plan" value={formatCurrency(totalDonated, currency)} />

@@ -77,28 +77,28 @@ export function ScheduleSidebar({ loading, totalDonated, currency, nextShort, fr
         </CardContent>
       ) : (
         <CardContent className="space-y-0">
-          <div className="rounded-xl bg-foreground px-5 py-4 text-background">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-background/70">Donated on This Plan</p>
-            <p className="text-3xl font-bold">{formatCurrency(totalDonated, currency)}</p>
-            <p className="mt-1 text-xs text-background/60">Total for this recurring donation</p>
+          <div className="rounded-lg border bg-muted/50 px-4 py-3">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Donated on This Plan</p>
+            <p className="mt-1 text-2xl font-semibold text-foreground">{formatCurrency(totalDonated, currency)}</p>
+            <p className="mt-0.5 text-xs text-muted-foreground">Total for this recurring donation</p>
           </div>
 
-          <div className="border-b px-5 py-4">
-            <p className="mb-1 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Next Donation</p>
-            <p className="text-sm font-semibold text-foreground">{nextShort}</p>
+          <div className="border-b py-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Next Donation</p>
+            <p className="mt-1 text-sm font-semibold text-foreground">{nextShort}</p>
             <div className="mt-3 flex items-center justify-between border-t pt-3 text-xs text-muted-foreground">
               <span>{frequency}</span>
-              <span className="font-semibold text-[#EA3335]">{formatCurrency(nextAmount, currency)}</span>
+              <span className="font-semibold text-foreground">{formatCurrency(nextAmount, currency)}</span>
             </div>
           </div>
 
-          <div className="px-5 pb-2 pt-4">
-            <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">Actions</p>
+          <div className="pb-2 pt-4">
+            <p className="mb-3 text-xs font-medium uppercase tracking-wide text-muted-foreground">Actions</p>
             <div className="space-y-2">
               <Button
                 type="button"
-                variant="secondary"
-                className="w-full"
+                variant="outline"
+                className="w-full justify-start"
                 disabled={!canEdit || editLoading}
                 onClick={handleEdit}
               >
@@ -108,8 +108,8 @@ export function ScheduleSidebar({ loading, totalDonated, currency, nextShort, fr
 
               <Button
                 type="button"
-                variant="secondary"
-                className="w-full"
+                variant="outline"
+                className="w-full justify-start"
                 disabled={!canPauseResume || modalLoading}
                 onClick={handlePauseClick}
               >
@@ -128,7 +128,7 @@ export function ScheduleSidebar({ loading, totalDonated, currency, nextShort, fr
               <Button
                 type="button"
                 variant="destructive"
-                className="w-full"
+                className="w-full justify-start"
                 disabled={!canCancel || modalLoading}
                 onClick={() => canCancel && !modalLoading && openModal("cancel")}
               >

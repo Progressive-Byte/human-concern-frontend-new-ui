@@ -223,7 +223,7 @@ export function ScheduleOrchestrationStatusCard({ loading, schedule, scheduleId,
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
           <Link
             href={retryHref}
-            className={buttonVariants({ className: "min-w-[140px] flex-1 bg-[#EA3335] text-white hover:bg-[#C52B2D]" })}
+            className={buttonVariants({ className: "min-w-[140px] flex-1" })}
           >
             <RefreshCw />
             {needsNewCard ? "Update Payment Method" : "Retry Now"}
@@ -233,7 +233,7 @@ export function ScheduleOrchestrationStatusCard({ loading, schedule, scheduleId,
             variant="outline"
             onClick={handleSkip}
             disabled={skipLoading}
-            className="min-w-[140px] flex-1 border-amber-300 text-amber-700 hover:bg-amber-50"
+            className="min-w-[140px] flex-1"
           >
             {skipLoading ? <Loader2 className="animate-spin" /> : <SkipForward />}
             {skipLoading ? "Processing…" : "Skip This Retry"}

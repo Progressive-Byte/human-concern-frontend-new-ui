@@ -84,7 +84,7 @@ export function FundDetailsCard({ loading, items, hovered, onHover, totalDonated
 
         <div className="mt-4 flex items-center justify-between border-t pt-4">
           <p className="font-semibold text-foreground">Total Donated</p>
-          <p className="text-lg font-bold text-[#EA3335]">
+          <p className="text-lg font-semibold text-foreground">
             {loading ? "—" : formatCurrency(totalDonated, currency)}
           </p>
         </div>

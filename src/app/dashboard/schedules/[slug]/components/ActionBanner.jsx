@@ -122,7 +122,6 @@ export function ActionBanner({
                 type="button"
                 disabled={busy || actionLoading}
                 onClick={handleCompleteVerification}
-                className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
               >
                 {busy ? <Loader2 className="size-4 animate-spin" /> : null}
                 {busy ? "Processing…" : "Complete verification"}

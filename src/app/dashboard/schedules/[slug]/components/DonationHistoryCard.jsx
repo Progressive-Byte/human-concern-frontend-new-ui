@@ -236,11 +236,11 @@ function HistoryRow({ row, currency, donationId, onError, onSaved, scheduleStatu
             {canRetry ? (
               <Button
                 type="button"
+                variant="outline"
                 size="xs"
                 onClick={() => onRequestRetry?.(row)}
                 title="Retry this payment"
                 aria-label="Retry this payment"
-                className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
               >
                 Retry Payment
               </Button>

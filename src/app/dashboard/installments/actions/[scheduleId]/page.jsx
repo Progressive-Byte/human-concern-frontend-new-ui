@@ -5,10 +5,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Elements } from "@stripe/react-stripe-js";
 import { loadStripe } from "@stripe/stripe-js";
+import { ArrowLeft, CheckCircle2, Loader2 } from "lucide-react";
 import DashboardHeader from "@/components/layout/DashboardHeader";
 import { OrchestrationStatusBadge } from "@/components/common/OrchestrationStatusBadge";
-import { SkeletonBlock, SkeletonStack } from "@/components/ui/Skeleton";
-import { AlertIcon, BacklinkIcon, Spinner } from "@/components/common/SvgIcon";
 import CountdownTimer from "@/components/common/CountdownTimer";
 import UnifiedChallengeDispatcher, {
   saveUnifiedChallengeToSession,
@@ -25,6 +24,11 @@ import {
 import { apiRequest } from "@/services/api";
 import { formatCurrency } from "@/utils/helpers";
 import { classifyBankFailure, getUserFacingErrorMessage } from "@/utils/errorMaps";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 
 const CHALLENGE_STATUSES = [
   "requires_action",
@@ -291,206 +295,206 @@ const SingleInstallmentActionPage = () => {
       <>
         <DashboardHeader title="Resolve Installment" subtitle={schedule?.title ? `For: ${schedule.title}` : "Complete required actions"} />
 
-        <div className="flex-1 p-4 md:p-6 space-y-4 md:space-y-5">
+        <div className="flex-1 space-y-4 p-4 md:space-y-6 md:p-6">
           <Link
             href="/dashboard/installments/actions"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#EA3335] hover:text-red-700 transition-colors"
+            className={buttonVariants({ variant: "link", size: "sm", className: "h-auto gap-1.5 px-0" })}
           >
-            {BacklinkIcon}
+            <ArrowLeft />
             Back to all actions
           </Link>
 
-        {loadError ? (
-          <div className="rounded-2xl border border-solid border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{loadError}</div>
-        ) : null}
+          {loadError ? (
+            <Alert variant="destructive">
+              <AlertDescription>{loadError}</AlertDescription>
+            </Alert>
+          ) : null}
 
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-4 md:gap-5 items-start">
-          <div className="min-w-0 space-y-4 md:space-y-5">
-            <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] p-5 md:p-6">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-base font-semibold text-[#111827]">
-                      {loading ? "Loading installment…" : schedule?.title || "Installment Action"}
-                    </h2>
-                    <OrchestrationStatusBadge type="challenge" value={statusKey} />
-                  </div>
-                  <p className="mt-1 text-sm text-[#6B7280]">{paymentModeLabel}</p>
-                </div>
-                <div className="shrink-0 text-right">
-                  <p className="text-3xl font-bold text-[#EA3335]">{formatCurrency(amount, currency)}</p>
-                  {actionData?.dueDate && (
-                    <p className="mt-0.5 text-xs text-[#6B7280]">Due {formatShortDate(actionData.dueDate)}</p>
-                  )}
-                </div>
-              </div>
-
-              {nextRetryAt && !completed && (
-                <div className="mt-4 flex flex-wrap items-center gap-2 bg-[#FFF8E1] border border-[#FEF3C7] rounded-xl px-3.5 py-2.5">
-                  <span className="text-[11px] font-semibold text-[#92400E] uppercase tracking-wide">Next automatic retry</span>
-                  <CountdownTimer expiresAt={nextRetryAt} size="sm" />
-                </div>
-              )}
-
-              {tripReason ? (
-                <div className="mt-4 border border-solid border-red-500/20 bg-red-500/5 rounded-xl px-4 py-3">
-                  <div className="flex items-start gap-2">
-                    <span className="mt-0.5 shrink-0 text-red-600">{AlertIcon && <span><AlertIcon size={14} /></span>}</span>
+          <div className="grid grid-cols-1 items-start gap-4 md:gap-5 lg:grid-cols-[1fr_340px]">
+            <div className="min-w-0 space-y-4 md:space-y-5">
+              <Card>
+                <CardContent className="space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-[12px] font-semibold text-red-800">Last failure reason</p>
-                      <p className="mt-0.5 text-[13px] text-red-700">
-                        {getUserFacingErrorMessage(tripReason, tripReason)}
-                      </p>
-                      {failCount > 0 && (
-                        <p className="mt-1.5 text-[11px] text-red-600">
-                          Attempt {failCount} of 3
-                          {failureClass === "non_retriable" && (
-                            <span className="ml-2 inline-flex items-center rounded-full bg-red-600/10 px-2 py-0.5 font-semibold">
-                              Payment method update required
-                            </span>
-                          )}
-                        </p>
-                      )}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h2 className="text-base font-semibold text-foreground">
+                          {loading ? "Loading installment…" : schedule?.title || "Installment Action"}
+                        </h2>
+                        <OrchestrationStatusBadge type="challenge" value={statusKey} />
+                      </div>
+                      <p className="mt-1 text-sm text-muted-foreground">{paymentModeLabel}</p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-2xl font-semibold text-foreground">{formatCurrency(amount, currency)}</p>
+                      {actionData?.dueDate ? (
+                        <p className="mt-0.5 text-xs text-muted-foreground">Due {formatShortDate(actionData.dueDate)}</p>
+                      ) : null}
                     </div>
                   </div>
-                </div>
-              ) : null}
 
-              {actionError && (
-                <div className="mt-4 border border-solid border-red-500/30 bg-red-500/10 rounded-xl px-4 py-3 text-sm text-red-600">
-                  {actionError}
-                </div>
-              )}
+                  {nextRetryAt && !completed ? (
+                    <div className="flex flex-wrap items-center gap-2 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-2.5">
+                      <span className="text-xs font-medium text-amber-700">Next automatic retry</span>
+                      <CountdownTimer expiresAt={nextRetryAt} size="sm" />
+                    </div>
+                  ) : null}
 
-              {stripeError && (
-                <div className="mt-4 border border-solid border-red-500/30 bg-red-500/10 rounded-xl px-4 py-3 text-sm text-red-600">
-                  {stripeError}
-                </div>
-              )}
+                  {tripReason ? (
+                    <Alert variant="destructive">
+                      <AlertDescription>
+                        <p className="font-semibold">Last failure reason</p>
+                        <p className="mt-0.5">{getUserFacingErrorMessage(tripReason, tripReason)}</p>
+                        {failCount > 0 ? (
+                          <p className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
+                            <span>Attempt {failCount} of 3</span>
+                            {failureClass === "non_retriable" ? (
+                              <Badge variant="outline" className="border-red-200 bg-red-50 text-red-700">
+                                Payment method update required
+                              </Badge>
+                            ) : null}
+                          </p>
+                        ) : null}
+                      </AlertDescription>
+                    </Alert>
+                  ) : null}
 
-              {completed ? (
-                <div className="mt-5 border border-solid border-emerald-500/30 bg-emerald-50 rounded-xl px-5 py-6 text-center">
-                  <div className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 mb-3">
-                    <svg viewBox="0 0 24 24" fill="none" className="h-6 w-6">
-                      <path d="M5 13l4 4L19 7" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-bold text-emerald-800">Payment Successful</h3>
-                  <p className="mt-1 text-sm text-emerald-700">Redirecting to schedule details…</p>
-                </div>
-              ) : actionLoading && !stripeLoaded ? (
-                <div className="mt-5 space-y-3">
-                  <SkeletonBlock className="h-14 rounded-xl" />
-                  <SkeletonBlock className="h-12 rounded-xl" />
-                  <SkeletonBlock className="h-12 rounded-2xl" />
-                </div>
-              ) : stripeLoaded && stripeObj ? (
-                <div className="mt-5">
-                  <UnifiedChallengeDispatcher challenge={challenge} provider="stripe">
-                    <Elements stripe={stripeObj} options={actionData?.clientSecret ? { clientSecret: actionData.clientSecret } : undefined}>
-                      <div className="space-y-4">
-                        <StripeCheckoutForm grandTotal={amount} currency={currency} isRecurring={isRecurring} />
-                        <button
-                          type="button"
-                          onClick={handleRetrySyncOnly}
-                          disabled={actionLoading || actionLoading === undefined}
-                          className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed"
-                        >
-                          {actionLoading ? Spinner : null}
-                          {actionLoading ? "Checking status…" : "I've already completed this — check status"}
-                        </button>
-                      </div>
-                    </Elements>
-                  </UnifiedChallengeDispatcher>
-                </div>
-              ) : (
-                <div className="mt-5 flex flex-col gap-3">
-                  {loading ? (
-                    <SkeletonStack count={2} blockClass="h-14 rounded-xl" />
+                  {actionError ? (
+                    <Alert variant="destructive">
+                      <AlertDescription>{actionError}</AlertDescription>
+                    </Alert>
+                  ) : null}
+
+                  {stripeError ? (
+                    <Alert variant="destructive">
+                      <AlertDescription>{stripeError}</AlertDescription>
+                    </Alert>
+                  ) : null}
+
+                  {completed ? (
+                    <Alert className="border-emerald-200 bg-emerald-50 text-emerald-700">
+                      <CheckCircle2 />
+                      <AlertTitle>Payment successful</AlertTitle>
+                      <AlertDescription className="text-emerald-700">Redirecting to schedule details…</AlertDescription>
+                    </Alert>
+                  ) : actionLoading && !stripeLoaded ? (
+                    <div className="space-y-3">
+                      <Skeleton className="h-14 w-full rounded-lg" />
+                      <Skeleton className="h-12 w-full rounded-lg" />
+                      <Skeleton className="h-12 w-full rounded-lg" />
+                    </div>
+                  ) : stripeLoaded && stripeObj ? (
+                    <div>
+                      <UnifiedChallengeDispatcher challenge={challenge} provider="stripe">
+                        <Elements stripe={stripeObj} options={actionData?.clientSecret ? { clientSecret: actionData.clientSecret } : undefined}>
+                          <div className="space-y-4">
+                            <StripeCheckoutForm grandTotal={amount} currency={currency} isRecurring={isRecurring} />
+                            <Button
+                              type="button"
+                              variant="outline"
+                              className="w-full"
+                              onClick={handleRetrySyncOnly}
+                              disabled={actionLoading}
+                            >
+                              {actionLoading ? <Loader2 className="animate-spin" /> : null}
+                              {actionLoading ? "Checking status…" : "I've already completed this — check status"}
+                            </Button>
+                          </div>
+                        </Elements>
+                      </UnifiedChallengeDispatcher>
+                    </div>
                   ) : (
-                    <button
-                      type="button"
-                      onClick={handleRetrySyncOnly}
-                      className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#EA3335] px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 transition-colors"
-                    >
-                      Retry payment
-                    </button>
+                    <div className="flex flex-col gap-3">
+                      {loading ? (
+                        <div className="space-y-3">
+                          <Skeleton className="h-14 w-full rounded-lg" />
+                          <Skeleton className="h-14 w-full rounded-lg" />
+                        </div>
+                      ) : (
+                        <Button type="button" className="w-full" onClick={handleRetrySyncOnly}>
+                          Retry payment
+                        </Button>
+                      )}
+                    </div>
                   )}
-                </div>
-              )}
+                </CardContent>
+              </Card>
+
+              {syncStatus ? (
+                <Card>
+                  <CardContent className="flex items-center justify-between gap-3 py-3">
+                    <p className="text-xs text-muted-foreground">
+                      Installment status:&nbsp;
+                      <span className="font-semibold text-foreground">{syncStatus}</span>
+                    </p>
+                    <Link
+                      href={`/dashboard/schedules/${encodeURIComponent(scheduleId)}`}
+                      className={buttonVariants({ variant: "link", size: "sm", className: "h-auto px-0" })}
+                    >
+                      View schedule
+                    </Link>
+                  </CardContent>
+                </Card>
+              ) : null}
             </div>
 
-            {syncStatus && (
-              <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] px-4 py-3 flex items-center justify-between gap-3">
-                <p className="text-xs text-[#6B7280]">
-                  Installment status:&nbsp;
-                  <span className="font-semibold text-[#111827]">{syncStatus}</span>
-                </p>
+            <div className="w-full space-y-3">
+              <Card>
+                <CardContent className="space-y-4">
+                  <div className="rounded-lg border bg-muted/50 px-4 py-3">
+                    <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Installment Amount</p>
+                    <p className="mt-1 text-2xl font-semibold text-foreground">{formatCurrency(amount, currency)}</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {isRecurring ? "Recurring schedule retry" : "One-time retry"}
+                    </p>
+                  </div>
+
+                  <div className="space-y-3 text-sm">
+                    {schedule?.frequencyLabel ? (
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Frequency</span>
+                        <span className="font-medium text-foreground">{schedule.frequencyLabel}</span>
+                      </div>
+                    ) : null}
+                    {schedule?.startedAt ? (
+                      <div className="flex items-center justify-between">
+                        <span className="text-muted-foreground">Started</span>
+                        <span className="font-medium text-foreground">{formatDate(schedule.startedAt)}</span>
+                      </div>
+                    ) : null}
+                    {schedule?.totalDonated != null ? (
+                      <div className="flex items-center justify-between border-t pt-3">
+                        <span className="text-muted-foreground">Total donated so far</span>
+                        <span className="font-medium text-foreground">{formatCurrency(Number(schedule.totalDonated || 0), currency)}</span>
+                      </div>
+                    ) : null}
+                    <div className="flex items-center justify-between border-t pt-3">
+                      <span className="text-muted-foreground">Payment mode</span>
+                      <Badge variant="secondary">{paymentMode}</Badge>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-muted-foreground">Circuit</span>
+                      <OrchestrationStatusBadge type="circuit" value={circuitMode} />
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="flex flex-col gap-2">
                 <Link
                   href={`/dashboard/schedules/${encodeURIComponent(scheduleId)}`}
-                  className="text-xs font-semibold text-[#EA3335] hover:underline"
+                  className={buttonVariants({ variant: "outline", className: "w-full" })}
                 >
-                  View schedule →
+                  Open schedule details
+                </Link>
+                <Link
+                  href="/dashboard/installments/actions"
+                  className={buttonVariants({ variant: "secondary", className: "w-full" })}
+                >
+                  See all pending actions
                 </Link>
               </div>
-            )}
-          </div>
-
-          <div className="w-full space-y-3">
-            <div className="bg-white rounded-2xl border border-solid border-[#E5E7EB] overflow-hidden">
-              <div className="bg-[#1A1A1A] px-5 py-4">
-                <p className="text-[11px] font-semibold tracking-widest uppercase text-[#9CA3AF] mb-1">Installment Amount</p>
-                <p className="text-3xl font-bold text-white">{formatCurrency(amount, currency)}</p>
-                <p className="mt-1 text-xs text-[#6B7280]">{isRecurring ? "Recurring schedule retry" : "One-time retry"}</p>
-              </div>
-              <div className="px-5 py-4 space-y-3 text-sm">
-                {schedule?.frequencyLabel && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Frequency</span>
-                    <span className="font-semibold text-[#111827]">{schedule.frequencyLabel}</span>
-                  </div>
-                )}
-                {schedule?.startedAt && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#6B7280]">Started</span>
-                    <span className="font-semibold text-[#111827]">{formatDate(schedule.startedAt)}</span>
-                  </div>
-                )}
-                {schedule?.totalDonated != null && (
-                  <div className="flex items-center justify-between border-t border-solid border-[#E5E7EB] pt-3">
-                    <span className="text-[#6B7280]">Total donated so far</span>
-                    <span className="font-semibold text-[#EA3335]">{formatCurrency(Number(schedule.totalDonated || 0), currency)}</span>
-                  </div>
-                )}
-                <div className="flex items-center justify-between border-t border-solid border-[#E5E7EB] pt-3">
-                  <span className="text-[#6B7280]">Payment mode</span>
-                  <span className="inline-flex items-center rounded-full bg-[#F3F4F6] px-2.5 py-1 text-[11px] font-semibold text-[#111827]">
-                    {paymentMode}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-[#6B7280]">Circuit</span>
-                  <OrchestrationStatusBadge type="circuit" value={circuitMode} />
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-2">
-              <Link
-                href={`/dashboard/schedules/${encodeURIComponent(scheduleId)}`}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl border border-[#E5E7EB] bg-white px-4 py-2.5 text-sm font-semibold text-[#111827] transition-colors hover:bg-[#F9FAFB]"
-              >
-                Open schedule details
-              </Link>
-              <Link
-                href="/dashboard/installments/actions"
-                className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-[#F3F4F6] px-4 py-2.5 text-sm font-semibold text-[#6B7280] transition-colors hover:bg-[#E5E7EB]"
-              >
-                See all pending actions
-              </Link>
             </div>
           </div>
-        </div>
         </div>
       </>
     </DonationProvider>

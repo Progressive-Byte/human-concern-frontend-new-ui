@@ -57,7 +57,6 @@ export function NotificationPrefsCard({ loading, savingPrefs, prefs, setPref, on
             type="button"
             disabled={savingPrefs}
             onClick={onSave}
-            className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
           >
             {savingPrefs ? <Loader2 className="animate-spin" /> : <Save />}
             {savingPrefs ? "Saving..." : "Save Preferences"}

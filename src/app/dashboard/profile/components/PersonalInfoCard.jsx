@@ -193,7 +193,6 @@ export function PersonalInfoCard({ loading, savingProfile, form, setField, setAd
                 type="button"
                 disabled={savingProfile}
                 onClick={onSave}
-                className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
               >
                 {savingProfile ? <Loader2 className="animate-spin" /> : <Save />}
                 {savingProfile ? "Saving..." : "Save Changes"}

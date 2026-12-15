@@ -90,7 +90,6 @@ export function ChangePasswordModal({ saving, error, success, form, onFormChange
             type="button"
             onClick={onSave}
             disabled={saving}
-            className="bg-[#EA3335] text-white hover:bg-[#C52B2D]"
           >
             {saving ? <Loader2 className="animate-spin" /> : <Save />}
             {saving ? "Saving..." : "Update Password"}
