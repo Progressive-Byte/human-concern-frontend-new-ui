@@ -25,7 +25,7 @@ import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
-import { DETAILS_SECTION_META, SectionHeader } from "../components/builder/sectionMeta";
+import { DETAILS_SECTION_META, SectionHeader, sectionStatusMeta } from "../components/builder/sectionMeta";
 import { humanizeFormError } from "@/utils/formValidationMessages";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
@@ -54,30 +54,6 @@ const SECTION_KEYS = {
 };
 
 const DETAILS_REQUIRED_KEYS = ["basics", "campaign-details", "goals", "designations", "media"];
-
-function sectionStatusMeta({ required, complete, errors }) {
-  const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
-  if (list.length) {
-    return { required, statusLabel: "Needs attention", statusVariant: "destructive", statusClassName: "" };
-  }
-  if (complete) {
-    return {
-      required,
-      statusLabel: "Complete",
-      statusVariant: "secondary",
-      statusClassName: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    };
-  }
-  if (required) {
-    return {
-      required,
-      statusLabel: "Required",
-      statusVariant: "outline",
-      statusClassName: "border-amber-300 bg-amber-50 text-amber-700",
-    };
-  }
-  return { required, statusLabel: "Optional", statusVariant: "outline", statusClassName: "" };
-}
 
 function readMeta(res) {
   const body = res?.data?.item || res?.data?.data || res?.data || {};
@@ -459,6 +435,41 @@ const FormDetailClient = () => {
     return item;
   });
   const tab = tabItems.some((item) => item.value === tabParam && !item.disabled) ? tabParam : defaultTab;
+  const goalPresets = Array.isArray(goals.recurringPresets) ? goals.recurringPresets : [];
+  const goalCustomNotes = Array.isArray(goals.customNotes) ? goals.customNotes : [];
+  const goalPaymentMethods = Array.isArray(goals.paymentMethods) ? goals.paymentMethods : [];
+  const allowRecurring = Boolean(goals.allowRecurringDonations);
+  const builderSectionStatuses = {
+    amount: sectionStatusMeta({
+      required: true,
+      complete: Boolean(currencyList.length && Number(goals.minimumDonation) > 0),
+      errors: errorsBySection.amount,
+    }),
+    recurring: sectionStatusMeta({
+      required: allowRecurring,
+      complete: allowRecurring && goalPresets.length > 0,
+      errors: null,
+    }),
+    causes: sectionStatusMeta({
+      required: true,
+      complete: causes.length > 0,
+      errors: errorsBySection.causes,
+    }),
+    objectives: sectionStatusMeta({
+      required: String(pub?.campaignType || "").trim().toLowerCase() === "ramadan",
+      complete: Boolean(completedSections.objectives),
+      errors: errorsBySection.objectives,
+    }),
+    addons: sectionStatusMeta({
+      required: false,
+      complete: addOns.length > 0,
+      errors: errorsBySection.addons,
+    }),
+    marketing: sectionStatusMeta({ required: false, complete: false, errors: null }),
+    details: sectionStatusMeta({ required: false, complete: false, errors: null }),
+    notes: sectionStatusMeta({ required: false, complete: goalCustomNotes.length > 0, errors: null }),
+    payment: sectionStatusMeta({ required: false, complete: goalPaymentMethods.length > 0, errors: null }),
+  };
   const amountErrors = Array.isArray(errorsBySection.amount)
     ? errorsBySection.amount
     : errorsBySection.amount
@@ -600,12 +611,13 @@ const FormDetailClient = () => {
     if (formId) params.set("formId", formId);
     if (campaignId) params.set("campaignId", campaignId);
     if (formKindParam) params.set("formKind", formKindParam);
-    if (section) setBuilderFocus((prev) => ({ section, nonce: prev.nonce + 1 }));
+    setBuilderFocus((prev) => ({ section: section || "", nonce: section ? prev.nonce + 1 : 0 }));
     router.push(`${basePath}?${params.toString()}`);
   }
 
   function openTab(nextTab) {
     if (lockBuilderTabs && (nextTab === "edit" || nextTab === "review")) return;
+    if (nextTab !== "edit") setBuilderFocus({ section: "", nonce: 0 });
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", nextTab);
     if (nextTab === "edit") {
@@ -618,6 +630,12 @@ const FormDetailClient = () => {
     if (isCreate && formId) params.set("formId", formId);
     router.replace(`${basePath}?${params.toString()}`);
   }
+
+  useEffect(() => {
+    if (tab !== "edit" || detailsSection) return;
+    const el = document.getElementById("builder-top");
+    if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [tab, currentStep, detailsSection, loading]);
 
   useEffect(() => {
     if (tab !== "details" || !detailsSection) return;
@@ -1147,7 +1165,7 @@ const FormDetailClient = () => {
                   onGoToDetails={() => openTab("details")}
                 />
               ) : (
-                <div className="space-y-4">
+                <div id="builder-top" className="space-y-4 scroll-mt-4">
                   <nav
                     aria-label="Builder steps"
                     className="flex flex-wrap items-center justify-center gap-2"
@@ -1208,7 +1226,11 @@ const FormDetailClient = () => {
                       embedded
                       focusSection={builderFocus.section}
                       focusNonce={builderFocus.nonce}
-                      onSaved={() => refreshPreview()}
+                      sectionStatuses={builderSectionStatuses}
+                      onSaved={() => {
+                        refreshPreview();
+                        refreshDetailsState();
+                      }}
                       onRequestReview={() => openTab("review")}
                     />
                   </div>
@@ -1222,32 +1244,30 @@ const FormDetailClient = () => {
                         <span className="text-xs text-muted-foreground">Updating preview…</span>
                       ) : null}
                       <div className="ml-auto flex items-center gap-2">
-                        {previewExpanded ? (
-                          <div className="flex items-center gap-1 rounded-lg border border-border p-0.5">
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={previewDevice === "desktop" ? "secondary" : "ghost"}
-                              aria-pressed={previewDevice === "desktop"}
-                              onClick={() => setPreviewDevice("desktop")}
-                              className="gap-1.5"
-                            >
-                              <Monitor className="size-4" />
-                              <span className="hidden sm:inline">Desktop</span>
-                            </Button>
-                            <Button
-                              type="button"
-                              size="sm"
-                              variant={previewDevice === "mobile" ? "secondary" : "ghost"}
-                              aria-pressed={previewDevice === "mobile"}
-                              onClick={() => setPreviewDevice("mobile")}
-                              className="gap-1.5"
-                            >
-                              <Smartphone className="size-4" />
-                              <span className="hidden sm:inline">Mobile</span>
-                            </Button>
-                          </div>
-                        ) : null}
+                        <div className="flex items-center gap-1 rounded-lg border border-border p-0.5">
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={previewDevice === "desktop" ? "secondary" : "ghost"}
+                            aria-pressed={previewDevice === "desktop"}
+                            onClick={() => setPreviewDevice("desktop")}
+                            className="gap-1.5"
+                          >
+                            <Monitor className="size-4" />
+                            <span className="hidden sm:inline">Desktop</span>
+                          </Button>
+                          <Button
+                            type="button"
+                            size="sm"
+                            variant={previewDevice === "mobile" ? "secondary" : "ghost"}
+                            aria-pressed={previewDevice === "mobile"}
+                            onClick={() => setPreviewDevice("mobile")}
+                            className="gap-1.5"
+                          >
+                            <Smartphone className="size-4" />
+                            <span className="hidden sm:inline">Mobile</span>
+                          </Button>
+                        </div>
                         <Button
                           type="button"
                           variant="outline"
@@ -1286,7 +1306,7 @@ const FormDetailClient = () => {
                       className={cn(
                         "relative h-[70vh]",
                         previewExpanded ? "xl:h-[calc(100dvh-15rem)]" : "xl:h-[calc(100%-2.25rem)]",
-                        previewExpanded && previewDevice === "mobile" ? "mx-auto w-full max-w-[390px]" : ""
+                        previewDevice === "mobile" ? "mx-auto w-full max-w-[390px]" : ""
                       )}
                     >
                       <iframe

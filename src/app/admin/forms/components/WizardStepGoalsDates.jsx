@@ -958,7 +958,19 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     setShowValidation(true);
     setRequirePresetOnDisplay(showRecurring);
     toast.error("Check the highlighted fields below.");
-    return { ok: false, error: messages[0] };
+    const focusSection =
+      section === "gift"
+        ? "amount"
+        : section === "recurring"
+          ? "recurring"
+          : section === "notes"
+            ? "notes"
+            : section === "details"
+              ? "details"
+              : section === "payment"
+                ? "payment"
+                : "";
+    return { ok: false, error: messages[0], focusSection };
   }
 
   validateNextRef.current = validateSectionForNext;

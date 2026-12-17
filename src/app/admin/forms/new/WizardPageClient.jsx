@@ -20,19 +20,35 @@ import { getAdminCategories, getAdminFormBasics, getAdminFormById, unpublishAdmi
 import { checkSavedGiftRules } from "../preview/formPublishRules";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { BUILDER_SECTION_META, SectionHeader } from "../components/builder/sectionMeta";
 
-function BuilderSection({ title, sectionKey, defaultOpen = false, openSignal = 0, highlighted = false, children }) {
+function BuilderSection({
+  title,
+  sectionKey,
+  defaultOpen = false,
+  openSignal = 0,
+  highlighted = false,
+  status = null,
+  children,
+}) {
   const formStatus = useWizardFormStatus();
   const locked = isFormLockedStatus(formStatus);
   const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
   const meta = BUILDER_SECTION_META[sectionKey] || {};
 
   useEffect(() => {
-    if (openSignal) setOpenValues(["section"]);
-  }, [openSignal]);
+    if (!openSignal) return undefined;
+    setOpenValues(["section"]);
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`builder-section-${sectionKey}`)
+        ?.scrollIntoView({ block: "start", behavior: "smooth" });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [openSignal, sectionKey]);
 
   return (
     <Accordion multiple value={openValues} onValueChange={setOpenValues}>
@@ -45,7 +61,14 @@ function BuilderSection({ title, sectionKey, defaultOpen = false, openSignal = 0
         }`}
       >
         <AccordionTrigger className="py-3 hover:decoration-transparent">
-          <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
+          <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
+            <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
+            {status?.statusLabel ? (
+              <Badge variant={status.statusVariant} className={status.statusClassName}>
+                {status.statusLabel}
+              </Badge>
+            ) : null}
+          </span>
         </AccordionTrigger>
         <AccordionContent keepMounted>
           <div
@@ -77,6 +100,7 @@ const WizardContent = ({
   embedded = false,
   focusSection = "",
   focusNonce = 0,
+  sectionStatuses = null,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -85,13 +109,18 @@ const WizardContent = ({
   const metaRefreshTimerRef = useRef(null);
   const [savingAll, setSavingAll] = useState(false);
   const [highlightSection, setHighlightSection] = useState("");
+  const [sectionFocus, setSectionFocus] = useState({ section: focusSection || "", nonce: focusNonce || 0 });
 
   useEffect(() => {
-    if (!focusSection) return undefined;
-    setHighlightSection(focusSection);
+    setSectionFocus({ section: focusSection || "", nonce: focusNonce || 0 });
+  }, [focusSection, focusNonce]);
+
+  useEffect(() => {
+    if (!sectionFocus.section) return undefined;
+    setHighlightSection(sectionFocus.section);
     const frame = window.requestAnimationFrame(() => {
       document
-        .getElementById(`builder-section-${focusSection}`)
+        .getElementById(`builder-section-${sectionFocus.section}`)
         ?.scrollIntoView({ block: "start", behavior: "smooth" });
     });
     const timer = window.setTimeout(() => setHighlightSection(""), 2000);
@@ -99,7 +128,7 @@ const WizardContent = ({
       window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
-  }, [focusSection, focusNonce]);
+  }, [sectionFocus.section, sectionFocus.nonce]);
 
   async function flushAll() {
     setSavingAll(true);
@@ -110,15 +139,27 @@ const WizardContent = ({
     }
   }
 
+  function focusOnError(result) {
+    if (!result?.focusSection) return;
+    setSectionFocus((prev) => ({
+      section: result.focusSection,
+      nonce: Math.max(prev.nonce, 0) + 1,
+    }));
+  }
+
   async function nextFrom(nextStep) {
     const validated = await guard?.validateAll?.();
-    if (validated && validated.ok === false) return;
+    if (validated && validated.ok === false) {
+      focusOnError(validated);
+      return;
+    }
     const result = await flushAll();
     if (result && result.ok === false) return;
     if (step === "gift") {
       const savedRules = await checkSavedGiftRules(initialFormId);
       if (savedRules.ok === false) {
         toast.error(savedRules.error);
+        focusOnError({ focusSection: "amount" });
         return;
       }
     }
@@ -128,12 +169,16 @@ const WizardContent = ({
 
   async function nextToReview() {
     const validated = await guard?.validateAll?.();
-    if (validated && validated.ok === false) return;
+    if (validated && validated.ok === false) {
+      focusOnError(validated);
+      return;
+    }
     const result = await flushAll();
     if (result && result.ok === false) return;
     const savedRules = await checkSavedGiftRules(initialFormId);
     if (savedRules.ok === false) {
       toast.error(savedRules.error);
+      focusOnError({ focusSection: "amount" });
       return;
     }
     if (onRequestReview) onRequestReview();
@@ -148,6 +193,13 @@ const WizardContent = ({
   }, [guard?.saveState, onSaved]);
 
   const step = searchParams.get("step") || "basics";
+  const lastStepRef = useRef(step);
+
+  useEffect(() => {
+    if (lastStepRef.current === step) return;
+    lastStepRef.current = step;
+    setSectionFocus({ section: "", nonce: 0 });
+  }, [step]);
   const campaignId = searchParams.get("campaignId") || "";
   const initialFormId = searchParams.get("formId") || "";
 
@@ -392,8 +444,9 @@ const WizardContent = ({
           <BuilderSection
             title="Amounts & recurring"
             sectionKey="amount"
-            openSignal={focusSection === "amount" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "amount" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "amount"}
+            status={sectionStatuses?.amount || null}
           >
           <WizardStepGoalsDates
             campaignId={campaignId}
@@ -409,8 +462,9 @@ const WizardContent = ({
           <BuilderSection
             title="Recurring donations"
             sectionKey="recurring"
-            openSignal={focusSection === "recurring" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "recurring" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "recurring"}
+            status={sectionStatuses?.recurring || null}
           >
           <WizardStepGoalsDates
             campaignId={campaignId}
@@ -426,8 +480,9 @@ const WizardContent = ({
           <BuilderSection
             title="Causes"
             sectionKey="causes"
-            openSignal={focusSection === "causes" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "causes" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "causes"}
+            status={sectionStatuses?.causes || null}
           >
           <WizardStepCauses
             campaignId={campaignId}
@@ -439,11 +494,30 @@ const WizardContent = ({
           />
           </BuilderSection>
 
+          {isRamadanForm === true ? (
+            <BuilderSection
+              title="Objectives"
+              sectionKey="objectives"
+              openSignal={sectionFocus.section === "objectives" ? sectionFocus.nonce : 0}
+              highlighted={highlightSection === "objectives"}
+              status={sectionStatuses?.objectives || null}
+            >
+              <WizardStepObjectives
+                campaignId={campaignId}
+                formId={initialFormId}
+                hideFooter
+                onSaved={() => scheduleRefreshFormMeta(initialFormId)}
+                onExit={() => undefined}
+              />
+            </BuilderSection>
+          ) : null}
+
           <BuilderSection
             title="Add-ons"
             sectionKey="addons"
-            openSignal={focusSection === "addons" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "addons" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "addons"}
+            status={sectionStatuses?.addons || null}
           >
           <WizardStepAddons
             campaignId={campaignId}
@@ -455,6 +529,7 @@ const WizardContent = ({
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
+            hideSave={embedded}
             backDisabled
             onBack={() => exitToForms()}
             onSave={async () => {
@@ -469,8 +544,9 @@ const WizardContent = ({
           <BuilderSection
             title="Marketing opt-in"
             sectionKey="marketing"
-            openSignal={focusSection === "marketing" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "marketing" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "marketing"}
+            status={sectionStatuses?.marketing || null}
           >
           <WizardStepPublicDisplay
             campaignId={campaignId}
@@ -485,8 +561,9 @@ const WizardContent = ({
           <BuilderSection
             title="Donation options"
             sectionKey="details"
-            openSignal={focusSection === "details" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "details" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "details"}
+            status={sectionStatuses?.details || null}
           >
           <WizardStepGoalsDates
             campaignId={campaignId}
@@ -502,8 +579,9 @@ const WizardContent = ({
           <BuilderSection
             title="Custom notes"
             sectionKey="notes"
-            openSignal={focusSection === "notes" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "notes" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "notes"}
+            status={sectionStatuses?.notes || null}
           >
           <WizardStepGoalsDates
             campaignId={campaignId}
@@ -517,6 +595,7 @@ const WizardContent = ({
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
+            hideSave={embedded}
             onBack={() => navigateToStep("gift", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
@@ -530,8 +609,9 @@ const WizardContent = ({
           <BuilderSection
             title="Payment methods"
             sectionKey="payment"
-            openSignal={focusSection === "payment" ? focusNonce : 0}
+            openSignal={sectionFocus.section === "payment" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "payment"}
+            status={sectionStatuses?.payment || null}
           >
           <WizardStepGoalsDates
             campaignId={campaignId}
@@ -545,6 +625,7 @@ const WizardContent = ({
           </BuilderSection>
           <WizardFooterNav
             saving={savingAll}
+            hideSave={embedded}
             onBack={() => navigateToStep("details", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
@@ -718,6 +799,7 @@ const WizardPageClient = ({
   embedded = false,
   focusSection = "",
   focusNonce = 0,
+  sectionStatuses = null,
 }) => (
   <FormEditorGuardProvider>
     <WizardContent
@@ -727,6 +809,7 @@ const WizardPageClient = ({
       embedded={embedded}
       focusSection={focusSection}
       focusNonce={focusNonce}
+      sectionStatuses={sectionStatuses}
     />
   </FormEditorGuardProvider>
 );

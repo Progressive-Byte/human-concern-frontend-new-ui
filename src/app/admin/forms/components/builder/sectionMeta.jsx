@@ -12,6 +12,7 @@ import {
   PackagePlus,
   Repeat,
   SlidersHorizontal,
+  Target,
 } from "lucide-react";
 
 // Section identity for the left builder panel.
@@ -27,6 +28,10 @@ export const BUILDER_SECTION_META = {
   causes: {
     Icon: HeartHandshake,
     description: "Which causes donors can give to.",
+  },
+  objectives: {
+    Icon: Target,
+    description: "Which objectives appear for donors on this form.",
   },
   addons: {
     Icon: PackagePlus,
@@ -81,6 +86,31 @@ export const DETAILS_SECTION_META = {
     description: "The page shown while this form is not published.",
   },
 };
+
+/** Shared status badge info for details and builder sections. */
+export function sectionStatusMeta({ required, complete, errors }) {
+  const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
+  if (list.length) {
+    return { required, statusLabel: "Needs attention", statusVariant: "destructive", statusClassName: "" };
+  }
+  if (complete) {
+    return {
+      required,
+      statusLabel: "Complete",
+      statusVariant: "secondary",
+      statusClassName: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    };
+  }
+  if (required) {
+    return {
+      required,
+      statusLabel: "Required",
+      statusVariant: "outline",
+      statusClassName: "border-amber-300 bg-amber-50 text-amber-700",
+    };
+  }
+  return { required, statusLabel: "Optional", statusVariant: "outline", statusClassName: "" };
+}
 
 /** Shared section header: icon, title and a short description. */
 export function SectionHeader({ icon: Icon, title, description }) {

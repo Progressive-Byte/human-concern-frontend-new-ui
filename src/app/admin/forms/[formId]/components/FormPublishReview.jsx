@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { CheckCircle2 } from "lucide-react";
 import { getAdminFormReview, publishAdminForm, unpublishAdminForm } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import { getCurrencyLabel, normalizeSupportedCurrencyCodes } from "@/utils/currencies";
 import { getFormErrorMessage, humanizeFormError } from "@/utils/formValidationMessages";
 import { checkSavedGiftRules } from "../../preview/formPublishRules";
@@ -21,6 +23,10 @@ function toArray(value) {
   if (!value) return [];
   if (Array.isArray(value)) return value;
   return [value];
+}
+
+function hasErrors(value) {
+  return Array.isArray(value) ? value.length > 0 : Boolean(value);
 }
 
 function formatDate(value) {
@@ -84,6 +90,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
   const [review, setReview] = useState(null);
   const [publishing, setPublishing] = useState(false);
   const [drafting, setDrafting] = useState(false);
+  const [confirmDraftOpen, setConfirmDraftOpen] = useState(false);
 
   const isPublished = String(status || "").trim().toLowerCase() === "published";
 
@@ -126,6 +133,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
   const addOns = Array.isArray(form.addOns) ? form.addOns : [];
   const errorsBySection = review?.errorsBySection || {};
   const canPublish = Boolean(review?.canPublish);
+  const isRamadan = String(basics.campaignType || "").trim().toLowerCase() === "ramadan";
 
   const currencies = useMemo(() => {
     const raw = Array.isArray(goals.currency) ? goals.currency : goals.currency ? [goals.currency] : [];
@@ -159,6 +167,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
     try {
       const rules = await checkSavedGiftRules(formId);
       if (rules.ok === false) {
+        setTopError(rules.error || "Check the donation settings before publishing.");
         toast.error(rules.error);
         return;
       }
@@ -190,6 +199,33 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
     }
   }
 
+  const attentionItems = [
+    hasErrors(errorsBySection?.basics)
+      ? { key: "basics", label: "Basics", onEdit: () => goTo("details", "basics") }
+      : null,
+    hasErrors(errorsBySection?.campaignDetails)
+      ? { key: "campaignDetails", label: "Campaign details", onEdit: () => goTo("details", "campaign-details") }
+      : null,
+    hasErrors(errorsBySection?.goalsDates)
+      ? { key: "goalsDates", label: "Goal & timeline", onEdit: () => goTo("details", "goals") }
+      : null,
+    hasErrors(errorsBySection?.amount)
+      ? { key: "amount", label: "Donation amounts", onEdit: () => goTo("gift", "amount") }
+      : null,
+    hasErrors(errorsBySection?.causes)
+      ? { key: "causes", label: "Causes", onEdit: () => goTo("gift", "causes") }
+      : null,
+    hasErrors(errorsBySection?.addons)
+      ? { key: "addons", label: "Add-ons", onEdit: () => goTo("gift", "addons") }
+      : null,
+    hasErrors(errorsBySection?.media)
+      ? { key: "media", label: "Media", onEdit: () => goTo("details", "media") }
+      : null,
+    hasErrors(errorsBySection?.objectives)
+      ? { key: "objectives", label: "Objectives", onEdit: isRamadan ? () => goTo("gift", "objectives") : null }
+      : null,
+  ].filter(Boolean);
+
   return (
     <div className="space-y-4">
       {topError ? (
@@ -198,9 +234,44 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
         </Alert>
       ) : null}
 
-      {!loading && review && !canPublish && !isPublished ? (
-        <Alert variant="destructive">
-          <AlertDescription>This form is not ready to publish. Fix the sections marked below.</AlertDescription>
+      {!loading && review && !isPublished && !canPublish ? (
+        attentionItems.length ? (
+          <Card>
+            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold text-foreground">
+                  {attentionItems.length} {attentionItems.length === 1 ? "section needs" : "sections need"} attention
+                </p>
+                <p className="mt-0.5 text-xs text-muted-foreground">Fix these before publishing.</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {attentionItems.map((item) => (
+                  <Button
+                    key={item.key}
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={item.onEdit}
+                    disabled={!item.onEdit}
+                  >
+                    {item.label}
+                  </Button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        ) : (
+          <Alert variant="destructive">
+            <AlertDescription>This form is not ready to publish. Fix the sections marked below.</AlertDescription>
+          </Alert>
+        )
+      ) : null}
+      {!loading && review && !isPublished && canPublish ? (
+        <Alert className="border-emerald-200 bg-emerald-50">
+          <CheckCircle2 className="text-emerald-600" />
+          <AlertDescription className="text-emerald-700">
+            All checks passed. This form is ready to publish.
+          </AlertDescription>
         </Alert>
       ) : null}
 
@@ -341,13 +412,21 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                 </div>
               </SummaryCard>
 
-              {objectives.length ? (
-                <SummaryCard label="Objectives">
-                  <div className="flex flex-wrap gap-2">
-                    {objectives.map((objective) => (
-                      <Chip key={objective.id || objective.name}>{objective.name || "—"}</Chip>
-                    ))}
-                  </div>
+              {objectives.length || isRamadan || hasErrors(errorsBySection?.objectives) ? (
+                <SummaryCard
+                  label="Objectives"
+                  errors={errorsBySection?.objectives}
+                  onEdit={isRamadan ? () => goTo("gift", "objectives") : undefined}
+                >
+                  {objectives.length ? (
+                    <div className="flex flex-wrap gap-2">
+                      {objectives.map((objective) => (
+                        <Chip key={objective.id || objective.name}>{objective.name || "—"}</Chip>
+                      ))}
+                    </div>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">No objectives selected.</span>
+                  )}
                 </SummaryCard>
               ) : null}
 
@@ -372,10 +451,18 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                 Back
               </Button>
             ) : (
-              <span />
+              <span className="text-xs text-muted-foreground sm:text-sm">
+                {isPublished
+                  ? "This form is live."
+                  : canPublish
+                    ? "Ready to publish."
+                    : attentionItems.length
+                      ? `${attentionItems.length} ${attentionItems.length === 1 ? "section needs" : "sections need"} attention.`
+                      : "Some sections need attention."}
+              </span>
             )}
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
               <a
                 href={`/admin/forms/preview/1?formId=${encodeURIComponent(formId)}`}
                 target="_blank"
@@ -386,7 +473,13 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
               </a>
 
               {isPublished ? (
-                <Button type="button" variant="outline" onClick={moveToDraft} disabled={publishing || drafting}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setConfirmDraftOpen(true)}
+                  disabled={publishing || drafting}
+                  className="w-full sm:w-auto"
+                >
                   {drafting ? "Moving..." : "Move to Draft"}
                 </Button>
               ) : (
@@ -394,6 +487,8 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                   type="button"
                   onClick={publish}
                   disabled={loading || publishing || drafting || !canPublish}
+                  title={!canPublish ? "Fix all sections marked below to enable Publish" : undefined}
+                  className="w-full sm:w-auto"
                 >
                   {publishing ? "Publishing..." : "Publish"}
                 </Button>
@@ -402,6 +497,20 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
           </div>
         </Card>
       </div>
+
+      <ConfirmDialog
+        open={confirmDraftOpen}
+        title="Move this form to Draft?"
+        description="Donors will no longer see it until you publish again. This unlocks the form for editing."
+        confirmText="Move to Draft"
+        cancelText="Cancel"
+        loading={drafting}
+        onConfirm={async () => {
+          await moveToDraft();
+          setConfirmDraftOpen(false);
+        }}
+        onClose={() => setConfirmDraftOpen(false)}
+      />
     </div>
   );
 };

@@ -171,7 +171,10 @@ const FormWizardShell = ({
             {isLocked ? (
               <Badge variant="outline" className={COLOR_GREY}>Read-only</Badge>
             ) : (
-              <SaveStatusChip state={guard?.saveState} />
+              <span className="flex items-center gap-2">
+                <span className="hidden text-xs text-muted-foreground sm:inline">Changes save automatically</span>
+                <SaveStatusChip state={guard?.saveState} />
+              </span>
             )}
           </div>
         ) : (

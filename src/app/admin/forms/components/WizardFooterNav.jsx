@@ -17,6 +17,7 @@ const WizardFooterNav = ({
   onNext,
   backDisabled,
   hideBack = false,
+  hideSave = false,
   saveDisabled,
   nextDisabled,
   saving,
@@ -53,16 +54,18 @@ const WizardFooterNav = ({
         )}
 
         <div className="relative flex items-center gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onSave}
-            disabled={saveIsDisabled}
-            title={saveBlockedReason || undefined}
-            className="hidden sm:inline-flex sm:min-h-9"
-          >
-            {saving ? "Saving..." : "Save Draft"}
-          </Button>
+          {hideSave ? null : (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onSave}
+              disabled={saveIsDisabled}
+              title={saveBlockedReason || undefined}
+              className="hidden sm:inline-flex sm:min-h-9"
+            >
+              {saving ? "Saving..." : "Save Draft"}
+            </Button>
+          )}
 
           {canPreview ? (
             <a
@@ -82,39 +85,43 @@ const WizardFooterNav = ({
             </a>
           ) : null}
 
-          <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
-            <DropdownMenuTrigger
-              aria-label="More actions"
-              className={`${buttonVariants({ variant: "outline", size: "icon" })} sm:hidden`}
-            >
-              <MoreHorizontal />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-52">
-              <DropdownMenuItem
-                disabled={saveIsDisabled}
-                title={saveBlockedReason || undefined}
-                onClick={() => {
-                  if (saveIsDisabled) return;
-                  setMoreOpen(false);
-                  onSave?.();
-                }}
+          {hideSave && !canPreview ? null : (
+            <DropdownMenu open={moreOpen} onOpenChange={setMoreOpen}>
+              <DropdownMenuTrigger
+                aria-label="More actions"
+                className={`${buttonVariants({ variant: "outline", size: "icon" })} sm:hidden`}
               >
-                {saving ? "Saving..." : "Save Draft"}
-              </DropdownMenuItem>
-              {canPreview ? (
-                <DropdownMenuItem
-                  disabled={previewIsDisabled}
-                  onClick={() => {
-                    setMoreOpen(false);
-                    if (previewIsDisabled) return;
-                    window.open(previewHref, "_blank", "noopener,noreferrer");
-                  }}
-                >
-                  {previewLabel}
-                </DropdownMenuItem>
-              ) : null}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                <MoreHorizontal />
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-52">
+                {hideSave ? null : (
+                  <DropdownMenuItem
+                    disabled={saveIsDisabled}
+                    title={saveBlockedReason || undefined}
+                    onClick={() => {
+                      if (saveIsDisabled) return;
+                      setMoreOpen(false);
+                      onSave?.();
+                    }}
+                  >
+                    {saving ? "Saving..." : "Save Draft"}
+                  </DropdownMenuItem>
+                )}
+                {canPreview ? (
+                  <DropdownMenuItem
+                    disabled={previewIsDisabled}
+                    onClick={() => {
+                      setMoreOpen(false);
+                      if (previewIsDisabled) return;
+                      window.open(previewHref, "_blank", "noopener,noreferrer");
+                    }}
+                  >
+                    {previewLabel}
+                  </DropdownMenuItem>
+                ) : null}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
 
           <Button
             type="button"
