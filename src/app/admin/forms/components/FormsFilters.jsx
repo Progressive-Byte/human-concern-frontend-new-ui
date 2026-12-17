@@ -21,6 +21,7 @@ const FormsFilters = ({
   onChangeSort,
   onChangeOrder,
   showCampaignFilter = true,
+  showColumnPicker = true,
 }) => {
   const campaignRows = Array.isArray(campaigns) ? campaigns : [];
 
@@ -95,7 +96,9 @@ const FormsFilters = ({
         className="h-8 w-full sm:w-[150px]"
       />
 
-      <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} className="ml-auto" />
+      {showColumnPicker ? (
+        <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} className="ml-auto" />
+      ) : null}
     </div>
   );
 };

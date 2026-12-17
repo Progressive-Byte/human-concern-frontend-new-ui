@@ -104,11 +104,11 @@ const RolesTab = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-end gap-2">
-        <TableColumnPicker tableKey="roles" columns={getTableColumns("roles")} className="ml-auto" />
         <Button onClick={openCreate} className="gap-2">
           <Plus />
           Create Role
         </Button>
+        <TableColumnPicker tableKey="roles" columns={getTableColumns("roles")} className="ml-auto" />
       </div>
 
       {error ? (
