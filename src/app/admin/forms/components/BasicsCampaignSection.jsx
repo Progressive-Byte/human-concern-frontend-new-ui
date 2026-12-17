@@ -44,7 +44,7 @@ function readOrgImage(value) {
  * Kept separate from Basics so each section saves only the fields it owns. The API merges the
  * patch into the stored basics, so editing here can never overwrite the name/description fields.
  */
-const BasicsCampaignSection = ({ formId = "" }) => {
+const BasicsCampaignSection = ({ formId = "", onSaved }) => {
   const toast = useToast();
 
   const [loading, setLoading] = useState(Boolean(formId));
@@ -262,6 +262,7 @@ const BasicsCampaignSection = ({ formId = "" }) => {
         if (imageRemoved) await refreshCollaboration();
       }
       setFieldErrors({});
+      onSaved?.();
       if (!silent) toast.success("Campaign details saved");
       return { ok: true };
     } catch (e) {

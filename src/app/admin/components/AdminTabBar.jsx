@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { Lock } from "lucide-react";
 
 const BASE =
   "relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap pb-3 text-sm font-semibold transition-colors duration-200 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 after:ease-out motion-reduce:after:transition-none";
@@ -55,15 +56,30 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
     });
   }, [value]);
 
+  function nextEnabledIndex(from, direction) {
+    for (let step = 1; step <= items.length; step += 1) {
+      const idx = (from + direction * step + items.length) % items.length;
+      if (!items[idx]?.disabled) return idx;
+    }
+    return null;
+  }
+
   function handleKeyDown(event, index) {
     if (usesLinks) return;
 
     let nextIndex = null;
-    if (event.key === "ArrowRight") nextIndex = (index + 1) % items.length;
-    else if (event.key === "ArrowLeft") nextIndex = (index - 1 + items.length) % items.length;
-    else if (event.key === "Home") nextIndex = 0;
-    else if (event.key === "End") nextIndex = items.length - 1;
-    if (nextIndex === null) return;
+    if (event.key === "ArrowRight") nextIndex = nextEnabledIndex(index, 1);
+    else if (event.key === "ArrowLeft") nextIndex = nextEnabledIndex(index, -1);
+    else if (event.key === "Home") nextIndex = items.findIndex((item) => !item.disabled);
+    else if (event.key === "End") {
+      for (let i = items.length - 1; i >= 0; i -= 1) {
+        if (!items[i]?.disabled) {
+          nextIndex = i;
+          break;
+        }
+      }
+    }
+    if (nextIndex === null || nextIndex < 0) return;
 
     event.preventDefault();
     onChange?.(items[nextIndex].value);
@@ -81,7 +97,10 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
     >
       {items.map((item, index) => {
         const active = item.value === value;
-        const className = `${BASE} ${active ? ACTIVE : IDLE}`;
+        const disabled = Boolean(item.disabled);
+        const className = `${BASE} ${active ? ACTIVE : IDLE} ${
+          disabled ? "cursor-not-allowed text-muted-foreground/60 hover:after:scale-x-0" : ""
+        }`;
 
         if (item.href) {
           return (
@@ -94,6 +113,24 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
             >
               {item.label}
             </Link>
+          );
+        }
+
+        if (disabled) {
+          return (
+            <span
+              key={item.value}
+              role="tab"
+              aria-selected={false}
+              aria-disabled="true"
+              data-disabled="true"
+              tabIndex={-1}
+              title={item.disabledHint || "Fill Basics first to unlock"}
+              className={`${className} inline-flex items-center gap-1.5`}
+            >
+              <Lock className="size-3.5" aria-hidden="true" />
+              {item.label}
+            </span>
           );
         }
 
@@ -110,6 +147,11 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
             className={className}
           >
             {item.label}
+            {item.badge ? (
+              <span className="ml-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-muted px-1.5 text-[11px] font-medium text-muted-foreground">
+                {item.badge}
+              </span>
+            ) : null}
           </button>
         );
       })}

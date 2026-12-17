@@ -26,6 +26,7 @@ import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
 import { DETAILS_SECTION_META, SectionHeader } from "../components/builder/sectionMeta";
+import { humanizeFormError } from "@/utils/formValidationMessages";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -33,9 +34,10 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronLeft, ExternalLink, FileText, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
+import { ChevronLeft, ExternalLink, FileText, Lock, Loader2, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
 import { cn } from "cn";
 
 const TABS = [
@@ -51,6 +53,52 @@ const SECTION_KEYS = {
   simple: ["basics", "goalsDates", "causes"],
   complex: ["basics", "goalsDates", "causes", "objectives", "addons", "media"],
 };
+
+const DETAILS_SECTION_ORDER = [
+  "basics",
+  "campaign-details",
+  "goals",
+  "designations",
+  "media",
+  "public-display",
+  "unavailable-page",
+];
+
+const DETAILS_SECTION_TITLES = {
+  basics: "Basics",
+  "campaign-details": "Campaign details",
+  goals: "Goals & Dates",
+  designations: "Designations",
+  media: "Media",
+  "public-display": "Public display",
+  "unavailable-page": "Unavailable page",
+};
+
+const DETAILS_REQUIRED_KEYS = ["basics", "campaign-details", "goals", "designations", "media"];
+
+function sectionStatusMeta({ required, complete, errors }) {
+  const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
+  if (list.length) {
+    return { required, statusLabel: "Needs attention", statusVariant: "destructive", statusClassName: "" };
+  }
+  if (complete) {
+    return {
+      required,
+      statusLabel: "Complete",
+      statusVariant: "secondary",
+      statusClassName: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    };
+  }
+  if (required) {
+    return {
+      required,
+      statusLabel: "Required",
+      statusVariant: "outline",
+      statusClassName: "border-amber-300 bg-amber-50 text-amber-700",
+    };
+  }
+  return { required, statusLabel: "Optional", statusVariant: "outline", statusClassName: "" };
+}
 
 function readMeta(res) {
   const body = res?.data?.item || res?.data?.data || res?.data || {};
@@ -102,7 +150,7 @@ function Flag({ label, on }) {
   return <Badge variant={on ? "secondary" : "outline"}>{label}: {on ? "On" : "Off"}</Badge>;
 }
 
-function DetailsSaveBar({ locked = false }) {
+function DetailsSaveBar({ locked = false, onSaved }) {
   const guard = useFormEditorGuard();
   const [saving, setSaving] = useState(false);
   const state = guard?.saveState || "idle";
@@ -112,8 +160,12 @@ function DetailsSaveBar({ locked = false }) {
     guard?.markSaving?.();
     try {
       const result = await guard?.flushAll?.();
-      if (result?.ok) guard?.markClean?.();
-      else guard?.markError?.(result?.error || "Could not save.");
+      if (result?.ok) {
+        guard?.markClean?.();
+        onSaved?.();
+      } else {
+        guard?.markError?.(result?.error || "Could not save.");
+      }
     } finally {
       setSaving(false);
     }
@@ -141,35 +193,94 @@ function DetailsSaveBar({ locked = false }) {
   );
 }
 
-function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = false, children }) {
+function DetailsSection({
+  title,
+  sectionKey,
+  defaultOpen = false,
+  openWhen = false,
+  required = false,
+  statusLabel = "",
+  statusVariant = "outline",
+  statusClassName = "",
+  disabledReason = "",
+  hint = null,
+  nextLabel = "",
+  onNext = null,
+  nextDisabled = false,
+  nextHint = "",
+  children,
+}) {
   const formStatus = useWizardFormStatus();
+  const guard = useFormEditorGuard();
   const locked = isFormLockedStatus(formStatus);
-  const [openValues, setOpenValues] = useState(() => (defaultOpen ? ["section"] : []));
+  const [openValues, setOpenValues] = useState(() => (defaultOpen && !disabledReason ? ["section"] : []));
   const [highlighted, setHighlighted] = useState(false);
+  const [savingNext, setSavingNext] = useState(false);
   const meta = DETAILS_SECTION_META[sectionKey] || {};
 
   useEffect(() => {
-    if (!openWhen) return undefined;
+    if (!openWhen || disabledReason) return undefined;
     setOpenValues(["section"]);
     setHighlighted(true);
     const timer = window.setTimeout(() => setHighlighted(false), 2000);
     return () => window.clearTimeout(timer);
-  }, [openWhen]);
+  }, [openWhen, disabledReason]);
+
+  async function handleNext() {
+    if (!onNext || nextDisabled || savingNext) return;
+    setSavingNext(true);
+    try {
+      if (!locked && guard) {
+        guard.markSaving?.();
+        const result = await guard.flushAll?.();
+        if (result && result.ok === false) {
+          guard.markError?.(result.error || "We couldn’t save your changes. Please try again.");
+          return;
+        }
+        guard.markClean?.();
+      }
+      onNext();
+    } finally {
+      setSavingNext(false);
+    }
+  }
+
+  const nextText = locked && nextLabel ? nextLabel.replace(/^Save & /, "") : nextLabel;
 
   return (
     <Accordion multiple value={openValues} onValueChange={setOpenValues}>
       <AccordionItem
         id={sectionKey ? `details-section-${sectionKey}` : undefined}
         value="section"
+        disabled={Boolean(disabledReason)}
         data-highlighted={highlighted || undefined}
         className={`scroll-mt-4 rounded-xl border px-3.5 transition-shadow sm:px-4 ${
           highlighted ? "border-primary ring-2 ring-primary/40" : ""
         }`}
       >
-        <AccordionTrigger className="py-3 hover:decoration-transparent">
-          <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
+        <AccordionTrigger
+          disabled={Boolean(disabledReason)}
+          title={disabledReason || undefined}
+          className="py-3 hover:decoration-transparent disabled:opacity-60"
+        >
+          <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
+            <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
+            <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 pt-1">
+              {disabledReason ? (
+                <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+                  <Lock className="size-3.5" aria-hidden="true" />
+                  {disabledReason}
+                </span>
+              ) : (
+                <Badge variant={statusVariant} className={statusClassName}>
+                  {statusLabel || (required ? "Required" : "Optional")}
+                </Badge>
+              )}
+            </span>
+          </span>
         </AccordionTrigger>
         <AccordionContent keepMounted>
+          {hint ? <div className="mb-3">{hint}</div> : null}
           <div
             inert={locked || undefined}
             aria-disabled={locked || undefined}
@@ -178,6 +289,21 @@ function DetailsSection({ title, sectionKey, defaultOpen = false, openWhen = fal
           >
             {children}
           </div>
+          {onNext ? (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+              <span className="text-xs text-muted-foreground">{nextDisabled ? nextHint : ""}</span>
+              <Button
+                type="button"
+                size="sm"
+                onClick={handleNext}
+                disabled={nextDisabled || savingNext}
+                className="gap-1.5"
+              >
+                {savingNext ? <Loader2 className="animate-spin" /> : null}
+                {nextText}
+              </Button>
+            </div>
+          ) : null}
         </AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -214,9 +340,6 @@ const FormDetailClient = () => {
   const campaignIdParam = searchParams.get("campaignId") || "";
   const formKindParam = searchParams.get("formKind") || "";
   const tabParam = searchParams.get("tab") || "";
-  const availableTabs = isCreate ? CREATE_TABS : TABS;
-  const defaultTab = isCreate ? "details" : "overview";
-  const tab = availableTabs.some((item) => item.value === tabParam) ? tabParam : defaultTab;
 
   const [meta, setMeta] = useState(null);
   const [simple, setSimple] = useState(null);
@@ -236,6 +359,7 @@ const FormDetailClient = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [createdFormId, setCreatedFormId] = useState("");
+  const refreshTimerRef = useRef(null);
 
   const formId = routeFormId || String(searchParams.get("formId") || "") || createdFormId;
   const basePath = isCreate ? "/admin/forms/new" : `/admin/forms/${routeFormId}`;
@@ -288,6 +412,8 @@ const FormDetailClient = () => {
   const rawKind = String(meta?.formKind || formKindParam || "").toLowerCase();
   const formKind = rawKind === "simple" ? "simple" : "complex";
   const isSimple = formKind === "simple";
+  const hasDraft = Boolean(formId);
+  const lockBuilderTabs = isCreate && !isSimple && !hasDraft;
 
   const reviewForm = review?.form || {};
   const basics = meta?.basics || {};
@@ -332,6 +458,106 @@ const FormDetailClient = () => {
 
   const formStatus = String(meta?.status || "").trim().toLowerCase();
   const locked = isFormLockedStatus(formStatus);
+
+  const errorsBySection = review?.errorsBySection || {};
+  const completedSections = { ...(meta?.sectionsCompleted || {}), ...(review?.sectionsCompleted || {}) };
+  const basicsFieldsOk = Boolean(
+    String(internal?.campaignId || "").trim() &&
+      String(internal?.shortDescription || "").trim() &&
+      String(pub?.displayName || "").trim().length >= 3
+  );
+  const publicCategoryIds = Array.isArray(pub?.categoryIds) ? pub.categoryIds : [];
+  const campaignDetailsOk = Boolean(pub?.campaignType && publicCategoryIds.length >= 1);
+  const detailsSectionStatus = {
+    basics: sectionStatusMeta({ required: true, complete: basicsFieldsOk, errors: errorsBySection.basics }),
+    "campaign-details": sectionStatusMeta({
+      required: true,
+      complete: campaignDetailsOk,
+      errors: errorsBySection.campaignDetails,
+    }),
+    goals: sectionStatusMeta({
+      required: true,
+      complete: Boolean(completedSections.goalsDates),
+      errors: errorsBySection.goalsDates,
+    }),
+    designations: sectionStatusMeta({
+      required: true,
+      complete: Boolean(completedSections.causes),
+      errors: errorsBySection.causes,
+    }),
+    media: sectionStatusMeta({
+      required: true,
+      complete: Boolean(completedSections.media),
+      errors: errorsBySection.media,
+    }),
+    "public-display": sectionStatusMeta({
+      required: false,
+      complete: Boolean(completedSections.publicDisplay),
+      errors: errorsBySection.publicDisplay,
+    }),
+    "unavailable-page": sectionStatusMeta({
+      required: false,
+      complete: Boolean(completedSections.unavailablePage),
+      errors: errorsBySection.unavailablePage,
+    }),
+  };
+  const detailCompleteCount = DETAILS_SECTION_ORDER.filter(
+    (key) => detailsSectionStatus[key]?.statusLabel === "Complete"
+  ).length;
+  const detailRequiredLeft = DETAILS_REQUIRED_KEYS.filter(
+    (key) => detailsSectionStatus[key]?.statusLabel !== "Complete"
+  ).length;
+  const detailProgress = Math.round((detailCompleteCount / DETAILS_SECTION_ORDER.length) * 100);
+  const reviewErrorCount = Object.values(errorsBySection).filter((value) =>
+    Array.isArray(value) ? value.length > 0 : Boolean(value)
+  ).length;
+  const availableTabs = isCreate ? CREATE_TABS : TABS;
+  const defaultTab = isCreate ? (isSimple ? "edit" : "details") : "overview";
+  const tabItems = availableTabs.map((item) => {
+    if (lockBuilderTabs && (item.value === "edit" || item.value === "review")) {
+      return { ...item, disabled: true, disabledHint: "Fill Basics first to unlock" };
+    }
+    if (!isSimple && hasDraft && item.value === "details" && detailRequiredLeft > 0) {
+      return { ...item, badge: `${detailRequiredLeft} left` };
+    }
+    if (!isSimple && hasDraft && item.value === "review" && reviewErrorCount > 0) {
+      return { ...item, badge: reviewErrorCount };
+    }
+    return item;
+  });
+  const tab = tabItems.some((item) => item.value === tabParam && !item.disabled) ? tabParam : defaultTab;
+  const amountErrors = Array.isArray(errorsBySection.amount)
+    ? errorsBySection.amount
+    : errorsBySection.amount
+      ? [errorsBySection.amount]
+      : [];
+  const goalsAmountHint = amountErrors.length ? (
+    <Alert>
+      <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+        <span>
+          Minimum donation needs attention in the Visual builder:{" "}
+          {amountErrors.map((message) => humanizeFormError(String(message))).join(" ")}
+        </span>
+        <Button type="button" size="sm" variant="outline" onClick={() => goBuilderStep("gift")}>
+          Open Gift step
+        </Button>
+      </AlertDescription>
+    </Alert>
+  ) : null;
+
+  function detailsNextProps(key) {
+    const index = DETAILS_SECTION_ORDER.indexOf(key);
+    const nextKey = index >= 0 && index < DETAILS_SECTION_ORDER.length - 1 ? DETAILS_SECTION_ORDER[index + 1] : "";
+    if (!nextKey) {
+      return { nextLabel: "Save & next: Review & Publish", onNext: () => openTab("review") };
+    }
+    return {
+      nextLabel: `Save & next: ${DETAILS_SECTION_TITLES[nextKey]}`,
+      onNext: () => openDetailsSection(nextKey),
+    };
+  }
+
+  useEffect(() => () => window.clearTimeout(refreshTimerRef.current), []);
 
   useEffect(() => {
     if (!previewLoading) return undefined;
@@ -410,10 +636,33 @@ const FormDetailClient = () => {
     { key: "payment", label: "Payment" },
   ];
 
+  function refreshDetailsState(targetId = formId) {
+    const id = String(targetId || "").trim();
+    if (!id) return;
+    window.clearTimeout(refreshTimerRef.current);
+    refreshTimerRef.current = window.setTimeout(async () => {
+      try {
+        const res = await getAdminFormById(id);
+        setMeta(readMeta(res));
+      } catch {
+        // Keep the last known state when a background refresh fails.
+      }
+      if (!isSimple) {
+        try {
+          const body = await getAdminFormReview(id).then(readBody);
+          if (body) setReview(body);
+        } catch {
+          // Keep the last known review when a background refresh fails.
+        }
+      }
+    }, 300);
+  }
+
   function handleFormCreated(nextFormId) {
     const id = String(nextFormId || "").trim();
     if (!isCreate || !id) return;
     setCreatedFormId(id);
+    refreshDetailsState(id);
     if (String(searchParams.get("formId") || "") === id) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("formId", id);
@@ -433,6 +682,7 @@ const FormDetailClient = () => {
   }
 
   function openTab(nextTab) {
+    if (lockBuilderTabs && (nextTab === "edit" || nextTab === "review")) return;
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", nextTab);
     if (nextTab === "edit") {
@@ -442,6 +692,15 @@ const FormDetailClient = () => {
       params.delete("step");
     }
     if (nextTab !== "details") params.delete("section");
+    if (isCreate && formId) params.set("formId", formId);
+    router.replace(`${basePath}?${params.toString()}`);
+  }
+
+  function openDetailsSection(nextKey) {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", "details");
+    if (nextKey) params.set("section", nextKey);
+    else params.delete("section");
     if (isCreate && formId) params.set("formId", formId);
     router.replace(`${basePath}?${params.toString()}`);
   }
@@ -539,7 +798,12 @@ const FormDetailClient = () => {
       ) : null}
 
       <Tabs value={tab} onValueChange={openTab} className="w-full">
-        <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={availableTabs} />
+        <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={tabItems} />
+        {lockBuilderTabs ? (
+          <p className="pt-2 text-xs text-muted-foreground">
+            Visual builder and Review & Publish unlock after Basics creates the draft.
+          </p>
+        ) : null}
 
         {!isCreate ? (
         <TabsContent value="overview" className="space-y-6 pt-2">
@@ -808,22 +1072,86 @@ const FormDetailClient = () => {
           ) : (
           <FormEditorGuardProvider>
             <WizardFormStatusProvider value={formStatus}>
+            <Card>
+              <CardContent className="space-y-3 p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-foreground">Setup progress</p>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      {!formId
+                        ? "Start with Basics. Fill in the fields to create the draft. The other sections and tabs unlock after that."
+                        : detailRequiredLeft === 0
+                          ? `${isCreate ? "Draft saved. " : ""}All required Form details are complete. Use Review & Publish to check anything else.`
+                          : `${isCreate ? "Draft saved. " : ""}${detailRequiredLeft} required section${detailRequiredLeft === 1 ? "" : "s"} left to complete.`}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant="secondary">
+                      {detailCompleteCount} of {DETAILS_SECTION_ORDER.length} complete
+                    </Badge>
+                    {formId && detailRequiredLeft === 0 ? (
+                      <Button type="button" size="sm" onClick={() => openTab("review")}>
+                        Open Review & Publish
+                      </Button>
+                    ) : null}
+                  </div>
+                </div>
+                <Progress value={detailProgress} className="mt-1 h-1" />
+              </CardContent>
+            </Card>
+
             <div className="space-y-3">
-              <DetailsSection title="Basics" sectionKey="basics" openWhen={detailsSection === "basics"}>
+              <DetailsSection
+                title="Basics"
+                sectionKey="basics"
+                openWhen={detailsSection === "basics"}
+                defaultOpen={isCreate}
+                {...detailsSectionStatus.basics}
+                hint={
+                  isCreate && !formId ? (
+                    <Alert>
+                      <AlertDescription>
+                        Start here. Fill in the fields below. The draft is created automatically as you type.
+                      </AlertDescription>
+                    </Alert>
+                  ) : null
+                }
+                {...detailsNextProps("basics")}
+                nextDisabled={isCreate && !formId}
+                nextHint={isCreate && !formId ? "Start typing in Basics to create the draft first." : ""}
+              >
                 <WizardStepBasics
                   campaignId={campaignId}
                   initialFormId={formId}
                   hideFooter
                   onExit={() => undefined}
-                  onSaved={isCreate ? handleFormCreated : () => undefined}
+                  onSaved={(nextId) => {
+                    if (isCreate && nextId) handleFormCreated(nextId);
+                    refreshDetailsState(nextId || formId);
+                  }}
                 />
               </DetailsSection>
 
-              <DetailsSection title="Campaign details" sectionKey="campaign-details" openWhen={detailsSection === "campaign-details"}>
-                <BasicsCampaignSection formId={formId} />
+              <DetailsSection
+                title="Campaign details"
+                sectionKey="campaign-details"
+                openWhen={detailsSection === "campaign-details"}
+                {...detailsSectionStatus["campaign-details"]}
+                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                {...detailsNextProps("campaign-details")}
+              >
+                <BasicsCampaignSection formId={formId} onSaved={() => refreshDetailsState()} />
               </DetailsSection>
 
-              <DetailsSection title="Goals & Dates" sectionKey="goals" openWhen={detailsSection === "goals"}>
+              <DetailsSection
+                title="Goals & Dates"
+                sectionKey="goals"
+                openWhen={detailsSection === "goals"}
+                {...detailsSectionStatus.goals}
+                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                hint={goalsAmountHint}
+                {...detailsNextProps("goals")}
+              >
                 <WizardStepGoalsDates
                   campaignId={campaignId}
                   formId={formId}
@@ -831,53 +1159,87 @@ const FormDetailClient = () => {
                   hideFooter
                   backDisabled
                   onExit={() => undefined}
-                  onSaved={() => undefined}
+                  onSaved={() => refreshDetailsState()}
                 />
               </DetailsSection>
 
-              <DetailsSection title="Designations" sectionKey="designations" openWhen={detailsSection === "designations"}>
+              <DetailsSection
+                title="Designations"
+                sectionKey="designations"
+                openWhen={detailsSection === "designations"}
+                {...detailsSectionStatus.designations}
+                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                {...detailsNextProps("designations")}
+              >
                 <WizardStepCauses
                   campaignId={campaignId}
                   formId={formId}
                   mode="page"
                   hideFooter
                   onExit={() => undefined}
-                  onSaved={() => undefined}
+                  onSaved={() => refreshDetailsState()}
                 />
               </DetailsSection>
 
-              <DetailsSection title="Media" sectionKey="media" openWhen={detailsSection === "media"}>
+              <DetailsSection
+                title="Media"
+                sectionKey="media"
+                openWhen={detailsSection === "media"}
+                {...detailsSectionStatus.media}
+                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                {...detailsNextProps("media")}
+              >
                 <WizardStepMedia
                   campaignId={campaignId}
                   formId={formId}
                   hideFooter
                   onExit={() => undefined}
-                  onSaved={() => undefined}
+                  onSaved={() => refreshDetailsState()}
                 />
               </DetailsSection>
 
-              <DetailsSection title="Public display" sectionKey="public-display" openWhen={detailsSection === "public-display"}>
+              <div className="flex items-center gap-3 pt-2">
+                <span className="text-sm font-semibold text-foreground">Optional settings</span>
+                <span className="shrink-0 text-xs text-muted-foreground">You can publish without these.</span>
+                <span className="h-px flex-1 bg-border" aria-hidden="true" />
+              </div>
+
+              <DetailsSection
+                title="Public display"
+                sectionKey="public-display"
+                openWhen={detailsSection === "public-display"}
+                {...detailsSectionStatus["public-display"]}
+                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                {...detailsNextProps("public-display")}
+              >
                 <WizardStepPublicDisplay
                   campaignId={campaignId}
                   formId={formId}
                   mode="page"
                   hideFooter
                   onExit={() => undefined}
-                  onSaved={() => undefined}
+                  onSaved={() => refreshDetailsState()}
                 />
               </DetailsSection>
 
-              <DetailsSection title="Unavailable page" sectionKey="unavailable-page" openWhen={detailsSection === "unavailable-page"}>
+              <DetailsSection
+                title="Unavailable page"
+                sectionKey="unavailable-page"
+                openWhen={detailsSection === "unavailable-page"}
+                {...detailsSectionStatus["unavailable-page"]}
+                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                {...detailsNextProps("unavailable-page")}
+              >
                 <WizardStepUnavailable
                   campaignId={campaignId}
                   formId={formId}
                   hideFooter
                   onExit={() => undefined}
-                  onSaved={() => undefined}
+                  onSaved={() => refreshDetailsState()}
                 />
               </DetailsSection>
             </div>
-            {isCreate && !formId ? null : <DetailsSaveBar locked={locked} />}
+            {isCreate && !formId ? null : <DetailsSaveBar locked={locked} onSaved={() => refreshDetailsState()} />}
             </WizardFormStatusProvider>
           </FormEditorGuardProvider>
           )}
@@ -930,6 +1292,21 @@ const FormDetailClient = () => {
                       </Button>
                     ))}
                   </nav>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2">
+                    <p className="text-xs text-muted-foreground">
+                      This is what donors see step by step. Amount, recurring, cause, consent and payment settings are shared with Form details.
+                    </p>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="link"
+                      onClick={() => openTab("details")}
+                      className="h-auto p-0 text-xs"
+                    >
+                      Open Form details
+                    </Button>
+                  </div>
 
                   {previewExpanded ? null : (
                   <div className="flex gap-2 xl:hidden">
