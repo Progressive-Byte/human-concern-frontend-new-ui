@@ -34,10 +34,9 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { ChevronLeft, ExternalLink, FileText, Lock, Loader2, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ExternalLink, FileText, Lock, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
 import { cn } from "cn";
 
 const TABS = [
@@ -52,26 +51,6 @@ const CREATE_TABS = TABS.filter((item) => item.value !== "overview");
 const SECTION_KEYS = {
   simple: ["basics", "goalsDates", "causes"],
   complex: ["basics", "goalsDates", "causes", "objectives", "addons", "media"],
-};
-
-const DETAILS_SECTION_ORDER = [
-  "basics",
-  "campaign-details",
-  "goals",
-  "designations",
-  "media",
-  "public-display",
-  "unavailable-page",
-];
-
-const DETAILS_SECTION_TITLES = {
-  basics: "Basics",
-  "campaign-details": "Campaign details",
-  goals: "Goals & Dates",
-  designations: "Designations",
-  media: "Media",
-  "public-display": "Public display",
-  "unavailable-page": "Unavailable page",
 };
 
 const DETAILS_REQUIRED_KEYS = ["basics", "campaign-details", "goals", "designations", "media"];
@@ -204,18 +183,12 @@ function DetailsSection({
   statusClassName = "",
   disabledReason = "",
   hint = null,
-  nextLabel = "",
-  onNext = null,
-  nextDisabled = false,
-  nextHint = "",
   children,
 }) {
   const formStatus = useWizardFormStatus();
-  const guard = useFormEditorGuard();
   const locked = isFormLockedStatus(formStatus);
   const [openValues, setOpenValues] = useState(() => (defaultOpen && !disabledReason ? ["section"] : []));
   const [highlighted, setHighlighted] = useState(false);
-  const [savingNext, setSavingNext] = useState(false);
   const meta = DETAILS_SECTION_META[sectionKey] || {};
 
   useEffect(() => {
@@ -225,27 +198,6 @@ function DetailsSection({
     const timer = window.setTimeout(() => setHighlighted(false), 2000);
     return () => window.clearTimeout(timer);
   }, [openWhen, disabledReason]);
-
-  async function handleNext() {
-    if (!onNext || nextDisabled || savingNext) return;
-    setSavingNext(true);
-    try {
-      if (!locked && guard) {
-        guard.markSaving?.();
-        const result = await guard.flushAll?.();
-        if (result && result.ok === false) {
-          guard.markError?.(result.error || "We couldn’t save your changes. Please try again.");
-          return;
-        }
-        guard.markClean?.();
-      }
-      onNext();
-    } finally {
-      setSavingNext(false);
-    }
-  }
-
-  const nextText = locked && nextLabel ? nextLabel.replace(/^Save & /, "") : nextLabel;
 
   return (
     <Accordion multiple value={openValues} onValueChange={setOpenValues}>
@@ -289,21 +241,6 @@ function DetailsSection({
           >
             {children}
           </div>
-          {onNext ? (
-            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-              <span className="text-xs text-muted-foreground">{nextDisabled ? nextHint : ""}</span>
-              <Button
-                type="button"
-                size="sm"
-                onClick={handleNext}
-                disabled={nextDisabled || savingNext}
-                className="gap-1.5"
-              >
-                {savingNext ? <Loader2 className="animate-spin" /> : null}
-                {nextText}
-              </Button>
-            </div>
-          ) : null}
         </AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -501,13 +438,9 @@ const FormDetailClient = () => {
       errors: errorsBySection.unavailablePage,
     }),
   };
-  const detailCompleteCount = DETAILS_SECTION_ORDER.filter(
-    (key) => detailsSectionStatus[key]?.statusLabel === "Complete"
-  ).length;
   const detailRequiredLeft = DETAILS_REQUIRED_KEYS.filter(
     (key) => detailsSectionStatus[key]?.statusLabel !== "Complete"
   ).length;
-  const detailProgress = Math.round((detailCompleteCount / DETAILS_SECTION_ORDER.length) * 100);
   const reviewErrorCount = Object.values(errorsBySection).filter((value) =>
     Array.isArray(value) ? value.length > 0 : Boolean(value)
   ).length;
@@ -538,24 +471,12 @@ const FormDetailClient = () => {
           Minimum donation needs attention in the Visual builder:{" "}
           {amountErrors.map((message) => humanizeFormError(String(message))).join(" ")}
         </span>
-        <Button type="button" size="sm" variant="outline" onClick={() => goBuilderStep("gift")}>
-          Open Gift step
+        <Button type="button" size="sm" variant="outline" onClick={() => goBuilderStep("gift", "amount")}>
+          Open Amounts & recurring
         </Button>
       </AlertDescription>
     </Alert>
   ) : null;
-
-  function detailsNextProps(key) {
-    const index = DETAILS_SECTION_ORDER.indexOf(key);
-    const nextKey = index >= 0 && index < DETAILS_SECTION_ORDER.length - 1 ? DETAILS_SECTION_ORDER[index + 1] : "";
-    if (!nextKey) {
-      return { nextLabel: "Save & next: Review & Publish", onNext: () => openTab("review") };
-    }
-    return {
-      nextLabel: `Save & next: ${DETAILS_SECTION_TITLES[nextKey]}`,
-      onNext: () => openDetailsSection(nextKey),
-    };
-  }
 
   useEffect(() => () => window.clearTimeout(refreshTimerRef.current), []);
 
@@ -670,14 +591,16 @@ const FormDetailClient = () => {
     router.replace(`${basePath}?${params.toString()}`);
   }
 
-  function goBuilderStep(key) {
+  function goBuilderStep(key, section = "") {
     const params = new URLSearchParams(searchParams.toString());
     params.set("step", key);
     params.set("tab", "edit");
-    params.delete("section");
+    if (section) params.set("section", section);
+    else params.delete("section");
     if (formId) params.set("formId", formId);
     if (campaignId) params.set("campaignId", campaignId);
     if (formKindParam) params.set("formKind", formKindParam);
+    if (section) setBuilderFocus((prev) => ({ section, nonce: prev.nonce + 1 }));
     router.push(`${basePath}?${params.toString()}`);
   }
 
@@ -692,15 +615,6 @@ const FormDetailClient = () => {
       params.delete("step");
     }
     if (nextTab !== "details") params.delete("section");
-    if (isCreate && formId) params.set("formId", formId);
-    router.replace(`${basePath}?${params.toString()}`);
-  }
-
-  function openDetailsSection(nextKey) {
-    const params = new URLSearchParams(searchParams.toString());
-    params.set("tab", "details");
-    if (nextKey) params.set("section", nextKey);
-    else params.delete("section");
     if (isCreate && formId) params.set("formId", formId);
     router.replace(`${basePath}?${params.toString()}`);
   }
@@ -1072,34 +986,12 @@ const FormDetailClient = () => {
           ) : (
           <FormEditorGuardProvider>
             <WizardFormStatusProvider value={formStatus}>
-            <Card>
-              <CardContent className="space-y-3 p-4">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-sm font-semibold text-foreground">Setup progress</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {!formId
-                        ? "Start with Basics. Fill in the fields to create the draft. The other sections and tabs unlock after that."
-                        : detailRequiredLeft === 0
-                          ? `${isCreate ? "Draft saved. " : ""}All required Form details are complete. Use Review & Publish to check anything else.`
-                          : `${isCreate ? "Draft saved. " : ""}${detailRequiredLeft} required section${detailRequiredLeft === 1 ? "" : "s"} left to complete.`}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <Badge variant="secondary">
-                      {detailCompleteCount} of {DETAILS_SECTION_ORDER.length} complete
-                    </Badge>
-                    {formId && detailRequiredLeft === 0 ? (
-                      <Button type="button" size="sm" onClick={() => openTab("review")}>
-                        Open Review & Publish
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-                <Progress value={detailProgress} className="mt-1 h-1" />
-              </CardContent>
-            </Card>
-
+            {formId ? (
+              <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                <CheckCircle2 className="size-3.5" aria-hidden="true" />
+                Changes are saved automatically. You can leave and come back anytime.
+              </p>
+            ) : null}
             <div className="space-y-3">
               <DetailsSection
                 title="Basics"
@@ -1116,9 +1008,6 @@ const FormDetailClient = () => {
                     </Alert>
                   ) : null
                 }
-                {...detailsNextProps("basics")}
-                nextDisabled={isCreate && !formId}
-                nextHint={isCreate && !formId ? "Start typing in Basics to create the draft first." : ""}
               >
                 <WizardStepBasics
                   campaignId={campaignId}
@@ -1138,7 +1027,6 @@ const FormDetailClient = () => {
                 openWhen={detailsSection === "campaign-details"}
                 {...detailsSectionStatus["campaign-details"]}
                 disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
-                {...detailsNextProps("campaign-details")}
               >
                 <BasicsCampaignSection formId={formId} onSaved={() => refreshDetailsState()} />
               </DetailsSection>
@@ -1150,7 +1038,6 @@ const FormDetailClient = () => {
                 {...detailsSectionStatus.goals}
                 disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
                 hint={goalsAmountHint}
-                {...detailsNextProps("goals")}
               >
                 <WizardStepGoalsDates
                   campaignId={campaignId}
@@ -1169,7 +1056,6 @@ const FormDetailClient = () => {
                 openWhen={detailsSection === "designations"}
                 {...detailsSectionStatus.designations}
                 disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
-                {...detailsNextProps("designations")}
               >
                 <WizardStepCauses
                   campaignId={campaignId}
@@ -1187,7 +1073,6 @@ const FormDetailClient = () => {
                 openWhen={detailsSection === "media"}
                 {...detailsSectionStatus.media}
                 disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
-                {...detailsNextProps("media")}
               >
                 <WizardStepMedia
                   campaignId={campaignId}
@@ -1210,7 +1095,6 @@ const FormDetailClient = () => {
                 openWhen={detailsSection === "public-display"}
                 {...detailsSectionStatus["public-display"]}
                 disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
-                {...detailsNextProps("public-display")}
               >
                 <WizardStepPublicDisplay
                   campaignId={campaignId}
@@ -1228,7 +1112,6 @@ const FormDetailClient = () => {
                 openWhen={detailsSection === "unavailable-page"}
                 {...detailsSectionStatus["unavailable-page"]}
                 disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
-                {...detailsNextProps("unavailable-page")}
               >
                 <WizardStepUnavailable
                   campaignId={campaignId}
@@ -1292,21 +1175,6 @@ const FormDetailClient = () => {
                       </Button>
                     ))}
                   </nav>
-
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2">
-                    <p className="text-xs text-muted-foreground">
-                      This is what donors see step by step. Amount, recurring, cause, consent and payment settings are shared with Form details.
-                    </p>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="link"
-                      onClick={() => openTab("details")}
-                      className="h-auto p-0 text-xs"
-                    >
-                      Open Form details
-                    </Button>
-                  </div>
 
                   {previewExpanded ? null : (
                   <div className="flex gap-2 xl:hidden">
