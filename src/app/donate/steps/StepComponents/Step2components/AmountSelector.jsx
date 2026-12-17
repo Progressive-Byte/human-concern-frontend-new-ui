@@ -236,7 +236,7 @@ const AmountSelector = ({
         }`}>
           {locked ? (
             <span className="min-w-0 truncate text-[22px] font-bold leading-none text-[#EA3335]">
-              {sym}{formatDisplay(effectiveAmount)}
+              {effectiveAmount > 0 ? `${sym}${formatDisplay(effectiveAmount)}` : ""}
             </span>
           ) : recurringLabel ? (
             <label className="block text-[13px] font-medium text-[#383838]">{recurringLabel}</label>

@@ -136,6 +136,7 @@ export function refineCampaignDetailsErrors(errors, { campaignType, categoryIds 
 const AMOUNT_FIELD_ERRORS = new Set([
   "Choose at least one currency.",
   "Enter a minimum donation greater than 0.",
+  "Add at least one suggested amount.",
 ]);
 
 /** Move goal messages that are edited in the Visual builder to the amount section. */

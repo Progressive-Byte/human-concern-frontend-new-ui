@@ -584,6 +584,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
       if (suggErrors.some((e) => e && Object.keys(e).length)) {
         errors.suggestedAmounts = "Check the suggested amounts below.";
+      } else if (!normalizedSuggested.length) {
+        errors.suggestedAmounts = "Add at least one suggested amount.";
       }
     }
 
@@ -1225,6 +1227,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         onChange={setSuggestedAmounts}
         disabled={disabled || !allowOneTimeDonations}
         errors={shownSuggestedErrors}
+        required={Boolean(allowOneTimeDonations)}
       />
       {!allowOneTimeDonations ? (
         <p className="text-xs text-muted-foreground">

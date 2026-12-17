@@ -44,7 +44,7 @@ export function useGiftAmountSchedule({
     minDonation, maxDonation, recurringPresets, currenciesWithRates, campaignEndDate,
   } = useMemo(() => {
     const fallbackPreview = { suggestedAmounts: [], suggestedAmountsData: [], allowRecurring: false, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 0, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
-    const fallbackDefault = { suggestedAmounts: [25, 50, 100], suggestedAmountsData: [], allowRecurring: true, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 1, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
+    const fallbackDefault = { suggestedAmounts: [], suggestedAmountsData: [], allowRecurring: true, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 1, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
     try {
       const meta       = JSON.parse(sessionStorage.getItem("campaignData") || "{}");
       const goalsDates = meta.goalsDates ?? {};
@@ -56,7 +56,7 @@ export function useGiftAmountSchedule({
         .filter((n) => Number.isFinite(n) && n > 0);
 
       return {
-        suggestedAmounts:    normalizedSuggested.length ? normalizedSuggested : (isPreview ? [] : [25, 50, 100]),
+        suggestedAmounts:    normalizedSuggested,
         suggestedAmountsData: Array.isArray(meta.suggestedAmountsData) ? meta.suggestedAmountsData : [],
         allowRecurring:      goalsDates.allowRecurringDonations ?? true,
         allowRecurringSplit: goalsDates.allowRecurringSplit     ?? true,
@@ -119,7 +119,7 @@ export function useGiftAmountSchedule({
   const _adminDefaultAmt = Number(suggestedAmountsData.find((a) => a?.isDefault)?.value);
   const _fallbackAmt = Number.isFinite(_adminDefaultAmt) && _adminDefaultAmt > 0
     ? _adminDefaultAmt
-    : suggestedAmounts[0] ?? 25;
+    : suggestedAmounts[0] ?? 0;
 
   const initAmount  = _hasLinkAmt ? _linkAmt : (_donorAmt ?? _urlAmt ?? _fallbackAmt);
   const sym         = CURRENCY_SYMBOLS[data.currency ?? "USD"] ?? (data.currency ?? "$");
