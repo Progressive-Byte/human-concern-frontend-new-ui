@@ -1,5 +1,8 @@
 "use client";
 
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
+
 import AdminSearchStatusFilter from "@/app/admin/components/AdminSearchStatusFilter";
 
 const STATUS_OPTIONS = [
@@ -14,6 +17,7 @@ const SchedulesFilters = (props) => (
     options={STATUS_OPTIONS}
     placeholder="Search by donor name, email, or form..."
     ariaLabel="Search recurring payments"
+      trailing={<TableColumnPicker tableKey="schedules" columns={getTableColumns("schedules")} />}
   />
 );
 

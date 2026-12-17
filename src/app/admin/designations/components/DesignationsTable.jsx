@@ -1,4 +1,4 @@
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -13,19 +13,11 @@ import {
 import DesignationRowActions from "./DesignationRowActions";
 import DesignationStatusPill from "./DesignationStatusPill";
 
-const TABLE_COLUMNS = [
-  { key: "code", label: "Designation Code", index: 1, fixed: true },
-  { key: "name", label: "Designation Name", index: 2 },
-  { key: "status", label: "Status", index: 3 },
-  { key: "actions", label: "Actions", index: 4, fixed: true }
-];
 
 const DesignationsTable = ({ items, loading, onEdit, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <div className="space-y-3">
-      <TableColumnPicker tableKey="designations" columns={TABLE_COLUMNS} />
     <Table className={`${tableColumnClass("designations")} min-w-[680px]`}>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
@@ -81,7 +73,6 @@ const DesignationsTable = ({ items, loading, onEdit, onArchive, onRestore }) => 
         )}
       </TableBody>
     </Table>
-    </div>
   );
 };
 

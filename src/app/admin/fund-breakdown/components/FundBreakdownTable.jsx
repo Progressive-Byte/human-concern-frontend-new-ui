@@ -1,6 +1,6 @@
 "use client";
 
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import {
@@ -28,16 +28,6 @@ function formatDay(value) {
   }
 }
 
-const TABLE_COLUMNS = [
-  { key: "causeCode", label: "Cause Code", index: 1, fixed: true },
-  { key: "amount", label: "Amount", index: 2 },
-  { key: "payments", label: "Payments", index: 3 },
-  { key: "donations", label: "Donations", index: 4 },
-  { key: "donors", label: "Donors", index: 5 },
-  { key: "forms", label: "Forms", index: 6 },
-  { key: "campaigns", label: "Campaigns", index: 7 },
-  { key: "lastPayment", label: "Last Payment", index: 8 }
-];
 
 const FundBreakdownTable = ({
   items = [],
@@ -57,7 +47,6 @@ const FundBreakdownTable = ({
 
   return (
     <div className="space-y-4">
-      <TableColumnPicker tableKey="fund-breakdown" columns={TABLE_COLUMNS} />
       <Table className={`${tableColumnClass("fund-breakdown")} min-w-[1000px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

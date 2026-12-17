@@ -5,6 +5,8 @@ import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Input } from "@/components/ui/input";
 import MultiSelectFilter from "./MultiSelectFilter";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const SORT_OPTIONS = [
   { value: "amount:desc", label: "Amount (high → low)" },
@@ -103,6 +105,8 @@ const FundBreakdownFilters = ({
         ariaLabel="Sort"
         className="h-8 w-full sm:ml-auto sm:w-[230px]"
       />
+
+      <TableColumnPicker tableKey="fund-breakdown" columns={getTableColumns("fund-breakdown")} className="ml-auto" />
     </div>
   );
 };

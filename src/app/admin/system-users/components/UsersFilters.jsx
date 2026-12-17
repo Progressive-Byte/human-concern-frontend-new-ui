@@ -3,6 +3,8 @@
 import { Search } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Input } from "@/components/ui/input";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onChangeStatus }) => {
   const roleOptions = Array.isArray(roles) ? roles : [];
@@ -42,6 +44,8 @@ const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onC
         ariaLabel="Filter by status"
         className="h-8 w-full sm:w-[160px]"
       />
+
+      <TableColumnPicker tableKey="users" columns={getTableColumns("users")} className="ml-auto" />
     </div>
   );
 };

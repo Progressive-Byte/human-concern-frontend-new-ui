@@ -3,6 +3,8 @@
 import { Search } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Input } from "@/components/ui/input";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const ObjectivesFilters = ({
   q,
@@ -46,6 +48,8 @@ const ObjectivesFilters = ({
         ]}
         className="h-8 w-full sm:w-[170px]"
       />
+
+      <TableColumnPicker tableKey="objectives" columns={getTableColumns("objectives")} className="ml-auto" />
     </div>
   );
 };

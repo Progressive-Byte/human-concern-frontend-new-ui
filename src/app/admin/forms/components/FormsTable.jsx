@@ -1,6 +1,6 @@
 "use client";
 
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/utils/helpers";
@@ -77,18 +77,6 @@ function computeCompletionPercent(item) {
   return Math.round((filled / total) * 100);
 }
 
-const TABLE_COLUMNS = [
-  { key: "form", label: "Form", index: 1, fixed: true },
-  { key: "status", label: "Status", index: 2 },
-  { key: "type", label: "Type", index: 3 },
-  { key: "goal", label: "Goal", index: 4 },
-  { key: "raised", label: "Raised", index: 5 },
-  { key: "complete", label: "Complete", index: 6 },
-  { key: "causeCode", label: "Cause Code", index: 7 },
-  { key: "designation", label: "Designation", index: 8 },
-  { key: "published", label: "Published", index: 9 },
-  { key: "actions", label: "Actions", index: 10, fixed: true }
-];
 
 const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevPage, onNextPage, onRefresh }) => {
   const rows = Array.isArray(items) ? items : [];
@@ -117,7 +105,6 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
 
   return (
     <div className="space-y-4">
-      <TableColumnPicker tableKey="forms" columns={TABLE_COLUMNS} />
       <Table className={`${tableColumnClass("forms")} min-w-[1250px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

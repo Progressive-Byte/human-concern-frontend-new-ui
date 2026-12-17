@@ -1,4 +1,4 @@
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import {
   AdminTableActionCell,
@@ -19,20 +19,11 @@ import {
 import ObjectiveRowActions from "./ObjectiveRowActions";
 import ObjectiveStatusPill from "./ObjectiveStatusPill";
 
-const TABLE_COLUMNS = [
-  { key: "objective", label: "Objective", index: 1, fixed: true },
-  { key: "description", label: "Description", index: 2 },
-  { key: "ramadanOnly", label: "Ramadan Only", index: 3 },
-  { key: "status", label: "Status", index: 4 },
-  { key: "actions", label: "Actions", index: 5, fixed: true }
-];
 
 const ObjectivesTable = ({ items, loading, onEdit, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <div className="space-y-3">
-      <TableColumnPicker tableKey="objectives" columns={TABLE_COLUMNS} />
     <Table className={`${tableColumnClass("objectives")} min-w-[980px]`}>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
@@ -86,7 +77,6 @@ const ObjectivesTable = ({ items, loading, onEdit, onArchive, onRestore }) => {
         )}
       </TableBody>
     </Table>
-    </div>
   );
 };
 

@@ -58,7 +58,7 @@ function useTableColumns(tableKey, columns) {
   return { hidden, toggle, reset };
 }
 
-export default function TableColumnPicker({ tableKey, columns = [] }) {
+export default function TableColumnPicker({ tableKey, columns = [], className = "" }) {
   const { hidden, toggle, reset } = useTableColumns(tableKey, columns);
 
   const hiddenIndices = columns
@@ -74,7 +74,7 @@ export default function TableColumnPicker({ tableKey, columns = [] }) {
   return (
     <>
       {selectors ? <style>{`${selectors} { display: none !important; }`}</style> : null}
-      <div className="flex items-center justify-end">
+      <div className={`flex items-center justify-end ${className}`.trim()}>
         <Popover>
           <PopoverTrigger
             className={buttonVariants({ variant: "outline", size: "sm" })}

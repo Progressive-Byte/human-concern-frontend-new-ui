@@ -6,6 +6,8 @@ import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const LogsFilters = ({
   q,
@@ -115,6 +117,8 @@ const LogsFilters = ({
         <Button variant="outline" className="h-8" onClick={onClear}>
           Clear Filters
         </Button>
+
+        <TableColumnPicker tableKey="logs" columns={getTableColumns("logs")} className="ml-auto" />
       </div>
     </div>
   );

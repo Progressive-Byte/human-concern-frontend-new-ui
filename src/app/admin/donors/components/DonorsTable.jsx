@@ -1,4 +1,4 @@
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
@@ -46,15 +46,6 @@ function RecurringPill({ value, loading }) {
   return value ? <StatusBadge tone="success">Yes</StatusBadge> : <span className="text-muted-foreground">—</span>;
 }
 
-const TABLE_COLUMNS = [
-  { key: "donor", label: "Donor", index: 1, fixed: true },
-  { key: "status", label: "Status", index: 2 },
-  { key: "totalDonated", label: "Total Donated", index: 3 },
-  { key: "donations", label: "Donations", index: 4 },
-  { key: "lastDonation", label: "Last Donation", index: 5 },
-  { key: "recurring", label: "Recurring", index: 6 },
-  { key: "actions", label: "Actions", index: 7, fixed: true }
-];
 
 const DonorsTable = ({
   items,
@@ -72,7 +63,6 @@ const DonorsTable = ({
 
   return (
     <div className="space-y-4">
-      <TableColumnPicker tableKey="donors" columns={TABLE_COLUMNS} />
       <Table className={`${tableColumnClass("donors")} min-w-[1120px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

@@ -19,6 +19,7 @@ const AdminSearchStatusFilter = ({
   ariaLabel = "Search",
   onChangeQ,
   onChangeStatus,
+  trailing = null,
 }) => {
   const [open, setOpen] = useState(false);
   const [draftStatus, setDraftStatus] = useState(status || "");
@@ -112,6 +113,8 @@ const AdminSearchStatusFilter = ({
           </button>
         ) : null}
       </div>
+
+      {trailing ? <div className="ml-auto">{trailing}</div> : null}
     </div>
   );
 };

@@ -1,6 +1,6 @@
 "use client";
 
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
@@ -37,18 +37,6 @@ function formatDate(value) {
   }
 }
 
-const TABLE_COLUMNS = [
-  { key: "donor", label: "Donor", index: 1, fixed: true },
-  { key: "form", label: "Form", index: 2 },
-  { key: "source", label: "Source", index: 3 },
-  { key: "cause", label: "Cause", index: 4 },
-  { key: "frequency", label: "Frequency", index: 5 },
-  { key: "totalAmount", label: "Total Amount", index: 6 },
-  { key: "nextDonationAmount", label: "Next Donation Amount", index: 7 },
-  { key: "nextDate", label: "Next Date", index: 8 },
-  { key: "status", label: "Status", index: 9 },
-  { key: "actions", label: "Actions", index: 10, fixed: true }
-];
 
 const SchedulesTable = ({ items = [], loading = false, pagination = null, currency = "USD", onPrevPage, onNextPage }) => {
   const router = useRouter();
@@ -60,7 +48,6 @@ const SchedulesTable = ({ items = [], loading = false, pagination = null, curren
 
   return (
     <div className="space-y-4">
-      <TableColumnPicker tableKey="schedules" columns={TABLE_COLUMNS} />
       <Table className={`${tableColumnClass("schedules")} min-w-[1100px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

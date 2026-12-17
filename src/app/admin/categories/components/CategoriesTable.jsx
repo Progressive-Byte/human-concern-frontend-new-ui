@@ -1,4 +1,4 @@
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -68,18 +68,12 @@ function PaginationBar({ pagination, onPrev, onNext }) {
   );
 }
 
-const TABLE_COLUMNS = [
-  { key: "category", label: "Category", index: 1, fixed: true },
-  { key: "status", label: "Status", index: 2 },
-  { key: "actions", label: "Actions", index: 3, fixed: true }
-];
 
 const CategoriesTable = ({ items, loading, pagination, onPrevPage, onNextPage, onEdit, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
     <div className="space-y-4">
-      <TableColumnPicker tableKey="categories" columns={TABLE_COLUMNS} />
       <Table className={`${tableColumnClass("categories")} min-w-[560px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

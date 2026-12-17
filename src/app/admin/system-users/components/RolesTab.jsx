@@ -9,6 +9,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import RolesTable from "./RolesTable";
 import RoleUpsertModal from "./RoleUpsertModal";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 function normalizeItemsResponse(res) {
   return res?.data?.items || res?.data?.data?.items || res?.items || [];
@@ -101,7 +103,8 @@ const RolesTab = () => {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <TableColumnPicker tableKey="roles" columns={getTableColumns("roles")} className="ml-auto" />
         <Button onClick={openCreate} className="gap-2">
           <Plus />
           Create Role

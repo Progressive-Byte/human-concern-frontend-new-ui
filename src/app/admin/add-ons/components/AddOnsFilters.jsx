@@ -1,5 +1,8 @@
 "use client";
 
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
+
 import AdminSearchStatusFilter from "@/app/admin/components/AdminSearchStatusFilter";
 
 const STATUS_OPTIONS = [
@@ -13,6 +16,7 @@ const AddOnsFilters = (props) => (
     options={STATUS_OPTIONS}
     placeholder="Search add-ons..."
     ariaLabel="Search add-ons"
+      trailing={<TableColumnPicker tableKey="addons" columns={getTableColumns("addons")} />}
   />
 );
 

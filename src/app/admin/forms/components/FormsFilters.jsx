@@ -3,6 +3,8 @@
 import { Search } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Input } from "@/components/ui/input";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const FormsFilters = ({
   q,
@@ -92,6 +94,8 @@ const FormsFilters = ({
         ]}
         className="h-8 w-full sm:w-[150px]"
       />
+
+      <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} className="ml-auto" />
     </div>
   );
 };

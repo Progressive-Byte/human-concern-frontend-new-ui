@@ -20,6 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 function formatBytes(bytes) {
   const n = Number(bytes) || 0;
@@ -56,16 +57,6 @@ function statusTone(status) {
   return "muted";
 }
 
-const TABLE_COLUMNS = [
-  { key: "created", label: "Created", index: 1, fixed: true },
-  { key: "admin", label: "Admin", index: 2 },
-  { key: "tables", label: "Tables", index: 3 },
-  { key: "range", label: "Range", index: 4 },
-  { key: "format", label: "Format", index: 5 },
-  { key: "status", label: "Status", index: 6 },
-  { key: "size", label: "Size", index: 7 },
-  { key: "actions", label: "Actions", index: 8, fixed: true }
-];
 
 const ExportsTable = ({
   jobs = [],
@@ -78,12 +69,11 @@ const ExportsTable = ({
 }) => {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-base font-semibold text-foreground">Exports</h2>
         {hasPending ? <span className="text-xs text-muted-foreground">Waiting for the export worker…</span> : null}
+        <TableColumnPicker tableKey="exports" columns={getTableColumns("exports")} className="ml-auto" />
       </div>
-
-      <TableColumnPicker tableKey="exports" columns={TABLE_COLUMNS} />
       <Table className={`${tableColumnClass("exports")} min-w-[1000px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

@@ -4,6 +4,8 @@ import { Search } from "lucide-react";
 import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Input } from "@/components/ui/input";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const DonationsFilters = ({
   q,
@@ -101,6 +103,8 @@ const DonationsFilters = ({
           ariaLabel="Per page"
           className="h-8 w-full sm:w-[130px]"
         />
+
+        <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} className="ml-auto" />
       </div>
 
       {showCustom ? (
