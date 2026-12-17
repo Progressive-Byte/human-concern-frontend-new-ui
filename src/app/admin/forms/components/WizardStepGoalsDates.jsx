@@ -1305,7 +1305,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
               description={
                 allowRecurringDonations
                   ? "Shown on the payment step after a one-time gift is chosen."
-                  : "Turn on monthly donations in the Gift step to use this."
+                  : "Turn on “Allow recurring donations” in Visual builder → Gift → Recurring donations to use this."
               }
               control={
                 <Switch
