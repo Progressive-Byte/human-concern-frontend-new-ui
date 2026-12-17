@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleDollarSign, CheckCircle2, FileText, HeartHandshake, Megaphone, PackagePlus, SlidersHorizontal } from "lucide-react";
+import { CircleDollarSign, CheckCircle2, FileText, HeartHandshake, Megaphone, Monitor, PackagePlus, SlidersHorizontal, Smartphone } from "lucide-react";
 import { useFormEditorGuard } from "@/app/admin/forms/components/FormEditorGuardProvider";
 import { getAdminAddOns, getAdminSettingsExchangeRates } from "@/services/admin";
 import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes } from "@/utils/currencies";
 import PresetListEditor from "./PresetListEditor";
 import PurposePicker from "./PurposePicker";
+import SimpleFormPreview from "./SimpleFormPreview";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
 import { SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
@@ -57,6 +58,26 @@ function toRows(list) {
   }));
 }
 
+function previewSnapshot(source = {}) {
+  return {
+    displayName: String(source.displayName || ""),
+    currencies: Array.isArray(source.currency) && source.currency.length ? source.currency : ["USD"],
+    presets: Array.isArray(source.presets) ? source.presets : [],
+    monthlyPresets: Array.isArray(source.monthlyPresets) ? source.monthlyPresets : [],
+    defaultAmount: source.defaultAmount ?? "",
+    defaultMonthlyAmount: source.defaultMonthlyAmount ?? "",
+    allowRecurring: source.allowRecurringDonations === true,
+    feePercent: source.feePercent ?? "",
+    feeMinPercent: source.feeMinPercent ?? "",
+    feeMaxPercent: source.feeMaxPercent ?? "",
+    causeIds: Array.isArray(source.causeIds) ? source.causeIds : [],
+    marketingConsentMode: source.marketingConsentMode || "checked",
+    addonsEnabled: source.addonsEnabled === true,
+    addOnIds: Array.isArray(source.addOnIds) ? source.addOnIds : [],
+    customNotes: Array.isArray(source.customNotes) ? source.customNotes : [],
+  };
+}
+
 function addOnIdentifier(addOn) {
   return String(addOn?.id || addOn?._id || "");
 }
@@ -105,6 +126,9 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   const [displayName, setDisplayName] = useState("");
   const [currencies, setCurrencies] = useState(["USD"]);
   const [currencyOptions, setCurrencyOptions] = useState(["USD"]);
+  const [currencyRates, setCurrencyRates] = useState({});
+  const [availableCauses, setAvailableCauses] = useState([]);
+  const [previewDevice, setPreviewDevice] = useState("desktop");
   const [feePercent, setFeePercent] = useState("");
   const [feeMinPercent, setFeeMinPercent] = useState("");
   const [feeMaxPercent, setFeeMaxPercent] = useState("");
@@ -126,6 +150,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   const [error, setError] = useState("");
   const [saveState, setSaveState] = useState("idle");
   const [openSections, setOpenSections] = useState(() => ["basics"]);
+  const [previewData, setPreviewData] = useState(() => previewSnapshot(initial));
   const guardRef = useRef(guard);
   guardRef.current = guard;
   const onSubmitRef = useRef(onSubmit);
@@ -173,6 +198,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     setAddonsEnabled(initial.addonsEnabled === true);
     setAddOnIds((Array.isArray(initial.addOnIds) ? initial.addOnIds : []).map((id) => String(id)));
     setCustomNotes(Array.isArray(initial.customNotes) ? initial.customNotes : []);
+    setPreviewData(previewSnapshot(initial));
     setIsDirty(false);
     setSaveState("idle");
   }, [initial]);
@@ -187,9 +213,19 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         const rates = Array.isArray(res?.data?.exchangeRates) ? res.data.exchangeRates : [];
         const options = currencyOptionsFromRates(rates);
         setCurrencyOptions(options.length ? options : ["USD"]);
+        const rateMap = {};
+        for (const row of rates) {
+          const code = String(row?.currency || "").trim().toUpperCase();
+          const rate = Number(row?.rate);
+          if (code && Number.isFinite(rate) && rate > 0) rateMap[code] = rate;
+        }
+        setCurrencyRates(rateMap);
       })
       .catch(() => {
-        if (alive) setCurrencyOptions(["USD"]);
+        if (alive) {
+          setCurrencyOptions(["USD"]);
+          setCurrencyRates({});
+        }
       });
 
     return () => {
@@ -341,6 +377,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
 
       const result = await onSubmitRef.current?.(payload, { background: true });
       if (result?.ok) {
+        setPreviewData(previewSnapshot(payload));
         setIsDirty(false);
         setSaveState("saved");
         guard.markClean?.();
@@ -365,6 +402,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
       const result = await onSubmitRef.current?.(JSON.parse(keyAtStart), { background: true });
       if (latestKeyRef.current !== keyAtStart) return;
       if (result?.ok) {
+        setPreviewData(previewSnapshot(JSON.parse(keyAtStart)));
         setIsDirty(false);
         setSaveState("saved");
         setError("");
@@ -388,6 +426,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     setError("");
     const result = await action?.(payload);
     if (result?.ok) {
+      setPreviewData(previewSnapshot(payload));
       setIsDirty(false);
       guard?.markClean?.();
     }
@@ -404,6 +443,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     setError("");
     const result = await onPreview?.(payload);
     if (result?.ok) {
+      setPreviewData(previewSnapshot(payload));
       setIsDirty(false);
       guard?.markClean?.();
     }
@@ -426,6 +466,17 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     errors: addonsMissing ? ["Choose at least one add-on, or turn add-ons off."] : [],
   });
   const customStatus = sectionStatusMeta({ required: false, complete: customNotes.length > 0, errors: [] });
+  const previewAddOns = previewData.addonsEnabled
+    ? availableAddOns.filter((addOn) => (previewData.addOnIds || []).includes(addOnIdentifier(addOn)))
+    : [];
+  const previewPurposes = (previewData.causeIds || [])
+    .map((id) => availableCauses.find((cause) => String(cause?._id || cause?.id || "") === id))
+    .filter(Boolean)
+    .map((cause) => ({
+      id: String(cause._id || cause.id || ""),
+      name: String(cause.name || "Purpose"),
+      iconEmoji: String(cause.iconEmoji || "").trim(),
+    }));
 
   return (
     <div className="space-y-4">
@@ -436,7 +487,9 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         </p>
       ) : null}
 
-      <Accordion multiple value={openSections} onValueChange={setOpenSections} className="space-y-3">
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div className="min-w-0 space-y-3">
+        <Accordion multiple value={openSections} onValueChange={setOpenSections} className="space-y-3">
         <SimpleSection
           value="basics"
           icon={FileText}
@@ -626,7 +679,13 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           description="These come from your Causes list."
           status={purposesStatus}
         >
-          <PurposePicker selectedIds={causeIds} onChange={setCauseIds} onDirty={touch} disabled={busy} />
+          <PurposePicker
+            selectedIds={causeIds}
+            onChange={setCauseIds}
+            onCausesLoaded={setAvailableCauses}
+            onDirty={touch}
+            disabled={busy}
+          />
         </SimpleSection>
 
         <div className="flex items-center gap-3 pt-2">
@@ -798,7 +857,69 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             disabled={busy}
           />
         </SimpleSection>
-      </Accordion>
+        </Accordion>
+        </div>
+
+        <div className="min-w-0">
+          <div className="space-y-2 xl:sticky xl:top-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-medium text-foreground">Live preview</span>
+              {saveState === "saving" ? (
+                <span className="text-xs text-muted-foreground">Updating preview…</span>
+              ) : null}
+              <div className="ml-auto flex items-center gap-1 rounded-lg border border-border p-0.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={previewDevice === "desktop" ? "secondary" : "ghost"}
+                  aria-pressed={previewDevice === "desktop"}
+                  onClick={() => setPreviewDevice("desktop")}
+                  className="gap-1.5"
+                >
+                  <Monitor className="size-4" />
+                  <span className="hidden sm:inline">Desktop</span>
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={previewDevice === "mobile" ? "secondary" : "ghost"}
+                  aria-pressed={previewDevice === "mobile"}
+                  onClick={() => setPreviewDevice("mobile")}
+                  className="gap-1.5"
+                >
+                  <Smartphone className="size-4" />
+                  <span className="hidden sm:inline">Mobile</span>
+                </Button>
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-xl border bg-muted/40 p-3 sm:p-4">
+              <div
+                className={`mx-auto h-[760px] max-h-[calc(100dvh-12rem)] min-h-[480px] overflow-y-auto rounded-2xl bg-[#f3f3f3] p-3 sm:p-4 ${
+                  previewDevice === "mobile" ? "w-full max-w-[390px]" : "w-full"
+                }`}
+              >
+                <SimpleFormPreview
+                  displayName={previewData.displayName}
+                  currencies={previewData.currencies}
+                  currencyRates={currencyRates}
+                  presets={previewData.presets}
+                  monthlyPresets={previewData.monthlyPresets}
+                  defaultAmount={previewData.defaultAmount}
+                  defaultMonthlyAmount={previewData.defaultMonthlyAmount}
+                  allowRecurring={previewData.allowRecurring}
+                  feePercent={previewData.feePercent}
+                  feeMinPercent={previewData.feeMinPercent}
+                  feeMaxPercent={previewData.feeMaxPercent}
+                  purposes={previewPurposes}
+                  marketingConsentMode={previewData.marketingConsentMode}
+                  addOns={previewAddOns}
+                  customNotes={previewData.customNotes}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       <div className="sticky bottom-0 z-10">
         <SimpleFormControls

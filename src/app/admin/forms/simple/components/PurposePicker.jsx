@@ -19,7 +19,7 @@ function isSelectableCause(cause) {
   return true;
 }
 
-const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }) => {
+const PurposePicker = ({ selectedIds = [], onChange, onCausesLoaded, onDirty, disabled = false }) => {
   const [causes, setCauses] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -32,10 +32,13 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
       try {
         const res = await getAdminCauses({ page: "1", limit: "200", order: "asc", status: "active", enabled: "true" });
         if (!alive) return;
-        setCauses(normalizeItems(res).filter(isSelectableCause));
+        const next = normalizeItems(res).filter(isSelectableCause);
+        setCauses(next);
+        onCausesLoaded?.(next);
       } catch (e) {
         if (!alive) return;
         setCauses([]);
+        onCausesLoaded?.([]);
         setError(e?.message || "Failed to load purposes.");
       } finally {
         if (!alive) return;
@@ -46,7 +49,7 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
     return () => {
       alive = false;
     };
-  }, []);
+  }, [onCausesLoaded]);
 
   const selectedSet = useMemo(
     () => new Set((Array.isArray(selectedIds) ? selectedIds : []).map((id) => String(id).trim()).filter(Boolean)),
