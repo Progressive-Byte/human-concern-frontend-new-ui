@@ -9,7 +9,7 @@ import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import { getCurrencyLabel, normalizeSupportedCurrencyCodes } from "@/utils/currencies";
 import { getFormErrorMessage, humanizeFormError } from "@/utils/formValidationMessages";
 import { checkSavedGiftRules } from "../../preview/formPublishRules";
-import { refineCampaignDetailsErrors, sectionErrorMessages } from "../../components/builder/sectionMeta";
+import { refineCampaignDetailsErrors, routeGoalAmountErrors, sectionErrorMessages } from "../../components/builder/sectionMeta";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -138,7 +138,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
   const categories = Array.isArray(form.categories) ? form.categories : [];
   const objectives = Array.isArray(form.objectives) ? form.objectives : [];
   const addOns = Array.isArray(form.addOns) ? form.addOns : [];
-  const errorsBySection = review?.errorsBySection || {};
+  const errorsBySection = routeGoalAmountErrors(review?.errorsBySection || {});
   const campaignDetailsErrors = refineCampaignDetailsErrors(errorsBySection?.campaignDetails, {
     campaignType: basics.campaignType,
     categoryIds: categories,

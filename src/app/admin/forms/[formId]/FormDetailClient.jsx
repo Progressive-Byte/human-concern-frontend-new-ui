@@ -25,7 +25,7 @@ import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
-import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, sectionStatusMeta } from "../components/builder/sectionMeta";
+import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, routeGoalAmountErrors, sectionStatusMeta } from "../components/builder/sectionMeta";
 import { humanizeFormError } from "@/utils/formValidationMessages";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -347,8 +347,21 @@ const FormDetailClient = () => {
   const formStatus = String(meta?.status || "").trim().toLowerCase();
   const locked = isFormLockedStatus(formStatus);
 
-  const errorsBySection = review?.errorsBySection || {};
+  const rawErrorsBySection = review?.errorsBySection || {};
+  const errorsBySection = routeGoalAmountErrors(rawErrorsBySection);
   const completedSections = { ...(meta?.sectionsCompleted || {}), ...(review?.sectionsCompleted || {}) };
+  const rawGoalErrors = Array.isArray(rawErrorsBySection.goalsDates)
+    ? rawErrorsBySection.goalsDates
+    : rawErrorsBySection.goalsDates
+      ? [rawErrorsBySection.goalsDates]
+      : [];
+  const goalErrorsLeft = Array.isArray(errorsBySection.goalsDates)
+    ? errorsBySection.goalsDates
+    : errorsBySection.goalsDates
+      ? [errorsBySection.goalsDates]
+      : [];
+  const goalsDetailsComplete =
+    Boolean(completedSections.goalsDates) || (rawGoalErrors.length > 0 && goalErrorsLeft.length === 0);
   const basicsFieldsOk = Boolean(
     String(internal?.campaignId || "").trim() &&
       String(internal?.shortDescription || "").trim() &&
@@ -369,7 +382,7 @@ const FormDetailClient = () => {
     }),
     goals: sectionStatusMeta({
       required: true,
-      complete: Boolean(completedSections.goalsDates),
+      complete: goalsDetailsComplete,
       errors: errorsBySection.goalsDates,
     }),
     designations: sectionStatusMeta({
@@ -458,7 +471,7 @@ const FormDetailClient = () => {
     <Alert>
       <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
         <span>
-          Minimum donation needs attention in the Visual builder:{" "}
+          Donation settings need attention in the Visual builder:{" "}
           {amountErrors.map((message) => humanizeFormError(String(message))).join(" ")}
         </span>
         <Button type="button" size="sm" variant="outline" onClick={() => goBuilderStep("gift", "amount")}>

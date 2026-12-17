@@ -133,6 +133,34 @@ export function refineCampaignDetailsErrors(errors, { campaignType, categoryIds 
   return Array.from(new Set(out));
 }
 
+const AMOUNT_FIELD_ERRORS = new Set([
+  "Choose at least one currency.",
+  "Enter a minimum donation greater than 0.",
+]);
+
+/** Move goal messages that are edited in the Visual builder to the amount section. */
+export function routeGoalAmountErrors(errorsBySection = {}) {
+  const toList = (value) => (Array.isArray(value) ? value : value ? [value] : []);
+  const goals = toList(errorsBySection.goalsDates);
+  if (!goals.length) return errorsBySection;
+
+  const moved = [];
+  const kept = [];
+  for (const message of goals) {
+    const text = typeof message === "string" ? message : "";
+    if (AMOUNT_FIELD_ERRORS.has(text)) moved.push(message);
+    else kept.push(message);
+  }
+  if (!moved.length) return errorsBySection;
+
+  const amount = toList(errorsBySection.amount);
+  return {
+    ...errorsBySection,
+    goalsDates: kept,
+    amount: Array.from(new Set([...amount, ...moved])),
+  };
+}
+
 /** Shared status badge info for details and builder sections. */
 export function sectionStatusMeta({ required, complete, errors }) {
   const list = sectionErrorMessages(errors);
