@@ -9,8 +9,7 @@ import PresetListEditor from "./PresetListEditor";
 import PurposePicker from "./PurposePicker";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
-import AdminSelect from "@/app/admin/components/AdminSelect";
-import { SettingsGroup } from "../../components/builder/SettingsBlocks";
+import { SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
 import { SectionHeader, sectionStatusMeta } from "../../components/builder/sectionMeta";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -19,6 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Switch } from "@/components/ui/switch";
 
 const MAX_LABEL_LENGTH = 80;
 const MAX_FEE_PERCENT = 20;
@@ -313,6 +314,11 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   }
 
   /* At least one currency stays ticked; the first one in the list is the base. */
+  function changeMarketingConsent(next) {
+    setMarketingConsentMode(next);
+    touch();
+  }
+
   function toggleCurrency(code) {
     setCurrencies((prev) => {
       const list = Array.isArray(prev) ? prev : [];
@@ -636,22 +642,64 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           description="How the “email updates” checkbox starts in this popup."
           status={marketingStatus}
         >
-          <div className="max-w-md">
-            <AdminSelect
-              value={marketingConsentMode}
-              onChange={(next) => {
-                setMarketingConsentMode(next);
-                touch();
-              }}
-              options={[
-                { value: "checked", label: "Checked by default (donor can uncheck)" },
-                { value: "unchecked", label: "Unchecked by default (donor can check)" },
-                { value: "hidden", label: "Hidden (collect no consent)" },
-              ]}
-              disabled={busy}
-              className="w-full"
-            />
-          </div>
+          <SettingsGroup
+            title="Consent default"
+            description="The “email updates” checkbox on this form's donation form."
+          >
+            <SettingsRows>
+              <SettingsRow
+                title="Show email updates consent"
+                description="When off, the checkbox is hidden and no consent is collected."
+                control={
+                  <Switch
+                    checked={marketingConsentMode !== "hidden"}
+                    onCheckedChange={(on) => {
+                      setMarketingConsentMode((prev) =>
+                        on ? (prev === "hidden" ? "checked" : prev) : "hidden"
+                      );
+                      touch();
+                    }}
+                    disabled={busy}
+                  />
+                }
+              />
+            </SettingsRows>
+
+            {marketingConsentMode !== "hidden" ? (
+              <div className="space-y-1.5">
+                <Label>Default state</Label>
+                <RadioGroup
+                  value={marketingConsentMode}
+                  onValueChange={changeMarketingConsent}
+                  disabled={busy}
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
+                >
+                  <div
+                    onClick={() => !busy && changeMarketingConsent("checked")}
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                      marketingConsentMode === "checked" ? "border-primary bg-primary/5" : "border-border"
+                    }`}
+                  >
+                    <RadioGroupItem value="checked" id="simple-consent-default-checked" disabled={busy} />
+                    <Label htmlFor="simple-consent-default-checked" className="cursor-pointer text-sm font-medium">
+                      Checked by default
+                    </Label>
+                  </div>
+                  <div
+                    onClick={() => !busy && changeMarketingConsent("unchecked")}
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                      marketingConsentMode === "unchecked" ? "border-primary bg-primary/5" : "border-border"
+                    }`}
+                  >
+                    <RadioGroupItem value="unchecked" id="simple-consent-default-unchecked" disabled={busy} />
+                    <Label htmlFor="simple-consent-default-unchecked" className="cursor-pointer text-sm font-medium">
+                      Unchecked by default
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
+            ) : null}
+          </SettingsGroup>
         </SimpleSection>
 
         <SimpleSection
