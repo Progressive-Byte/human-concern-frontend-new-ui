@@ -63,9 +63,11 @@ function toCurrencyCodeList(value) {
 function normalizeSelectedCurrencies(value, availableCodes = []) {
   const raw = value?.currencies !== undefined ? toCurrencyCodeList(value.currencies) : value?.currency ? toCurrencyCodeList(value.currency) : toCurrencyCodeList(value);
   const normalized = normalizeSupportedCurrencyCodes(raw);
-  if (!availableCodes.length) return normalized;
+  if (!availableCodes.length) return normalized.length ? normalized : ["USD"];
   const filtered = normalized.filter((code) => availableCodes.includes(code));
-  return filtered.length ? filtered : availableCodes[0] ? [availableCodes[0]] : [];
+  if (filtered.length) return filtered;
+  if (availableCodes.includes("USD")) return ["USD"];
+  return availableCodes[0] ? [availableCodes[0]] : ["USD"];
 }
 
 function toDateInputValue(value) {
@@ -440,7 +442,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         const enabledMethods = buildEnabledPaymentMethodOptions(paymentSettings);
 
         setCurrencyOptions(nextCurrencyOptions);
-        setCurrencies(availableCurrencyCodes.length ? normalizeSelectedCurrencies(d, availableCurrencyCodes) : []);
+        setCurrencies(normalizeSelectedCurrencies(d, availableCurrencyCodes));
         setGoalAmount(parseNumberOrEmpty(d?.goalAmount));
         setStartAt(toDateInputValue(d?.startAt));
         setEndAt(toDateInputValue(d?.endAt));
@@ -481,7 +483,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     const suggErrors = [];
     const presetsErrors = [];
     const availableCurrencyCodes = currencyOptions.map((item) => item.code);
-    const nextCurrencies = availableCurrencyCodes.length ? normalizeSelectedCurrencies(currencies, availableCurrencyCodes) : [];
+    const nextCurrencies = normalizeSelectedCurrencies(currencies, availableCurrencyCodes);
     const nextCurrency = nextCurrencies[0] || "";
     const nextStartAt = String(startAt || "").trim();
     const nextEndAt = String(endAt || "").trim();
@@ -885,7 +887,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           const res = await getAdminFormGoalsDates(formId);
           const d = normalizeGoalsDatesResponse(res);
           const availableCurrencyCodes = currencyOptions.map((item) => item.code);
-          setCurrencies(availableCurrencyCodes.length ? normalizeSelectedCurrencies(d, availableCurrencyCodes) : []);
+          setCurrencies(normalizeSelectedCurrencies(d, availableCurrencyCodes));
           // A suggested-amount row that was just added but not filled in yet is intentionally never
           // persisted (blank rows are skipped by validate), so the server's copy doesn't contain it.
           // Re-applying that copy here would wipe the empty row the user is about to type into, so
@@ -1009,7 +1011,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
   const shownRecurringPresetsErrors = liveValidation ? liveValidation.presetsErrors : [];
   const shownCustomNotesErrors = liveValidation ? liveValidation.notesErrors : [];
 
-  const selectedCurrencies = availableCurrencyCodes.length ? normalizeSelectedCurrencies(currencies, availableCurrencyCodes) : [];
+  const selectedCurrencies = normalizeSelectedCurrencies(currencies, availableCurrencyCodes);
   const primaryCurrency = selectedCurrencies[0] || "";
 
   return (
@@ -1039,7 +1041,9 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
                     onClick={() =>
                       setCurrencies((prev) => {
                         const list = Array.isArray(prev) ? prev : [];
-                        return list.includes(c.code) ? list.filter((item) => item !== c.code) : [...list, c.code];
+                        if (!list.includes(c.code)) return [...list, c.code];
+                        // Keep at least one currency selected.
+                        return list.length <= 1 ? list : list.filter((item) => item !== c.code);
                       })
                     }
                     disabled={disabled}
