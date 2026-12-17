@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Columns3, RotateCcw } from "lucide-react";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { ChevronDown, Columns3, RotateCcw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
@@ -77,11 +77,14 @@ export default function TableColumnPicker({ tableKey, columns = [], className = 
       <div className={`flex items-center justify-end ${className}`.trim()}>
         <Popover>
           <PopoverTrigger
-            className={buttonVariants({ variant: "outline", size: "sm" })}
             aria-label="Choose columns"
+            className="flex h-8 w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
-            <Columns3 className="size-4" />
-            Columns
+            <span className="inline-flex items-center gap-1.5">
+              <Columns3 className="size-4" />
+              Columns
+            </span>
+            <ChevronDown className="size-4 text-muted-foreground" />
           </PopoverTrigger>
           <PopoverContent align="end" className="w-60 p-2">
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Show columns</div>

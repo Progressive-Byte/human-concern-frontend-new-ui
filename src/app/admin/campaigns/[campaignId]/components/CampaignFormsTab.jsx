@@ -6,8 +6,6 @@ import { ChevronDown, Plus } from "lucide-react";
 import { getAdminForms } from "@/services/admin";
 import FormsFilters from "@/app/admin/forms/components/FormsFilters";
 import FormsTable from "@/app/admin/forms/components/FormsTable";
-import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
-import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -130,7 +128,7 @@ const CampaignFormsTab = ({ campaignId }) => {
             order={filters.order}
             campaigns={[]}
             showCampaignFilter={false}
-            showColumnPicker={false}
+            showColumnPicker
             onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
             onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
             onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
@@ -153,12 +151,6 @@ const CampaignFormsTab = ({ campaignId }) => {
             <DropdownMenuItem onClick={() => openCreate("simple")}>Simple form</DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-
-        <TableColumnPicker
-          tableKey="forms"
-          columns={getTableColumns("forms")}
-          className="ml-auto"
-        />
       </div>
 
       {error ? (

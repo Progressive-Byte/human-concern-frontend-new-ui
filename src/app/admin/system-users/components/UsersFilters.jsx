@@ -45,7 +45,7 @@ const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onC
         className="h-8 w-full sm:w-[160px]"
       />
 
-      <TableColumnPicker tableKey="users" columns={getTableColumns("users")} className="ml-auto" />
+      <TableColumnPicker tableKey="users" columns={getTableColumns("users")} />
     </div>
   );
 };

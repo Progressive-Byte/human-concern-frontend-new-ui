@@ -97,7 +97,7 @@ const FormsFilters = ({
       />
 
       {showColumnPicker ? (
-        <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} className="ml-auto" />
+        <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} />
       ) : null}
     </div>
   );

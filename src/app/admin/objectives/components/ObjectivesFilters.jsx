@@ -49,7 +49,7 @@ const ObjectivesFilters = ({
         className="h-8 w-full sm:w-[170px]"
       />
 
-      <TableColumnPicker tableKey="objectives" columns={getTableColumns("objectives")} className="ml-auto" />
+      <TableColumnPicker tableKey="objectives" columns={getTableColumns("objectives")} />
     </div>
   );
 };

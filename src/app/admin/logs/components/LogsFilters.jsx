@@ -118,7 +118,7 @@ const LogsFilters = ({
           Clear Filters
         </Button>
 
-        <TableColumnPicker tableKey="logs" columns={getTableColumns("logs")} className="ml-auto" />
+        <TableColumnPicker tableKey="logs" columns={getTableColumns("logs")} />
       </div>
     </div>
   );

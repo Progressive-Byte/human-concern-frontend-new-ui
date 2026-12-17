@@ -114,7 +114,7 @@ const AdminSearchStatusFilter = ({
         ) : null}
       </div>
 
-      {trailing ? <div className="ml-auto">{trailing}</div> : null}
+      {trailing ? <div>{trailing}</div> : null}
     </div>
   );
 };

@@ -104,7 +104,7 @@ const DonationsFilters = ({
           className="h-8 w-full sm:w-[130px]"
         />
 
-        <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} className="ml-auto" />
+        <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} />
       </div>
 
       {showCustom ? (

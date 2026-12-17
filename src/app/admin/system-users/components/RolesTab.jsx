@@ -108,7 +108,10 @@ const RolesTab = () => {
           <Plus />
           Create Role
         </Button>
-        <TableColumnPicker tableKey="roles" columns={getTableColumns("roles")} className="ml-auto" />
+      </div>
+
+      <div className="flex justify-end">
+        <TableColumnPicker tableKey="roles" columns={getTableColumns("roles")} />
       </div>
 
       {error ? (

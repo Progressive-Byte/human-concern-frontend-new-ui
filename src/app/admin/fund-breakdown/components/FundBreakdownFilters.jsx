@@ -103,10 +103,10 @@ const FundBreakdownFilters = ({
         }}
         options={SORT_OPTIONS}
         ariaLabel="Sort"
-        className="h-8 w-full sm:ml-auto sm:w-[230px]"
+        className="h-8 w-full sm:w-[230px]"
       />
 
-      <TableColumnPicker tableKey="fund-breakdown" columns={getTableColumns("fund-breakdown")} className="ml-auto" />
+      <TableColumnPicker tableKey="fund-breakdown" columns={getTableColumns("fund-breakdown")} />
     </div>
   );
 };
