@@ -9,7 +9,7 @@ export function stickyHeadClass(height = "h-11", width = "w-10 min-w-[40px] max-
 }
 
 export function stickyCellClass(height = "h-11", width = "w-10 min-w-[40px] max-w-[40px]") {
-  return `relative sticky right-0 z-10 ${height} ${width} border-l border-border bg-background px-1 py-0 text-right group-hover:bg-muted/50 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent`;
+  return `relative sticky right-0 z-10 ${height} ${width} border-l border-border bg-background px-1 py-0 text-right group-hover:bg-muted before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent`;
 }
 
 export function AdminTableSkeletonRows({ colSpan, rows = 4, height = "h-11" }) {

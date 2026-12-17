@@ -88,7 +88,7 @@ const CausesTable = ({ items, loading, onEdit, onToggleEnabled, onDelete, onArch
                 />
               </TableCell>
 
-              <TableCell className="relative sticky right-0 z-10 h-12 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted/50">
+              <TableCell className="relative sticky right-0 z-10 h-12 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
                 <CauseRowActions item={item} onEdit={onEdit} onDelete={onDelete} onArchive={onArchive} onRestore={onRestore} />
               </TableCell>
             </TableRow>
