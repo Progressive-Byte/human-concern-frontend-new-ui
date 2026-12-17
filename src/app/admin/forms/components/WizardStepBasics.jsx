@@ -521,8 +521,8 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
         title="Public basics"
         description="Public-facing information for this form."
       >
-        <div className="grid grid-cols-1 gap-x-8 gap-y-6 lg:grid-cols-12">
-          <div className="space-y-5 lg:col-span-7">
+        <div className="space-y-6">
+          <div className="space-y-5">
             <div className="space-y-1.5">
               <Label htmlFor="basics-display-name">
                 Display Name (Public) <span className="text-destructive">*</span>
@@ -585,7 +585,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
             </div>
           </div>
 
-          <div className="space-y-6 lg:col-span-5">
+          <div className="space-y-6">
             <div>
               <div className="mb-1 text-sm font-medium text-foreground">Visibility</div>
               <SettingsRows>

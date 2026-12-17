@@ -1,6 +1,8 @@
 "use client";
 
 import { cn } from "cn";
+import { Switch } from "@/components/ui/switch";
+import useToggleRow from "./useToggleRow";
 
 /**
  * A labelled feature group inside a builder section. Uses space and type for hierarchy, so it
@@ -29,8 +31,19 @@ export function SettingsGroup({ title, description, aside, children, className }
 
 /** A parent setting: label and description on the left, its control on the right. */
 export function SettingsRow({ title, description, control, className }) {
+  const { rowRef, onRowClick } = useToggleRow();
+  const clickable = control?.type === Switch && !control?.props?.disabled;
+
   return (
-    <div className={cn("flex items-start justify-between gap-4 py-3", className)}>
+    <div
+      ref={rowRef}
+      onClick={onRowClick}
+      className={cn(
+        "flex items-start justify-between gap-4 py-3",
+        clickable && "cursor-pointer",
+        className
+      )}
+    >
       <div className="min-w-0">
         <div className="text-sm font-medium text-foreground">{title}</div>
         {description ? (
@@ -38,6 +51,21 @@ export function SettingsRow({ title, description, control, className }) {
         ) : null}
       </div>
       {control ? <div className="shrink-0 pt-0.5">{control}</div> : null}
+    </div>
+  );
+}
+
+/** A custom-styled row whose empty space toggles the switch inside it. */
+export function ToggleClickArea({ className, disabled = false, children }) {
+  const { rowRef, onRowClick } = useToggleRow();
+
+  return (
+    <div
+      ref={rowRef}
+      onClick={onRowClick}
+      className={cn(!disabled && "cursor-pointer", className)}
+    >
+      {children}
     </div>
   );
 }

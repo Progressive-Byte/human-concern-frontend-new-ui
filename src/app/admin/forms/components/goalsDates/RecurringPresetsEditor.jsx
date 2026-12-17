@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { WEEKDAYS, recurringFrequencyHint } from "@/utils/recurringFrequency";
-import { DependentBlock, SettingsGroup, SettingsRow, SettingsRows } from "../builder/SettingsBlocks";
+import { DependentBlock, SettingsGroup, SettingsRow, SettingsRows, ToggleClickArea } from "../builder/SettingsBlocks";
 
 const FREQ_OPTIONS = [
   { value: "daily", label: "Daily" },
@@ -603,7 +603,10 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
             </div>
 
             <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3 md:flex-1">
+              <ToggleClickArea
+                disabled={disabled}
+                className="flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3 md:flex-1"
+              >
                 <div>
                   <div className="text-sm font-semibold text-foreground">Enabled</div>
                   <div className="mt-1 text-xs text-muted-foreground">Show this preset to donors</div>
@@ -613,7 +616,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                   onCheckedChange={disabled ? () => {} : (next) => setField({ enabled: Boolean(next) })}
                   disabled={disabled}
                 />
-              </div>
+              </ToggleClickArea>
               <div className="md:flex-1">
                 <div className="mb-2 text-sm font-semibold text-foreground">Default</div>
                 <RadioGroup
@@ -645,7 +648,10 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               ) : null}
             </div>
 
-            <div className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3">
+            <ToggleClickArea
+              disabled={disabled}
+              className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3"
+            >
               <div>
                 <div className="text-sm font-semibold text-foreground">Allow make-up for missed dates</div>
                 <div className="mt-1 text-xs text-muted-foreground">
@@ -657,7 +663,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                 onCheckedChange={disabled ? () => {} : (next) => setField({ allowMissedMakeUp: Boolean(next) })}
                 disabled={disabled}
               />
-            </div>
+            </ToggleClickArea>
 
             {isExpired ? (
               <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">

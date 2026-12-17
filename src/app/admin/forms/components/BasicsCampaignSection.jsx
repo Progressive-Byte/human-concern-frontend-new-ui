@@ -16,6 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
 import { SettingsGroup } from "./builder/SettingsBlocks";
+import useToggleRow from "./builder/useToggleRow";
 
 const SPECIAL_TYPES = [
   { value: "ramadan", label: "Ramadan Campaign", hint: "Extra requirements apply" },
@@ -46,6 +47,7 @@ function readOrgImage(value) {
  */
 const BasicsCampaignSection = ({ formId = "", onSaved }) => {
   const toast = useToast();
+  const partnerRow = useToggleRow();
 
   const [loading, setLoading] = useState(Boolean(formId));
   const [saving, setSaving] = useState(false);
@@ -441,7 +443,13 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
       </SettingsGroup>
 
       <SettingsGroup title="Collaborating with" description="Show a partner organization on the donation form. Optional.">
-        <div className="flex items-center justify-between gap-4 rounded-lg border bg-background px-3 py-2.5">
+        <div
+          ref={partnerRow.rowRef}
+          onClick={partnerRow.onRowClick}
+          className={`flex items-center justify-between gap-4 rounded-lg border bg-background px-3 py-2.5 ${
+            disabled ? "" : "cursor-pointer"
+          }`}
+        >
           <span className="text-sm text-foreground">Show a partner organization</span>
           <Switch
             checked={collaborating}

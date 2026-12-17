@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
+import useToggleRow from "./builder/useToggleRow";
 
 const DEFAULT_DONATE_BUTTON_LABEL = "Support";
 const MAX_LABEL_LENGTH = 40;
@@ -30,8 +31,14 @@ function readPublicDisplay(res) {
 }
 
 function SwitchRow({ title, description, checked, onChange, disabled }) {
+  const { rowRef, onRowClick } = useToggleRow();
+
   return (
-    <div className="flex items-center justify-between gap-4 px-3.5 py-3">
+    <div
+      ref={rowRef}
+      onClick={onRowClick}
+      className={`flex items-center justify-between gap-4 px-3.5 py-3 ${disabled ? "" : "cursor-pointer"}`}
+    >
       <div>
         <div className="text-sm font-semibold text-foreground">{title}</div>
         <div className="mt-1 text-xs text-muted-foreground">{description}</div>
