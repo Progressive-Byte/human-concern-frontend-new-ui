@@ -23,7 +23,7 @@ function collectMessages(value, out) {
   }
 }
 
-export default function StepErrorSummary({ errors, topError = "", title = "Please fix these before continuing" }) {
+export default function StepErrorSummary({ errors, topError = "", title = "Some fields need attention" }) {
   const boxRef = useRef(null);
   const previousCount = useRef(0);
 

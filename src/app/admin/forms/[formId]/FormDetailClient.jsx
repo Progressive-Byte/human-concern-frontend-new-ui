@@ -27,13 +27,12 @@ import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
 import { DETAILS_SECTION_META, SectionHeader, sectionStatusMeta } from "../components/builder/sectionMeta";
 import { humanizeFormError } from "@/utils/formValidationMessages";
-import ProgressBar from "@/app/admin/components/ProgressBar";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { CheckCircle2, ChevronLeft, ExternalLink, FileText, Lock, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
@@ -76,19 +75,6 @@ function dateLabel(value) {
   return Number.isNaN(d.getTime()) ? "—" : d.toLocaleDateString();
 }
 
-function yesNo(value) {
-  return value ? "Yes" : "No";
-}
-
-function Fact({ label, value, className = "" }) {
-  return (
-    <div className={className}>
-      <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-0.5 break-words text-sm font-medium text-foreground">{value}</div>
-    </div>
-  );
-}
-
 function Metric({ label, value, sub }) {
   return (
     <Card className="min-w-0 gap-0 p-4">
@@ -99,10 +85,6 @@ function Metric({ label, value, sub }) {
       {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
     </Card>
   );
-}
-
-function Flag({ label, on }) {
-  return <Badge variant={on ? "secondary" : "outline"}>{label}: {on ? "On" : "Off"}</Badge>;
 }
 
 function DetailsSaveBar({ locked = false, onSaved }) {
@@ -333,15 +315,11 @@ const FormDetailClient = () => {
   const internal = basics.internal || {};
   const pub = basics.public || {};
   const goals = meta?.goalsDates || reviewForm.goalsDates || {};
-  const publicDisplay = reviewForm.publicDisplay || meta?.publicDisplay || {};
-  const media = meta?.media || {};
-  const unavailable = meta?.unavailablePage || reviewForm.unavailablePage || {};
   const simpleContent = simple?.content || simple || {};
 
   const campaignId = String(meta?.campaignId || campaignIdParam || "");
   const displayName =
     simpleContent.displayName || pub.displayName || reviewForm.basics?.displayName || meta?.name || "Form";
-  const description = simpleContent.description || pub.description || reviewForm.basics?.description || "";
 
   const sectionsCompleted = meta?.sectionsCompleted || review?.sectionsCompleted || {};
   const keys = SECTION_KEYS[formKind];
@@ -359,10 +337,6 @@ const FormDetailClient = () => {
 
   const causes = Array.isArray(reviewForm.causes) ? reviewForm.causes : [];
   const addOns = Array.isArray(reviewForm.addOns) ? reviewForm.addOns : [];
-
-  const oneTimePresets = Array.isArray(simpleContent.presets) ? simpleContent.presets : [];
-  const monthlyPresets = Array.isArray(simpleContent.monthlyPresets) ? simpleContent.monthlyPresets : [];
-  const customNotes = Array.isArray(simpleContent.customNotes) ? simpleContent.customNotes : [];
 
   const currentStep = searchParams.get("step") || "gift";
   const detailsSection = searchParams.get("section") || "";
@@ -643,12 +617,6 @@ const FormDetailClient = () => {
     if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
   }, [tab, detailsSection, loading]);
 
-  useEffect(() => {
-    if (tab !== "edit" || !detailsSection) return;
-    const el = document.getElementById(`builder-section-${detailsSection}`);
-    if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [tab, detailsSection, currentStep, loading]);
-
   // The review's "Edit" links arrive with ?section=..., which must open the matching builder
   // collapsible too. Preview region clicks set this state directly; URL navigation needs the same.
   useEffect(() => {
@@ -742,12 +710,10 @@ const FormDetailClient = () => {
           {loading ? (
             <>
               <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-                {[0, 1, 2, 3, 4, 5].map((i) => (
+                {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                   <Skeleton key={i} className="h-[100px] rounded-xl" />
                 ))}
               </section>
-              <Skeleton className="h-48 rounded-xl" />
-              <Skeleton className="h-48 rounded-xl" />
             </>
           ) : (
             <>
@@ -777,220 +743,6 @@ const FormDetailClient = () => {
                   sub={meta?.updatedAt ? `Updated ${dateLabel(meta.updatedAt)}` : undefined}
                 />
               </section>
-
-              <div className="rounded-lg border px-4 py-3">
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <span>Sections completed</span>
-                  <span className="font-medium text-foreground">{done} of {keys.length}</span>
-                </div>
-                <ProgressBar value={completion} className="mt-2" />
-              </div>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Basics</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <Fact label="Display name" value={displayName} />
-                    <Fact label="Campaign type" value={pub.campaignType || reviewForm.basics?.campaignType || "—"} />
-                    <Fact label="Slug" value={meta?.slug || "—"} />
-                    <Fact label="Featured" value={yesNo(pub.featured)} />
-                    <Fact label="Listed" value={yesNo(pub.listed !== false)} />
-                    <Fact label="Categories" value={Number((pub.categoryIds || []).length)} />
-                    <Fact label="Fund cause" value={internal.fundCause || "—"} />
-                    <Fact label="Fund code" value={internal.fundCode || "—"} />
-                    <Fact label="Designation" value={internal.designation || "—"} />
-                    <Fact label="Beneficiary ID" value={internal.beneficiaryId || "—"} />
-                    <Fact label="Location / form used" value={internal.locationId || "—"} />
-                    <Fact label="Designations selected" value={Number((meta?.designationIds || []).length)} />
-                  </div>
-                  {description ? (
-                    <div className="border-t pt-4">
-                      <div className="text-xs font-medium text-muted-foreground">Description</div>
-                      <p className="mt-1 whitespace-pre-wrap text-sm text-foreground">{description}</p>
-                    </div>
-                  ) : null}
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Goals &amp; dates</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Fact label="Goal" value={goalAmount === null || goalAmount === undefined ? "—" : money(goalAmount, currency)} />
-                    <Fact label="Currencies" value={currencyList.length ? currencyList.join(", ") : "—"} />
-                    <Fact label="Start" value={dateLabel(goals.startAt || meta?.startAt)} />
-                    <Fact label="End" value={goals.endAt || meta?.endAt ? dateLabel(goals.endAt || meta?.endAt) : "Ongoing"} />
-                    <Fact label="Minimum donation" value={goals.minimumDonation ?? "—"} />
-                    <Fact label="Maximum donation" value={goals.maximumDonation ?? "—"} />
-                    <Fact label="Suggested amounts" value={Number((goals.suggestedAmounts || []).length)} />
-                    <Fact label="Recurring presets" value={Number((goals.recurringPresets || []).length)} />
-                    <Fact label="Custom fields" value={Number((goals.customNotes || []).length)} />
-                    <Fact label="Payment methods" value={Number((goals.paymentMethods || []).length)} />
-                  </div>
-                  <div className="flex flex-wrap gap-2 border-t pt-4">
-                    <Flag label="One-time" on={goals.allowOneTimeDonations !== false} />
-                    <Flag label="Recurring" on={Boolean(goals.allowRecurringDonations)} />
-                    <Flag label="Recurring split" on={goals.allowRecurringSplit !== false} />
-                    <Flag label="Flexible schedule" on={goals.allowFlexibleRecurringSchedule !== false} />
-                    <Flag label="Custom schedule" on={goals.allowCustomRecurringSchedule !== false} />
-                    <Flag label="Tipping" on={Boolean(goals.enableTipping)} />
-                    <Flag label="Anonymous" on={Boolean(goals.allowAnonymousDonations)} />
-                    <Flag label="Global note" on={Boolean(goals.showGlobalNote)} />
-                  </div>
-                </CardContent>
-              </Card>
-
-              {isSimple ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Amounts &amp; fees</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                      <Fact label="One-time amounts" value={oneTimePresets.length} />
-                      <Fact label="Monthly amounts" value={monthlyPresets.length} />
-                      <Fact label="Default one-time" value={simpleContent.defaultAmount ?? "—"} />
-                      <Fact label="Default monthly" value={simpleContent.defaultMonthlyAmount ?? "—"} />
-                      <Fact label="Fee default %" value={simpleContent.feePercent ?? "—"} />
-                      <Fact label="Fee minimum %" value={simpleContent.feeMinPercent ?? "—"} />
-                      <Fact label="Fee maximum %" value={simpleContent.feeMaxPercent ?? "—"} />
-                      <Fact label="Monthly donations" value={yesNo(simpleContent.allowRecurringDonations)} />
-                      <Fact label="Purposes selected" value={Number((simpleContent.causeIds || []).length)} />
-                      <Fact label="Add-ons enabled" value={yesNo(simpleContent.addonsEnabled)} />
-                      <Fact label="Add-ons selected" value={Number((simpleContent.addOnIds || []).length)} />
-                      <Fact label="Custom fields" value={customNotes.length} />
-                      <Fact label="Draft saved" value={yesNo(simple?.hasDraft)} />
-                      <Fact label="Marketing opt-in" value={simpleContent.marketingConsentMode || "checked"} />
-                    </div>
-
-                    {oneTimePresets.length ? (
-                      <div className="border-t pt-4">
-                        <div className="text-xs font-medium text-muted-foreground">One-time amounts</div>
-                        <div className="mt-2 space-y-1.5">
-                          {oneTimePresets.map((preset, index) => (
-                            <div key={preset?.id || index} className="flex flex-wrap items-baseline gap-2 text-sm">
-                              <span className="font-medium">{money(preset?.amount, currency)}</span>
-                              {String(preset?.amount) === String(simpleContent.defaultAmount) ? (
-                                <Badge variant="secondary">Default</Badge>
-                              ) : null}
-                              {preset?.description ? (
-                                <span className="text-muted-foreground">{preset.description}</span>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-
-                    {monthlyPresets.length ? (
-                      <div className="border-t pt-4">
-                        <div className="text-xs font-medium text-muted-foreground">Monthly amounts</div>
-                        <div className="mt-2 space-y-1.5">
-                          {monthlyPresets.map((preset, index) => (
-                            <div key={preset?.id || index} className="flex flex-wrap items-baseline gap-2 text-sm">
-                              <span className="font-medium">{money(preset?.amount, currency)}</span>
-                              {String(preset?.amount) === String(simpleContent.defaultMonthlyAmount) ? (
-                                <Badge variant="secondary">Default</Badge>
-                              ) : null}
-                              {preset?.description ? (
-                                <span className="text-muted-foreground">{preset.description}</span>
-                              ) : null}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    ) : null}
-                  </CardContent>
-                </Card>
-              ) : (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Causes, objectives &amp; add-ons</CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-4">
-                    <div>
-                      <div className="text-xs font-medium text-muted-foreground">Causes ({causes.length})</div>
-                      <div className="mt-2 flex flex-wrap gap-2">
-                        {causes.length ? (
-                          causes.map((cause) => (
-                            <Badge key={cause.id} variant="outline">
-                              {cause.iconEmoji ? `${cause.iconEmoji} ` : ""}
-                              {cause.name}
-                            </Badge>
-                          ))
-                        ) : (
-                          <span className="text-sm text-muted-foreground">None selected</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-xs font-medium text-muted-foreground">Add-ons ({addOns.length})</div>
-                      <div className="mt-2 space-y-1.5">
-                        {addOns.length ? (
-                          addOns.map((addOn) => (
-                            <div key={addOn.id} className="flex flex-wrap items-baseline gap-2 text-sm">
-                              <span className="font-medium">
-                                {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
-                                {addOn.addonName}
-                              </span>
-                              <span className="text-muted-foreground">
-                                {addOn.amountFieldLabel || "Amount"}: {money(addOn.amount, currency)}
-                              </span>
-                            </div>
-                          ))
-                        ) : (
-                          <span className="text-sm text-muted-foreground">None selected</span>
-                        )}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              )}
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Media &amp; public display</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <Fact label="Thumbnail" value={media.thumbnailImage?.path ? "Uploaded" : "Not set"} />
-                    <Fact label="Slider images" value={Number((media.sliderImages || []).length)} />
-                    <Fact label="Video URL" value={media.videoUrl || "—"} />
-                    <Fact label="Donate button label" value={publicDisplay.donateButtonLabel || "Support"} />
-                  </div>
-                  <div className="flex flex-wrap gap-2 border-t pt-4">
-                    <Flag label="Progress bar" on={publicDisplay.showProgressBar !== false} />
-                    <Flag label="Start/end dates" on={publicDisplay.showStartEndDates !== false} />
-                    <Flag label="Amount raised" on={publicDisplay.showAmountRaised !== false} />
-                    <Flag label="Target amount" on={publicDisplay.showTargetAmount !== false} />
-                    <Flag label="Donor count" on={publicDisplay.showDonorCount !== false} />
-                    <Badge variant="outline">
-                      Marketing opt-in: {publicDisplay.marketingConsentMode || simpleContent.marketingConsentMode || "checked"}
-                    </Badge>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {unavailable?.title || unavailable?.description || unavailable?.primaryButton?.label || unavailable?.secondaryButton?.label ? (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Unavailable page</CardTitle>
-                  </CardHeader>
-                  <CardContent className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <Fact label="Title" value={unavailable?.title || "—"} className="sm:col-span-2" />
-                    <Fact label="Description" value={unavailable?.description || "—"} className="sm:col-span-2" />
-                    <Fact label="Primary button" value={unavailable?.primaryButton?.label || "—"} />
-                    <Fact label="Primary URL" value={unavailable?.primaryButton?.url || "—"} />
-                    <Fact label="Secondary button" value={unavailable?.secondaryButton?.label || "—"} />
-                    <Fact label="Secondary URL" value={unavailable?.secondaryButton?.url || "—"} />
-                  </CardContent>
-                </Card>
-              ) : null}
             </>
           )}
         </TabsContent>

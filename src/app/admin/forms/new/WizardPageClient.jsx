@@ -17,7 +17,6 @@ import WizardStepPlaceholder from "../components/WizardStepPlaceholder";
 import WizardFooterNav from "../components/WizardFooterNav";
 import { isFormLockedStatus, useWizardFormStatus } from "../components/WizardFormStatus";
 import { getAdminCategories, getAdminFormBasics, getAdminFormById, unpublishAdminForm } from "@/services/admin";
-import { checkSavedGiftRules } from "../preview/formPublishRules";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -40,15 +39,9 @@ function BuilderSection({
   const meta = BUILDER_SECTION_META[sectionKey] || {};
 
   useEffect(() => {
-    if (!openSignal) return undefined;
+    if (!openSignal) return;
     setOpenValues(["section"]);
-    const frame = window.requestAnimationFrame(() => {
-      document
-        .getElementById(`builder-section-${sectionKey}`)
-        ?.scrollIntoView({ block: "start", behavior: "smooth" });
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [openSignal, sectionKey]);
+  }, [openSignal]);
 
   return (
     <Accordion multiple value={openValues} onValueChange={setOpenValues}>
@@ -117,16 +110,35 @@ const WizardContent = ({
 
   useEffect(() => {
     if (!sectionFocus.section) return undefined;
-    setHighlightSection(sectionFocus.section);
-    const frame = window.requestAnimationFrame(() => {
-      document
-        .getElementById(`builder-section-${sectionFocus.section}`)
-        ?.scrollIntoView({ block: "start", behavior: "smooth" });
-    });
-    const timer = window.setTimeout(() => setHighlightSection(""), 2000);
+    const sectionKey = sectionFocus.section;
+    setHighlightSection(sectionKey);
+
+    let cancelled = false;
+    let scrollTimer = 0;
+    let attempts = 0;
+
+    // Wait for the section to open and settle before scrolling, then scroll
+    // instantly so a later layout change cannot cancel it.
+    const scrollToSection = () => {
+      if (cancelled) return;
+      const el = document.getElementById(`builder-section-${sectionKey}`);
+      if (el) {
+        el.scrollIntoView({ block: "start" });
+        return;
+      }
+      if (attempts < 50) {
+        attempts += 1;
+        scrollTimer = window.setTimeout(scrollToSection, 100);
+      }
+    };
+
+    scrollTimer = window.setTimeout(scrollToSection, 300);
+    const highlightTimer = window.setTimeout(() => setHighlightSection(""), 2000);
+
     return () => {
-      window.cancelAnimationFrame(frame);
-      window.clearTimeout(timer);
+      cancelled = true;
+      window.clearTimeout(scrollTimer);
+      window.clearTimeout(highlightTimer);
     };
   }, [sectionFocus.section, sectionFocus.nonce]);
 
@@ -139,48 +151,16 @@ const WizardContent = ({
     }
   }
 
-  function focusOnError(result) {
-    if (!result?.focusSection) return;
-    setSectionFocus((prev) => ({
-      section: result.focusSection,
-      nonce: Math.max(prev.nonce, 0) + 1,
-    }));
-  }
-
   async function nextFrom(nextStep) {
-    const validated = await guard?.validateAll?.();
-    if (validated && validated.ok === false) {
-      focusOnError(validated);
-      return;
-    }
     const result = await flushAll();
     if (result && result.ok === false) return;
-    if (step === "gift") {
-      const savedRules = await checkSavedGiftRules(initialFormId);
-      if (savedRules.ok === false) {
-        toast.error(savedRules.error);
-        focusOnError({ focusSection: "amount" });
-        return;
-      }
-    }
     if (nextStep) navigateToStep(nextStep, initialFormId);
     else exitToForms();
   }
 
   async function nextToReview() {
-    const validated = await guard?.validateAll?.();
-    if (validated && validated.ok === false) {
-      focusOnError(validated);
-      return;
-    }
     const result = await flushAll();
     if (result && result.ok === false) return;
-    const savedRules = await checkSavedGiftRules(initialFormId);
-    if (savedRules.ok === false) {
-      toast.error(savedRules.error);
-      focusOnError({ focusSection: "amount" });
-      return;
-    }
     if (onRequestReview) onRequestReview();
     else exitToForms();
   }
