@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CircleDollarSign, CheckCircle2, FileText, HeartHandshake, Megaphone, PackagePlus, SlidersHorizontal } from "lucide-react";
 import { useFormEditorGuard } from "@/app/admin/forms/components/FormEditorGuardProvider";
 import { getAdminAddOns, getAdminSettingsExchangeRates } from "@/services/admin";
 import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes } from "@/utils/currencies";
@@ -9,7 +10,12 @@ import PurposePicker from "./PurposePicker";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
 import AdminSelect from "@/app/admin/components/AdminSelect";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { SettingsGroup } from "../../components/builder/SettingsBlocks";
+import { SectionHeader, sectionStatusMeta } from "../../components/builder/sectionMeta";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,8 +50,7 @@ function toDecimalInput(raw) {
 
 function toRows(list) {
   const rows = Array.isArray(list) ? list : [];
-  const source = rows.length > 0 ? rows : [{}];
-  return source.map((row) => ({
+  return rows.map((row) => ({
     amount: row?.amount === 0 || row?.amount ? String(row.amount) : "",
     description: String(row?.description || ""),
   }));
@@ -67,7 +72,33 @@ function addOnPriceLabel(addOn) {
   return pricing.type === "formula" ? `${money} base` : money;
 }
 
-const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSubmit, onPublish, onPreview, onDiscard }) => {
+
+function SimpleSection({ value, icon, title, description, status, children }) {
+  return (
+    <AccordionItem value={value} className="scroll-mt-4 rounded-xl border px-3.5 sm:px-4">
+      <AccordionTrigger className="py-3 hover:decoration-transparent">
+        <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
+          <SectionHeader
+            icon={icon}
+            title={title}
+            description={description}
+            statusHint={status?.statusHint || ""}
+          />
+          {status?.statusLabel ? (
+            <Badge variant={status.statusVariant} className={status.statusClassName}>
+              {status.statusLabel}
+            </Badge>
+          ) : null}
+        </span>
+      </AccordionTrigger>
+      <AccordionContent keepMounted>
+        <div className="space-y-5 border-t pt-4">{children}</div>
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
+
+const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formId = "", onDisplayNameChange, onSubmit, onPublish, onPreview, onDiscard }) => {
   const guard = useFormEditorGuard();
 
   const [displayName, setDisplayName] = useState("");
@@ -92,6 +123,13 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
   const [addOnsError, setAddOnsError] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [error, setError] = useState("");
+  const [saveState, setSaveState] = useState("idle");
+  const [openSections, setOpenSections] = useState(() => ["basics"]);
+  const guardRef = useRef(guard);
+  guardRef.current = guard;
+  const onSubmitRef = useRef(onSubmit);
+  onSubmitRef.current = onSubmit;
+  const latestKeyRef = useRef("");
 
   // `initial` is replaced after every save, publish and discard, so the fields always settle on
   // whatever the server actually stored.
@@ -135,6 +173,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
     setAddOnIds((Array.isArray(initial.addOnIds) ? initial.addOnIds : []).map((id) => String(id)));
     setCustomNotes(Array.isArray(initial.customNotes) ? initial.customNotes : []);
     setIsDirty(false);
+    setSaveState("idle");
   }, [initial]);
 
   /* Only currencies with a saved rate can actually be converted, so the rest are not offered. */
@@ -294,16 +333,44 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
       const payload = buildPayload();
       if (!payload) return { ok: false, error: "Form name needs at least 3 characters." };
 
-      const result = await onSubmit?.(payload);
+      const result = await onSubmitRef.current?.(payload, { background: true });
       if (result?.ok) {
         setIsDirty(false);
+        setSaveState("saved");
         guard.markClean?.();
       }
       return result?.ok ? { ok: true } : { ok: false, error: result?.error || "Could not save." };
     });
 
     return () => guard.clearFlush?.(token);
-  }, [guard, buildPayload, onSubmit]);
+  }, [guard, buildPayload]);
+
+  const payload = buildPayload();
+  const payloadKey = payload ? JSON.stringify(payload) : "";
+
+  useEffect(() => {
+    latestKeyRef.current = payloadKey;
+    if (!isDirty || !payloadKey) return undefined;
+
+    setSaveState("dirty");
+    const keyAtStart = payloadKey;
+    const timer = window.setTimeout(async () => {
+      setSaveState("saving");
+      const result = await onSubmitRef.current?.(JSON.parse(keyAtStart), { background: true });
+      if (latestKeyRef.current !== keyAtStart) return;
+      if (result?.ok) {
+        setIsDirty(false);
+        setSaveState("saved");
+        setError("");
+        guardRef.current?.markClean?.();
+      } else {
+        setSaveState("error");
+        if (result?.error) setError(result.error);
+      }
+    }, 800);
+
+    return () => window.clearTimeout(timer);
+  }, [isDirty, payloadKey]);
 
   async function run(action) {
     const payload = buildPayload();
@@ -336,232 +403,265 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
     }
   }
 
-  return (
-    <div className="space-y-6">
-      {/* Name and fee are short fields, so they share one row instead of two tall cards. */}
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle>Form Name <span className="text-destructive">*</span></CardTitle>
-            <CardDescription>This is the heading donors see on the form.</CardDescription>
-          </CardHeader>
+  const nameOk = displayName.trim().length >= 3;
+  const currencyOk = Array.isArray(currencies) && currencies.length > 0;
+  const oneTimeOk = (Array.isArray(presets) ? presets : []).some(
+    (row) => Number(String(row?.amount ?? "").replace(/,/g, "")) > 0
+  );
+  const purposesOk = Array.isArray(causeIds) && causeIds.length > 0;
+  const addonsMissing = addonsEnabled && addOnIds.length === 0;
+  const basicsStatus = sectionStatusMeta({ required: true, complete: nameOk, errors: [] });
+  const amountsStatus = sectionStatusMeta({ required: true, complete: currencyOk && oneTimeOk, errors: [] });
+  const purposesStatus = sectionStatusMeta({ required: true, complete: purposesOk, errors: [] });
+  const marketingStatus = sectionStatusMeta({ required: false, complete: false, errors: [] });
+  const addonsStatus = sectionStatusMeta({
+    required: false,
+    complete: addonsEnabled && addOnIds.length > 0,
+    errors: addonsMissing ? ["Choose at least one add-on, or turn add-ons off."] : [],
+  });
+  const customStatus = sectionStatusMeta({ required: false, complete: customNotes.length > 0, errors: [] });
 
-          <CardContent>
-          <div>
+  return (
+    <div className="space-y-4">
+      {formId ? (
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <CheckCircle2 className="size-3.5" aria-hidden="true" />
+          Changes are saved automatically. You can leave and come back anytime.
+        </p>
+      ) : null}
+
+      <Accordion multiple value={openSections} onValueChange={setOpenSections} className="space-y-3">
+        <SimpleSection
+          value="basics"
+          icon={FileText}
+          title="Basics"
+          description="Name and basic settings for this form."
+          status={basicsStatus}
+        >
+          {!formId ? (
+            <Alert>
+              <AlertDescription>
+                Start here. Fill in Form Name. The draft is created automatically as you type.
+              </AlertDescription>
+            </Alert>
+          ) : null}
+
+          <SettingsGroup
+            title={<>Form Name <span className="text-destructive">*</span></>}
+            description="This is the heading donors see on the form."
+          >
             <Input
+              id="simple-form-name"
               value={displayName}
               maxLength={MAX_LABEL_LENGTH}
               disabled={busy}
               onChange={(e) => {
-                setDisplayName(e.target.value);
+                const next = e.target.value;
+                setDisplayName(next);
+                onDisplayNameChange?.(next);
                 touch();
               }}
               placeholder="e.g. General Donation"
             />
-          </div>
-          </CardContent>
-        </Card>
+          </SettingsGroup>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Platform Fee</CardTitle>
-            <CardDescription>
-              The fee slider. The donor can pick a percent between Min and Max, and Default is where
-              it starts. Leave all three empty to show no slider.
-            </CardDescription>
-          </CardHeader>
-
-          <CardContent>
-          <div className="grid grid-cols-3 gap-2">
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Min %</Label>
-              <Input
-                value={feeMinPercent}
-                inputMode="numeric"
-                disabled={busy}
-                onChange={(e) => {
-                  setFeeMinPercent(e.target.value.replace(/[^\d.]/g, ""));
-                  touch();
-                }}
-                placeholder="0"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Max %</Label>
-              <Input
-                value={feeMaxPercent}
-                inputMode="numeric"
-                disabled={busy}
-                onChange={(e) => {
-                  setFeeMaxPercent(e.target.value.replace(/[^\d.]/g, ""));
-                  touch();
-                }}
-                placeholder={`0-${MAX_FEE_PERCENT}`}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Default %</Label>
-              <Input
-                value={feePercent}
-                inputMode="numeric"
-                disabled={busy}
-                onChange={(e) => {
-                  setFeePercent(e.target.value.replace(/[^\d.]/g, ""));
-                  touch();
-                }}
-                placeholder="Start"
-              />
-            </div>
-          </div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Form Goal</CardTitle>
-          <CardDescription>
-            Optional target for this form. It appears in the forms list only.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-        <div className="max-w-[260px]">
-          <div className="flex items-center gap-1 rounded-lg border bg-background px-3">
-            <span aria-hidden="true" className="text-xs font-semibold text-muted-foreground">
-              {currencies[0] || "USD"}
-            </span>
-            <Input
-              value={goalAmount}
-              inputMode="decimal"
-              disabled={busy}
-              onChange={(e) => {
-                setGoalAmount(toDecimalInput(e.target.value));
-                touch();
-              }}
-              placeholder="e.g. 10000"
-              className="border-0 bg-transparent shadow-none focus-visible:ring-0"
-            />
-          </div>
-        </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Currencies</CardTitle>
-          <CardDescription>
-            Tick every currency this form offers. The first one is the base. The amounts below are
-            entered in the base currency and converted for the others using your saved rates.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-        <div className="flex flex-wrap gap-2">
-          {currencyOptions.map((code) => {
-            const checked = currencies.includes(code);
-            return (
-              <label
-                key={code}
-                className={`flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-sm transition-colors ${
-                  checked ? "border-primary text-primary" : "border-border text-foreground"
-                }`}
-              >
-                <Checkbox
-                  checked={checked}
+          <SettingsGroup
+            title="Form Goal"
+            description="Optional target for this form. It appears in the forms list only."
+          >
+            <div className="max-w-[260px]">
+              <div className="flex items-center gap-1 rounded-lg border bg-background px-3">
+                <span aria-hidden="true" className="text-xs font-semibold text-muted-foreground">
+                  {currencies[0] || "USD"}
+                </span>
+                <Input
+                  value={goalAmount}
+                  inputMode="decimal"
                   disabled={busy}
-                  onCheckedChange={() => toggleCurrency(code)}
+                  onChange={(e) => {
+                    setGoalAmount(toDecimalInput(e.target.value));
+                    touch();
+                  }}
+                  placeholder="e.g. 10000"
+                  className="border-0 bg-transparent shadow-none focus-visible:ring-0"
                 />
-                {code}
-                {currencies[0] === code ? (
-                  <span className="text-xs text-muted-foreground">base</span>
-                ) : null}
+              </div>
+            </div>
+          </SettingsGroup>
+        </SimpleSection>
+
+        <SimpleSection
+          value="amounts"
+          icon={CircleDollarSign}
+          title="Amounts & fees"
+          description="Currencies, preset amounts and platform fee."
+          status={amountsStatus}
+        >
+          <SettingsGroup
+            title={<>Currencies <span className="text-destructive">*</span></>}
+            description="Tick every currency this form offers. The first one is the base. The amounts below are entered in the base currency and converted for the others using your saved rates."
+          >
+            <div className="flex flex-wrap gap-2">
+              {currencyOptions.map((code) => {
+                const checked = currencies.includes(code);
+                return (
+                  <Button
+                    key={code}
+                    type="button"
+                    variant={checked ? "default" : "outline"}
+                    aria-pressed={checked}
+                    onClick={() => toggleCurrency(code)}
+                    disabled={busy}
+                    className="min-h-11 px-3 sm:min-h-9"
+                  >
+                    {code}
+                    {currencies[0] === code ? (
+                      <span className="ml-1.5 text-xs opacity-70">base</span>
+                    ) : null}
+                  </Button>
+                );
+              })}
+            </div>
+          </SettingsGroup>
+
+          <PresetListEditor
+            title={<>One-time Amounts <span className="text-destructive">*</span></>}
+            hint="Choose the amount the form starts on. Add a short description to each one."
+            currencyLabel={currencies[0] || "USD"}
+            presets={presets}
+            defaultAmount={defaultPresetAmount}
+            onChange={setPresets}
+            onDefaultChange={setDefaultPresetAmount}
+            onDirty={touch}
+            disabled={busy}
+          />
+
+          <PresetListEditor
+            title="Monthly Amounts"
+            hint="Optional. These are used when a donor switches the form to monthly. Choose the amount monthly starts on."
+            amountPlaceholder="Amount / month"
+            currencyLabel={currencies[0] || "USD"}
+            presets={monthlyPresets}
+            defaultAmount={defaultMonthlyAmount}
+            onChange={setMonthlyPresets}
+            onDefaultChange={setDefaultMonthlyAmount}
+            onDirty={touch}
+            disabled={busy}
+            collapsed={!allowRecurring}
+            toggle={
+              <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
+                <Checkbox
+                  checked={allowRecurring}
+                  disabled={busy}
+                  onCheckedChange={(next) => {
+                    setAllowRecurring(Boolean(next));
+                    touch();
+                  }}
+                />
+                <span className={allowRecurring ? "font-semibold" : "text-muted-foreground"}>
+                  Allow monthly donations
+                </span>
               </label>
-            );
-          })}
+            }
+          />
+
+          <SettingsGroup
+            title="Platform Fee"
+            description="The fee slider. The donor can pick a percent between Min and Max, and Default is where it starts. Leave all three empty to show no slider."
+          >
+            <div className="grid grid-cols-3 gap-2">
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Min %</Label>
+                <Input
+                  value={feeMinPercent}
+                  inputMode="numeric"
+                  disabled={busy}
+                  onChange={(e) => {
+                    setFeeMinPercent(e.target.value.replace(/[^\d.]/g, ""));
+                    touch();
+                  }}
+                  placeholder="0"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Max %</Label>
+                <Input
+                  value={feeMaxPercent}
+                  inputMode="numeric"
+                  disabled={busy}
+                  onChange={(e) => {
+                    setFeeMaxPercent(e.target.value.replace(/[^\d.]/g, ""));
+                    touch();
+                  }}
+                  placeholder={`0-${MAX_FEE_PERCENT}`}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Default %</Label>
+                <Input
+                  value={feePercent}
+                  inputMode="numeric"
+                  disabled={busy}
+                  onChange={(e) => {
+                    setFeePercent(e.target.value.replace(/[^\d.]/g, ""));
+                    touch();
+                  }}
+                  placeholder="Start"
+                />
+              </div>
+            </div>
+          </SettingsGroup>
+        </SimpleSection>
+
+        <SimpleSection
+          value="purposes"
+          icon={HeartHandshake}
+          title="Donation Purposes"
+          description="These come from your Causes list."
+          status={purposesStatus}
+        >
+          <PurposePicker selectedIds={causeIds} onChange={setCauseIds} onDirty={touch} disabled={busy} />
+        </SimpleSection>
+
+        <div className="flex items-center gap-3 pt-2">
+          <span className="text-sm font-semibold text-foreground">Optional settings</span>
+          <span className="shrink-0 text-xs text-muted-foreground">You can publish without these.</span>
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
         </div>
-        </CardContent>
-      </Card>
 
-      <PresetListEditor
-        title={<>One-time Amounts <span className="text-destructive">*</span></>}
-        hint="Choose the amount the form starts on. Add a short description to each one."
-        presets={presets}
-        defaultAmount={defaultPresetAmount}
-        onChange={setPresets}
-        onDefaultChange={setDefaultPresetAmount}
-        onDirty={touch}
-        disabled={busy}
-      />
-
-      {/* Off hides the amounts: a form that takes no monthly gifts has nowhere to use them. */}
-      <PresetListEditor
-        title="Monthly Amounts"
-        hint="Optional. These are used when a donor switches the form to monthly. Choose the amount monthly starts on."
-        amountPlaceholder="Amount / month"
-        presets={monthlyPresets}
-        defaultAmount={defaultMonthlyAmount}
-        onChange={setMonthlyPresets}
-        onDefaultChange={setDefaultMonthlyAmount}
-        onDirty={touch}
-        disabled={busy}
-        collapsed={!allowRecurring}
-        toggle={
-          <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
-            <Checkbox
-              checked={allowRecurring}
-              disabled={busy}
-              onCheckedChange={(next) => {
-                setAllowRecurring(Boolean(next));
+        <SimpleSection
+          value="marketing"
+          icon={Megaphone}
+          title="Marketing Opt-in"
+          description="How the “email updates” checkbox starts in this popup."
+          status={marketingStatus}
+        >
+          <div className="max-w-md">
+            <AdminSelect
+              value={marketingConsentMode}
+              onChange={(next) => {
+                setMarketingConsentMode(next);
                 touch();
               }}
+              options={[
+                { value: "checked", label: "Checked by default (donor can uncheck)" },
+                { value: "unchecked", label: "Unchecked by default (donor can check)" },
+                { value: "hidden", label: "Hidden (collect no consent)" },
+              ]}
+              disabled={busy}
+              className="w-full"
             />
-            <span className={allowRecurring ? "font-semibold" : "text-muted-foreground"}>
-              Allow monthly donations
-            </span>
-          </label>
-        }
-      />
+          </div>
+        </SimpleSection>
 
-      <PurposePicker selectedIds={causeIds} onChange={setCauseIds} onDirty={touch} disabled={busy} />
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Marketing Opt-in</CardTitle>
-          <CardDescription>
-            How the “email updates” checkbox starts in this popup.
-          </CardDescription>
-        </CardHeader>
-
-        <CardContent>
-        <div className="max-w-md">
-          <AdminSelect
-            value={marketingConsentMode}
-            onChange={(next) => {
-              setMarketingConsentMode(next);
-              touch();
-            }}
-            options={[
-              { value: "checked", label: "Checked by default (donor can uncheck)" },
-              { value: "unchecked", label: "Unchecked by default (donor can check)" },
-              { value: "hidden", label: "Hidden (collect no consent)" },
-            ]}
-            disabled={busy}
-            className="w-full"
-          />
-        </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Add-ons{addonsEnabled ? <span className="text-destructive"> *</span> : null}</CardTitle>
-          <CardDescription>
-            Optional extras shown beside the amount. Pick them from the platform&apos;s add-ons;
-            their price and cause code stay there, so nothing is typed twice.
-          </CardDescription>
-          <CardAction>
-          <label className="flex h-8 cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
+        <SimpleSection
+          value="addons"
+          icon={PackagePlus}
+          title={<>Add-ons{addonsEnabled ? <span className="text-destructive"> *</span> : null}</>}
+          description="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and cause code stay there, so nothing is typed twice."
+          status={addonsStatus}
+        >
+          <label className="flex h-8 w-fit cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
             <Checkbox
               checked={addonsEnabled}
               disabled={busy}
@@ -574,88 +674,93 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
               Enable add-ons
             </span>
           </label>
-          </CardAction>
-        </CardHeader>
 
-        <CardContent>
-        {addonsEnabled ? (
-          <div className="mt-3 grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-            {addOnsLoading ? (
-              <p className="text-sm text-muted-foreground">Loading add-ons…</p>
-            ) : addOnsError ? (
-              <p className="text-sm text-destructive">{addOnsError}</p>
-            ) : availableAddOns.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
-                No active add-ons yet. Create one under Add-ons first.
-              </p>
-            ) : (
-              availableAddOns.map((addOn) => {
-                const id = addOnIdentifier(addOn);
-                const checked = addOnIds.includes(id);
+          {addonsEnabled ? (
+            <div className="grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
+              {addOnsLoading ? (
+                <p className="text-sm text-muted-foreground">Loading add-ons…</p>
+              ) : addOnsError ? (
+                <p className="text-sm text-destructive">{addOnsError}</p>
+              ) : availableAddOns.length === 0 ? (
+                <p className="text-sm text-muted-foreground">
+                  No active add-ons yet. Create one under Add-ons first.
+                </p>
+              ) : (
+                availableAddOns.map((addOn) => {
+                  const id = addOnIdentifier(addOn);
+                  const checked = addOnIds.includes(id);
 
-                return (
-                  <label
-                    key={id}
-                    title={addOn.shortDescription || addOn.addonName}
-                    className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${
-                      checked ? "border-primary/40 bg-primary/5" : ""
-                    }`}
-                  >
-                    <Checkbox
-                      checked={checked}
-                      disabled={busy}
-                      onCheckedChange={() => {
-                        setAddOnIds((prev) =>
-                          prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
-                        );
-                        touch();
-                      }}
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-baseline justify-between gap-2">
-                        <span className="truncate text-sm font-medium text-foreground">
-                          {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
-                          {addOn.addonName}
+                  return (
+                    <label
+                      key={id}
+                      title={addOn.shortDescription || addOn.addonName}
+                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${
+                        checked ? "border-primary/40 bg-primary/5" : ""
+                      }`}
+                    >
+                      <Checkbox
+                        checked={checked}
+                        disabled={busy}
+                        onCheckedChange={() => {
+                          setAddOnIds((prev) =>
+                            prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
+                          );
+                          touch();
+                        }}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="truncate text-sm font-medium text-foreground">
+                            {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
+                            {addOn.addonName}
+                          </span>
+                          <span className="shrink-0 text-xs font-semibold text-muted-foreground">
+                            {addOnPriceLabel(addOn)}
+                          </span>
                         </span>
-                        <span className="shrink-0 text-xs font-semibold text-muted-foreground">
-                          {addOnPriceLabel(addOn)}
-                        </span>
+                        {addOn.shortDescription ? (
+                          <span className="block truncate text-xs text-muted-foreground">
+                            {addOn.shortDescription}
+                          </span>
+                        ) : null}
                       </span>
-                      {addOn.shortDescription ? (
-                        <span className="block truncate text-xs text-muted-foreground">
-                          {addOn.shortDescription}
-                        </span>
-                      ) : null}
-                    </span>
-                  </label>
-                );
-              })
-            )}
-          </div>
-        ) : null}
-        </CardContent>
-      </Card>
+                    </label>
+                  );
+                })
+              )}
+            </div>
+          ) : null}
+        </SimpleSection>
 
-      <CustomNotesEditor
-        title="Custom Fields"
-        value={customNotes}
-        onChange={(next) => {
-          setCustomNotes(next);
-          touch();
-        }}
-        disabled={busy}
-      />
+        <SimpleSection
+          value="custom"
+          icon={SlidersHorizontal}
+          title="Custom Fields"
+          description="Extra questions asked at checkout. Give it a label and pick an answer type."
+          status={customStatus}
+        >
+          <CustomNotesEditor
+            title=""
+            hideDescription
+            value={customNotes}
+            onChange={(next) => {
+              setCustomNotes(next);
+              touch();
+            }}
+            disabled={busy}
+          />
+        </SimpleSection>
+      </Accordion>
 
-      {/* Bottom of the page, the same place the advanced form puts its actions. */}
       <div className="sticky bottom-0 z-10">
         <SimpleFormControls
           isBusy={busy}
           isDirty={isDirty}
           hasDraft={hasDraft}
           publishedAt={publishedAt}
+          saveState={saveState}
           message={error || message?.text}
           messageTone={error ? "bad" : message?.tone}
-          onSave={() => run(onSubmit)}
           onPublish={() => run(onPublish)}
           onPreview={() => preview()}
           onDiscard={onDiscard}
@@ -663,6 +768,6 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
       </div>
     </div>
   );
-}
+};
 
 export default SimpleFormEditor;

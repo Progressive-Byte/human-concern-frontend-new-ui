@@ -947,7 +947,7 @@ const FormDetailClient = () => {
               }
             >
               {isSimple ? (
-                <SimpleFormPageClient />
+                <SimpleFormPageClient embedded formId={formId} campaignId={campaignId} />
               ) : !formId ? (
                 <DraftRequiredState
                   title="Fill in Basics first"

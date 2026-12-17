@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { getAdminCauses } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeItems(res) {
@@ -65,34 +64,29 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Donation Purposes <span className="text-destructive">*</span></CardTitle>
-        <CardDescription>These come from your Causes list.</CardDescription>
-        <CardAction>
-          <div className="text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{selectedSet.size}</span> selected
-          </div>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent>
+    <div className="space-y-3">
       {error ? (
-        <Alert variant="destructive" className="mt-4">
+        <Alert variant="destructive">
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
 
+      <div className="text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">{selectedSet.size}</span> selected
+      </div>
+
       {loading ? (
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {Array.from({ length: 5 }).map((_, index) => (
             <Skeleton key={index} className="h-9 w-32 rounded-full" />
           ))}
         </div>
       ) : causes.length === 0 ? (
-        <div className="py-10 text-center text-sm text-muted-foreground">No causes available.</div>
+        <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
+          No causes available.
+        </div>
       ) : (
-        <div className="mt-5 flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2">
           {causes.map((cause) => {
             const id = String(cause?._id || cause?.id || "").trim();
             const active = id ? selectedSet.has(id) : false;
@@ -103,11 +97,11 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
                 key={id || cause?.name}
                 type="button"
                 size="sm"
-                variant={active ? "secondary" : "outline"}
+                variant={active ? "default" : "outline"}
                 onClick={() => toggle(id)}
                 disabled={!id || disabled}
                 aria-pressed={active}
-                className="rounded-full"
+                className="min-h-11 sm:min-h-9"
               >
                 {emoji ? <span className="mr-1.5">{emoji}</span> : null}
                 {String(cause?.name || "Cause")}
@@ -116,9 +110,8 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
           })}
         </div>
       )}
-      </CardContent>
-    </Card>
+    </div>
   );
-}
+};
 
 export default PurposePicker;

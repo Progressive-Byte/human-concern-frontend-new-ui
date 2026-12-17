@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 /*
-  The Save draft / Publish / Discard draft row plus its badges.
-  Save draft is off until something changed, Discard is off when nothing is pending, and Publish
-  always saves first so it publishes exactly what is on screen.
+  The Preview / Publish / Discard draft row plus its badges.
+  Changes save automatically, so there is no Save draft button. Publish always saves first so it
+  publishes exactly what is on screen.
 */
 const SimpleFormControls = ({
   isBusy,
@@ -16,7 +16,7 @@ const SimpleFormControls = ({
   publishedAt,
   message,
   messageTone = "ok",
-  onSave,
+  saveState = "idle",
   onPublish,
   onPreview,
   onDiscard,
@@ -24,14 +24,15 @@ const SimpleFormControls = ({
   return (
     <Card className=" gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        {/* Status on the left, actions on the right, the same way the advanced form lays its bar out. */}
         <div className="flex flex-wrap items-center gap-3 text-xs">
-          {isDirty ? (
+          {saveState === "saving" ? (
+            <Badge variant="outline">Saving…</Badge>
+          ) : saveState === "error" ? (
+            <Badge variant="destructive">Not saved</Badge>
+          ) : isDirty ? (
             <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-700">Unsaved changes</Badge>
           ) : null}
-          {hasDraft && !isDirty ? (
-            <Badge variant="secondary">Draft not published</Badge>
-          ) : null}
+          {hasDraft && !isDirty ? <Badge variant="secondary">Draft not published</Badge> : null}
 
           <span className="text-muted-foreground">
             {publishedAt
@@ -41,10 +42,6 @@ const SimpleFormControls = ({
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" onClick={onSave} disabled={isBusy || !isDirty}>
-            Save draft
-          </Button>
-
           <Button type="button" variant="outline" onClick={onPreview} disabled={isBusy}>
             Preview
           </Button>
@@ -73,5 +70,5 @@ const SimpleFormControls = ({
       ) : null}
     </Card>
   );
-}
+};
 export default SimpleFormControls;

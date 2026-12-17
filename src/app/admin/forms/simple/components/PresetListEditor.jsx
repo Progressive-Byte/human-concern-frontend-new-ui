@@ -1,8 +1,12 @@
 "use client";
 
+import { useId } from "react";
+import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { SettingsGroup } from "../../components/builder/SettingsBlocks";
 
 const MAX_PRESETS = 12;
 
@@ -35,6 +39,7 @@ const PresetListEditor = ({
   title,
   hint,
   amountPlaceholder = "Amount",
+  currencyLabel = "",
   presets = [],
   defaultAmount = "",
   onChange,
@@ -44,6 +49,7 @@ const PresetListEditor = ({
   toggle = null,
   collapsed = false,
 }) => {
+  const idBase = useId();
   const rows = Array.isArray(presets) ? presets : [];
 
   function updateRow(index, patch) {
@@ -70,8 +76,6 @@ const PresetListEditor = ({
   }
 
   function removeRow(index) {
-    if (rows.length <= 1) return;
-
     const removed = rows[index];
     const next = rows.filter((_, i) => i !== index);
 
@@ -85,98 +89,123 @@ const PresetListEditor = ({
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        {hint ? <CardDescription>{hint}</CardDescription> : null}
-        <CardAction>
-          <div className="flex flex-wrap items-center justify-end gap-3">
-            {collapsed ? null : (
-              <div className="text-sm text-muted-foreground">
-                <span className="font-medium text-foreground">{rows.length}</span> of {MAX_PRESETS}
-              </div>
-            )}
-            {toggle}
-          </div>
-        </CardAction>
-      </CardHeader>
-
-      <CardContent>
-      <div className="space-y-3" hidden={collapsed}>
-        {rows.map((row, index) => {
-          const isDefault =
-            Number(row?.amount) > 0 && String(defaultAmount) === String(row?.amount);
-
-          return (
-            <div
-              key={index}
-              className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3 sm:flex-row sm:items-center"
-            >
-              <div className="flex w-full items-center gap-1 rounded-lg border bg-background px-3 sm:w-[170px]">
-                <span aria-hidden="true" className="text-sm font-semibold text-muted-foreground">
-                  $
-                </span>
-                <Input
-                  value={row?.amount ?? ""}
-                  type="text"
-                  inputMode="decimal"
-                  autoComplete="off"
-                  aria-label={amountPlaceholder}
-                  disabled={disabled}
-                  onChange={(e) => updateRow(index, { amount: toAmountInput(e.target.value) })}
-                  placeholder={amountPlaceholder}
-                  className="border-0 bg-transparent px-1 shadow-none focus-visible:ring-0"
-                />
-              </div>
-
-              <div className="flex-1">
-                <Input
-                  value={row?.description ?? ""}
-                  maxLength={300}
-                  disabled={disabled}
-                  onChange={(e) => updateRow(index, { description: e.target.value })}
-                  placeholder="What it provides (optional)"
-                />
-              </div>
-
-              <Button
-                type="button"
-                variant={isDefault ? "default" : "outline"}
-                onClick={() => {
-                  onDefaultChange?.(row?.amount ?? "");
-                  onDirty?.();
-                }}
-                disabled={disabled || !(Number(row?.amount) > 0)}
-              >
-                {isDefault ? "Default" : "Set default"}
-              </Button>
-
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => removeRow(index)}
-                disabled={disabled || rows.length <= 1}
-              >
-                Remove
-              </Button>
+    <SettingsGroup
+      title={title}
+      description={hint}
+      aside={
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {collapsed ? null : (
+            <span className="text-xs text-muted-foreground">
+              <span className="font-medium text-foreground">{rows.length}</span> of {MAX_PRESETS}
+            </span>
+          )}
+          {toggle}
+        </div>
+      }
+    >
+      <div className="space-y-2" hidden={collapsed}>
+        {rows.length ? (
+          <>
+            <div className="hidden gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[150px_minmax(0,1fr)_110px_36px]">
+              <span>Amount{currencyLabel ? ` (${currencyLabel})` : ""}</span>
+              <span>Description</span>
+              <span>Default</span>
+              <span />
             </div>
-          );
-        })}
-      </div>
 
-      <div className="mt-4" hidden={collapsed}>
-        <Button
-          type="button"
-          variant="outline"
-          onClick={addRow}
-          disabled={disabled || rows.length >= MAX_PRESETS}
-        >
-          Add amount
-        </Button>
+            {rows.map((row, index) => {
+              const isDefault =
+                Number(row?.amount) > 0 && String(defaultAmount) === String(row?.amount);
+              const canDefault = Number(row?.amount) > 0;
+              const radioId = `${idBase}-default-${index}`;
+
+              return (
+                <div
+                  key={index}
+                  className="flex items-start gap-2 rounded-lg border bg-background p-2.5 transition hover:bg-muted/40"
+                >
+                  <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[150px_minmax(0,1fr)_110px]">
+                    <div>
+                      <Input
+                        value={row?.amount ?? ""}
+                        type="text"
+                        inputMode="decimal"
+                        autoComplete="off"
+                        aria-label={`${amountPlaceholder} ${index + 1}`}
+                        disabled={disabled}
+                        onChange={(e) => updateRow(index, { amount: toAmountInput(e.target.value) })}
+                        placeholder={amountPlaceholder}
+                        className="h-9"
+                      />
+                    </div>
+
+                    <div>
+                      <Input
+                        value={row?.description ?? ""}
+                        maxLength={300}
+                        aria-label={`Description ${index + 1}`}
+                        disabled={disabled}
+                        onChange={(e) => updateRow(index, { description: e.target.value })}
+                        placeholder="What it provides (optional)"
+                        className="h-9"
+                      />
+                    </div>
+
+                    <RadioGroup
+                      value={isDefault ? "default" : ""}
+                      onValueChange={() => {
+                        onDefaultChange?.(row?.amount ?? "");
+                        onDirty?.();
+                      }}
+                      disabled={disabled || !canDefault}
+                      className="flex h-9 items-center gap-2 rounded-lg border bg-background px-2.5"
+                    >
+                      <RadioGroupItem value="default" id={radioId} disabled={disabled || !canDefault} />
+                      <Label
+                        htmlFor={radioId}
+                        className={isDefault ? "font-semibold" : "text-muted-foreground"}
+                      >
+                        Default
+                      </Label>
+                    </RadioGroup>
+                  </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="icon"
+                    onClick={() => removeRow(index)}
+                    disabled={disabled}
+                    aria-label="Remove amount"
+                    className="size-11 shrink-0 lg:size-8"
+                  >
+                    <Trash2 />
+                  </Button>
+                </div>
+              );
+            })}
+          </>
+        ) : (
+          <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
+            No amounts added yet.
+          </div>
+        )}
+
+        <div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={addRow}
+            disabled={disabled || rows.length >= MAX_PRESETS}
+            className="min-h-11 sm:min-h-9"
+          >
+            Add amount
+          </Button>
+        </div>
       </div>
-      </CardContent>
-    </Card>
+    </SettingsGroup>
   );
-}
+};
 
 export default PresetListEditor;

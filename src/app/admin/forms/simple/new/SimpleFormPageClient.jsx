@@ -1,7 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import {
   createAdminSimpleForm,
   createAdminSimpleFormPreviewLink,
@@ -16,6 +18,7 @@ import FormEditorGuardProvider from "@/app/admin/forms/components/FormEditorGuar
 import StatusPill from "@/app/admin/forms/components/StatusPill";
 import SimpleFormEditor from "../components/SimpleFormEditor";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -47,16 +50,18 @@ function readPayload(res) {
   };
 }
 
-function SimpleFormHost() {
+function SimpleFormHost({ embedded = false, formIdProp = "", campaignIdProp = "" }) {
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  const campaignId = searchParams.get("campaignId") || "";
-  const initialFormId = searchParams.get("formId") || "";
+  const campaignId = campaignIdProp || searchParams.get("campaignId") || "";
+  const initialFormId = formIdProp || searchParams.get("formId") || "";
 
   const [formId, setFormId] = useState(initialFormId);
   const [status, setStatus] = useState("");
+  const [displayName, setDisplayName] = useState("");
   const [content, setContent] = useState(null);
   const [hasDraft, setHasDraft] = useState(false);
   const [publishedAt, setPublishedAt] = useState(null);
@@ -64,19 +69,33 @@ function SimpleFormHost() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState(null);
   const [error, setError] = useState("");
+  const skipFetchRef = useRef("");
 
-  const applyState = useCallback((parsed) => {
+  const applyMeta = useCallback((parsed) => {
     if (parsed.formId) setFormId(parsed.formId);
     if (parsed.status) setStatus(parsed.status);
-    setContent(parsed.content);
     setHasDraft(parsed.hasDraft);
     setPublishedAt(parsed.publishedAt);
   }, []);
+
+  const applyState = useCallback(
+    (parsed) => {
+      applyMeta(parsed);
+      setContent(parsed.content);
+      setDisplayName(String(parsed.content?.displayName || ""));
+    },
+    [applyMeta]
+  );
 
   useEffect(() => {
     if (!initialFormId) {
       setContent(EMPTY_CONTENT);
       setLoading(false);
+      return undefined;
+    }
+
+    if (skipFetchRef.current === initialFormId) {
+      skipFetchRef.current = "";
       return undefined;
     }
 
@@ -103,18 +122,22 @@ function SimpleFormHost() {
     };
   }, [applyState, initialFormId]);
 
-  // Save draft. Creates the row the first time, then only ever replaces the working copy.
+  // Save. Creates the row the first time, then only ever replaces the working copy.
   const saveDraft = useCallback(
-    async (payload) => {
+    async (payload, options = {}) => {
+      const background = Boolean(options.background);
       if (!formId && !campaignId) {
         const text = "Missing campaignId";
-        setError(text);
+        if (!background) setError(text);
         return { ok: false, error: text };
       }
 
-      setBusy(true);
-      setError("");
-      setMessage(null);
+      const wasNew = !formId;
+      if (!background) {
+        setBusy(true);
+        setError("");
+        setMessage(null);
+      }
 
       try {
         const res = formId
@@ -122,18 +145,28 @@ function SimpleFormHost() {
           : await createAdminSimpleForm(campaignId, payload);
 
         const parsed = readPayload(res);
-        applyState(parsed);
-        setMessage({ tone: "ok", text: "Draft saved. The live version is unchanged." });
+        applyMeta(parsed);
+
+        if (wasNew && parsed.formId) {
+          skipFetchRef.current = parsed.formId;
+          const params = new URLSearchParams(searchParams.toString());
+          params.set("formId", parsed.formId);
+          router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+        }
+
+        if (!background) {
+          setMessage({ tone: "ok", text: "Draft saved. The live version is unchanged." });
+        }
         return { ok: true, formId: parsed.formId || formId };
       } catch (e) {
         const text = e?.message || "Failed to save the draft.";
-        setError(text);
+        if (!background) setError(text);
         return { ok: false, error: text };
       } finally {
-        setBusy(false);
+        if (!background) setBusy(false);
       }
     },
-    [applyState, campaignId, formId]
+    [applyMeta, campaignId, formId, pathname, router, searchParams]
   );
 
   // Publish always saves first, so it publishes exactly what is on screen.
@@ -232,30 +265,80 @@ function SimpleFormHost() {
 
   if (loading) {
     return (
-      <div className="p-4 md:p-6">
+      <div className={embedded ? "space-y-3" : "p-4 md:p-6"}>
         <Skeleton className="h-6 w-48" />
+      </div>
+    );
+  }
+
+  const heading = displayName.trim() || (formId ? "Edit Simple Form" : "Create Form");
+
+  const editor = (
+    <SimpleFormEditor
+      initial={content || EMPTY_CONTENT}
+      busy={busy}
+      hasDraft={hasDraft}
+      publishedAt={publishedAt}
+      message={message}
+      formId={formId}
+      onDisplayNameChange={setDisplayName}
+      onSubmit={saveDraft}
+      onPublish={publish}
+      onPreview={preview}
+      onDiscard={discardDraft}
+    />
+  );
+
+  if (embedded) {
+    return (
+      <div className="space-y-4">
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        ) : null}
+        {editor}
       </div>
     );
   }
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
-      <div className=" flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-xl font-semibold text-foreground">
-            {initialFormId ? "Edit Simple Form" : "Create Simple Form"}
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Save draft keeps your work without changing anything live. Publish is what makes it live.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          {formId && status ? <StatusPill status={status} /> : null}
-          <Button type="button" variant="outline" onClick={() => router.push("/admin/forms")}>
-            Back to forms
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() =>
+              campaignId
+                ? router.push(`/admin/campaigns/${campaignId}?tab=forms`)
+                : router.push("/admin/forms")
+            }
+            className="gap-2"
+          >
+            <ChevronLeft />
+            Back
           </Button>
+          <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">
+            {heading}
+          </h1>
+          {status ? <StatusPill status={status} /> : null}
+          <Badge variant="secondary">Simple</Badge>
         </div>
+        <p className="mt-2 text-xs text-muted-foreground">
+          {formId ? `Form ID: ${formId}` : "Not saved yet"}
+          {campaignId ? (
+            <>
+              {" · Campaign: "}
+              <Link
+                href={`/admin/campaigns/${campaignId}`}
+                className="underline-offset-4 hover:underline"
+              >
+                {campaignId}
+              </Link>
+            </>
+          ) : null}
+        </p>
       </div>
 
       {error ? (
@@ -264,25 +347,15 @@ function SimpleFormHost() {
         </Alert>
       ) : null}
 
-      <SimpleFormEditor
-        initial={content}
-        busy={busy}
-        hasDraft={hasDraft}
-        publishedAt={publishedAt}
-        message={message}
-        onSubmit={saveDraft}
-        onPublish={publish}
-        onPreview={preview}
-        onDiscard={discardDraft}
-      />
+      {editor}
     </main>
   );
 }
 
-const SimpleFormPageClient = () => {
+const SimpleFormPageClient = ({ embedded = false, formId = "", campaignId = "" } = {}) => {
   return (
     <FormEditorGuardProvider>
-      <SimpleFormHost />
+      <SimpleFormHost embedded={embedded} formIdProp={formId} campaignIdProp={campaignId} />
     </FormEditorGuardProvider>
   );
 };
