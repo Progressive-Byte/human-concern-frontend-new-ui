@@ -216,7 +216,7 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
 
   async function save({ silent = false } = {}) {
     if (!formId) {
-      return { ok: false, error: "Save Basics first." };
+      return { ok: false, error: "Fill in Basics first." };
     }
     if (!silent) setTopError("");
 
@@ -284,7 +284,7 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
   if (!formId) {
     return (
       <Alert>
-        <AlertDescription>Save Basics first. Then you can set the campaign type, categories and partner branding here.</AlertDescription>
+        <AlertDescription>Fill in Basics first. Then you can set the campaign type, categories and partner branding here.</AlertDescription>
       </Alert>
     );
   }

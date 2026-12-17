@@ -134,16 +134,23 @@ export function refineCampaignDetailsErrors(errors, { campaignType, categoryIds 
 }
 
 const AMOUNT_FIELD_ERRORS = new Set([
-  "Choose at least one currency.",
   "Enter a minimum donation greater than 0.",
   "Add at least one suggested amount.",
 ]);
+// Currency always defaults to USD now, so the old required-currency message is obsolete.
+const IGNORED_GOAL_ERRORS = new Set(["Choose at least one currency."]);
 
 /** Move goal messages that are edited in the Visual builder to the amount section. */
 export function routeGoalAmountErrors(errorsBySection = {}) {
   const toList = (value) => (Array.isArray(value) ? value : value ? [value] : []);
-  const goals = toList(errorsBySection.goalsDates);
-  if (!goals.length) return errorsBySection;
+  const rawGoals = toList(errorsBySection.goalsDates);
+  const rawAmount = toList(errorsBySection.amount);
+  const isIgnored = (message) => IGNORED_GOAL_ERRORS.has(typeof message === "string" ? message : "");
+
+  const goals = rawGoals.filter((message) => !isIgnored(message));
+  const amount = rawAmount.filter((message) => !isIgnored(message));
+  const goalsChanged = goals.length !== rawGoals.length;
+  const amountChanged = amount.length !== rawAmount.length;
 
   const moved = [];
   const kept = [];
@@ -152,9 +159,9 @@ export function routeGoalAmountErrors(errorsBySection = {}) {
     if (AMOUNT_FIELD_ERRORS.has(text)) moved.push(message);
     else kept.push(message);
   }
-  if (!moved.length) return errorsBySection;
 
-  const amount = toList(errorsBySection.amount);
+  if (!moved.length && !goalsChanged && !amountChanged) return errorsBySection;
+
   return {
     ...errorsBySection,
     goalsDates: kept,

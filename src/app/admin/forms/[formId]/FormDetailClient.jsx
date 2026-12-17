@@ -436,7 +436,7 @@ const FormDetailClient = () => {
   const defaultTab = isCreate ? (isSimple ? "edit" : "details") : "overview";
   const tabItems = availableTabs.map((item) => {
     if (lockBuilderTabs && (item.value === "edit" || item.value === "review")) {
-      return { ...item, disabled: true, disabledHint: "Fill Basics first to unlock" };
+      return { ...item, disabled: true, disabledHint: "Fill in Basics first" };
     }
     if (!isSimple && hasDraft && item.value === "details" && detailRequiredLeft > 0) {
       return { ...item, badge: `${detailRequiredLeft} left` };
@@ -739,7 +739,7 @@ const FormDetailClient = () => {
         <AdminTabBar ariaLabel="Form sections" value={tab} onChange={openTab} items={tabItems} />
         {lockBuilderTabs ? (
           <p className="pt-2 text-xs text-muted-foreground">
-            Visual builder and Review & Publish unlock after Basics creates the draft.
+            Fill in Basics first. It saves automatically, then you can open Visual builder and Review & Publish.
           </p>
         ) : null}
 
@@ -834,7 +834,7 @@ const FormDetailClient = () => {
                 sectionKey="campaign-details"
                 openWhen={detailsSection === "campaign-details"}
                 {...detailsSectionStatus["campaign-details"]}
-                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
               >
                 <BasicsCampaignSection formId={formId} onSaved={() => refreshDetailsState()} />
               </DetailsSection>
@@ -844,7 +844,7 @@ const FormDetailClient = () => {
                 sectionKey="goals"
                 openWhen={detailsSection === "goals"}
                 {...detailsSectionStatus.goals}
-                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
                 hint={goalsAmountHint}
               >
                 <WizardStepGoalsDates
@@ -863,7 +863,7 @@ const FormDetailClient = () => {
                 sectionKey="designations"
                 openWhen={detailsSection === "designations"}
                 {...detailsSectionStatus.designations}
-                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
               >
                 <WizardStepCauses
                   campaignId={campaignId}
@@ -880,7 +880,7 @@ const FormDetailClient = () => {
                 sectionKey="media"
                 openWhen={detailsSection === "media"}
                 {...detailsSectionStatus.media}
-                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
               >
                 <WizardStepMedia
                   campaignId={campaignId}
@@ -902,7 +902,7 @@ const FormDetailClient = () => {
                 sectionKey="public-display"
                 openWhen={detailsSection === "public-display"}
                 {...detailsSectionStatus["public-display"]}
-                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
               >
                 <WizardStepPublicDisplay
                   campaignId={campaignId}
@@ -919,7 +919,7 @@ const FormDetailClient = () => {
                 sectionKey="unavailable-page"
                 openWhen={detailsSection === "unavailable-page"}
                 {...detailsSectionStatus["unavailable-page"]}
-                disabledReason={isCreate && !formId ? "Fill Basics first" : ""}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
               >
                 <WizardStepUnavailable
                   campaignId={campaignId}
@@ -950,7 +950,7 @@ const FormDetailClient = () => {
                 <SimpleFormPageClient />
               ) : !formId ? (
                 <DraftRequiredState
-                  title="Save Basics first"
+                  title="Fill in Basics first"
                   description="Fill in the Basics section. Then the builder and live preview will show here."
                   onGoToDetails={() => openTab("details")}
                 />
@@ -1118,7 +1118,7 @@ const FormDetailClient = () => {
         <TabsContent value="review" className="space-y-6 pt-2">
           {!formId ? (
             <DraftRequiredState
-              title="Save Basics first"
+              title="Fill in Basics first"
               description="Fill in the Basics section. Then come back here to review and publish."
               onGoToDetails={() => openTab("details")}
             />
