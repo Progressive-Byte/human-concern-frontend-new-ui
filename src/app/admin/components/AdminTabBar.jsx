@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 
 const BASE =
-  "relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap pb-3 text-sm font-semibold transition-colors duration-200 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 after:ease-out motion-reduce:after:transition-none";
+  "relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap pb-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 after:ease-out motion-reduce:after:transition-none";
 const ACTIVE = "text-foreground";
 const IDLE =
   "text-muted-foreground after:bg-border hover:text-foreground hover:after:scale-x-50";

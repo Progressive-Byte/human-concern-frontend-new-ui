@@ -306,7 +306,7 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
         </Alert>
       ) : null}
 
-      <SettingsGroup title="Campaign type" description="How this form is grouped in the admin system.">
+      <SettingsGroup title={<>Campaign type <span className="text-destructive">*</span></>} description="How this form is grouped in the admin system.">
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <Button
             type="button"
@@ -376,7 +376,7 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
         <FieldError message={fieldErrors.campaignType} />
       </SettingsGroup>
 
-      <SettingsGroup title="Categories" description="Where this form appears in public listings.">
+      <SettingsGroup title={<>Categories <span className="text-destructive">*</span></>} description="Where this form appears in public listings.">
         <div className="flex items-center justify-between gap-3">
           <span className="text-xs text-muted-foreground">
             {Array.isArray(categoryIds) ? categoryIds.length : 0}/10 selected

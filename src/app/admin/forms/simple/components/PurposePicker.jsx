@@ -67,7 +67,7 @@ const PurposePicker = ({ selectedIds = [], onChange, onDirty, disabled = false }
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Donation Purposes</CardTitle>
+        <CardTitle>Donation Purposes <span className="text-destructive">*</span></CardTitle>
         <CardDescription>These come from your Causes list.</CardDescription>
         <CardAction>
           <div className="text-sm text-muted-foreground">

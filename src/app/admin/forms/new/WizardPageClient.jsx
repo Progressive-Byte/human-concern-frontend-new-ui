@@ -55,7 +55,12 @@ function BuilderSection({
       >
         <AccordionTrigger className="py-3 hover:decoration-transparent">
           <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
-            <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
+            <SectionHeader
+              icon={meta.Icon}
+              title={title}
+              description={meta.description}
+              statusHint={status?.statusHint || ""}
+            />
             {status?.statusLabel ? (
               <Badge variant={status.statusVariant} className={status.statusClassName}>
                 {status.statusLabel}

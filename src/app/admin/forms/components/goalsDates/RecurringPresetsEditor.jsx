@@ -211,10 +211,10 @@ function ScheduleTypeSwitch({ value, onChange, disabled }) {
   );
 }
 
-function DatePickerField({ label, value, placeholder = "Select date", disabled, error, onClear, open, onOpenChange, calendarProps }) {
+function DatePickerField({ label, value, placeholder = "Select date", disabled, error, onClear, open, onOpenChange, calendarProps, required = false }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <Label className="min-h-9 leading-snug">{label}</Label>
+      <Label className="min-h-9 leading-snug">{label}{required ? <span className="text-destructive"> *</span> : null}</Label>
       <div className="flex items-center gap-2">
         <Popover open={open} onOpenChange={onOpenChange}>
           <PopoverTrigger
@@ -304,6 +304,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <DatePickerField
           label="Start Date"
+          required
           value={startDate}
           open={openPicker === "start"}
           onOpenChange={(next) => setOpenPicker(next ? "start" : null)}
@@ -344,7 +345,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
       {showFrequencyControls ? (
         <div className={showInterval ? "" : "md:col-span-2"}>
           <div className="space-y-1.5">
-            <Label>Frequency</Label>
+            <Label>Frequency <span className="text-destructive">*</span></Label>
             <AdminSelect
               value={frequency}
               onChange={(next) => {
@@ -372,7 +373,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
 
       {showInterval ? (
         <div className="space-y-1.5">
-          <Label>Interval (days)</Label>
+          <Label>Interval (days) <span className="text-destructive">*</span></Label>
           <Input
             value={intervalValue}
             onChange={(e) => setField({ intervalValue: e.target.value })}
@@ -445,6 +446,7 @@ function SpecificDatesEditor({ value, onChange, disabled, errors, campaignStartD
     <div className="mt-3 space-y-2">
       <DatePickerField
         label="Dates"
+        required
         value={dates.length ? `${dates.length} selected` : ""}
         placeholder="Select dates"
         open={open}
@@ -579,7 +581,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
           <div className="w-full">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1.5 md:col-span-2">
-                <Label>Name</Label>
+                <Label>Name <span className="text-destructive">*</span></Label>
                 <Input
                   value={String(v.name ?? "")}
                   onChange={(e) => setField({ name: e.target.value })}

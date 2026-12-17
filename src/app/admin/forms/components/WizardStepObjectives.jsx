@@ -218,7 +218,7 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved, hideFooter 
 
       <Card>
         <CardHeader>
-          <CardTitle>Campaign Objectives</CardTitle>
+          <CardTitle>Campaign Objectives <span className="text-destructive">*</span></CardTitle>
           <CardDescription>Select which objectives appear for donors in this form</CardDescription>
           <CardAction>
             <div className="text-sm text-muted-foreground">

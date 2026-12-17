@@ -342,7 +342,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <CardTitle>Form Name</CardTitle>
+            <CardTitle>Form Name <span className="text-destructive">*</span></CardTitle>
             <CardDescription>This is the heading donors see on the form.</CardDescription>
           </CardHeader>
 
@@ -484,7 +484,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
       </Card>
 
       <PresetListEditor
-        title="One-time Amounts"
+        title={<>One-time Amounts <span className="text-destructive">*</span></>}
         hint="Choose the amount the form starts on. Add a short description to each one."
         presets={presets}
         defaultAmount={defaultPresetAmount}
@@ -555,7 +555,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, onSub
 
       <Card>
         <CardHeader>
-          <CardTitle>Add-ons</CardTitle>
+          <CardTitle>Add-ons{addonsEnabled ? <span className="text-destructive"> *</span> : null}</CardTitle>
           <CardDescription>
             Optional extras shown beside the amount. Pick them from the platform&apos;s add-ons;
             their price and cause code stay there, so nothing is typed twice.

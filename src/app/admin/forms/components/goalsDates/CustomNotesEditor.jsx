@@ -111,7 +111,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                   <div className="flex items-start justify-between gap-3">
                     <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-3">
                       <div className="space-y-1.5 md:col-span-2">
-                        <Label>Question</Label>
+                        <Label>Question <span className="text-destructive">*</span></Label>
                         <Input
                           value={String(n.label ?? "")}
                           onChange={(e) => setNote(idx, { label: e.target.value })}
@@ -122,7 +122,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                       </div>
 
                       <div className="space-y-1.5 md:col-span-1">
-                        <Label>Answer type</Label>
+                        <Label>Answer type <span className="text-destructive">*</span></Label>
                         <AdminSelect
                           value={type}
                           onChange={(next) => setNote(idx, { type: next })}
@@ -187,7 +187,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                           return (
                             <div key={o.id || optIdx} className="grid grid-cols-1 gap-2 md:grid-cols-5">
                               <div className="space-y-1.5 md:col-span-2">
-                                <Label>Label</Label>
+                                <Label>Label <span className="text-destructive">*</span></Label>
                                 <Input
                                   value={String(o.label ?? "")}
                                   onChange={(e) => setOption(idx, optIdx, { label: e.target.value })}
@@ -198,7 +198,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                               </div>
 
                               <div className="space-y-1.5 md:col-span-2">
-                                <Label>Value</Label>
+                                <Label>Value <span className="text-destructive">*</span></Label>
                                 <Input
                                   value={String(o.value ?? "")}
                                   onChange={(e) => setOption(idx, optIdx, { value: e.target.value })}

@@ -266,7 +266,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
 
       {mode !== "page" ? (
       <SettingsGroup
-        title="Allowed donation causes"
+        title={<>Allowed donation causes <span className="text-destructive">*</span></>}
         description="Select which donation causes apply to this form."
         aside={
           <span className="text-sm text-muted-foreground">

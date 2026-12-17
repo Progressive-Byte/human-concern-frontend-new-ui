@@ -426,7 +426,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
-            <Label>Internal Form ID</Label>
+            <Label>Internal Form ID <span className="text-destructive">*</span></Label>
             <Input
               value={internalCampaignId}
               placeholder="Generating..."

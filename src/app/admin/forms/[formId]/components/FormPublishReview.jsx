@@ -9,6 +9,7 @@ import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import { getCurrencyLabel, normalizeSupportedCurrencyCodes } from "@/utils/currencies";
 import { getFormErrorMessage, humanizeFormError } from "@/utils/formValidationMessages";
 import { checkSavedGiftRules } from "../../preview/formPublishRules";
+import { refineCampaignDetailsErrors, sectionErrorMessages } from "../../components/builder/sectionMeta";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -27,6 +28,12 @@ function toArray(value) {
 
 function hasErrors(value) {
   return Array.isArray(value) ? value.length > 0 : Boolean(value);
+}
+
+function errorHint(value) {
+  const list = sectionErrorMessages(value);
+  if (!list.length) return "";
+  return list.length > 1 ? `${list[0]} +${list.length - 1} more` : list[0];
 }
 
 function formatDate(value) {
@@ -132,6 +139,10 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
   const objectives = Array.isArray(form.objectives) ? form.objectives : [];
   const addOns = Array.isArray(form.addOns) ? form.addOns : [];
   const errorsBySection = review?.errorsBySection || {};
+  const campaignDetailsErrors = refineCampaignDetailsErrors(errorsBySection?.campaignDetails, {
+    campaignType: basics.campaignType,
+    categoryIds: categories,
+  });
   const canPublish = Boolean(review?.canPublish);
   const isRamadan = String(basics.campaignType || "").trim().toLowerCase() === "ramadan";
 
@@ -201,28 +212,28 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
 
   const attentionItems = [
     hasErrors(errorsBySection?.basics)
-      ? { key: "basics", label: "Basics", onEdit: () => goTo("details", "basics") }
+      ? { key: "basics", label: "Basics", hint: errorHint(errorsBySection?.basics), onEdit: () => goTo("details", "basics") }
       : null,
-    hasErrors(errorsBySection?.campaignDetails)
-      ? { key: "campaignDetails", label: "Campaign details", onEdit: () => goTo("details", "campaign-details") }
+    hasErrors(campaignDetailsErrors)
+      ? { key: "campaignDetails", label: "Campaign details", hint: errorHint(campaignDetailsErrors), onEdit: () => goTo("details", "campaign-details") }
       : null,
     hasErrors(errorsBySection?.goalsDates)
-      ? { key: "goalsDates", label: "Goal & timeline", onEdit: () => goTo("details", "goals") }
+      ? { key: "goalsDates", label: "Goal & timeline", hint: errorHint(errorsBySection?.goalsDates), onEdit: () => goTo("details", "goals") }
       : null,
     hasErrors(errorsBySection?.amount)
-      ? { key: "amount", label: "Donation amounts", onEdit: () => goTo("gift", "amount") }
+      ? { key: "amount", label: "Donation amounts", hint: errorHint(errorsBySection?.amount), onEdit: () => goTo("gift", "amount") }
       : null,
     hasErrors(errorsBySection?.causes)
-      ? { key: "causes", label: "Causes", onEdit: () => goTo("gift", "causes") }
+      ? { key: "causes", label: "Causes", hint: errorHint(errorsBySection?.causes), onEdit: () => goTo("gift", "causes") }
       : null,
     hasErrors(errorsBySection?.addons)
-      ? { key: "addons", label: "Add-ons", onEdit: () => goTo("gift", "addons") }
+      ? { key: "addons", label: "Add-ons", hint: errorHint(errorsBySection?.addons), onEdit: () => goTo("gift", "addons") }
       : null,
     hasErrors(errorsBySection?.media)
-      ? { key: "media", label: "Media", onEdit: () => goTo("details", "media") }
+      ? { key: "media", label: "Media", hint: errorHint(errorsBySection?.media), onEdit: () => goTo("details", "media") }
       : null,
     hasErrors(errorsBySection?.objectives)
-      ? { key: "objectives", label: "Objectives", onEdit: isRamadan ? () => goTo("gift", "objectives") : null }
+      ? { key: "objectives", label: "Objectives", hint: errorHint(errorsBySection?.objectives), onEdit: isRamadan ? () => goTo("gift", "objectives") : null }
       : null,
   ].filter(Boolean);
 
@@ -237,24 +248,27 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
       {!loading && review && !isPublished && !canPublish ? (
         attentionItems.length ? (
           <Card>
-            <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
+            <CardContent className="space-y-3 p-4">
               <div className="min-w-0">
                 <p className="text-sm font-semibold text-foreground">
                   {attentionItems.length} {attentionItems.length === 1 ? "section needs" : "sections need"} attention
                 </p>
                 <p className="mt-0.5 text-xs text-muted-foreground">Fix these before publishing.</p>
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {attentionItems.map((item) => (
                   <Button
                     key={item.key}
                     type="button"
-                    size="sm"
                     variant="outline"
                     onClick={item.onEdit}
                     disabled={!item.onEdit}
+                    className="h-auto w-full flex-col items-start justify-start gap-0.5 whitespace-normal py-2.5 text-left"
                   >
-                    {item.label}
+                    <span className="text-sm font-medium">{item.label}</span>
+                    {item.hint ? (
+                      <span className="text-xs font-normal text-destructive">{item.hint}</span>
+                    ) : null}
                   </Button>
                 ))}
               </div>
@@ -304,7 +318,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                 ) : null}
               </SummaryCard>
 
-              <SummaryCard label="Campaign details" errors={errorsBySection?.campaignDetails} onEdit={() => goTo("details", "campaign-details")}>
+              <SummaryCard label="Campaign details" errors={campaignDetailsErrors} onEdit={() => goTo("details", "campaign-details")}>
                 <div className="flex flex-wrap gap-2">
                   <Chip>
                     {basics.campaignType

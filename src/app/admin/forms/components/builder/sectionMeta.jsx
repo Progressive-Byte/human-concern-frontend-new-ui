@@ -1,5 +1,6 @@
 "use client";
 
+import { humanizeFormError } from "@/utils/formValidationMessages";
 import {
   CircleDollarSign,
   Clock,
@@ -87,11 +88,64 @@ export const DETAILS_SECTION_META = {
   },
 };
 
+function collectErrorMessages(value, out) {
+  if (!value) return;
+  if (typeof value === "string") {
+    const text = humanizeFormError(value);
+    if (text) out.push(text);
+    return;
+  }
+  if (Array.isArray(value)) {
+    for (const item of value) collectErrorMessages(item, out);
+    return;
+  }
+  if (typeof value === "object") {
+    for (const item of Object.values(value)) collectErrorMessages(item, out);
+  }
+}
+
+export function sectionErrorMessages(errors) {
+  const out = [];
+  collectErrorMessages(errors, out);
+  return Array.from(new Set(out));
+}
+
+const CAMPAIGN_TYPES = ["normal", "ramadan", "qurbani", "seasonal", "ongoing"];
+const COMBINED_CAMPAIGN_DETAILS_ERROR = "Choose a campaign type and at least one category";
+
+/** Split the old combined campaign-details message into what is actually missing. */
+export function refineCampaignDetailsErrors(errors, { campaignType, categoryIds } = {}) {
+  const list = sectionErrorMessages(errors);
+  if (!list.includes(COMBINED_CAMPAIGN_DETAILS_ERROR)) return list;
+
+  const typeOk = CAMPAIGN_TYPES.includes(String(campaignType || "").trim().toLowerCase());
+  const hasCategory = Array.isArray(categoryIds) && categoryIds.length > 0;
+  const out = [];
+  for (const message of list) {
+    if (message !== COMBINED_CAMPAIGN_DETAILS_ERROR) {
+      out.push(message);
+      continue;
+    }
+    if (!typeOk) out.push("Choose a campaign type.");
+    if (!hasCategory) out.push("Choose at least one category.");
+    if (typeOk && hasCategory) out.push(message);
+  }
+  return Array.from(new Set(out));
+}
+
 /** Shared status badge info for details and builder sections. */
 export function sectionStatusMeta({ required, complete, errors }) {
-  const list = Array.isArray(errors) ? errors : errors ? [errors] : [];
+  const list = sectionErrorMessages(errors);
   if (list.length) {
-    return { required, statusLabel: "Needs attention", statusVariant: "destructive", statusClassName: "" };
+    const statusHint = list.length > 1 ? `${list[0]} +${list.length - 1} more` : list[0];
+    return {
+      required,
+      statusLabel: "Needs attention",
+      statusVariant: "destructive",
+      statusClassName: "",
+      statusHint,
+      statusErrors: list,
+    };
   }
   if (complete) {
     return {
@@ -113,7 +167,7 @@ export function sectionStatusMeta({ required, complete, errors }) {
 }
 
 /** Shared section header: icon, title and a short description. */
-export function SectionHeader({ icon: Icon, title, description }) {
+export function SectionHeader({ icon: Icon, title, description, statusHint }) {
   return (
     <span className="flex min-w-0 items-start gap-2.5">
       {Icon ? (
@@ -126,6 +180,11 @@ export function SectionHeader({ icon: Icon, title, description }) {
         {description ? (
           <span className="mt-0.5 block text-xs font-normal leading-snug text-muted-foreground">
             {description}
+          </span>
+        ) : null}
+        {statusHint ? (
+          <span className="mt-1 block text-xs font-medium leading-snug text-destructive">
+            {statusHint}
           </span>
         ) : null}
       </span>

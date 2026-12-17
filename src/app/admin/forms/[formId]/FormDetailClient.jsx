@@ -25,7 +25,7 @@ import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
-import { DETAILS_SECTION_META, SectionHeader, sectionStatusMeta } from "../components/builder/sectionMeta";
+import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, sectionStatusMeta } from "../components/builder/sectionMeta";
 import { humanizeFormError } from "@/utils/formValidationMessages";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -139,6 +139,7 @@ function DetailsSection({
   statusLabel = "",
   statusVariant = "outline",
   statusClassName = "",
+  statusHint = "",
   disabledReason = "",
   hint = null,
   children,
@@ -174,7 +175,7 @@ function DetailsSection({
           className="py-3 hover:decoration-transparent disabled:opacity-60"
         >
           <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
-            <SectionHeader icon={meta.Icon} title={title} description={meta.description} />
+            <SectionHeader icon={meta.Icon} title={title} description={meta.description} statusHint={statusHint} />
             <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 pt-1">
               {disabledReason ? (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -355,12 +356,16 @@ const FormDetailClient = () => {
   );
   const publicCategoryIds = Array.isArray(pub?.categoryIds) ? pub.categoryIds : [];
   const campaignDetailsOk = Boolean(pub?.campaignType && publicCategoryIds.length >= 1);
+  const campaignDetailsErrors = refineCampaignDetailsErrors(errorsBySection.campaignDetails, {
+    campaignType: pub?.campaignType,
+    categoryIds: publicCategoryIds,
+  });
   const detailsSectionStatus = {
     basics: sectionStatusMeta({ required: true, complete: basicsFieldsOk, errors: errorsBySection.basics }),
     "campaign-details": sectionStatusMeta({
       required: true,
       complete: campaignDetailsOk,
-      errors: errorsBySection.campaignDetails,
+      errors: campaignDetailsErrors,
     }),
     goals: sectionStatusMeta({
       required: true,

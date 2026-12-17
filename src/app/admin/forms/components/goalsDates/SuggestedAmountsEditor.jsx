@@ -47,7 +47,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
         {items.length ? (
           <>
             <div className="hidden gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[120px_minmax(0,1fr)_110px_36px]">
-              <span>Amount{currencyLabel ? ` (${currencyLabel})` : ""}</span>
+              <span>Amount{currencyLabel ? ` (${currencyLabel})` : ""} <span className="text-destructive">*</span></span>
               <span>Description</span>
               <span>Default</span>
               <span />
