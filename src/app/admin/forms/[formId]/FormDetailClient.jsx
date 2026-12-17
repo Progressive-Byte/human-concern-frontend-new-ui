@@ -25,7 +25,7 @@ import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
-import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, routeGoalAmountErrors, sectionStatusMeta } from "../components/builder/sectionMeta";
+import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, routeGoalAmountErrors, sectionErrorMessages, sectionStatusMeta } from "../components/builder/sectionMeta";
 import { humanizeFormError } from "@/utils/formValidationMessages";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -317,6 +317,18 @@ const FormDetailClient = () => {
   const pub = basics.public || {};
   const goals = meta?.goalsDates || reviewForm.goalsDates || {};
   const simpleContent = simple?.content || simple || {};
+  const goalSuggestedAmounts = Array.isArray(goals.suggestedAmounts)
+    ? goals.suggestedAmounts
+    : Array.isArray(reviewForm.goalsDates?.suggestedAmounts)
+      ? reviewForm.goalsDates.suggestedAmounts
+      : [];
+  const hasSuggestedAmount = goalSuggestedAmounts.some((row) => {
+    const n = typeof row === "number" ? row : Number(row?.value ?? row?.amount);
+    return Number.isFinite(n) && n > 0;
+  });
+  const allowOneTimeDonations = goals.allowOneTimeDonations !== false;
+  const suggestedAmountError =
+    !isSimple && allowOneTimeDonations && !hasSuggestedAmount ? "Add at least one suggested amount." : "";
 
   const campaignId = String(meta?.campaignId || campaignIdParam || "");
   const displayName =
@@ -348,7 +360,15 @@ const FormDetailClient = () => {
   const locked = isFormLockedStatus(formStatus);
 
   const rawErrorsBySection = review?.errorsBySection || {};
-  const errorsBySection = routeGoalAmountErrors(rawErrorsBySection);
+  const routedErrorsBySection = routeGoalAmountErrors(rawErrorsBySection);
+  const errorsBySection = suggestedAmountError
+    ? {
+        ...routedErrorsBySection,
+        amount: Array.from(
+          new Set([...sectionErrorMessages(routedErrorsBySection.amount), suggestedAmountError])
+        ),
+      }
+    : routedErrorsBySection;
   const completedSections = { ...(meta?.sectionsCompleted || {}), ...(review?.sectionsCompleted || {}) };
   const rawGoalErrors = Array.isArray(rawErrorsBySection.goalsDates)
     ? rawErrorsBySection.goalsDates
@@ -434,7 +454,7 @@ const FormDetailClient = () => {
   const builderSectionStatuses = {
     amount: sectionStatusMeta({
       required: true,
-      complete: Boolean(currencyList.length && Number(goals.minimumDonation) > 0),
+      complete: Boolean(currencyList.length && Number(goals.minimumDonation) > 0 && !suggestedAmountError),
       errors: errorsBySection.amount,
     }),
     recurring: sectionStatusMeta({
@@ -1110,6 +1130,7 @@ const FormDetailClient = () => {
               status={formStatus}
               active={tab === "review"}
               basePath={basePath}
+              localAmountErrors={suggestedAmountError ? [suggestedAmountError] : []}
             />
           )}
         </TabsContent>

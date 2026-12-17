@@ -88,7 +88,7 @@ function SummaryCard({ label, onEdit, errors, children }) {
   );
 }
 
-const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, active = true, basePath = "" }) => {
+const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, active = true, basePath = "", localAmountErrors = [] }) => {
   const router = useRouter();
   const toast = useToast();
 
@@ -138,7 +138,16 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
   const categories = Array.isArray(form.categories) ? form.categories : [];
   const objectives = Array.isArray(form.objectives) ? form.objectives : [];
   const addOns = Array.isArray(form.addOns) ? form.addOns : [];
-  const errorsBySection = routeGoalAmountErrors(review?.errorsBySection || {});
+  const routedErrorsBySection = routeGoalAmountErrors(review?.errorsBySection || {});
+  const extraAmountErrors = Array.isArray(localAmountErrors) ? localAmountErrors.filter(Boolean) : [];
+  const errorsBySection = extraAmountErrors.length
+    ? {
+        ...routedErrorsBySection,
+        amount: Array.from(
+          new Set([...sectionErrorMessages(routedErrorsBySection.amount), ...extraAmountErrors])
+        ),
+      }
+    : routedErrorsBySection;
   const campaignDetailsErrors = refineCampaignDetailsErrors(errorsBySection?.campaignDetails, {
     campaignType: basics.campaignType,
     categoryIds: categories,
