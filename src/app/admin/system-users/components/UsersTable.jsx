@@ -1,5 +1,7 @@
 "use client";
 
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableActionCell,
@@ -27,6 +29,15 @@ function formatDateTime(value) {
   return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
 }
 
+const TABLE_COLUMNS = [
+  { key: "name", label: "Name", index: 1, fixed: true },
+  { key: "email", label: "Email", index: 2 },
+  { key: "roles", label: "Roles", index: 3 },
+  { key: "status", label: "Status", index: 4 },
+  { key: "lastLogin", label: "Last Login", index: 5 },
+  { key: "actions", label: "Actions", index: 6, fixed: true }
+];
+
 const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onEdit, onResetPassword, onSetStatus }) => {
   const rows = Array.isArray(items) ? items : [];
   const page = Number(pagination?.page || 1);
@@ -34,7 +45,8 @@ const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onEdit
 
   return (
     <div className="space-y-4">
-      <Table className="min-w-[980px]">
+      <TableColumnPicker tableKey="users" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("users")} min-w-[980px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Name</TableHead>

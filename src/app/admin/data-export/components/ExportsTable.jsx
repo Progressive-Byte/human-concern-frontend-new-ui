@@ -1,5 +1,7 @@
 "use client";
 
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import {
   AdminTableActionCell,
@@ -54,6 +56,17 @@ function statusTone(status) {
   return "muted";
 }
 
+const TABLE_COLUMNS = [
+  { key: "created", label: "Created", index: 1, fixed: true },
+  { key: "admin", label: "Admin", index: 2 },
+  { key: "tables", label: "Tables", index: 3 },
+  { key: "range", label: "Range", index: 4 },
+  { key: "format", label: "Format", index: 5 },
+  { key: "status", label: "Status", index: 6 },
+  { key: "size", label: "Size", index: 7 },
+  { key: "actions", label: "Actions", index: 8, fixed: true }
+];
+
 const ExportsTable = ({
   jobs = [],
   loading = false,
@@ -70,7 +83,8 @@ const ExportsTable = ({
         {hasPending ? <span className="text-xs text-muted-foreground">Waiting for the export worker…</span> : null}
       </div>
 
-      <Table className="min-w-[1000px]">
+      <TableColumnPicker tableKey="exports" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("exports")} min-w-[1000px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Created</TableHead>

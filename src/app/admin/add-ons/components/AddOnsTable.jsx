@@ -1,3 +1,5 @@
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { formatCurrency } from "@/utils/helpers";
 import { Button } from "@/components/ui/button";
@@ -74,6 +76,16 @@ function pricingTypeLabel(pricing) {
   return "Fixed";
 }
 
+const TABLE_COLUMNS = [
+  { key: "addon", label: "Add-On", index: 1, fixed: true },
+  { key: "amount", label: "Amount", index: 2 },
+  { key: "fund", label: "Fund / Designation", index: 3 },
+  { key: "pricingType", label: "Pricing Type", index: 4 },
+  { key: "status", label: "Status", index: 5 },
+  { key: "enabled", label: "Enabled", index: 6 },
+  { key: "actions", label: "Actions", index: 7, fixed: true }
+];
+
 const AddOnsTable = ({
   items,
   loading,
@@ -89,7 +101,8 @@ const AddOnsTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className="min-w-[980px]">
+      <TableColumnPicker tableKey="addons" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("addons")} min-w-[980px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Add-On</TableHead>

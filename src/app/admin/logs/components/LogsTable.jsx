@@ -1,5 +1,7 @@
 "use client";
 
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableEmptyRow,
@@ -27,6 +29,14 @@ function formatDateTime(value) {
   }
 }
 
+const TABLE_COLUMNS = [
+  { key: "time", label: "Time", index: 1, fixed: true },
+  { key: "action", label: "Action", index: 2 },
+  { key: "actor", label: "Actor", index: 3 },
+  { key: "target", label: "Target", index: 4 },
+  { key: "ip", label: "IP", index: 5 }
+];
+
 const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNext }) => {
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
@@ -36,7 +46,8 @@ const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNe
 
   return (
     <div className="space-y-4">
-      <Table className="min-w-[980px]">
+      <TableColumnPicker tableKey="logs" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("logs")} min-w-[980px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Time</TableHead>

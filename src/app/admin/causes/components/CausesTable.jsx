@@ -1,3 +1,5 @@
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -12,11 +14,23 @@ import {
 import CauseRowActions from "./CauseRowActions";
 import CauseStatusPill from "./CauseStatusPill";
 
+const TABLE_COLUMNS = [
+  { key: "cause", label: "Cause", index: 1, fixed: true },
+  { key: "code", label: "Cause Code", index: 2 },
+  { key: "description", label: "Description", index: 3 },
+  { key: "zakat", label: "Zakat Eligible", index: 4 },
+  { key: "status", label: "Status", index: 5 },
+  { key: "enabled", label: "Enabled", index: 6 },
+  { key: "actions", label: "Actions", index: 7, fixed: true }
+];
+
 const CausesTable = ({ items, loading, onEdit, onToggleEnabled, onDelete, onArchive, onRestore }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <Table className="min-w-[900px]">
+    <div className="space-y-3">
+      <TableColumnPicker tableKey="causes" columns={TABLE_COLUMNS} />
+    <Table className={`${tableColumnClass("causes")} min-w-[900px]`}>
       <TableHeader>
         <TableRow className="hover:bg-transparent">
           <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Cause</TableHead>
@@ -96,6 +110,7 @@ const CausesTable = ({ items, loading, onEdit, onToggleEnabled, onDelete, onArch
         )}
       </TableBody>
     </Table>
+    </div>
   );
 };
 

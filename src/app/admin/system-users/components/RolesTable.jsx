@@ -1,5 +1,7 @@
 "use client";
 
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import { useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
@@ -27,6 +29,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+const TABLE_COLUMNS = [
+  { key: "role", label: "Role", index: 1, fixed: true },
+  { key: "key", label: "Key", index: 2 },
+  { key: "permissions", label: "Permissions", index: 3 },
+  { key: "type", label: "Type", index: 4 },
+  { key: "actions", label: "Actions", index: 5, fixed: true }
+];
+
 const RolesTable = ({ items, loading, onEdit, onDelete }) => {
   const rows = Array.isArray(items) ? items : [];
   const [confirmRole, setConfirmRole] = useState(null);
@@ -52,7 +62,8 @@ const RolesTable = ({ items, loading, onEdit, onDelete }) => {
         </p>
       </div>
 
-      <Table className="min-w-[760px]">
+      <TableColumnPicker tableKey="roles" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("roles")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Role</TableHead>

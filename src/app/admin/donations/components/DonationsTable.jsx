@@ -1,5 +1,7 @@
 "use client";
 
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import { useRouter } from "next/navigation";
 import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
@@ -56,6 +58,21 @@ function causeNamesFor(row) {
   return Array.from(new Set(fallback.split(",").map((name) => name.trim()).filter(Boolean)));
 }
 
+const TABLE_COLUMNS = [
+  { key: "paymentId", label: "Payment ID", index: 1, fixed: true },
+  { key: "donor", label: "Donor", index: 2 },
+  { key: "campaign", label: "Campaign", index: 3 },
+  { key: "source", label: "Source", index: 4 },
+  { key: "cause", label: "Cause", index: 5 },
+  { key: "amount", label: "Amount", index: 6 },
+  { key: "tip", label: "Tip", index: 7 },
+  { key: "fee", label: "Fee", index: 8 },
+  { key: "net", label: "Net", index: 9 },
+  { key: "date", label: "Date", index: 10 },
+  { key: "status", label: "Status", index: 11 },
+  { key: "actions", label: "Actions", index: 12, fixed: true }
+];
+
 const DonationsTable = ({
   items = [],
   loading = false,
@@ -85,7 +102,8 @@ const DonationsTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className="min-w-[1200px]">
+      <TableColumnPicker tableKey="donations" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("donations")} min-w-[1200px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Payment ID</TableHead>

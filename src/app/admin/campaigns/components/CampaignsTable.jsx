@@ -1,3 +1,5 @@
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+
 import Link from "next/link";
 import { formatCurrency } from "@/utils/helpers";
 import { Badge } from "@/components/ui/badge";
@@ -30,6 +32,18 @@ function formatDateTime(value) {
   }
 }
 
+const TABLE_COLUMNS = [
+  { key: "campaign", label: "Campaign", index: 1, fixed: true },
+  { key: "status", label: "Status", index: 2 },
+  { key: "goal", label: "Goal", index: 3 },
+  { key: "formGoal", label: "Form Goal", index: 4 },
+  { key: "raised", label: "Raised", index: 5 },
+  { key: "progress", label: "Progress", index: 6 },
+  { key: "donors", label: "Donors", index: 7 },
+  { key: "published", label: "Published", index: 8 },
+  { key: "actions", label: "Actions", index: 9, fixed: true }
+];
+
 const CampaignsTable = ({
   items,
   currency = "USD",
@@ -44,7 +58,8 @@ const CampaignsTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className="min-w-[900px]">
+      <TableColumnPicker tableKey="campaigns" columns={TABLE_COLUMNS} />
+      <Table className={`${tableColumnClass("campaigns")} min-w-[900px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-11 w-[260px] max-w-[260px] px-4 text-xs font-semibold text-foreground">
