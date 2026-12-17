@@ -46,6 +46,7 @@ const TABS = [
 ];
 
 const CREATE_TABS = TABS.filter((item) => item.value !== "overview");
+const SIMPLE_TABS = TABS.filter((item) => item.value !== "details" && item.value !== "review");
 
 const SECTION_KEYS = {
   simple: ["basics", "goalsDates", "causes"],
@@ -432,7 +433,7 @@ const FormDetailClient = () => {
   const reviewErrorCount = Object.values(errorsBySection).filter((value) =>
     Array.isArray(value) ? value.length > 0 : Boolean(value)
   ).length;
-  const availableTabs = isCreate ? CREATE_TABS : TABS;
+  const availableTabs = isCreate ? CREATE_TABS : isSimple ? SIMPLE_TABS : TABS;
   const defaultTab = isCreate ? (isSimple ? "edit" : "details") : "overview";
   const tabItems = availableTabs.map((item) => {
     if (lockBuilderTabs && (item.value === "edit" || item.value === "review")) {
