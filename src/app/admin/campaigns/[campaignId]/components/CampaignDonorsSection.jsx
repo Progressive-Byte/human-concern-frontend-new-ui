@@ -35,7 +35,7 @@ const CampaignDonorsSection = ({ data, loading }) => {
       <CardHeader className="px-5 py-4">
         <CardTitle className="text-base">Donors</CardTitle>
         <CardDescription className="text-xs">
-          Top donors for this campaign. Requires the <code>donors.read</code> permission.
+          Top donors for this campaign.
         </CardDescription>
       </CardHeader>
       <div className="border-t" />
@@ -47,7 +47,7 @@ const CampaignDonorsSection = ({ data, loading }) => {
         </div>
       ) : donors.length === 0 ? (
         <Empty className="border-0 px-5 py-8">
-          <EmptyTitle>No donor list available (no donations yet, or you lack the donors permission).</EmptyTitle>
+          <EmptyTitle>No donors to show yet.</EmptyTitle>
         </Empty>
       ) : (
         <CardContent className="p-0">
