@@ -14,7 +14,7 @@ function formatDateTime(value) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-44 rounded-md" />
       </div>
@@ -34,9 +34,9 @@ const DonorActivityTimeline = ({ activity, loading }) => {
   const rows = Array.isArray(activity?.data) ? activity.data : [];
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Activity Timeline</CardTitle>
+        <CardTitle className="text-base">Activity Timeline</CardTitle>
       </CardHeader>
       <div className="border-t" />
 

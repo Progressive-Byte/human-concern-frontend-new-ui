@@ -2,7 +2,7 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, XAxis, YAxis } from "recharts";
 import { formatCurrency } from "@/utils/helpers";
-import { Card } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -50,41 +50,44 @@ const CampaignGoalChart = ({ data, loading }) => {
   const hasData = rows.some((row) => row.value > 0);
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
-      <div className="mb-4">
-        <h2 className="text-base font-semibold text-foreground">Goals vs raised</h2>
-        <p className="mt-1 text-xs text-muted-foreground">
+    <Card className="hc-animate-fade-up h-full gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-base">Goals vs raised</CardTitle>
+        <CardDescription className="text-xs">
           The campaign target, the sum of its form targets, and the money received.
-        </p>
-      </div>
+        </CardDescription>
+      </CardHeader>
+      <div className="border-t" />
 
-      {loading ? (
-        <Skeleton className="h-[300px] rounded-xl" />
-      ) : !hasData ? (
-        <Empty className="h-[300px]">
-          <EmptyTitle>No goal or payment data yet</EmptyTitle>
-        </Empty>
-      ) : (
-        <ChartContainer config={chartConfig} className="h-[300px] w-full">
-          <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 10 }} barCategoryGap={40}>
-            <CartesianGrid vertical={false} strokeDasharray="4 4" />
-            <XAxis dataKey="name" tickLine={false} axisLine={false} />
-            <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => compactMoney(value, currency)} />
-            <ChartTooltip
-              content={
-                <ChartTooltipContent
-                  formatter={(value) => formatCurrency(Number(value) || 0, currency)}
-                />
-              }
-            />
-            <Bar dataKey="value" name="Amount" radius={[6, 6, 0, 0]} barSize={56}>
-              {rows.map((row, index) => (
-                <Cell key={row.name} fill={COLORS[index]} />
-              ))}
-            </Bar>
-          </BarChart>
-        </ChartContainer>
-      )}
+      <CardContent className="px-5 py-4">
+        {loading ? (
+          <Skeleton className="h-[280px] rounded-xl" />
+        ) : !hasData ? (
+          <Empty className="h-[280px]">
+            <EmptyTitle>No goal or payment data yet</EmptyTitle>
+          </Empty>
+        ) : (
+          <ChartContainer config={chartConfig} className="h-[280px] w-full">
+            <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 10 }} barCategoryGap={40}>
+              <CartesianGrid vertical={false} strokeDasharray="4 4" />
+              <XAxis dataKey="name" tickLine={false} axisLine={false} />
+              <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => compactMoney(value, currency)} />
+              <ChartTooltip
+                content={
+                  <ChartTooltipContent
+                    formatter={(value) => formatCurrency(Number(value) || 0, currency)}
+                  />
+                }
+              />
+              <Bar dataKey="value" name="Amount" radius={[6, 6, 0, 0]} barSize={56}>
+                {rows.map((row, index) => (
+                  <Cell key={row.name} fill={COLORS[index]} />
+                ))}
+              </Bar>
+            </BarChart>
+          </ChartContainer>
+        )}
+      </CardContent>
     </Card>
   );
 };

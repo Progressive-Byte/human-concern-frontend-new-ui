@@ -38,7 +38,7 @@ function BreakdownList({ title, rows, emptyText, idKey }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-52 rounded-md" />
       </div>
@@ -58,9 +58,9 @@ const DonorCampaignFormBreakdownCard = ({ breakdown, loading }) => {
   const forms = Array.isArray(breakdown?.forms) ? breakdown.forms : [];
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Campaign &amp; Form Breakdown</CardTitle>
+        <CardTitle className="text-base">Campaign &amp; Form Breakdown</CardTitle>
       </CardHeader>
       <div className="border-t" />
 

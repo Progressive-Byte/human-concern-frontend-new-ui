@@ -18,7 +18,7 @@ const CampaignSummaryCards = ({ data, loading, extra = null }) => {
   if (loading || !data) {
     return (
       <section className="hc-kpi-grid">
-        {[0, 1, 2, 3].map((i) => (
+        {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-[100px] rounded-xl" />
         ))}
       </section>

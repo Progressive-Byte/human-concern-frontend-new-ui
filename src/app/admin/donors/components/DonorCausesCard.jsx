@@ -6,7 +6,7 @@ import { formatCurrency } from "@/utils/helpers";
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-44 rounded-md" />
       </div>
@@ -26,9 +26,9 @@ const DonorCausesCard = ({ causes, loading, onViewAll }) => {
   const rows = Array.isArray(causes?.data) ? causes.data : [];
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Donation by Cause</CardTitle>
+        <CardTitle className="text-base">Donation by Cause</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
             View All

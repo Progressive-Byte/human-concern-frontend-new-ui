@@ -26,7 +26,7 @@ function StatTile({ label, value, hint }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-40 rounded-md" />
       </div>
@@ -61,9 +61,9 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
   const cancelledSchedules = toNumber(pick(stats?.cancelledSchedules, schedulesSummary?.cancelledSchedules));
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Giving Summary</CardTitle>
+        <CardTitle className="text-base">Giving Summary</CardTitle>
         <CardAction className="text-sm text-muted-foreground">All amounts in USD</CardAction>
       </CardHeader>
       <div className="border-t" />

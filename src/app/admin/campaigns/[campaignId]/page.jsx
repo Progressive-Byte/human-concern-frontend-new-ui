@@ -154,27 +154,27 @@ const AdminCampaignDetailsPage = ({ params }) => {
   const subtitle = data?.slug ? `/${data.slug}` : "Campaign details";
 
   return (
-    <main className="min-w-0 p-4 md:p-6 space-y-6">
-      <div className="flex flex-col gap-4">
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => router.push("/admin/campaigns")}
-            className="gap-2"
-          >
-            <ChevronLeft />
-            Back
-          </Button>
-        </div>
+    <main className="min-w-0 space-y-6 p-4 md:p-6">
+      <div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={() => router.push("/admin/campaigns")}
+          className="gap-2"
+        >
+          <ChevronLeft />
+          Back
+        </Button>
+      </div>
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <Card className="hc-animate-fade-up">
+        <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="truncate text-2xl font-semibold leading-tight text-foreground">{title}</h1>
+              <h1 className="truncate text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">{title}</h1>
               <StatusPill status={status} />
             </div>
-            <p className="mt-2 text-sm text-muted-foreground">{subtitle}</p>
+            <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
 
             <p className="mt-2 text-xs text-muted-foreground">
               Campaign ID: <span className="break-all font-medium text-foreground">{data?.id || campaignId}</span>
@@ -198,8 +198,8 @@ const AdminCampaignDetailsPage = ({ params }) => {
               </Button>
             ) : null}
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
 
       {error ? (
         <Alert variant="destructive">
@@ -215,7 +215,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
           items={TABS}
         />
 
-        <TabsContent value="overview" className="space-y-6 pt-2">
+        <TabsContent value="overview" className="space-y-4 pt-2">
           <CampaignSummaryCards
             data={report}
             loading={reportLoading}
@@ -255,21 +255,23 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
           {data?.description ? (
             <Card>
-              <CardHeader>
-                <CardTitle>Description</CardTitle>
+              <CardHeader className="px-5 py-4">
+                <CardTitle className="text-base">Description</CardTitle>
               </CardHeader>
-              <CardContent>
+              <div className="border-t" />
+              <CardContent className="px-5 py-4">
                 <p className="whitespace-pre-wrap text-sm text-muted-foreground">{data.description}</p>
               </CardContent>
             </Card>
           ) : null}
 
-          <CampaignGoalChart data={report} loading={reportLoading} />
+          <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
+            <CampaignGoalChart data={report} loading={reportLoading} />
+            <TrendChart series={report?.trend || []} bucket="month" loading={reportLoading} />
+          </div>
 
           {report ? (
             <>
-              <TrendChart series={report.trend || []} bucket="month" />
-
               <FundPerformanceSection
                 data={{
                   currency: report.currency,

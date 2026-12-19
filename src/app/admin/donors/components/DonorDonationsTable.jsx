@@ -10,6 +10,7 @@ import {
   tableHeadClass,
 } from "@/app/admin/components/AdminTableParts";
 import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -51,14 +52,19 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-base font-semibold text-foreground">Receipt History</h2>
-        <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
-          View All
-        </Button>
-      </div>
+    <Card className="hc-animate-fade-up gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-base">Receipt History</CardTitle>
+        <CardAction>
+          <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
+            View All
+          </Button>
+        </CardAction>
+      </CardHeader>
+      <div className="border-t" />
 
+      <CardContent className="p-0">
+      <div className="w-full overflow-x-auto">
       <Table className="min-w-[980px]">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -155,7 +161,9 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
           )}
         </TableBody>
       </Table>
-    </div>
+      </div>
+      </CardContent>
+    </Card>
   );
 };
 

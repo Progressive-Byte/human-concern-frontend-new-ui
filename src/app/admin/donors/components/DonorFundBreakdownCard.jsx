@@ -5,7 +5,7 @@ import { formatCurrency } from "@/utils/helpers";
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-40 rounded-md" />
       </div>
@@ -25,9 +25,9 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
   const total = Number(breakdown?.summary?.totalAmountUsd || 0);
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Cause Code Breakdown</CardTitle>
+        <CardTitle className="text-base">Cause Code Breakdown</CardTitle>
         <CardAction className="text-sm text-muted-foreground">{formatCurrency(total, "USD")}</CardAction>
       </CardHeader>
       <div className="border-t" />

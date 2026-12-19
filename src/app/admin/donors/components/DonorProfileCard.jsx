@@ -27,7 +27,7 @@ function ProfileRow({ label, value, bold = false }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-44 rounded-md" />
       </div>
@@ -61,9 +61,9 @@ const DonorProfileCard = ({ donor, stats, loading, onEdit }) => {
   const lastDonationAt = stats?.lastDonationAt ? formatDate(stats.lastDonationAt) : "—";
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Personal Information</CardTitle>
+        <CardTitle className="text-base">Personal Information</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onEdit} disabled={!onEdit}>
             Edit

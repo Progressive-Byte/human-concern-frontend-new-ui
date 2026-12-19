@@ -44,7 +44,23 @@ function HeaderSkeleton() {
 }
 
 const DonorDetailHeader = ({ donor, loading, onSendEmail, onBack }) => {
-  if (loading) return <HeaderSkeleton />;
+  const backButton = onBack ? (
+    <div>
+      <Button variant="outline" onClick={onBack} className="shrink-0 gap-1">
+        <ChevronLeft />
+        Back
+      </Button>
+    </div>
+  ) : null;
+
+  if (loading) {
+    return (
+      <div className="space-y-4">
+        {backButton}
+        <HeaderSkeleton />
+      </div>
+    );
+  }
 
   const name =
     String(donor?.name || "").trim() ||
@@ -57,18 +73,11 @@ const DonorDetailHeader = ({ donor, loading, onSendEmail, onBack }) => {
   const emailOrPhone = email || phone || "—";
 
   return (
-    <Card className="hc-animate-fade-up">
-      <CardContent className="flex flex-col gap-4">
-        {onBack ? (
-          <div>
-            <Button variant="outline" onClick={onBack} className="shrink-0 gap-1">
-              <ChevronLeft />
-              Back
-            </Button>
-          </div>
-        ) : null}
-
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <div className="space-y-4">
+      {backButton}
+      <Card className="hc-animate-fade-up">
+        <CardContent className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-4">
             <Avatar className="size-16">
               <AvatarFallback className="text-xl font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
@@ -98,8 +107,9 @@ const DonorDetailHeader = ({ donor, loading, onSendEmail, onBack }) => {
             Send Email
           </Button>
         </div>
-      </CardContent>
-    </Card>
+        </CardContent>
+      </Card>
+    </div>
   );
 };
 export default DonorDetailHeader;

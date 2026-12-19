@@ -256,17 +256,20 @@ const AdminDonorDetailPage = () => {
 
       <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={loading} />
 
-      <DonorActionsPanel
-        donor={donor}
-        loading={loading}
-        onSendEmail={() => setEmailOpen(true)}
-        onToggleStatus={() => setConfirmStatusOpen(true)}
-        onEditProfile={() => setEditOpen(true)}
-      />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <DonorProfileCard donor={donor} stats={stats} loading={loading} onEdit={() => setEditOpen(true)} />
-        <DonorCausesCard causes={causes} loading={loading} onViewAll={() => setCausesOpen(true)} />
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <DonorProfileCard donor={donor} stats={stats} loading={loading} onEdit={() => setEditOpen(true)} />
+        </div>
+        <div className="space-y-4 lg:col-span-5">
+          <DonorActionsPanel
+            donor={donor}
+            loading={loading}
+            onSendEmail={() => setEmailOpen(true)}
+            onToggleStatus={() => setConfirmStatusOpen(true)}
+            onEditProfile={() => setEditOpen(true)}
+          />
+          <DonorCausesCard causes={causes} loading={loading} onViewAll={() => setCausesOpen(true)} />
+        </div>
       </div>
 
       <DonorSchedulesCard

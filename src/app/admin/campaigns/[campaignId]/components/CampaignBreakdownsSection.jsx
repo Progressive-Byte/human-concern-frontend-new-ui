@@ -2,6 +2,7 @@
 
 import { formatCurrency } from "@/utils/helpers";
 import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -23,20 +24,21 @@ function EmptyState({ children }) {
 
 function Panel({ title, subtitle, children, loading }) {
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">{title}</h2>
-        {subtitle ? <p className="mt-1 text-[13px] text-muted-foreground">{subtitle}</p> : null}
-      </div>
+    <Card className="hc-animate-fade-up gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-base">{title}</CardTitle>
+        {subtitle ? <CardDescription className="text-xs">{subtitle}</CardDescription> : null}
+      </CardHeader>
+      <div className="border-t" />
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-3 px-5 py-4">
           <Skeleton className="h-11 w-full rounded-md" />
           <Skeleton className="h-11 w-full rounded-md" />
         </div>
       ) : (
-        children
+        <CardContent className="p-0">{children}</CardContent>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -47,7 +49,7 @@ const CampaignBreakdownsSection = ({ data, loading }) => {
   const forms = Array.isArray(data?.forms) ? data.forms : [];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <Panel
         title="Add-ons"
         subtitle="Add-ons selected through this campaign's forms (e.g. Qurbani regions are their own add-ons)."

@@ -29,7 +29,7 @@ function ScheduleStatusPill({ status }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-52 rounded-md" />
       </div>
@@ -58,9 +58,9 @@ const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusCha
   const summary = schedules?.summary || null;
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
+    <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-lg">Recurring Schedules</CardTitle>
+        <CardTitle className="text-base">Recurring Schedules</CardTitle>
         <CardAction className="flex flex-wrap items-center justify-end gap-2">
           <AdminTabBar
             ariaLabel="Schedule status"

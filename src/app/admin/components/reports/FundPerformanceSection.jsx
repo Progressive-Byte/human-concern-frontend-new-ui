@@ -4,6 +4,7 @@ import { Fragment, useState } from "react";
 import { formatCurrency } from "@/utils/helpers";
 import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -24,29 +25,29 @@ const FundPerformanceSection = ({ data, loading }) => {
   }
 
   return (
-    <section className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="text-lg font-semibold text-foreground">Cause code &amp; designation performance</h2>
-          <p className="mt-1 text-[13px] text-muted-foreground">
-            A designation is shown only when a payment line records one. Gift lines without a designation are left unassigned, never split.
-          </p>
-        </div>
-        <div className="text-[13px] text-muted-foreground">
+    <Card className="hc-animate-fade-up gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-base">Cause code &amp; designation performance</CardTitle>
+        <CardDescription className="text-xs">
+          A designation is shown only when a payment line records one. Gift lines without a designation are left unassigned, never split.
+        </CardDescription>
+        <CardAction className="text-sm text-muted-foreground">
           Total received:{" "}
           <span className="font-semibold text-foreground">{formatCurrency(data?.total || 0, currency)}</span>
-        </div>
-      </div>
+        </CardAction>
+      </CardHeader>
+      <div className="border-t" />
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-3 px-5 py-4">
           <Skeleton className="h-11 w-full rounded-md" />
           <Skeleton className="h-11 w-full rounded-md" />
           <Skeleton className="h-11 w-full rounded-md" />
         </div>
       ) : items.length === 0 ? (
-        <div className="py-10 text-center text-sm text-muted-foreground">No fund donations in this period.</div>
+        <div className="px-5 py-10 text-center text-sm text-muted-foreground">No fund donations in this period.</div>
       ) : (
+        <CardContent className="p-0">
         <div className="w-full overflow-x-auto overflow-y-hidden">
           <Table className="min-w-[900px]">
             <TableHeader>
@@ -108,8 +109,9 @@ const FundPerformanceSection = ({ data, loading }) => {
             </TableBody>
           </Table>
         </div>
+        </CardContent>
       )}
-    </section>
+    </Card>
   );
 };
 

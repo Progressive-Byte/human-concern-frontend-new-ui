@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function ActionSkeleton() {
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+    <Card className="hc-animate-fade-up gap-0 p-5">
       <Skeleton className="h-5 w-40 rounded-md" />
       <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         {Array.from({ length: 6 }, (_, i) => (
@@ -30,7 +30,7 @@ const DonorActionsPanel = ({ donor, loading, onSendEmail, onToggleStatus, onEdit
   const active = String(donor?.status || "").toLowerCase() === "active";
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0 p-5">
+    <Card className="hc-animate-fade-up gap-0 p-5">
       <CardHeader className="p-0">
         <CardTitle className="text-base">Admin Actions</CardTitle>
       </CardHeader>

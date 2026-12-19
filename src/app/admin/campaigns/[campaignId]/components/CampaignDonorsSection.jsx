@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { formatCurrency } from "@/utils/helpers";
 import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -30,24 +31,26 @@ const CampaignDonorsSection = ({ data, loading }) => {
   const donors = Array.isArray(data?.donors) ? data.donors : [];
 
   return (
-    <section className="space-y-3">
-      <div>
-        <h2 className="text-lg font-semibold text-foreground">Donors</h2>
-        <p className="mt-1 text-[13px] text-muted-foreground">
+    <Card className="hc-animate-fade-up gap-0">
+      <CardHeader className="px-5 py-4">
+        <CardTitle className="text-base">Donors</CardTitle>
+        <CardDescription className="text-xs">
           Top donors for this campaign. Requires the <code>donors.read</code> permission.
-        </p>
-      </div>
+        </CardDescription>
+      </CardHeader>
+      <div className="border-t" />
 
       {loading ? (
-        <div className="space-y-3">
+        <div className="space-y-3 px-5 py-4">
           <Skeleton className="h-11 w-full rounded-md" />
           <Skeleton className="h-11 w-full rounded-md" />
         </div>
       ) : donors.length === 0 ? (
-        <Empty className="px-5 py-8">
+        <Empty className="border-0 px-5 py-8">
           <EmptyTitle>No donor list available (no donations yet, or you lack the donors permission).</EmptyTitle>
         </Empty>
       ) : (
+        <CardContent className="p-0">
         <div className="w-full overflow-x-auto overflow-y-hidden">
           <Table className="min-w-[680px]">
             <TableHeader>
@@ -83,8 +86,9 @@ const CampaignDonorsSection = ({ data, loading }) => {
             </TableBody>
           </Table>
         </div>
+        </CardContent>
       )}
-    </section>
+    </Card>
   );
 };
 
