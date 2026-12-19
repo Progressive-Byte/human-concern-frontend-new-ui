@@ -24,8 +24,8 @@ function EmptyState({ children }) {
 
 function Panel({ title, subtitle, children, loading }) {
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+      <CardHeader className="px-5 py-3.5">
         <CardTitle className="text-base">{title}</CardTitle>
         {subtitle ? <CardDescription className="text-xs">{subtitle}</CardDescription> : null}
       </CardHeader>

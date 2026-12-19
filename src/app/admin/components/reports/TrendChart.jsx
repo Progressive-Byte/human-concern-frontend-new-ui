@@ -25,8 +25,8 @@ const TrendChart = ({ series = [], bucket = "day", loading = false }) => {
   const title = bucket === "month" ? "Donation trend (monthly)" : bucket === "week" ? "Donation trend (weekly)" : "Donation trend (daily)";
 
   return (
-    <Card className="hc-animate-fade-up h-full gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up h-full gap-0 overflow-hidden p-0">
+      <CardHeader className="px-5 py-3.5">
         <CardTitle className="text-base">{title}</CardTitle>
       </CardHeader>
       <div className="border-t" />

@@ -50,8 +50,8 @@ const CampaignGoalChart = ({ data, loading }) => {
   const hasData = rows.some((row) => row.value > 0);
 
   return (
-    <Card className="hc-animate-fade-up h-full gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up h-full gap-0 overflow-hidden p-0">
+      <CardHeader className="px-5 py-3.5">
         <CardTitle className="text-base">Goals vs raised</CardTitle>
         <CardDescription className="text-xs">
           The campaign target, the sum of its form targets, and the money received.

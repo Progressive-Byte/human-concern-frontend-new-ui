@@ -254,8 +254,8 @@ const AdminCampaignDetailsPage = ({ params }) => {
           />
 
           {data?.description ? (
-            <Card>
-              <CardHeader className="px-5 py-4">
+            <Card className="gap-0 overflow-hidden p-0">
+              <CardHeader className="px-5 py-3.5">
                 <CardTitle className="text-base">Description</CardTitle>
               </CardHeader>
               <div className="border-t" />

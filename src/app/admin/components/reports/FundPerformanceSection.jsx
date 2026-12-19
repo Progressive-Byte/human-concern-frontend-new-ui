@@ -25,8 +25,8 @@ const FundPerformanceSection = ({ data, loading }) => {
   }
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+      <CardHeader className="px-5 py-3.5">
         <CardTitle className="text-base">Cause code &amp; designation performance</CardTitle>
         <CardDescription className="text-xs">
           A designation is shown only when a payment line records one. Gift lines without a designation are left unassigned, never split.
