@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { formatCurrency } from "@/utils/helpers";
 import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
@@ -61,7 +62,18 @@ const CampaignDonorsSection = ({ data, loading }) => {
             <TableBody>
               {donors.map((d) => (
                 <TableRow key={d.donorKey} className="hover:bg-muted/50">
-                  <TableCell className="h-11 px-4 py-0 font-medium">{d.name || "—"}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 font-medium">
+                    {d.donorKey ? (
+                      <Link
+                        href={`/admin/donors/${encodeURIComponent(d.donorKey)}`}
+                        className="hover:underline"
+                      >
+                        {d.name || "—"}
+                      </Link>
+                    ) : (
+                      d.name || "—"
+                    )}
+                  </TableCell>
                   <TableCell className="h-11 px-4 py-0 text-muted-foreground">{d.email || "—"}</TableCell>
                   <TableCell className="h-11 px-4 py-0">{Number(d.donations || 0).toLocaleString()}</TableCell>
                   <TableCell className="h-11 px-4 py-0 font-semibold">{formatCurrency(d.committed, currency)}</TableCell>

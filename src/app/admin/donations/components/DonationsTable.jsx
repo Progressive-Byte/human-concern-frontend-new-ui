@@ -158,7 +158,14 @@ const DonationsTable = ({
 
                   <TableCell className="h-16 max-w-[220px] px-4 py-0">
                     <div className="min-w-0">
-                      <div className="truncate font-medium text-foreground" title={donorName}>{donorName}</div>
+                      <Button
+                        variant="link"
+                        onClick={() => openDetail(d)}
+                        title={donorName}
+                        className="h-auto max-w-full justify-start truncate p-0 font-medium"
+                      >
+                        {donorName}
+                      </Button>
                       <div className="truncate text-xs text-muted-foreground" title={donorEmail || ""}>{donorEmail || "—"}</div>
                     </div>
                   </TableCell>

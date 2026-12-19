@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -96,9 +97,19 @@ const DonorsTable = ({
                       </AvatarFallback>
                     </Avatar>
                     <div className="min-w-0">
-                      <div className="truncate font-medium text-foreground" title={item?.name || ""}>
-                        {item?.name || "—"}
-                      </div>
+                      {item?.key ? (
+                        <Link
+                          href={`/admin/donors/${encodeURIComponent(item.key)}`}
+                          className="block truncate font-medium text-foreground hover:underline"
+                          title={item?.name || ""}
+                        >
+                          {item?.name || "—"}
+                        </Link>
+                      ) : (
+                        <div className="truncate font-medium text-foreground" title={item?.name || ""}>
+                          {item?.name || "—"}
+                        </div>
+                      )}
                       <div className="truncate text-xs text-muted-foreground" title={item?.email || item?.phone || ""}>
                         {item?.email || item?.phone || "—"}
                       </div>

@@ -293,7 +293,21 @@ const TransactionDetailClient = () => {
 
         <div className="space-y-5">
           <SectionCard title="Donor">
-            <Row label="Name" value={donor?.name || "—"} />
+            <Row
+              label="Name"
+              value={
+                donor?.donorKey ? (
+                  <Link
+                    href={`/admin/donors/${encodeURIComponent(donor.donorKey)}`}
+                    className="hover:underline"
+                  >
+                    {donor?.name || "—"}
+                  </Link>
+                ) : (
+                  donor?.name || "—"
+                )
+              }
+            />
             <Row label="Email" value={donor?.email || "—"} />
             {donor?.organization ? <Row label="Organization" value={donor.organization} /> : null}
             <Row label="Type" value={<span className="capitalize">{donor?.donorType || "—"}</span>} />
