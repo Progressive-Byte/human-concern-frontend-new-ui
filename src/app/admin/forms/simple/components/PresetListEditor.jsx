@@ -106,7 +106,7 @@ const PresetListEditor = ({
       <div className="space-y-2" hidden={collapsed}>
         {rows.length ? (
           <>
-            <div className="hidden gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[150px_minmax(0,1fr)_110px_36px]">
+            <div className="hidden gap-2 px-1 text-xs font-medium text-muted-foreground sm:grid sm:grid-cols-[140px_minmax(0,1fr)_100px_36px]">
               <span>Amount{currencyLabel ? ` (${currencyLabel})` : ""}</span>
               <span>Description</span>
               <span>Default</span>
@@ -122,9 +122,9 @@ const PresetListEditor = ({
               return (
                 <div
                   key={index}
-                  className="flex items-start gap-2 rounded-lg border bg-background p-2.5 transition hover:bg-muted/40"
+                  className="flex items-start gap-2 rounded-lg border bg-background p-2 transition hover:bg-muted/40"
                 >
-                  <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[150px_minmax(0,1fr)_110px]">
+                  <div className="grid min-w-0 flex-1 grid-cols-1 gap-2 sm:grid-cols-[140px_minmax(0,1fr)_100px]">
                     <div>
                       <Input
                         value={row?.amount ?? ""}
@@ -158,7 +158,7 @@ const PresetListEditor = ({
                         onDirty?.();
                       }}
                       disabled={disabled || !canDefault}
-                      className="flex h-9 items-center gap-2 rounded-lg border bg-background px-2.5"
+                      className="flex h-9 items-center gap-2 rounded-lg border bg-background px-2"
                     >
                       <RadioGroupItem value="default" id={radioId} disabled={disabled || !canDefault} />
                       <Label
@@ -184,25 +184,35 @@ const PresetListEditor = ({
                 </div>
               );
             })}
+
+            <div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={addRow}
+                disabled={disabled || rows.length >= MAX_PRESETS}
+                className="min-h-11 sm:min-h-9"
+              >
+                Add amount
+              </Button>
+            </div>
           </>
         ) : (
-          <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-            No amounts added yet.
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-dashed bg-muted/30 px-3 py-2.5">
+            <span className="text-sm text-muted-foreground">No amounts added yet.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={addRow}
+              disabled={disabled}
+              className="min-h-11 sm:min-h-9"
+            >
+              Add amount
+            </Button>
           </div>
         )}
-
-        <div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={addRow}
-            disabled={disabled || rows.length >= MAX_PRESETS}
-            className="min-h-11 sm:min-h-9"
-          >
-            Add amount
-          </Button>
-        </div>
       </div>
     </SettingsGroup>
   );

@@ -166,9 +166,12 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
       Array.isArray(initial.currency) && initial.currency.length ? initial.currency : ["USD"]
     );
     setCurrencies(storedCurrencies.length ? storedCurrencies : ["USD"]);
-    setFeePercent(initial.feePercent === null || initial.feePercent === undefined ? "" : String(initial.feePercent));
-    setFeeMinPercent(initial.feeMinPercent === null || initial.feeMinPercent === undefined ? "" : String(initial.feeMinPercent));
-    setFeeMaxPercent(initial.feeMaxPercent === null || initial.feeMaxPercent === undefined ? "" : String(initial.feeMaxPercent));
+    const feeValues = [initial.feePercent, initial.feeMinPercent, initial.feeMaxPercent];
+    const hasFeeValues = feeValues.some((value) => value !== null && value !== undefined && Number(value) !== 0);
+    const feeText = (value) => (!hasFeeValues || value === null || value === undefined ? "" : String(value));
+    setFeePercent(feeText(initial.feePercent));
+    setFeeMinPercent(feeText(initial.feeMinPercent));
+    setFeeMaxPercent(feeText(initial.feeMaxPercent));
     setGoalAmount(initial.goalAmount === null || initial.goalAmount === undefined ? "" : String(initial.goalAmount));
 
     const presetRows = toRows(initial.presets);
@@ -608,7 +611,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             disabled={busy}
             collapsed={!allowRecurring}
             toggle={
-              <label className="flex h-[42px] cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
+              <label className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-1 text-sm text-foreground">
                 <Checkbox
                   checked={allowRecurring}
                   disabled={busy}
@@ -617,7 +620,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                     touch();
                   }}
                 />
-                <span className={allowRecurring ? "font-semibold" : "text-muted-foreground"}>
+                <span className={allowRecurring ? "font-medium text-foreground" : "text-muted-foreground"}>
                   Allow monthly donations
                 </span>
               </label>
@@ -628,45 +631,50 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             title="Platform Fee"
             description="The fee slider. The donor can pick a percent between Min and Max, and Default is where it starts. Leave all three empty to show no slider."
           >
-            <div className="grid grid-cols-3 gap-2">
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Min %</Label>
-                <Input
-                  value={feeMinPercent}
-                  inputMode="numeric"
-                  disabled={busy}
-                  onChange={(e) => {
-                    setFeeMinPercent(e.target.value.replace(/[^\d.]/g, ""));
-                    touch();
-                  }}
-                  placeholder="0"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Max %</Label>
-                <Input
-                  value={feeMaxPercent}
-                  inputMode="numeric"
-                  disabled={busy}
-                  onChange={(e) => {
-                    setFeeMaxPercent(e.target.value.replace(/[^\d.]/g, ""));
-                    touch();
-                  }}
-                  placeholder={`0-${MAX_FEE_PERCENT}`}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Default %</Label>
-                <Input
-                  value={feePercent}
-                  inputMode="numeric"
-                  disabled={busy}
-                  onChange={(e) => {
-                    setFeePercent(e.target.value.replace(/[^\d.]/g, ""));
-                    touch();
-                  }}
-                  placeholder="Start"
-                />
+            <div className="rounded-lg bg-muted/30 p-3">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-muted-foreground">Min %</Label>
+                  <Input
+                    value={feeMinPercent}
+                    inputMode="numeric"
+                    disabled={busy}
+                    onChange={(e) => {
+                      setFeeMinPercent(e.target.value.replace(/[^\d.]/g, ""));
+                      touch();
+                    }}
+                    placeholder="0"
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-muted-foreground">Max %</Label>
+                  <Input
+                    value={feeMaxPercent}
+                    inputMode="numeric"
+                    disabled={busy}
+                    onChange={(e) => {
+                      setFeeMaxPercent(e.target.value.replace(/[^\d.]/g, ""));
+                      touch();
+                    }}
+                    placeholder={`0-${MAX_FEE_PERCENT}`}
+                    className="h-9"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-xs font-medium text-muted-foreground">Default %</Label>
+                  <Input
+                    value={feePercent}
+                    inputMode="numeric"
+                    disabled={busy}
+                    onChange={(e) => {
+                      setFeePercent(e.target.value.replace(/[^\d.]/g, ""));
+                      touch();
+                    }}
+                    placeholder="Start"
+                    className="h-9"
+                  />
+                </div>
               </div>
             </div>
           </SettingsGroup>
