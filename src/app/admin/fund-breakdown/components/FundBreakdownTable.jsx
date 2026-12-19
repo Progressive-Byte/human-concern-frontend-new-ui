@@ -79,11 +79,14 @@ const FundBreakdownTable = ({
                 }}
                 role={onOpen ? "button" : undefined}
                 tabIndex={onOpen ? 0 : undefined}
-                className={`hover:bg-muted/50 ${onOpen ? "cursor-pointer" : ""}`}
+                className={`group transition-colors hover:bg-muted/60 ${onOpen ? "cursor-pointer" : ""}`}
               >
                 <TableCell className="h-14 px-4 py-0">
                   <div className="flex flex-col gap-1">
-                    <Badge variant="secondary" className="w-fit">
+                    <Badge
+                      variant="secondary"
+                      className={`w-fit underline-offset-2 ${onOpen ? "group-hover:underline" : ""}`}
+                    >
                       {row?.fundCode || "Unassigned"}
                     </Badge>
                     {row?.causes?.length ? (

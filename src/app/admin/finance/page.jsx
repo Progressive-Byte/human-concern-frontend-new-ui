@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
@@ -39,8 +40,13 @@ const FINANCE_TABS = [
 ];
 
 const FinancePage = () => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { admin } = useAdminAuth();
-  const [selectedTab, setSelectedTab] = useState("transactions");
+  const [selectedTab, setSelectedTab] = useState(() => {
+    const requested = String(searchParams.get("tab") || "");
+    return FINANCE_TABS.some((tab) => tab.value === requested) ? requested : "transactions";
+  });
   const [refreshKey, setRefreshKey] = useState(0);
 
   const allowedTabs = useMemo(
@@ -51,6 +57,20 @@ const FinancePage = () => {
   const activeTab = allowedTabs.some((tab) => tab.value === selectedTab)
     ? selectedTab
     : allowedTabs[0]?.value || "";
+
+  useEffect(() => {
+    const requested = String(searchParams.get("tab") || "");
+    if (!requested) return;
+    if (!allowedTabs.some((tab) => tab.value === requested)) return;
+    setSelectedTab(requested);
+  }, [searchParams, allowedTabs]);
+
+  function changeTab(nextTab) {
+    setSelectedTab(nextTab);
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("tab", nextTab);
+    router.replace(`/admin/finance?${params.toString()}`, { scroll: false });
+  }
 
   const activeTabConfig = allowedTabs.find((tab) => tab.value === activeTab);
 
@@ -81,11 +101,11 @@ const FinancePage = () => {
           <AlertDescription>You do not have permission to view finance data.</AlertDescription>
         </Alert>
       ) : (
-        <Tabs value={activeTab} onValueChange={setSelectedTab} className="w-full">
+        <Tabs value={activeTab} onValueChange={changeTab} className="w-full">
           <AdminTabBar
             ariaLabel="Finance sections"
             value={activeTab}
-            onChange={setSelectedTab}
+            onChange={changeTab}
             items={allowedTabs.map(({ value, label }) => ({ value, label }))}
           />
 
