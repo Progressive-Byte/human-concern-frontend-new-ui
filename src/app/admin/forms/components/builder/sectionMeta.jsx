@@ -207,12 +207,12 @@ export function SectionHeader({ icon: Icon, title, description, statusHint }) {
   return (
     <span className="flex min-w-0 items-start gap-2.5">
       {Icon ? (
-        <span className="mt-0.5 grid size-7 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
-          <Icon className="size-4" aria-hidden="true" />
+        <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-md bg-muted text-muted-foreground">
+          <Icon className="size-3.5" aria-hidden="true" />
         </span>
       ) : null}
       <span className="min-w-0">
-        <span className="block text-base font-semibold leading-snug text-foreground">{title}</span>
+        <span className="block text-sm font-semibold leading-snug text-foreground">{title}</span>
         {description ? (
           <span className="mt-0.5 block text-xs font-normal leading-snug text-muted-foreground">
             {description}

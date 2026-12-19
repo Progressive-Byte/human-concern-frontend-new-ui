@@ -686,7 +686,7 @@ const FormDetailClient = () => {
             <ChevronLeft />
             Back
           </Button>
-          <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">
+          <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">
             {isCreate && !meta ? "Create Form" : displayName}
           </h1>
           {meta?.status ? <StatusPill status={meta.status} /> : null}
