@@ -57,6 +57,8 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
   const [campaignType, setCampaignType] = useState("normal");
   const [specialOpen, setSpecialOpen] = useState(false);
   const isSpecialType = campaignType === "ramadan" || campaignType === "qurbani";
+  const specialActive = specialOpen || isSpecialType;
+  const normalActive = !specialActive;
 
   const [categoryIds, setCategoryIds] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -311,14 +313,14 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
           <Button
             type="button"
             variant="outline"
-            aria-pressed={!isSpecialType}
+            aria-pressed={normalActive}
             onClick={() => {
               setCampaignType("normal");
               setSpecialOpen(false);
             }}
             disabled={disabled}
             className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-              !isSpecialType ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
+              normalActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
             }`}
           >
             <div className="text-sm font-medium text-foreground">Normal Campaign</div>
@@ -327,14 +329,14 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
           <Button
             type="button"
             variant="outline"
-            aria-pressed={isSpecialType}
+            aria-pressed={specialActive}
             onClick={() => {
               setSpecialOpen(true);
               if (!isSpecialType) setCampaignType("normal");
             }}
             disabled={disabled}
             className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-              isSpecialType ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
+              specialActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
             }`}
           >
             <div className="text-sm font-medium text-foreground">Special Campaign</div>

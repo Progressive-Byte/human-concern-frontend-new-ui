@@ -153,6 +153,8 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
   }
 
   const isSpecialType = campaignType === "ramadan" || campaignType === "qurbani";
+  const specialActive = specialOpen || isSpecialType;
+  const normalActive = !specialActive;
 
   const query = categoryQuery.trim().toLowerCase();
   const filteredCategories = query
@@ -310,14 +312,14 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                 <Button
                   type="button"
                   variant="outline"
-                  aria-pressed={!isSpecialType}
+                  aria-pressed={normalActive}
                   onClick={() => {
                     setCampaignType("normal");
                     setSpecialOpen(false);
                   }}
                   disabled={submitting}
                   className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-                    !isSpecialType ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
+                    normalActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
                   }`}
                 >
                   <div className="text-sm font-medium text-foreground">Normal Campaign</div>
@@ -328,14 +330,14 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                 <Button
                   type="button"
                   variant="outline"
-                  aria-pressed={isSpecialType}
+                  aria-pressed={specialActive}
                   onClick={() => {
                     setSpecialOpen(true);
                     if (!isSpecialType) setCampaignType("normal");
                   }}
                   disabled={submitting}
                   className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-                    isSpecialType ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
+                    specialActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
                   }`}
                 >
                   <div className="text-sm font-medium text-foreground">Special Campaign</div>
