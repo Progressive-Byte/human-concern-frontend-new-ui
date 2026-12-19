@@ -181,7 +181,7 @@ const FormWizardShell = ({
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight text-foreground">{title}</h1>
+              <h1 className="line-clamp-2 break-words text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">{title}</h1>
               {statusMeta ? (
                 <Badge variant="outline" className={statusMeta.className}>
                   {statusMeta.label}
