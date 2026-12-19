@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { RefreshCw } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import AdminHeaderActions from "@/app/admin/components/AdminHeaderActions";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
@@ -39,7 +40,7 @@ const FINANCE_TABS = [
   },
 ];
 
-const FinancePage = () => {
+const FinancePageContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { admin } = useAdminAuth();
@@ -119,5 +120,18 @@ const FinancePage = () => {
     </main>
   );
 };
+
+const FinancePage = () => (
+  <Suspense
+    fallback={
+      <div className="space-y-3 p-4 md:p-6">
+        <Skeleton className="h-10 w-full max-w-md rounded-lg" />
+        <Skeleton className="h-64 w-full rounded-xl" />
+      </div>
+    }
+  >
+    <FinancePageContent />
+  </Suspense>
+);
 
 export default FinancePage;
