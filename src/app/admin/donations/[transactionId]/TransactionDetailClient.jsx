@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { ChevronLeft, Download } from "lucide-react";
 import { getAdminTransaction } from "@/services/admin";
 import StatusBadge from "@/app/admin/components/StatusBadge";
@@ -22,6 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { formatCurrency } from "@/utils/helpers";
+import { goBackOr } from "@/utils/navigation";
 import DonationStatusPill from "../components/DonationStatusPill";
 import DownloadExcelDialog from "./DownloadExcelDialog";
 import {
@@ -65,6 +66,7 @@ function TableEmpty({ text }) {
 }
 
 const TransactionDetailClient = () => {
+  const router = useRouter();
   const params = useParams();
   const transactionId = String(params?.transactionId || "");
 
@@ -111,9 +113,13 @@ const TransactionDetailClient = () => {
           <AlertTitle>Transaction not available</AlertTitle>
           <AlertDescription>{error || "No transaction with this id."}</AlertDescription>
         </Alert>
-        <Link href="/admin/donations" className={buttonVariants({ variant: "outline" })}>
+        <button
+          type="button"
+          onClick={() => goBackOr(router, "/admin/donations")}
+          className={buttonVariants({ variant: "outline" })}
+        >
           Back to transactions
-        </Link>
+        </button>
       </main>
     );
   }
@@ -154,13 +160,14 @@ const TransactionDetailClient = () => {
     <main className="min-w-0 space-y-5 p-4 md:p-6">
       <div className="hc-animate-fade-up flex flex-col gap-4">
         <div>
-          <Link
-            href="/admin/donations"
+          <button
+            type="button"
+            onClick={() => goBackOr(router, "/admin/donations")}
             className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
           >
             <ChevronLeft />
             Transactions
-          </Link>
+          </button>
         </div>
 
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">

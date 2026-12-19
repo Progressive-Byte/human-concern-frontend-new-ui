@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useParams, useSearchParams } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ChevronLeft, Clock, CreditCard, DollarSign, Tag, Users } from "lucide-react";
 import { formatCurrency } from "@/utils/helpers";
+import { goBackOr } from "@/utils/navigation";
 import { getAdminFundDetail } from "@/services/admin";
 import KpiCard from "@/app/admin/components/KpiCard";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
@@ -65,6 +66,7 @@ function initialFundCode(param) {
 }
 
 const FundDetailClient = () => {
+  const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
   const fundCode = initialFundCode(params?.fundCode);
@@ -137,13 +139,14 @@ const FundDetailClient = () => {
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up">
         <div>
-          <Link
-            href="/admin/fund-breakdown"
+          <button
+            type="button"
+            onClick={() => goBackOr(router, "/admin/fund-breakdown")}
             className={buttonVariants({ variant: "ghost", size: "sm", className: "-ml-2 gap-1 px-2" })}
           >
             <ChevronLeft />
             Fund Breakdown
-          </Link>
+          </button>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <h1 className="text-2xl font-semibold tracking-tight text-foreground">

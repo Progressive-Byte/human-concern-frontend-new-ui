@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { goBackOr } from "@/utils/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
@@ -250,7 +251,7 @@ const AdminDonorDetailPage = () => {
         donor={donor}
         loading={loading}
         onSendEmail={() => setEmailOpen(true)}
-        onBack={() => router.push("/admin/donors")}
+        onBack={() => goBackOr(router, "/admin/donors")}
       />
 
       <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={loading} />

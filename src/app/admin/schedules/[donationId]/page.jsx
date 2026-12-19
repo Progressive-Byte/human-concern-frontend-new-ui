@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import { goBackOr } from "@/utils/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
@@ -148,7 +149,7 @@ const AdminScheduleDetailPage = () => {
         schedule={schedule}
         donationId={donationId}
         loading={loading}
-        onBack={() => router.push("/admin/schedules")}
+        onBack={() => goBackOr(router, "/admin/schedules")}
       />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
