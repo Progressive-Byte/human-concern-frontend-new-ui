@@ -1,13 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { getAdminCampaigns, getAdminForms } from "@/services/admin";
 import FormsHeader from "./components/FormsHeader";
 import FormsFilters from "./components/FormsFilters";
 import FormsTable from "./components/FormsTable";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import CampaignPickerModal from "./components/CampaignPickerModal";
+import ComplexFormQuickStartModal from "./components/ComplexFormQuickStartModal";
+import SimpleFormQuickStartModal from "./components/SimpleFormQuickStartModal";
 import CampaignUpsertModal from "@/app/admin/campaigns/components/CampaignUpsertModal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
@@ -31,7 +33,6 @@ function parsePagination(res) {
 }
 
 const FormsPageClient = () => {
-  const router = useRouter();
   const toast = useToast();
   const searchParams = useSearchParams();
 
@@ -53,6 +54,8 @@ const FormsPageClient = () => {
   const [campaigns, setCampaigns] = useState([]);
   const [campaignsLoading, setCampaignsLoading] = useState(true);
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [quickStartCampaignId, setQuickStartCampaignId] = useState("");
+  const [simpleQuickStartCampaignId, setSimpleQuickStartCampaignId] = useState("");
   const [campaignCreateOpen, setCampaignCreateOpen] = useState(false);
   const [pickerPreselectId, setPickerPreselectId] = useState("");
 
@@ -169,11 +172,23 @@ const FormsPageClient = () => {
             return;
           }
           if (kind === "simple") {
-            router.push(`/admin/forms/simple/new?campaignId=${encodeURIComponent(id)}`);
+            setSimpleQuickStartCampaignId(String(id));
             return;
           }
-          router.push(`/admin/forms/new?step=basics&campaignId=${encodeURIComponent(id)}`);
+          setQuickStartCampaignId(String(id));
         }}
+      />
+
+      <ComplexFormQuickStartModal
+        open={Boolean(quickStartCampaignId)}
+        campaignId={quickStartCampaignId}
+        onClose={() => setQuickStartCampaignId("")}
+      />
+
+      <SimpleFormQuickStartModal
+        open={Boolean(simpleQuickStartCampaignId)}
+        campaignId={simpleQuickStartCampaignId}
+        onClose={() => setSimpleQuickStartCampaignId("")}
       />
 
       <CampaignUpsertModal

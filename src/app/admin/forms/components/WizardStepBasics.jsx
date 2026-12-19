@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { createAdminCampaignForm, getAdminFormBasics, getAdminForms, updateAdminFormBasics } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import useStepAutosave from "../hooks/useStepAutosave";
+import { getOrCreateInternalCampaignId } from "../utils/internalCampaignId";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import FieldError from "./FieldError";
 import StepErrorSummary from "./StepErrorSummary";
@@ -36,11 +37,6 @@ function plainTextLength(value) {
 
 function isInternalCampaignId(value) {
   return /^[0-9]+(-[0-9]+)*$/.test(String(value || "").trim());
-}
-
-function buildGeneratedInternalCampaignId() {
-  const suffix = Math.floor(100 + Math.random() * 900);
-  return `1-${suffix}`;
 }
 
 function normalizeBasicsResponse(res) {
@@ -202,19 +198,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
     if (formId) return;
     if (!campaignId) return;
     if (String(internalCampaignId || "").trim()) return;
-    const key = `hc_admin_form_internal_campaign_id:${String(campaignId).trim()}`;
-    try {
-      const existing = String(sessionStorage.getItem(key) || "").trim();
-      if (existing) {
-        setInternalCampaignId(existing);
-        return;
-      }
-      const next = buildGeneratedInternalCampaignId();
-      sessionStorage.setItem(key, next);
-      setInternalCampaignId(next);
-    } catch {
-      setInternalCampaignId(buildGeneratedInternalCampaignId());
-    }
+    setInternalCampaignId(getOrCreateInternalCampaignId(campaignId));
   }, [formId, campaignId, internalCampaignId]);
 
   useEffect(() => {

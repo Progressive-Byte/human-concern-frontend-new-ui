@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { ChevronDown, Plus } from "lucide-react";
 import { getAdminForms } from "@/services/admin";
 import FormsFilters from "@/app/admin/forms/components/FormsFilters";
 import FormsTable from "@/app/admin/forms/components/FormsTable";
+import ComplexFormQuickStartModal from "@/app/admin/forms/components/ComplexFormQuickStartModal";
+import SimpleFormQuickStartModal from "@/app/admin/forms/components/SimpleFormQuickStartModal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { buttonVariants } from "@/components/ui/button";
 import {
@@ -35,8 +36,6 @@ function parsePagination(res) {
 }
 
 const CampaignFormsTab = ({ campaignId }) => {
-  const router = useRouter();
-
   const [filters, setFilters] = useState({
     page: "1",
     limit: "10",
@@ -54,6 +53,8 @@ const CampaignFormsTab = ({ campaignId }) => {
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [quickStartOpen, setQuickStartOpen] = useState(false);
+  const [simpleQuickStartOpen, setSimpleQuickStartOpen] = useState(false);
 
   useEffect(() => {
     if (!campaignId) return;
@@ -108,12 +109,11 @@ const CampaignFormsTab = ({ campaignId }) => {
 
   function openCreate(kind) {
     if (!campaignId) return;
-    const id = encodeURIComponent(campaignId);
     if (kind === "simple") {
-      router.push(`/admin/forms/simple/new?campaignId=${id}`);
+      setSimpleQuickStartOpen(true);
       return;
     }
-    router.push(`/admin/forms/new?step=basics&campaignId=${id}`);
+    setQuickStartOpen(true);
   }
 
   return (
@@ -167,6 +167,18 @@ const CampaignFormsTab = ({ campaignId }) => {
         onRefresh={() => setRefreshKey((key) => key + 1)}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}
+      />
+
+      <ComplexFormQuickStartModal
+        open={quickStartOpen}
+        campaignId={campaignId}
+        onClose={() => setQuickStartOpen(false)}
+      />
+
+      <SimpleFormQuickStartModal
+        open={simpleQuickStartOpen}
+        campaignId={campaignId}
+        onClose={() => setSimpleQuickStartOpen(false)}
       />
     </div>
   );

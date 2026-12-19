@@ -26,7 +26,6 @@ import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
 import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, routeGoalAmountErrors, sectionErrorMessages, sectionStatusMeta } from "../components/builder/sectionMeta";
-import { humanizeFormError } from "@/utils/formValidationMessages";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -53,7 +52,7 @@ const SECTION_KEYS = {
   complex: ["basics", "goalsDates", "causes", "objectives", "addons", "media"],
 };
 
-const DETAILS_REQUIRED_KEYS = ["basics", "campaign-details", "goals", "designations", "media"];
+const DETAILS_REQUIRED_KEYS = ["basics", "campaign-details", "goals", "media"];
 
 function readMeta(res) {
   const body = res?.data?.item || res?.data?.data || res?.data || {};
@@ -316,6 +315,7 @@ const FormDetailClient = () => {
   const basics = meta?.basics || {};
   const internal = basics.internal || {};
   const pub = basics.public || {};
+  const designationIds = Array.isArray(meta?.designationIds) ? meta.designationIds : [];
   const goals = meta?.goalsDates || reviewForm.goalsDates || {};
   const simpleContent = simple?.content || simple || {};
   const goalSuggestedAmounts = Array.isArray(goals.suggestedAmounts)
@@ -371,18 +371,14 @@ const FormDetailClient = () => {
       }
     : routedErrorsBySection;
   const completedSections = { ...(meta?.sectionsCompleted || {}), ...(review?.sectionsCompleted || {}) };
-  const rawGoalErrors = Array.isArray(rawErrorsBySection.goalsDates)
-    ? rawErrorsBySection.goalsDates
-    : rawErrorsBySection.goalsDates
-      ? [rawErrorsBySection.goalsDates]
-      : [];
   const goalErrorsLeft = Array.isArray(errorsBySection.goalsDates)
     ? errorsBySection.goalsDates
     : errorsBySection.goalsDates
       ? [errorsBySection.goalsDates]
       : [];
+  const goalStartAt = String(goals.startAt || meta?.startAt || "").trim();
   const goalsDetailsComplete =
-    Boolean(completedSections.goalsDates) || (rawGoalErrors.length > 0 && goalErrorsLeft.length === 0);
+    Boolean(completedSections.goalsDates) || (Boolean(goalStartAt) && goalErrorsLeft.length === 0);
   const basicsFieldsOk = Boolean(
     String(internal?.campaignId || "").trim() &&
       String(internal?.shortDescription || "").trim() &&
@@ -407,9 +403,9 @@ const FormDetailClient = () => {
       errors: errorsBySection.goalsDates,
     }),
     designations: sectionStatusMeta({
-      required: true,
-      complete: Boolean(completedSections.causes),
-      errors: errorsBySection.causes,
+      required: false,
+      complete: designationIds.length > 0,
+      errors: null,
     }),
     media: sectionStatusMeta({
       required: true,
@@ -483,24 +479,6 @@ const FormDetailClient = () => {
     notes: sectionStatusMeta({ required: false, complete: goalCustomNotes.length > 0, errors: null }),
     payment: sectionStatusMeta({ required: false, complete: goalPaymentMethods.length > 0, errors: null }),
   };
-  const amountErrors = Array.isArray(errorsBySection.amount)
-    ? errorsBySection.amount
-    : errorsBySection.amount
-      ? [errorsBySection.amount]
-      : [];
-  const goalsAmountHint = amountErrors.length ? (
-    <Alert>
-      <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
-        <span>
-          Donation settings need attention in the Visual builder:{" "}
-          {amountErrors.map((message) => humanizeFormError(String(message))).join(" ")}
-        </span>
-        <Button type="button" size="sm" variant="outline" onClick={() => goBuilderStep("gift", "amount")}>
-          Open Amounts & recurring
-        </Button>
-      </AlertDescription>
-    </Alert>
-  ) : null;
 
   useEffect(() => () => window.clearTimeout(refreshTimerRef.current), []);
 
@@ -846,7 +824,6 @@ const FormDetailClient = () => {
                 openWhen={detailsSection === "goals"}
                 {...detailsSectionStatus.goals}
                 disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
-                hint={goalsAmountHint}
               >
                 <WizardStepGoalsDates
                   campaignId={campaignId}
@@ -854,23 +831,6 @@ const FormDetailClient = () => {
                   mode="page"
                   hideFooter
                   backDisabled
-                  onExit={() => undefined}
-                  onSaved={() => refreshDetailsState()}
-                />
-              </DetailsSection>
-
-              <DetailsSection
-                title="Designations"
-                sectionKey="designations"
-                openWhen={detailsSection === "designations"}
-                {...detailsSectionStatus.designations}
-                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
-              >
-                <WizardStepCauses
-                  campaignId={campaignId}
-                  formId={formId}
-                  mode="page"
-                  hideFooter
                   onExit={() => undefined}
                   onSaved={() => refreshDetailsState()}
                 />
@@ -897,6 +857,23 @@ const FormDetailClient = () => {
                 <span className="shrink-0 text-xs text-muted-foreground">You can publish without these.</span>
                 <span className="h-px flex-1 bg-border" aria-hidden="true" />
               </div>
+
+              <DetailsSection
+                title="Designations"
+                sectionKey="designations"
+                openWhen={detailsSection === "designations"}
+                {...detailsSectionStatus.designations}
+                disabledReason={isCreate && !formId ? "Fill in Basics first" : ""}
+              >
+                <WizardStepCauses
+                  campaignId={campaignId}
+                  formId={formId}
+                  mode="page"
+                  hideFooter
+                  onExit={() => undefined}
+                  onSaved={() => refreshDetailsState()}
+                />
+              </DetailsSection>
 
               <DetailsSection
                 title="Public display"
