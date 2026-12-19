@@ -11,7 +11,6 @@ import { SettingsGroup } from "./builder/SettingsBlocks";
 import {
   buildSimpleQuickStartPayload,
   readCreatedSimpleFormId,
-  toSimpleAmountInput,
   validateSimpleQuickStartForm,
 } from "../utils/simpleFormQuickStart";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -32,7 +31,6 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
   const toast = useToast();
 
   const [displayName, setDisplayName] = useState("");
-  const [amount, setAmount] = useState("");
   const [causeIds, setCauseIds] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
@@ -41,14 +39,13 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
   useEffect(() => {
     if (!open) return;
     setDisplayName("");
-    setAmount("");
     setCauseIds([]);
     setSubmitting(false);
     setShowValidation(false);
     setTopError("");
   }, [open, campaignId]);
 
-  const quickValues = { displayName, amount, causeIds };
+  const quickValues = { displayName, causeIds };
   const liveErrors = showValidation ? validateSimpleQuickStartForm(quickValues) : {};
 
   function handleCauseIdsChange(next) {
@@ -73,7 +70,7 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
     try {
       const res = await createAdminSimpleForm(
         campaignId,
-        buildSimpleQuickStartPayload({ displayName, amount, causeIds })
+        buildSimpleQuickStartPayload({ displayName, causeIds })
       );
       const formId = readCreatedSimpleFormId(res);
       if (!formId) throw new Error("The draft was created but its ID was not returned.");
@@ -131,28 +128,6 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
                   disabled={submitting}
                 />
                 <FieldError message={liveErrors.displayName} />
-              </div>
-            </SettingsGroup>
-
-            <SettingsGroup
-              title={
-                <>
-                  One-time Amount <span className="text-destructive">*</span>
-                </>
-              }
-              description="The amount the form starts on. You can add more amounts later."
-            >
-              <div className="max-w-[260px] space-y-1.5">
-                <Label htmlFor="simple-quick-amount">Amount (USD)</Label>
-                <Input
-                  id="simple-quick-amount"
-                  value={amount}
-                  inputMode="decimal"
-                  onChange={(e) => setAmount(toSimpleAmountInput(e.target.value))}
-                  placeholder="e.g. 50"
-                  disabled={submitting}
-                />
-                <FieldError message={liveErrors.amount} />
               </div>
             </SettingsGroup>
 
