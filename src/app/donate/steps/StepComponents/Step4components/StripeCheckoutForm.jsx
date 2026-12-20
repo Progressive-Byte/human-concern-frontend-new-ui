@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useStripe, useElements, PaymentElement } from "@stripe/react-stripe-js";
 import { useRouter } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
 import { NoticeIcon } from "@/components/common/SvgIcon";
 import { apiRequest } from "@/services/api";
+import { verifyStripeOneTimePayment } from "@/services/donationService";
 import UnifiedChallengeDispatcher, {
   loadUnifiedChallengeFromSession,
   clearUnifiedChallengeSession,
@@ -41,6 +42,35 @@ const StripeCheckoutForm = ({ grandTotal, currency, isRecurring, actionSlot }) =
   /* The card is saved once. A failed first payment must not repeat the SetupIntent. */
   const setupSavedRef = useRef(false);
   const setupIntentIdRef = useRef("");
+  const verifyOnLoadRef = useRef(false);
+
+  useEffect(() => {
+    if (verifyOnLoadRef.current || isRecurring) return;
+    const paymentIntentId = String(data.payment?.paymentIntentId || "").trim();
+    const donationId = String(data.donationId || data.finalizedDonationId || "").trim();
+    if (!paymentIntentId) return;
+    verifyOnLoadRef.current = true;
+
+    (async () => {
+      try {
+        const res = await verifyStripeOneTimePayment({ paymentIntentId, donationId });
+        const info = res?.data ?? res ?? {};
+        if (String(info.status || "").toLowerCase() === "succeeded") {
+          const resolvedId = info.donationId || donationId || null;
+          if (resolvedId) {
+            update({ finalizedDonationId: resolvedId, donationId: resolvedId });
+          }
+          try {
+            sessionStorage.setItem("hc_donation_done", "1");
+          } catch {}
+          router.replace(`/donate/thank-you?payment_intent=${encodeURIComponent(paymentIntentId)}`);
+        }
+      } catch (_e) {
+        /* Keep the pay form usable; Thank You verification also retries. */
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const sym = CURRENCY_SYMBOLS[currency] ?? "$";
 
@@ -150,99 +180,102 @@ const StripeCheckoutForm = ({ grandTotal, currency, isRecurring, actionSlot }) =
     setLoading(true);
     setError(null);
 
-    const { error: submitError } = await elements.submit();
-    if (submitError) {
-      setError(submitError.message);
-      setLoading(false);
-      return;
-    }
-
-    const challengeIds = readSessionChallengeIds();
-    const idempotencyKey = data.idempotencyKey ?? "";
-
-    if (isRecurring) {
-      let setupIntentId = setupIntentIdRef.current || String(data.setupIntentId || "");
-
-      if (!setupSavedRef.current) {
-        const { error: setupError, setupIntent } = await stripe.confirmSetup({
-          elements,
-          confirmParams: {
-            return_url: `${window.location.origin}/donate/thank-you`,
-          },
-          redirect: "if_required",
-        });
-
-        if (setupError) {
-          setError(setupError.message);
-          setLoading(false);
-          return;
-        }
-
-        if (setupIntent?.status !== "succeeded") {
-          setError("The card could not be saved. Please check your card and try again.");
-          setLoading(false);
-          return;
-        }
-
-        setupIntentId = setupIntent.id ?? "";
-        setupSavedRef.current = true;
-        setupIntentIdRef.current = setupIntentId;
-        update({ setupIntentId: setupIntentId || null });
-      }
-
-      if (!setupIntentId) {
-        setError("The monthly donation could not be set up. Please try again.");
+    try {
+      const { error: submitError } = await elements.submit();
+      if (submitError) {
+        setError(submitError.message);
         setLoading(false);
         return;
       }
 
-      try {
-        /*
-          The first payment is taken now, on this step, so the bank can show 3DS.
-          It is not an off-session charge from the webhook.
-        */
-        const first = await createFirstPayment({ setupIntentId });
+      const challengeIds = readSessionChallengeIds();
+      const idempotencyKey = data.idempotencyKey ?? "";
 
-        const firstResult = await stripe.confirmCardPayment(first.clientSecret);
+      if (isRecurring) {
+        let setupIntentId = setupIntentIdRef.current || String(data.setupIntentId || "");
 
-        if (firstResult.error) {
-          setError(firstResult.error.message || "The first payment could not be completed.");
-          setLoading(false);
-          return;
+        if (!setupSavedRef.current) {
+          const { error: setupError, setupIntent } = await stripe.confirmSetup({
+            elements,
+            confirmParams: {
+              return_url: `${window.location.origin}/donate/thank-you`,
+            },
+            redirect: "if_required",
+          });
+
+          if (setupError) {
+            setError(setupError.message);
+            setLoading(false);
+            return;
+          }
+
+          if (setupIntent?.status !== "succeeded") {
+            setError("The card could not be saved. Please check your card and try again.");
+            setLoading(false);
+            return;
+          }
+
+          setupIntentId = setupIntent.id ?? "";
+          setupSavedRef.current = true;
+          setupIntentIdRef.current = setupIntentId;
+          update({ setupIntentId: setupIntentId || null });
         }
 
-        const firstStatus = firstResult.paymentIntent?.status;
-
-        if (firstStatus !== "succeeded" && firstStatus !== "processing") {
-          setError("The first payment was not completed. Please check your card and try again.");
+        if (!setupIntentId) {
+          setError("The monthly donation could not be set up. Please try again.");
           setLoading(false);
           return;
-        }
-
-        if (first.donationId) {
-          update({ finalizedDonationId: first.donationId, donationId: first.donationId });
         }
 
         try {
-          await finalizeSplitDonation({
-            setupIntentId,
-            authChallengeId: challengeIds.authChallengeId,
-            frontendReturnPayloadId: challengeIds.frontendReturnPayloadId,
-            idempotencyKey,
-          });
-        } catch (finalizeErr) {
-          console.warn("Finalize call failed, continuing to thank-you screen:", finalizeErr);
-        } finally {
-          clearUnifiedChallengeSession();
-        }
+          /*
+            The first payment is taken now, on this step, so the bank can show 3DS.
+            It is not an off-session charge from the webhook.
+          */
+          const first = await createFirstPayment({ setupIntentId });
 
-        sessionStorage.setItem("hc_donation_done", "1");
-        router.push("/donate/thank-you");
-      } catch (firstErr) {
-        setError(firstErr?.message || "The first payment could not be completed.");
-        setLoading(false);
+          const firstResult = await stripe.confirmCardPayment(first.clientSecret);
+
+          if (firstResult.error) {
+            setError(firstResult.error.message || "The first payment could not be completed.");
+            setLoading(false);
+            return;
+          }
+
+          const firstStatus = firstResult.paymentIntent?.status;
+
+          if (firstStatus !== "succeeded" && firstStatus !== "processing") {
+            setError("The first payment was not completed. Please check your card and try again.");
+            setLoading(false);
+            return;
+          }
+
+          if (first.donationId) {
+            update({ finalizedDonationId: first.donationId, donationId: first.donationId });
+          }
+
+          try {
+            await finalizeSplitDonation({
+              setupIntentId,
+              authChallengeId: challengeIds.authChallengeId,
+              frontendReturnPayloadId: challengeIds.frontendReturnPayloadId,
+              idempotencyKey,
+            });
+          } catch (finalizeErr) {
+            console.warn("Finalize call failed, continuing to thank-you screen:", finalizeErr);
+          } finally {
+            clearUnifiedChallengeSession();
+          }
+
+          sessionStorage.setItem("hc_donation_done", "1");
+          router.push("/donate/thank-you");
+        } catch (firstErr) {
+          setError(firstErr?.message || "The first payment could not be completed.");
+          setLoading(false);
+        }
+        return;
       }
-    } else {
+
       const { error: confirmError, paymentIntent } = await stripe.confirmPayment({
         elements,
         confirmParams: {
@@ -257,22 +290,48 @@ const StripeCheckoutForm = ({ grandTotal, currency, isRecurring, actionSlot }) =
         return;
       }
 
-      if (paymentIntent?.status === "succeeded") {
-        try {
-          await finalizeOneTimeDonation({
-            paymentIntentId: paymentIntent.id,
-            authChallengeId: challengeIds.authChallengeId,
-            frontendReturnPayloadId: challengeIds.frontendReturnPayloadId,
-            idempotencyKey,
-          });
-        } catch (finalizeErr) {
-          console.warn("Finalize call failed, continuing to thank-you screen:", finalizeErr);
-        } finally {
-          clearUnifiedChallengeSession();
+      const paymentIntentId = paymentIntent?.id ?? "";
+      const paymentStatus = paymentIntent?.status ?? "";
+
+      if (paymentStatus === "succeeded" || paymentStatus === "processing") {
+        if (paymentStatus === "succeeded" && paymentIntentId) {
+          try {
+            await finalizeOneTimeDonation({
+              paymentIntentId,
+              authChallengeId: challengeIds.authChallengeId,
+              frontendReturnPayloadId: challengeIds.frontendReturnPayloadId,
+              idempotencyKey,
+            });
+          } catch (finalizeErr) {
+            console.warn("Finalize call failed; Thank You page will verify the payment:", finalizeErr);
+          } finally {
+            clearUnifiedChallengeSession();
+          }
         }
-        sessionStorage.setItem("hc_donation_done", "1");
-        router.push("/donate/thank-you");
+
+        if (paymentIntentId) {
+          router.push(`/donate/thank-you?payment_intent=${encodeURIComponent(paymentIntentId)}`);
+        } else {
+          router.push("/donate/thank-you");
+        }
+        return;
       }
+
+      if (paymentStatus === "requires_payment_method" || paymentStatus === "requires_action" || paymentStatus === "canceled") {
+        setError(
+          paymentStatus === "requires_action"
+            ? "Your card needs extra verification. Please try again."
+            : "The payment was not completed. Please check your card and try again."
+        );
+        setLoading(false);
+        return;
+      }
+
+      setError("The payment is not complete yet. Please wait a moment and try again.");
+      setLoading(false);
+    } catch (err) {
+      setError(err?.message || "Network error. Please check your connection and try again.");
+      setLoading(false);
     }
   };
 

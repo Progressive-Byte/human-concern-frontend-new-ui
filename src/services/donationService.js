@@ -264,6 +264,19 @@ export function postFinalizeSplit(body, idemKey) {
   return apiRequest("/donations/finalize", options);
 }
 
+export function verifyStripeOneTimePayment({ paymentIntentId, donationId } = {}) {
+  const body = {
+    paymentMode: "one_time",
+    paymentProvider: "stripe",
+    paymentIntentId: String(paymentIntentId || "").trim(),
+    ...(donationId ? { donationId } : {}),
+  };
+  return apiRequest("/donations/finalize-onetime", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
 export async function postFinalizeOneTime(body, idemKey) {
   const options = {
     method: "POST",

@@ -6,7 +6,7 @@ import Image from "next/image";
 import { useDonation } from "@/context/DonationContext";
 import { useAuth } from "@/context/AuthContext";
 import { apiRequest } from "@/services/api";
-import { getReceiptDetail, getDonationStatus } from "@/services/donationService";
+import { getReceiptDetail, getDonationStatus, verifyStripeOneTimePayment } from "@/services/donationService";
 import { apiBase } from "@/utils/constants";
 import { CircleCheckIcon, ShareCampaignIcon, DashboardTabIcon, ReceiptIcon } from "@/components/common/SvgIcon";
 import SmartRetryInfoBanner from "@/components/thank-you/SmartRetryInfoBanner";
@@ -16,6 +16,7 @@ import FailedPaymentCard from "@/components/thank-you/FailedPaymentCard";
 import CampaignsSection from "./components/CampaignsSection";
 import ReceiptModal from "./components/ReceiptModal";
 import FinalizeScreen from "./components/FinalizeScreen";
+import PaymentCheckCard from "./components/PaymentCheckCard";
 
 const CURRENCY_SYMBOLS = { USD: "$", GBP: "£", EUR: "€", CAD: "CA$" };
 const FREQUENCY_LABELS = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" };
@@ -51,6 +52,9 @@ const DISPATCH_STATES = {
   SUCCESS: "SUCCESS",
   PENDING_RETRY_SCHEDULED: "PENDING_RETRY_SCHEDULED",
   FAILED: "FAILED",
+  VERIFYING: "VERIFYING",
+  PROCESSING: "PROCESSING",
+  CHECK_ERROR: "CHECK_ERROR",
 };
 
 function loadLocalDonationState() {
@@ -82,6 +86,10 @@ const ThankYouClient = () => {
   const [finalizeError, setFinalizeError] = useState("");
   const [finalizeAttempt, setFinalizeAttempt] = useState(0);
   const [finalizeResult, setFinalizeResult] = useState(null);
+  const [stripeVerifyLoading, setStripeVerifyLoading] = useState(false);
+  const [stripeVerifyError, setStripeVerifyError] = useState("");
+  const [stripeVerifyResult, setStripeVerifyResult] = useState(null);
+  const [stripeVerifyAttempt, setStripeVerifyAttempt] = useState(0);
   const [failoverOccurred, setFailoverOccurred] = useState(false);
   const [failoverPath, setFailoverPath] = useState("");
   const [smartRetryActive, setSmartRetryActive] = useState(false);
@@ -151,6 +159,7 @@ const ThankYouClient = () => {
   const summaryIsOpenEnded = receipt ? Boolean(receipt?.recurring?.openEnded) : Boolean(data.openEnded);
 
   const finalizeRef = useRef(false);
+  const stripeVerifyRef = useRef(false);
 
   const resolvedSetupIntentId = useMemo(() => {
     const fromState = String(data.setupIntentId || "").trim();
@@ -166,11 +175,40 @@ const ThankYouClient = () => {
 
   const pendingSessionId = useMemo(() => String(data.pendingSessionId || "").trim(), [data.pendingSessionId]);
 
+  const stripeReturnPaymentIntentId = useMemo(() => {
+    const fromQuery = searchParams?.get("payment_intent") || searchParams?.get("paymentIntentId") || "";
+    return String(fromQuery || data.payment?.paymentIntentId || data.paymentIntentId || "").trim();
+  }, [searchParams, data.payment, data.paymentIntentId]);
+
+  const stripeRedirectStatus = useMemo(
+    () => String(searchParams?.get("redirect_status") || "").toLowerCase(),
+    [searchParams]
+  );
+  const stripeRedirectFailed = stripeRedirectStatus === "failed" || stripeRedirectStatus === "canceled";
+
+  const isStripeOneTime = useMemo(() => {
+    const paymentType = String(data.paymentType || "").toLowerCase();
+    const hasSetupIntent = Boolean(String(data.setupIntentId || "").trim() || String(data.pendingSessionId || "").trim());
+    if (!stripeReturnPaymentIntentId) return false;
+    if (hasSetupIntent) return false;
+    return paymentType !== "recurring";
+  }, [stripeReturnPaymentIntentId, data.paymentType, data.setupIntentId, data.pendingSessionId]);
+
   const needsFinalize = Boolean(
     isRecurring && pendingSessionId && resolvedSetupIntentId && !String(data.finalizedDonationId || "").trim()
   );
 
   const dispatchState = useMemo(() => {
+    if (stripeRedirectFailed) return DISPATCH_STATES.FAILED;
+    if (isStripeOneTime) {
+      if (stripeVerifyError) return DISPATCH_STATES.CHECK_ERROR;
+      if (!stripeVerifyResult) return DISPATCH_STATES.VERIFYING;
+      const verifyStatus = String(stripeVerifyResult.status || "").toLowerCase();
+      if (verifyStatus === "failed") return DISPATCH_STATES.FAILED;
+      if (verifyStatus === "succeeded") return DISPATCH_STATES.SUCCESS;
+      return DISPATCH_STATES.PROCESSING;
+    }
+
     const qsStatus = String(searchParams?.get("status") || "").toLowerCase();
     if (qsStatus === "scheduled" || qsStatus === "pending_retry_scheduled") {
       return DISPATCH_STATES.PENDING_RETRY_SCHEDULED;
@@ -198,7 +236,14 @@ const ThankYouClient = () => {
     }
 
     return DISPATCH_STATES.SUCCESS;
-  }, [searchParams, finalizeResult]);
+  }, [
+    searchParams,
+    finalizeResult,
+    stripeRedirectFailed,
+    isStripeOneTime,
+    stripeVerifyError,
+    stripeVerifyResult,
+  ]);
 
   const challengeData = useMemo(() => {
     const local = loadLocalDonationState();
@@ -218,6 +263,7 @@ const ThankYouClient = () => {
         local.failure?.code ||
         finalizeResult?.errorCode ||
         finalizeResult?.failureCode ||
+        (stripeVerifyResult?.status === "failed" ? stripeVerifyResult.failureCode || "PAYMENT_FAILED" : "") ||
         local.errorCode ||
         "",
       rawError: local.errorMessage || finalizeResult?.errorMessage || "",
@@ -239,10 +285,11 @@ const ThankYouClient = () => {
         searchParams?.get("donation_id") ||
         local.donationId ||
         finalizeResult?.donationId ||
+        stripeVerifyResult?.donationId ||
         donationId ||
         "",
     };
-  }, [searchParams, finalizeResult, donationId, dispatchState]);
+  }, [searchParams, finalizeResult, stripeVerifyResult, donationId, dispatchState]);
 
   const clearDonationSession = () => {
     try {
@@ -365,6 +412,66 @@ const ThankYouClient = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [needsFinalize, finalizeAttempt]);
 
+  useEffect(() => {
+    if (!isStripeOneTime || stripeRedirectFailed) return;
+    if (stripeVerifyRef.current) return;
+    if (stripeVerifyResult && (stripeVerifyResult.status === "succeeded" || stripeVerifyResult.status === "failed")) {
+      return;
+    }
+    stripeVerifyRef.current = true;
+
+    (async () => {
+      setStripeVerifyLoading(true);
+      setStripeVerifyError("");
+      try {
+        let info = {};
+        for (let attempt = 1; attempt <= 6; attempt += 1) {
+          const res = await verifyStripeOneTimePayment({
+            paymentIntentId: stripeReturnPaymentIntentId,
+            donationId: data.donationId,
+          });
+          info = res?.data ?? res ?? {};
+          const status = String(info.status || "").toLowerCase();
+          if (status === "succeeded" || status === "failed") break;
+          if (status === "processing" || status === "pending") {
+            if (attempt >= 6) break;
+            await new Promise((resolve) => setTimeout(resolve, attempt === 1 ? 800 : 1500));
+            continue;
+          }
+          break;
+        }
+
+        const status = String(info?.status || "").toLowerCase();
+        const resolvedId = info?.donationId ?? data.donationId ?? null;
+        if (status === "succeeded") {
+          if (resolvedId) {
+            update({ finalizedDonationId: resolvedId, donationId: resolvedId });
+          }
+          setStripeVerifyResult({ status: "succeeded", donationId: resolvedId });
+        } else if (status === "failed") {
+          setStripeVerifyResult({
+            status: "failed",
+            failureCode: info?.failureCode || "PAYMENT_FAILED",
+            donationId: resolvedId,
+          });
+        } else {
+          setStripeVerifyResult({
+            status: "processing",
+            statusRaw: status || "processing",
+            donationId: resolvedId,
+          });
+        }
+      } catch (e) {
+        console.error("[thank-you] Stripe verification failed", e);
+        setStripeVerifyError("Please try again. If you were already charged, contact support.");
+      } finally {
+        setStripeVerifyLoading(false);
+        stripeVerifyRef.current = false;
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isStripeOneTime, stripeRedirectFailed, stripeReturnPaymentIntentId, stripeVerifyAttempt]);
+
   // Load the receipt (JSON) for this donation. The target is captured once, before the wizard
   // session is cleared, so the request still has the donation id/email it needs.
   useEffect(() => {
@@ -461,6 +568,37 @@ const ThankYouClient = () => {
     if (!id) return;
     await apiRequest(`donations/${id}/cancel-retry`, { method: "POST" });
   };
+
+  const handleStripeVerifyRetry = () => {
+    setStripeVerifyError("");
+    setStripeVerifyResult(null);
+    setStripeVerifyAttempt((n) => n + 1);
+  };
+
+  if (dispatchState === DISPATCH_STATES.VERIFYING || dispatchState === DISPATCH_STATES.CHECK_ERROR || dispatchState === DISPATCH_STATES.PROCESSING) {
+    const cardMode =
+      dispatchState === DISPATCH_STATES.CHECK_ERROR
+        ? "error"
+        : dispatchState === DISPATCH_STATES.PROCESSING
+          ? "processing"
+          : "checking";
+    const cardMessage =
+      dispatchState === DISPATCH_STATES.CHECK_ERROR
+        ? stripeVerifyError || "We couldn't confirm your payment yet."
+        : undefined;
+    return (
+      <PaymentCheckCard
+        mode={cardMode}
+        message={cardMessage}
+        onRetry={
+          dispatchState === DISPATCH_STATES.PROCESSING || dispatchState === DISPATCH_STATES.CHECK_ERROR
+            ? handleStripeVerifyRetry
+            : undefined
+        }
+        retrying={stripeVerifyLoading}
+      />
+    );
+  }
 
   if (isAuthenticated && (needsFinalize || finalizeLoading || finalizeError)) {
     return (
