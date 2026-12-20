@@ -1,16 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Ban, CheckCircle2, Plus, Trash2 } from "lucide-react";
+import { Ban, CheckCircle2, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
-import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Slider } from "@/components/ui/slider";
 import { getProviderLabel } from "./constants";
-
-const CURRENCIES = ["USD","EUR","GBP","CAD","AUD","AED","SAR","INR","CHF","HKD","SGD","JPY","NZD","CNY","MYR","THB","EGP","TRY","NGN","KES"];
 
 const BulkGatewayActionsToolbar = ({
   selected,
@@ -20,11 +15,7 @@ const BulkGatewayActionsToolbar = ({
   onBulkEnable,
   onBulkDisable,
   onBulkDisconnect,
-  onBulkSetPriority,
-  onBulkAddCurrency,
 }) => {
-  const [priorityValue, setPriorityValue] = useState(50);
-  const [currencyValue, setCurrencyValue] = useState("AED");
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
 
   const count = Array.isArray(selected) ? selected.length : 0;
@@ -84,48 +75,6 @@ const BulkGatewayActionsToolbar = ({
           >
             <Trash2 />
             Disconnect all selected
-          </Button>
-        </div>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-amber-200 pt-3">
-        <div className="text-xs font-semibold text-amber-900">Bulk Actions</div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-amber-800">Bulk set priority (0-100)</span>
-          <Slider
-            value={[Number(priorityValue)]}
-            onValueChange={(next) => setPriorityValue(Number(Array.isArray(next) ? next[0] : next))}
-            min={0}
-            max={100}
-            className="w-28"
-            disabled={busy}
-          />
-          <Input
-            type="number"
-            min={0}
-            max={100}
-            value={Number(priorityValue)}
-            onChange={(e) => setPriorityValue(Math.min(100, Math.max(0, Number(e.target.value) || 0)))}
-            className="w-16 text-right text-xs"
-          />
-          <Button size="sm" disabled={busy} onClick={() => onBulkSetPriority?.(selected, Number(priorityValue))}>
-            Apply priority {priorityValue}
-          </Button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-amber-800">Add currency to all selected</span>
-          <AdminSelect
-            value={currencyValue}
-            onChange={setCurrencyValue}
-            options={CURRENCIES.map((code) => ({ value: code, label: code }))}
-            className="w-24"
-            ariaLabel="Currency to add"
-          />
-          <Button size="sm" disabled={busy} onClick={() => onBulkAddCurrency?.(selected, currencyValue)} className="gap-1">
-            <Plus />
-            {currencyValue}
           </Button>
         </div>
       </div>

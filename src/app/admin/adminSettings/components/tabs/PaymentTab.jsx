@@ -358,52 +358,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
     }
   }
 
-  async function handleBulkSetPriority(keys, priority) {
-    setLocalBusy(true);
-    try {
-      for (const key of keys) {
-        const cfg = allConfigs.find((c) => keyOf(c) === key);
-        if (cfg) {
-          await updateAdminPaymentGatewayConfigurationExtended(cfg.provider, {
-            configurationId: getConfigId(cfg),
-            name: cfg.name || `${getProviderLabel(cfg.provider)} config`,
-            priority: Number(priority),
-          });
-        }
-      }
-      if (typeof refresh === "function") refresh();
-      toast.success("Priority updated for selected cards");
-    } catch (e) {
-      pushError(e?.message || String(e));
-    } finally {
-      setLocalBusy(false);
-    }
-  }
-
-  async function handleBulkAddCurrency(keys, currency) {
-    setLocalBusy(true);
-    try {
-      for (const key of keys) {
-        const cfg = allConfigs.find((c) => keyOf(c) === key);
-        if (cfg) {
-          const existing = Array.isArray(cfg.supportedCurrencies) ? [...cfg.supportedCurrencies] : [];
-          const next = existing.includes(currency) ? existing : [...existing, currency];
-          await updateAdminPaymentGatewayConfigurationExtended(cfg.provider, {
-            configurationId: getConfigId(cfg),
-            name: cfg.name || `${getProviderLabel(cfg.provider)} config`,
-            supportedCurrencies: next,
-            defaultCurrency: cfg.defaultCurrency || next[0] || currency,
-          });
-        }
-      }
-      if (typeof refresh === "function") refresh();
-    } catch (e) {
-      pushError(e?.message || String(e));
-    } finally {
-      setLocalBusy(false);
-    }
-  }
-
   const selectedArr = Array.from(selected);
   const displayConfigs = allConfigs.length > 3 ? filteredConfigs : allConfigs;
   const detailConfig = detailKey ? allConfigs.find((cfg) => keyOf(cfg) === detailKey) || null : null;
@@ -504,8 +458,6 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         onBulkEnable={handleBulkEnable}
         onBulkDisable={handleBulkDisable}
         onBulkDisconnect={handleBulkDisconnect}
-        onBulkSetPriority={handleBulkSetPriority}
-        onBulkAddCurrency={handleBulkAddCurrency}
       />
 
       <GatewayListTable

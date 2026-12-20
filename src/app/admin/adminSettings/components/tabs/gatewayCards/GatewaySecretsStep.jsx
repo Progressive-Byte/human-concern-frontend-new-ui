@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, KeyRound } from "lucide-react";
+import { Check, ChevronDown, Copy, KeyRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
@@ -30,10 +31,21 @@ function SectionCard({ icon, title, subtitle, children }) {
 
 const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
   const [optionalOpen, setOptionalOpen] = useState(false);
+  const [webhookCopied, setWebhookCopied] = useState(false);
   const origin = typeof window !== "undefined" ? new URL(window.location.origin).origin : "";
   const webhookUrl = `${origin}/api/v1/donations/webhook/stripe${
     form.configurationId ? `?gwConfId=${String(form.configurationId)}` : "?gwConfId=<this-gateway-configuration-id>"
   }`;
+
+  async function copyWebhook() {
+    try {
+      await navigator.clipboard.writeText(webhookUrl);
+      setWebhookCopied(true);
+      setTimeout(() => setWebhookCopied(false), 2000);
+    } catch (_e) {
+      setWebhookCopied(false);
+    }
+  }
 
   return (
     <div className="space-y-4">
@@ -71,45 +83,54 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
             </Field>
           </div>
 
-          <div className="mt-6 border-t pt-6">
-            <div className="mb-3 flex flex-wrap items-center gap-2">
-              <div className="text-sm font-semibold text-foreground">Webhook signing secret</div>
+          <div className="mt-5 border-t pt-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="text-sm font-medium text-foreground">Webhook signing secret</div>
               <Badge variant="outline">Optional</Badge>
             </div>
-            <Alert className="mb-4">
-              <AlertDescription>
-                <div className="text-xs font-semibold text-foreground">
-                  In Stripe Dashboard: Developers → Webhooks → Add endpoint. Paste this URL:
-                </div>
-                <div className="mt-1 break-all font-mono text-xs text-foreground">{webhookUrl}</div>
-                <details className="mt-2 text-xs text-muted-foreground">
-                  <summary className="cursor-pointer font-medium text-foreground">
-                    Which events should I select?
-                  </summary>
-                  <p className="mt-1">
-                    payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled,
-                    setup_intent.succeeded, setup_intent.setup_failed, charge.refunded, charge.refund.updated
-                  </p>
-                </details>
-                <div className="mt-2 text-xs text-muted-foreground">
-                  After saving the endpoint, copy its signing secret (starts with whsec_) and paste it below.
-                </div>
-              </AlertDescription>
-            </Alert>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Add this endpoint in Stripe Dashboard → Developers → Webhooks → Add endpoint:
+            </p>
+            <div className="mt-2 flex items-center gap-2">
+              <code
+                className="min-w-0 flex-1 truncate rounded-md border bg-muted/40 px-2.5 py-1.5 font-mono text-xs text-foreground"
+                title={webhookUrl}
+              >
+                {webhookUrl}
+              </code>
+              <Button type="button" variant="outline" size="sm" onClick={copyWebhook} className="gap-1.5">
+                {webhookCopied ? <Check /> : <Copy />}
+                {webhookCopied ? "Copied" : "Copy"}
+              </Button>
+            </div>
 
-            <Field data-invalid={Boolean(errors?.webhookSigningSecret)}>
-              <FieldLabel htmlFor="gateway-webhook-secret">Signing secret</FieldLabel>
-              <Input
-                id="gateway-webhook-secret"
-                type="password"
-                value={form.webhookSigningSecret || ""}
-                onChange={(e) => setForm((p) => ({ ...(p || {}), webhookSigningSecret: e.target.value }))}
-                placeholder="whsec_xxxxxxxxxxxxxxxxxxxxxxxx"
-                aria-invalid={Boolean(errors?.webhookSigningSecret)}
-              />
-              <FieldDescription>Starts with whsec_. Leave empty if you do not use webhooks yet.</FieldDescription>
-              <FieldError>{errors?.webhookSigningSecret}</FieldError>
-            </Field>
+            <div className="mt-4">
+              <Field data-invalid={Boolean(errors?.webhookSigningSecret)}>
+                <FieldLabel htmlFor="gateway-webhook-secret">Signing secret</FieldLabel>
+                <Input
+                  id="gateway-webhook-secret"
+                  type="password"
+                  value={form.webhookSigningSecret || ""}
+                  onChange={(e) => setForm((p) => ({ ...(p || {}), webhookSigningSecret: e.target.value }))}
+                  placeholder="whsec_xxxxxxxxxxxxxxxxxxxxxxxx"
+                  aria-invalid={Boolean(errors?.webhookSigningSecret)}
+                />
+                <FieldDescription>
+                  Starts with whsec_. Paste it after saving the endpoint. Leave empty if you do not use webhooks yet.
+                </FieldDescription>
+                <FieldError>{errors?.webhookSigningSecret}</FieldError>
+              </Field>
+            </div>
+
+            <details className="mt-2 text-xs text-muted-foreground">
+              <summary className="cursor-pointer font-medium text-foreground">
+                Which events should I select?
+              </summary>
+              <p className="mt-1">
+                payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled,
+                setup_intent.succeeded, setup_intent.setup_failed, charge.refunded, charge.refund.updated
+              </p>
+            </details>
           </div>
         </SectionCard>
       ) : null}
