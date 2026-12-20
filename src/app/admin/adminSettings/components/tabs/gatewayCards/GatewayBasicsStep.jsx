@@ -480,13 +480,13 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
 
       <SectionCard
         icon={<CircleDollarSign className="size-4" />}
-        title="Currencies"
-        subtitle="Which currencies donors can pay in."
+        title="Currencies this card supports"
+        subtitle="Tell the system which currencies this card handles."
       >
         <Field>
           <FieldLabel>Supported currencies</FieldLabel>
           <FieldDescription>
-            Pick every currency you accept. The default currency is used for new donations.
+            Donation forms decide what donors can pay in. This card is preferred for donations in the currencies you pick here.
           </FieldDescription>
           <CurrencyMultiSelect
             supportedCurrencies={form.supportedCurrencies || []}
@@ -537,7 +537,7 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
                     className="text-center font-bold tabular-nums"
                   />
                   <FieldDescription>
-                    Higher number = tried first when you have more than one card. Leave 50 if unsure.
+                    Lower number = tried first when you have more than one card. Leave 50 if unsure.
                   </FieldDescription>
                 </Field>
 
