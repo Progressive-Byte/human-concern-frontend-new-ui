@@ -65,7 +65,6 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
                 placeholder="pk_live_xxxxxxxxxxxxxxxxxxxxxxxx"
                 aria-invalid={Boolean(errors?.apiKey)}
               />
-              <FieldDescription>Starts with pk_. Safe to show on your website.</FieldDescription>
               <FieldError>{errors?.apiKey}</FieldError>
             </Field>
             <Field data-invalid={Boolean(errors?.secretKey)}>
@@ -78,7 +77,6 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
                 placeholder={isEdit ? "Leave empty to keep current key" : "Enter Stripe secret key"}
                 aria-invalid={Boolean(errors?.secretKey)}
               />
-              <FieldDescription>Starts with sk_. Keep this private.</FieldDescription>
               <FieldError>{errors?.secretKey}</FieldError>
             </Field>
           </div>
