@@ -675,7 +675,7 @@ const SettingsPageClient = () => {
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up flex flex-col gap-4">
-        <div>
+        <div className="flex items-center justify-between gap-4">
           <Button
             type="button"
             variant="outline"
@@ -685,17 +685,15 @@ const SettingsPageClient = () => {
             <ChevronLeft />
             Back to Settings
           </Button>
-        </div>
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground">Manage your platform settings and preferences</p>
-          </div>
           <div className="flex items-center gap-2">
             <AdminHeaderActions admin={admin} />
           </div>
+        </div>
+        <div>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">Manage your platform settings and preferences</p>
         </div>
       </div>
 
