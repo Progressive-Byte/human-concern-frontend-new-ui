@@ -1,14 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, Check, Coins, Copy, Globe, Link2, MoreHorizontal, Settings2, Star, Trash2, Wallet } from "lucide-react";
+import { Activity, Check, ChevronDown, Coins, Copy, Globe, Link2, Settings2, Star, Trash2, Wallet } from "lucide-react";
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { Switch } from "@/components/ui/switch";
@@ -85,6 +85,9 @@ const GatewayCard = ({
   inFlightAuthChallenges = [],
   isDefault = false,
   index,
+  hideSelect = false,
+  defaultDetailsOpen = false,
+  inSheet = false,
 }) => {
   const configurationId = getConfigId(config);
   const cardName = String(config?.name || config?.label || config?.title || "").trim() || `${getProviderLabel(provider)} ${index + 1}`;
@@ -143,6 +146,7 @@ const GatewayCard = ({
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
   const [pendingNewState, setPendingNewState] = useState(null);
   const [webhookCopied, setWebhookCopied] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(Boolean(defaultDetailsOpen));
 
   async function handleCopyWebhook() {
     if (!webhookUrl) return;
@@ -181,18 +185,20 @@ const GatewayCard = ({
 
   return (
     <Card
-      className={`hc-hover-lift hc-animate-fade-up gap-0 overflow-hidden p-0 transition ${
+      className={`gap-0 overflow-hidden p-0 transition ${
         isSelected ? "ring-2 ring-primary/25" : ""
-      }`}
+      } ${inSheet ? "border-0 shadow-none" : ""}`}
     >
       <div className="flex items-start gap-3 p-4">
-        <div className="mt-1">
-          <Checkbox
-            checked={Boolean(isSelected)}
-            aria-label={`Select ${cardName}`}
-            onCheckedChange={() => onToggleSelect?.(`${provider}-${configurationId}`)}
-          />
-        </div>
+        {!hideSelect ? (
+          <div className="mt-1">
+            <Checkbox
+              checked={Boolean(isSelected)}
+              aria-label={`Select ${cardName}`}
+              onCheckedChange={() => onToggleSelect?.(`${provider}-${configurationId}`)}
+            />
+          </div>
+        ) : null}
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
@@ -222,51 +228,55 @@ const GatewayCard = ({
             </div>
           </div>
         </div>
+      </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger aria-label="Gateway card menu" className={buttonVariants({ variant: "ghost", size: "icon-sm" })}>
-            <MoreHorizontal />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-[200px]">
-            <DropdownMenuItem onSelect={() => onEdit?.(provider, config)}>
-              <Settings2 />
-              Edit configuration
-            </DropdownMenuItem>
-            <DropdownMenuItem disabled={isDefault} onSelect={() => onMakeDefault?.(provider, configurationId)}>
-              <Star />
-              Make default
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              variant="destructive"
-              disabled={!configurationId}
-              onSelect={() => setConfirmDisconnect(true)}
-            >
-              <Trash2 />
-              Disconnect &amp; remove
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+      <div className="flex flex-wrap items-center gap-2 border-t bg-muted/30 px-4 py-3 text-xs text-foreground">
+        <Globe className="size-4 shrink-0 text-muted-foreground" />
+        {countryInfo ? (
+          <span className="inline-flex items-center gap-1.5">
+            <span>{countryInfo.flag}</span>
+            <span className="font-semibold">{countryInfo.code}</span>
+            <span className="text-muted-foreground">{countryInfo.name}</span>
+          </span>
+        ) : merchantCountry ? (
+          <span className="font-semibold">{merchantCountry}</span>
+        ) : (
+          <span className="text-muted-foreground">Jurisdiction not set</span>
+        )}
       </div>
 
       <div className="space-y-3 border-t bg-muted/30 p-4 text-xs">
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div>
+          <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            <Wallet className="size-3.5" /> Supported Currencies
+          </div>
+          <CurrencyDefaultChips
+            supportedCurrencies={supportedCurrencies}
+            defaultCurrency={defaultCurrency}
+            provider={getProviderLabel(provider)}
+            disabled={busy || loading || !configurationId}
+            onChange={(nextCurrencies, nextDefault) =>
+              onDefaultCurrencyChange?.(provider, configurationId, nextCurrencies, nextDefault)
+            }
+          />
+        </div>
+      </div>
+
+      <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <div className="border-t px-4 py-2">
+          <CollapsibleTrigger className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground">
+            <ChevronDown className={`size-4 transition-transform ${detailsOpen ? "rotate-180" : ""}`} />
+            Details
+          </CollapsibleTrigger>
+        </div>
+        <CollapsibleContent>
+          <div className="space-y-3 border-t bg-muted/30 p-4 text-xs">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           <div className="flex items-start gap-2">
             <Globe className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Jurisdiction</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">SCA Thresholds</div>
               <div className="text-foreground">
-                {countryInfo ? (
-                  <span className="inline-flex items-center gap-1.5">
-                    <span>{countryInfo.flag}</span>
-                    <span className="font-semibold">{countryInfo.code}</span>
-                    <span className="text-muted-foreground">{countryInfo.name}</span>
-                  </span>
-                ) : merchantCountry ? (
-                  <span className="font-semibold">{merchantCountry}</span>
-                ) : (
-                  <span className="text-muted-foreground">Not set</span>
-                )}
                 {scaEntries.length > 0 ? (
                   <div className="mt-1 flex flex-wrap items-center gap-1">
                     <span className="text-xs text-muted-foreground">SCA:</span>
@@ -290,7 +300,9 @@ const GatewayCard = ({
                       </Badge>
                     ) : null}
                   </div>
-                ) : null}
+                ) : (
+                  <span className="text-muted-foreground">None set</span>
+                )}
               </div>
             </div>
           </div>
@@ -321,21 +333,6 @@ const GatewayCard = ({
               </div>
             </div>
           </div>
-        </div>
-
-        <div>
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <Wallet className="size-3.5" /> Supported Currencies
-          </div>
-          <CurrencyDefaultChips
-            supportedCurrencies={supportedCurrencies}
-            defaultCurrency={defaultCurrency}
-            provider={getProviderLabel(provider)}
-            disabled={busy || loading || !configurationId}
-            onChange={(nextCurrencies, nextDefault) =>
-              onDefaultCurrencyChange?.(provider, configurationId, nextCurrencies, nextDefault)
-            }
-          />
         </div>
 
         {webhookUrl ? (
@@ -395,7 +392,9 @@ const GatewayCard = ({
             </div>
           </div>
         </div>
-      </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
 
       <div className="border-t p-3">
         <div className="flex flex-wrap items-center gap-2">
@@ -410,6 +409,7 @@ const GatewayCard = ({
               onClick={() => onMakeDefault?.(provider, configurationId)}
               disabled={busy || loading || isDefault || !configurationId}
               className="gap-1.5"
+              title="Use this card first for new payments"
             >
               <Star />
               Default

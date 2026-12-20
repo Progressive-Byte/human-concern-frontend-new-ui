@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { CreditCard, Plus, X } from "lucide-react";
+import { ChevronDown, CreditCard, Plus, X } from "lucide-react";
 import SettingsSectionCard from "../SettingsSectionCard";
 import GatewayCard from "./gatewayCards/GatewayCard";
+import GatewayListTable from "./gatewayCards/GatewayListTable";
 import GatewayCardFormModal from "./gatewayCards/GatewayCardFormModal";
 import BulkGatewayActionsToolbar from "./gatewayCards/BulkGatewayActionsToolbar";
 import {
@@ -22,11 +23,13 @@ import {
   updateAdminPaymentOrchestration,
 } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import AdminSelect from "@/app/admin/components/AdminSelect";
+import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 
 function normalizeGateways(value) {
   const rawGateways = Array.isArray(value?.gateways)
@@ -86,6 +89,7 @@ function keyOf(cfg) {
 }
 
 const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisconnect, refresh }) => {
+  const toast = useToast();
   const gateways = useMemo(() => normalizeGateways(value), [value]);
   const allConfigs = useMemo(() => flattenAllConfigs(gateways), [gateways]);
 
@@ -105,6 +109,8 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
     crossProviderFallbackOnlySameRegion: value?.orchestration?.crossProviderFallbackOnlySameRegion !== false,
   }));
   const [orchestrationBusy, setOrchestrationBusy] = useState(false);
+  const [fallbackOpen, setFallbackOpen] = useState(false);
+  const [detailKey, setDetailKey] = useState("");
 
   useEffect(() => {
     let alive = true;
@@ -140,6 +146,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
           crossProviderFallbackOnlySameRegion: data.orchestration.crossProviderFallbackOnlySameRegion !== false,
         });
       }
+      toast.success("Fallback setting updated");
     } catch (e) {
       setOrchestration(previous);
       pushError(e?.message || String(e));
@@ -214,6 +221,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       setModalOpen(false);
       setEditing(null);
       if (typeof refresh === "function") refresh();
+      toast.success("Gateway card saved");
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
@@ -232,6 +240,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         res = await setAdminPaymentGatewayEnabledExtended(provider, nextEnabled, configurationId);
       }
       if (typeof refresh === "function") refresh();
+      toast.success(nextEnabled ? "Gateway card enabled" : "Gateway card disabled");
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
@@ -245,6 +254,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
     try {
       const res = await setAdminPaymentGatewayDefault(provider, configurationId);
       if (typeof refresh === "function") refresh();
+      toast.success("Default gateway card updated");
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
@@ -268,6 +278,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         return next;
       });
       if (typeof refresh === "function") refresh();
+      toast.success("Gateway card disconnected");
       return res;
     } catch (e) {
       pushError(e?.message || String(e));
@@ -288,6 +299,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       };
       await updateAdminPaymentGatewayConfigurationExtended(provider, payload);
       if (typeof refresh === "function") refresh();
+      toast.success("Supported currencies updated");
     } catch (e) {
       pushError(e?.message || String(e));
     } finally {
@@ -304,6 +316,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       }
       clearSelected();
       if (typeof refresh === "function") refresh();
+      toast.success("Selected gateway cards enabled");
     } catch (e) {
       pushError(e?.message || String(e));
     } finally {
@@ -320,6 +333,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       }
       clearSelected();
       if (typeof refresh === "function") refresh();
+      toast.success("Selected gateway cards disabled");
     } catch (e) {
       pushError(e?.message || String(e));
     } finally {
@@ -336,6 +350,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       }
       clearSelected();
       if (typeof refresh === "function") refresh();
+      toast.success("Selected gateway cards disconnected");
     } catch (e) {
       pushError(e?.message || String(e));
     } finally {
@@ -357,6 +372,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         }
       }
       if (typeof refresh === "function") refresh();
+      toast.success("Priority updated for selected cards");
     } catch (e) {
       pushError(e?.message || String(e));
     } finally {
@@ -389,12 +405,18 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
   }
 
   const selectedArr = Array.from(selected);
+  const displayConfigs = allConfigs.length > 3 ? filteredConfigs : allConfigs;
+  const detailConfig = detailKey ? allConfigs.find((cfg) => keyOf(cfg) === detailKey) || null : null;
+  function openDetails(cfg) {
+    if (cfg) setDetailKey(keyOf(cfg));
+  }
 
   return (
     <SettingsSectionCard
-      icon={<CreditCard className="size-5" />}
+      compact
+      icon={<CreditCard className="size-4" />}
       title="Payment"
-      subtitle="Configure payment gateways with cards grid orchestration"
+      subtitle="Connect payment providers, enable a LIVE card, and choose the default card for donations."
     >
       {errors.length > 0 ? (
         <div className="mb-4 space-y-2">
@@ -417,160 +439,192 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         </div>
       ) : null}
 
-      <div className="mb-4 rounded-lg border p-4">
-        <div className="mb-3 text-sm font-semibold text-foreground">Cross-Provider Fallback</div>
-        <p className="mb-3 text-xs text-muted-foreground">
-          Applies to one-time and split/recurring donations equally. When off, a donor&apos;s payment fails if their chosen provider has no healthy cards; it never switches to the other provider.
-        </p>
-        <div className="flex flex-col gap-3">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-col">
-              <span className="text-sm font-medium text-foreground">Allow cross-provider failover</span>
-              <span className="text-xs text-muted-foreground">If every card of the donor&apos;s provider is unhealthy, retry with the other provider.</span>
-            </div>
-            <Switch
-              aria-label="Allow cross-provider failover"
-              checked={Boolean(orchestration.allowCrossProviderFallback)}
-              disabled={orchestrationBusy}
-              onCheckedChange={(next) => handleOrchestrationToggle("allowCrossProviderFallback", Boolean(next))}
-            />
-          </div>
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex min-w-0 flex-col">
-              <span className="text-sm font-medium text-foreground">Match region tags for cross-provider fallback</span>
-              <span className="text-xs text-muted-foreground">Only switch when the alternate provider&apos;s region tags include the donor&apos;s country (or are global).</span>
-            </div>
-            <Switch
-              aria-label="Match region tags for cross-provider fallback"
-              checked={Boolean(orchestration.crossProviderFallbackOnlySameRegion)}
-              disabled={orchestrationBusy}
-              onCheckedChange={(next) => handleOrchestrationToggle("crossProviderFallbackOnlySameRegion", Boolean(next))}
-            />
-          </div>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-foreground">Gateway cards</div>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {allConfigs.length === 0
+              ? "No cards yet"
+              : `Showing ${displayConfigs.length} of ${allConfigs.length} cards`}
+          </p>
         </div>
+        <Button type="button" onClick={() => openAdd("stripe")} disabled={loading || localBusy} className="gap-2">
+          <Plus />
+          Add New Gateway Card
+        </Button>
       </div>
 
-      <div className="mb-4 rounded-lg border p-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <AdminSelect
-              value={providerFilter}
-              onChange={setProviderFilter}
-              disabled={loading || localBusy}
-              options={[
-                { value: "all", label: "All Providers" },
-                ...PROVIDERS.map((p) => ({ value: p, label: getProviderLabel(p) })),
-              ]}
-              ariaLabel="Filter by provider"
-              className="w-[160px]"
-            />
-            <AdminSelect
-              value={enabledFilter}
-              onChange={setEnabledFilter}
-              disabled={loading || localBusy}
-              options={[
-                { value: "all", label: "Active + Inactive" },
-                { value: "active", label: "Active only" },
-                { value: "inactive", label: "Inactive only" },
-              ]}
-              ariaLabel="Filter by enabled state"
-              className="w-[160px]"
-            />
-            <AdminSelect
-              value={envFilter}
-              onChange={setEnvFilter}
-              disabled={loading || localBusy}
-              options={[
-                { value: "all", label: "Test + Live" },
-                { value: "test", label: "Test only" },
-                { value: "live", label: "Live only" },
-              ]}
-              ariaLabel="Filter by environment"
-              className="w-[140px]"
-            />
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="button" onClick={() => openAdd("stripe")} disabled={loading || localBusy} className="gap-2">
-              <Plus />
-              Add New Gateway Card
-            </Button>
-          </div>
+      {allConfigs.length > 3 ? (
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <AdminSelect
+            value={providerFilter}
+            onChange={setProviderFilter}
+            disabled={loading || localBusy}
+            options={[
+              { value: "all", label: "All Providers" },
+              ...PROVIDERS.map((p) => ({ value: p, label: getProviderLabel(p) })),
+            ]}
+            ariaLabel="Filter by provider"
+            className="w-[160px]"
+          />
+          <AdminSelect
+            value={enabledFilter}
+            onChange={setEnabledFilter}
+            disabled={loading || localBusy}
+            options={[
+              { value: "all", label: "Active + Inactive" },
+              { value: "active", label: "Active only" },
+              { value: "inactive", label: "Inactive only" },
+            ]}
+            ariaLabel="Filter by enabled state"
+            className="w-[160px]"
+          />
+          <AdminSelect
+            value={envFilter}
+            onChange={setEnvFilter}
+            disabled={loading || localBusy}
+            options={[
+              { value: "all", label: "Test + Live" },
+              { value: "test", label: "Test only" },
+              { value: "live", label: "Live only" },
+            ]}
+            ariaLabel="Filter by environment"
+            className="w-[140px]"
+          />
         </div>
+      ) : null}
 
-        <BulkGatewayActionsToolbar
-          selected={selectedArr}
-          allConfigs={allConfigs}
-          onClear={clearSelected}
-          busy={busy || localBusy}
-          onBulkEnable={handleBulkEnable}
-          onBulkDisable={handleBulkDisable}
-          onBulkDisconnect={handleBulkDisconnect}
-          onBulkSetPriority={handleBulkSetPriority}
-          onBulkAddCurrency={handleBulkAddCurrency}
-        />
-      </div>
+      <BulkGatewayActionsToolbar
+        selected={selectedArr}
+        allConfigs={allConfigs}
+        onClear={clearSelected}
+        busy={busy || localBusy}
+        onBulkEnable={handleBulkEnable}
+        onBulkDisable={handleBulkDisable}
+        onBulkDisconnect={handleBulkDisconnect}
+        onBulkSetPriority={handleBulkSetPriority}
+        onBulkAddCurrency={handleBulkAddCurrency}
+      />
 
-      {filteredConfigs.length > 0 ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {filteredConfigs.map((cfg, idx) => {
-            const provider = String(cfg.provider || "").toLowerCase();
-            const key = keyOf(cfg);
-            const activeForP = activeCountByProvider[provider] || 0;
-            const isLastActive = cfg.enabled && activeForP <= 1;
-            return (
+      <GatewayListTable
+        items={displayConfigs}
+        loading={loading}
+        selected={selected}
+        onToggleSelect={toggleSelected}
+        onOpen={openDetails}
+        emptyTitle={allConfigs.length === 0 ? "No gateway cards yet" : "No gateway cards match the current filters"}
+        emptyDescription={
+          allConfigs.length === 0
+            ? "Add your first Stripe or PayPal gateway card to get started."
+            : "Try changing the Provider, Enabled, or Environment filter."
+        }
+      />
+
+      <Collapsible
+        open={fallbackOpen}
+        onOpenChange={setFallbackOpen}
+        className="mt-4 rounded-lg border"
+      >
+        <CollapsibleTrigger className="flex w-full items-start justify-between gap-3 p-4 text-left">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+              Cross-Provider Fallback
+              <Badge variant="outline">
+                {orchestration.allowCrossProviderFallback ? "On" : "Off"}
+              </Badge>
+            </div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              If the first payment provider fails, the system tries the other provider automatically.
+            </p>
+          </div>
+          <ChevronDown
+            className={`mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform ${
+              fallbackOpen ? "rotate-180" : ""
+            }`}
+          />
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="space-y-3 border-t p-4">
+            <p className="text-xs text-muted-foreground">
+              Applies to one-time and recurring donations only.
+            </p>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 flex-col">
+                <span className="text-sm font-medium text-foreground">Allow cross-provider failover</span>
+                <span className="text-xs text-muted-foreground">If all gateway cards of the chosen provider are down, the system uses the other provider automatically.</span>
+              </div>
+              <Switch
+                aria-label="Allow cross-provider failover"
+                checked={Boolean(orchestration.allowCrossProviderFallback)}
+                disabled={orchestrationBusy}
+                onCheckedChange={(next) => handleOrchestrationToggle("allowCrossProviderFallback", Boolean(next))}
+              />
+            </div>
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex min-w-0 flex-col">
+                <span className="text-sm font-medium text-foreground">Only switch in supported regions</span>
+                <span className="text-xs text-muted-foreground">The system switches only when the other provider covers the donor&apos;s country, or is set to all regions.</span>
+              </div>
+              <Switch
+                aria-label="Only switch in supported regions"
+                checked={Boolean(orchestration.crossProviderFallbackOnlySameRegion)}
+                disabled={orchestrationBusy}
+                onCheckedChange={(next) => handleOrchestrationToggle("crossProviderFallbackOnlySameRegion", Boolean(next))}
+              />
+            </div>
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
+
+      <Sheet
+        open={Boolean(detailConfig)}
+        onOpenChange={(open) => {
+          if (!open) setDetailKey("");
+        }}
+      >
+        <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
+          <SheetHeader className="border-b px-4 py-3">
+            <SheetTitle>Gateway card details</SheetTitle>
+            <SheetDescription>Manage this card and see its full settings.</SheetDescription>
+          </SheetHeader>
+          {detailConfig ? (
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
               <GatewayCard
-                key={key}
-                provider={provider}
-                config={cfg}
-                isSelected={selected.has(key)}
-                onToggleSelect={toggleSelected}
-                index={idx}
+                provider={String(detailConfig.provider || "").toLowerCase()}
+                config={detailConfig}
+                isSelected={false}
+                hideSelect
+                inSheet
+                defaultDetailsOpen
                 loading={loading}
                 busy={busy || localBusy}
-                isDefault={Boolean(cfg.isDefault)}
-                isLastActiveForProvider={isLastActive}
-                inFlightAuthChallenges={Array.isArray(cfg.inFlightAuthChallenges) ? cfg.inFlightAuthChallenges : []}
+                isDefault={Boolean(detailConfig.isDefault)}
+                isLastActiveForProvider={
+                  Boolean(detailConfig.enabled) &&
+                  (activeCountByProvider[String(detailConfig.provider || "").toLowerCase()] || 0) <= 1
+                }
+                inFlightAuthChallenges={
+                  Array.isArray(detailConfig.inFlightAuthChallenges)
+                    ? detailConfig.inFlightAuthChallenges
+                    : []
+                }
                 onToggleEnabled={handleToggleEnabled}
-                onEdit={openEdit}
+                onEdit={(provider, config) => {
+                  setDetailKey("");
+                  openEdit(provider, config);
+                }}
                 onMakeDefault={handleMakeDefault}
-                onDisconnect={handleDisconnect}
+                onDisconnect={async (provider, configurationId) => {
+                  const res = await handleDisconnect(provider, configurationId);
+                  setDetailKey("");
+                  return res;
+                }}
                 onDefaultCurrencyChange={handleDefaultCurrencyChange}
               />
-            );
-          })}
-        </div>
-      ) : loading ? (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Skeleton className="h-64 rounded-xl" />
-          <Skeleton className="h-64 rounded-xl" />
-          <Skeleton className="h-64 rounded-xl" />
-        </div>
-      ) : (
-        <Card className="gap-0 py-10 text-center">
-          <div className="mx-auto mb-3 inline-flex size-12 items-center justify-center rounded-xl bg-muted text-2xl">
-            <CreditCard className="size-6" />
-          </div>
-          <div className="text-sm font-semibold text-foreground">No gateway cards match the current filters</div>
-          <div className="mt-1 text-xs text-muted-foreground">
-            {allConfigs.length === 0
-              ? "Add your first Stripe or PayPal gateway card to get started."
-              : "Try changing the Provider, Enabled, or Environment filter."}
-          </div>
-          {allConfigs.length === 0 ? (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              <Button type="button" variant="outline" size="sm" onClick={() => openAdd("stripe")} className="gap-1.5">
-                <Plus />
-                Stripe
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={() => openAdd("paypal")} className="gap-1.5">
-                <Plus />
-                PayPal
-              </Button>
             </div>
           ) : null}
-        </Card>
-      )}
+        </SheetContent>
+      </Sheet>
 
       <GatewayCardFormModal
         open={modalOpen}
