@@ -4,17 +4,15 @@ import { CheckCircle2 } from "lucide-react";
 import { COUNTRY_LIST, CURRENCY_LIST, bpsToPercent, getProviderLabel } from "./constants";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 
 function SectionCard({ title, children }) {
   return (
-    <Card className="gap-0 shadow-sm">
-      <CardHeader className="px-4 py-3">
-        <CardTitle className="flex items-center gap-2 text-sm">
-          <CheckCircle2 className="size-4 text-muted-foreground" />
-          {title}
-        </CardTitle>
-      </CardHeader>
+    <Card className="gap-0 py-0 shadow-sm">
+      <div className="flex items-center gap-2 px-4 py-3">
+        <CheckCircle2 className="size-4 text-muted-foreground" />
+        <CardTitle className="text-sm">{title}</CardTitle>
+      </div>
       <div className="border-t" />
       <CardContent className="px-4 py-4">{children}</CardContent>
     </Card>
@@ -183,7 +181,7 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
                 <Row label="Priority">
                   <span className="font-semibold text-foreground">{priority}</span>
                 </Row>
-                <Row label="Processing fee">
+                <Row label="Estimated provider fee">
                   <span className="font-semibold text-foreground">{bpsToPercent(feeBps)}%</span>
                 </Row>
                 {scaEntries.length > 0 ? (

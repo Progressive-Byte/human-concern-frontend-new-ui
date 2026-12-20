@@ -310,12 +310,13 @@ const GatewayCard = ({
           <div className="flex min-w-0 items-start gap-2">
             <Coins className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Processing Fee</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Estimated Processing Fee</div>
               <div className="text-foreground">
                 <span className="font-semibold">{feeBps} bps</span>
                 <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                   = {bpsToPercent(feeBps)} %
                 </span>
+                <div className="mt-0.5 text-xs text-muted-foreground">Used only to pick the cheaper card when you have more than one.</div>
                 <div className="mt-0.5 text-xs text-muted-foreground">
                   Priority: <span className="font-semibold text-foreground">{priority}</span> / 100
                 </div>

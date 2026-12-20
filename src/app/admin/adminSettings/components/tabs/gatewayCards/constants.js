@@ -139,6 +139,8 @@ export const COUNTRY_LIST = [
 
 export function getProviderLabel(provider) {
   const p = String(provider || "").toLowerCase();
+  if (p === "stripe") return "Stripe";
+  if (p === "paypal") return "PayPal";
   return p ? p[0].toUpperCase() + p.slice(1) : "Provider";
 }
 

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown, KeyRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -12,14 +12,16 @@ import { Textarea } from "@/components/ui/textarea";
 
 function SectionCard({ icon, title, subtitle, children }) {
   return (
-    <Card className="gap-0 shadow-sm">
-      <CardHeader className="px-4 py-3">
-        <CardTitle className="flex items-center gap-2 text-sm">
-          {icon ? <span className="inline-flex size-8 items-center justify-center rounded-lg bg-muted text-foreground">{icon}</span> : null}
-          {title}
-        </CardTitle>
-        {subtitle ? <CardDescription>{subtitle}</CardDescription> : null}
-      </CardHeader>
+    <Card className="gap-0 py-0 shadow-sm">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
+        {icon ? (
+          <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
+            {icon}
+          </span>
+        ) : null}
+        <CardTitle className="text-sm">{title}</CardTitle>
+        {subtitle ? <span className="text-xs text-muted-foreground">{subtitle}</span> : null}
+      </div>
       <div className="border-t" />
       <CardContent className="px-4 py-4">{children}</CardContent>
     </Card>

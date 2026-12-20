@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { PROVIDERS, getProviderLabel, getConfigId } from "./constants";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -21,12 +21,6 @@ const STEPS = [
   { key: "basics", label: "Basics", desc: "Provider, name, mode & currencies" },
   { key: "secrets", label: "Keys", desc: "API keys & webhook" },
   { key: "review", label: "Review", desc: "Check & save" },
-];
-
-const STEP_INTROS = [
-  "Choose where donations go, name this card, and pick your currencies.",
-  "Paste the keys from your provider account. They stay private.",
-  "Check the details below, then save your card.",
 ];
 
 const BASICS_ERROR_KEYS = ["name", "merchantCountry", "regionTags", "feeBps"];
@@ -248,6 +242,7 @@ const GatewayCardFormModal = ({
   const form = tracker.form;
   const errors = tracker.errors;
   const step = tracker.step;
+  const scrollRef = useRef(null);
 
   function setForm(update) {
     setTracker((p) => ({
@@ -292,12 +287,12 @@ const GatewayCardFormModal = ({
     const e = {};
     if (scope === "basics" || scope === "all") {
       const name = String(form?.name || "").trim();
-      if (!name) e.name = "Configuration name is required.";
+      if (!name) e.name = "Card name is required.";
       if (name && sameProviderConfigs.some((c) => String(c?.name || c?.label || "").trim().toLowerCase() === name.toLowerCase())) {
-        e.name = `Name "${name}" already exists. Names must be unique within a provider.`;
+        e.name = `"${name}" is already used by another ${getProviderLabel(provider)} card. Choose a different name.`;
       }
       if (effectiveEnv === "live" && !String(form?.merchantCountry || "").trim()) {
-        e.merchantCountry = "Required for LIVE environments.";
+        e.merchantCountry = "Business country is required for Live mode.";
       }
       if (Array.isArray(form?.regionTags) && form.regionTags.length > 20) {
         e.regionTags = "Maximum 20 region tags allowed.";
@@ -315,18 +310,18 @@ const GatewayCardFormModal = ({
     }
     if (scope === "secrets" || scope === "all") {
       if (provider === "stripe" && !isEdit) {
-        if (!cleanInput(form?.apiKey)) e.apiKey = "Publishable key required.";
-        if (!cleanInput(form?.secretKey)) e.secretKey = "Secret key required.";
+        if (!cleanInput(form?.apiKey)) e.apiKey = "Publishable key is required.";
+        if (!cleanInput(form?.secretKey)) e.secretKey = "Secret key is required.";
       }
       if (provider === "stripe") {
         const wss = cleanInput(form?.webhookSigningSecret);
         if (wss && !wss.startsWith("whsec_")) {
-          e.webhookSigningSecret = 'Stripe webhook signing secrets must start with "whsec_".';
+          e.webhookSigningSecret = 'Signing secret must start with "whsec_".';
         }
       }
       if (provider === "paypal" && !isEdit) {
-        if (!cleanInput(form?.clientId)) e.clientId = "Client ID required.";
-        if (!cleanInput(form?.clientSecret)) e.clientSecret = "Client secret required.";
+        if (!cleanInput(form?.clientId)) e.clientId = "Client ID is required.";
+        if (!cleanInput(form?.clientSecret)) e.clientSecret = "Client secret is required.";
       }
       if (provider === "paypal") {
         const webhookId = cleanInput(form?.webhookId);
@@ -345,7 +340,10 @@ const GatewayCardFormModal = ({
     const scopes = ["basics", "secrets"];
     if (step < STEPS.length - 1) {
       const nextErrors = validate(scopes[step]);
-      if (Object.keys(nextErrors).length > 0) return;
+      if (Object.keys(nextErrors).length > 0) {
+        scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       setStep((s) => s + 1);
     }
   }
@@ -360,6 +358,7 @@ const GatewayCardFormModal = ({
     if (hasBlocking) {
       const firstErrorStep = stepForErrors(nextErrors);
       if (firstErrorStep != null) setStep(firstErrorStep);
+      scrollRef.current?.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     const payload = buildConfigurationPayload(provider, form);
@@ -407,14 +406,7 @@ const GatewayCardFormModal = ({
           </div>
         </DialogHeader>
 
-        <div className="min-h-0 overflow-y-auto bg-muted/30 px-4 py-4">
-          <div className="mb-3">
-            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Step {step + 1} of {STEPS.length} · {STEPS[step]?.label}
-            </div>
-            <p className="mt-0.5 text-xs text-muted-foreground">{STEP_INTROS[step]}</p>
-          </div>
-
+        <div ref={scrollRef} className="min-h-0 overflow-y-auto bg-muted/30 px-4 py-4">
           {isEdit && step === 1 ? (
             <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-800">
               <AlertTriangle />

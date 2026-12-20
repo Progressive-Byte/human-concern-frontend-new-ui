@@ -445,7 +445,9 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
           <p className="mt-0.5 text-xs text-muted-foreground">
             {allConfigs.length === 0
               ? "No cards yet"
-              : `Showing ${displayConfigs.length} of ${allConfigs.length} cards`}
+              : allConfigs.length === 1
+                ? "1 card"
+                : `Showing ${displayConfigs.length} of ${allConfigs.length} cards`}
           </p>
         </div>
         <Button type="button" onClick={() => openAdd("stripe")} disabled={loading || localBusy} className="gap-2">
