@@ -583,9 +583,9 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
               </Field>
 
               <Field data-invalid={Boolean(errors?.regionTags)}>
-                <FieldLabel>Regions</FieldLabel>
+                <FieldLabel>Preferred regions (optional)</FieldLabel>
                 <FieldDescription>
-                  Which regions this card is used for. Leave empty for all regions.
+                  Donations from these regions prefer this card. Leave empty to treat all regions equally.
                 </FieldDescription>
                 <RegionMultiSelect
                   value={form.regionTags || []}
