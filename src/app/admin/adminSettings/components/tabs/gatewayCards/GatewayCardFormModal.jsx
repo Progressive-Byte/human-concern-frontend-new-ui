@@ -221,6 +221,10 @@ const GatewayCardFormModal = ({
 }) => {
   const existingConfig = editing?.config;
   const isEdit = Boolean(existingConfig && getConfigId(existingConfig));
+  const hasSavedWebhookSecret = Boolean(
+    existingConfig?.masked?.webhookSigningSecretLast4 ||
+    existingConfig?.webhookSigningSecretLast4
+  );
   const providerLocked = isEdit;
   const lockedProvider = editing?.provider || initialProvider;
 
@@ -330,7 +334,11 @@ const GatewayCardFormModal = ({
       }
       if (provider === "stripe") {
         const wss = cleanInput(form?.webhookSigningSecret);
-        if (wss && !wss.startsWith("whsec_")) {
+        if (!wss) {
+          if (!isEdit || !hasSavedWebhookSecret) {
+            e.webhookSigningSecret = "Webhook signing secret is required.";
+          }
+        } else if (!wss.startsWith("whsec_")) {
           e.webhookSigningSecret = 'Signing secret must start with "whsec_".';
         }
       }
@@ -451,6 +459,7 @@ const GatewayCardFormModal = ({
               setForm={setForm}
               errors={errors}
               isEdit={isEdit}
+              hasSavedWebhookSecret={hasSavedWebhookSecret}
             />
           ) : null}
 
@@ -460,6 +469,7 @@ const GatewayCardFormModal = ({
               form={form}
               effectiveEnv={effectiveEnv}
               isEdit={isEdit}
+              hasSavedWebhookSecret={hasSavedWebhookSecret}
             />
           ) : null}
         </div>

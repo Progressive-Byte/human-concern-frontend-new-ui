@@ -34,7 +34,7 @@ function mask(str, keepStart = 6) {
   return s.slice(0, keepStart) + "••••••" + s.slice(-4);
 }
 
-const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
+const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit, hasSavedWebhookSecret = false }) => {
   const providerLabel = getProviderLabel(provider);
   const regionTags = Array.isArray(form.regionTags) ? form.regionTags.filter(Boolean) : [];
   const priority = Number(form.priority ?? 50);
@@ -127,8 +127,10 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
                   <span className="font-mono text-xs font-bold text-foreground">
                     {mask(form.webhookSigningSecret, 6)}
                   </span>
+                ) : hasSavedWebhookSecret ? (
+                  <span className="font-semibold text-emerald-700">Saved</span>
                 ) : (
-                  <span className="text-xs text-muted-foreground">Not set (optional)</span>
+                  <span className="font-bold text-destructive">Missing</span>
                 )}
               </Row>
             </>

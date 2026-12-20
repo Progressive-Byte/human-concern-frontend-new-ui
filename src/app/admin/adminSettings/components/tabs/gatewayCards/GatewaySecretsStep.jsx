@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Check, ChevronDown, Copy, KeyRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -30,7 +29,7 @@ function SectionCard({ icon, title, subtitle, children }) {
   );
 }
 
-const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
+const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit, hasSavedWebhookSecret = false }) => {
   const [optionalOpen, setOptionalOpen] = useState(false);
   const [webhookCopied, setWebhookCopied] = useState(false);
   const webhookPath = provider === "paypal" ? "donations/webhook/paypal" : "donations/webhook/stripe";
@@ -84,10 +83,7 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
           </div>
 
           <div className="mt-5 border-t pt-5">
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="text-sm font-medium text-foreground">Webhook signing secret</div>
-              <Badge variant="outline">Optional</Badge>
-            </div>
+            <div className="text-sm font-medium text-foreground">Webhook signing secret</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Add this endpoint in Stripe Dashboard → Developers → Webhooks → Add endpoint:
             </p>
@@ -106,17 +102,21 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
 
             <div className="mt-4">
               <Field data-invalid={Boolean(errors?.webhookSigningSecret)}>
-                <FieldLabel htmlFor="gateway-webhook-secret">Signing secret</FieldLabel>
+                <FieldLabel htmlFor="gateway-webhook-secret">
+                  Signing secret {!isEdit || !hasSavedWebhookSecret ? "*" : ""}
+                </FieldLabel>
                 <Input
                   id="gateway-webhook-secret"
                   type="password"
                   value={form.webhookSigningSecret || ""}
                   onChange={(e) => setForm((p) => ({ ...(p || {}), webhookSigningSecret: e.target.value }))}
-                  placeholder="whsec_xxxxxxxxxxxxxxxxxxxxxxxx"
+                  placeholder={isEdit && hasSavedWebhookSecret ? "Leave empty to keep saved secret" : "whsec_xxxxxxxxxxxxxxxxxxxxxxxx"}
                   aria-invalid={Boolean(errors?.webhookSigningSecret)}
                 />
                 <FieldDescription>
-                  Starts with whsec_. Paste it after saving the endpoint. Leave empty if you do not use webhooks yet.
+                  {isEdit && hasSavedWebhookSecret
+                    ? "Starts with whsec_. Leave empty to keep the saved secret."
+                    : "Starts with whsec_. Required so Stripe payment updates reach the site."}
                 </FieldDescription>
                 <FieldError>{errors?.webhookSigningSecret}</FieldError>
               </Field>
