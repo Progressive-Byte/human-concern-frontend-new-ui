@@ -18,10 +18,33 @@ import GatewaySecretsStep from "./GatewaySecretsStep";
 import GatewayReviewStep from "./GatewayReviewStep";
 
 const STEPS = [
-  { key: "basics", label: "Basics", desc: "Name, country, fee" },
-  { key: "secrets", label: "Credentials", desc: "Keys & secrets" },
-  { key: "review", label: "Review", desc: "Confirm & save" },
+  { key: "basics", label: "Basics", desc: "Provider, name, mode & currencies" },
+  { key: "secrets", label: "Keys", desc: "API keys & webhook" },
+  { key: "review", label: "Review", desc: "Check & save" },
 ];
+
+const STEP_INTROS = [
+  "Choose where donations go, name this card, and pick your currencies.",
+  "Paste the keys from your provider account. They stay private.",
+  "Check the details below, then save your card.",
+];
+
+const BASICS_ERROR_KEYS = ["name", "merchantCountry", "regionTags", "feeBps"];
+const SECRET_ERROR_KEYS = [
+  "apiKey",
+  "secretKey",
+  "webhookSigningSecret",
+  "clientId",
+  "clientSecret",
+  "webhookId",
+];
+
+function stepForErrors(errs) {
+  const keys = Object.keys(errs || {});
+  if (keys.some((k) => BASICS_ERROR_KEYS.includes(k) || k.startsWith("sca_"))) return 0;
+  if (keys.some((k) => SECRET_ERROR_KEYS.includes(k))) return 1;
+  return null;
+}
 
 function getInitialForm(provider, config) {
   const configurationId = getConfigId(config);
@@ -334,7 +357,11 @@ const GatewayCardFormModal = ({
   async function handleSave() {
     const nextErrors = validate("all");
     const hasBlocking = Object.keys(nextErrors).some((k) => k !== "feeBps");
-    if (hasBlocking) return;
+    if (hasBlocking) {
+      const firstErrorStep = stepForErrors(nextErrors);
+      if (firstErrorStep != null) setStep(firstErrorStep);
+      return;
+    }
     const payload = buildConfigurationPayload(provider, form);
     try {
       await onSave?.(provider, payload, { isEdit, config: existingConfig });
@@ -344,7 +371,7 @@ const GatewayCardFormModal = ({
   }
 
   const providerLabel = getProviderLabel(provider);
-  const title = `${isEdit ? "Edit" : "Add"} ${providerLabel} Configuration`;
+  const title = `${isEdit ? "Edit" : "Add"} ${providerLabel} card`;
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
@@ -352,9 +379,9 @@ const GatewayCardFormModal = ({
         <DialogHeader className="gap-2 border-b px-5 py-4 pr-12">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
-            {isEdit ? "Update settings for this gateway card" : "Configure a new gateway card in 3 steps"}
+            {isEdit ? "Update this card's details." : "Fill these in order. Only 3 short steps."}
           </DialogDescription>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
             {STEPS.map((s, i) => (
               <div key={s.key} className="flex items-center gap-2">
                 <div
@@ -369,8 +396,11 @@ const GatewayCardFormModal = ({
                 >
                   {i < step ? "✓" : i + 1}
                 </div>
+                <span className={`text-xs font-semibold ${i === step ? "text-foreground" : "text-muted-foreground"}`}>
+                  {s.label}
+                </span>
                 {i < STEPS.length - 1 ? (
-                  <div className={`h-0.5 w-8 rounded-full ${i < step ? "bg-emerald-500" : "bg-border"}`} />
+                  <div className={`h-0.5 w-5 rounded-full ${i < step ? "bg-emerald-500" : "bg-border"}`} />
                 ) : null}
               </div>
             ))}
@@ -378,11 +408,18 @@ const GatewayCardFormModal = ({
         </DialogHeader>
 
         <div className="min-h-0 overflow-y-auto bg-muted/30 px-4 py-4">
-          {isEdit && step === 0 ? (
+          <div className="mb-3">
+            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Step {step + 1} of {STEPS.length} · {STEPS[step]?.label}
+            </div>
+            <p className="mt-0.5 text-xs text-muted-foreground">{STEP_INTROS[step]}</p>
+          </div>
+
+          {isEdit && step === 1 ? (
             <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-800">
               <AlertTriangle />
               <AlertDescription className="text-amber-800">
-                <span className="font-bold">Note:</span> Saved secrets are masked by the API. Re-enter required secret fields on <span className="font-bold">Step 2</span> before saving changes.
+                Saved keys are hidden. Leave key fields empty to keep the current keys.
               </AlertDescription>
             </Alert>
           ) : null}
@@ -403,7 +440,6 @@ const GatewayCardFormModal = ({
           {step === 1 ? (
             <GatewaySecretsStep
               provider={provider}
-              providerLabel={providerLabel}
               form={form}
               setForm={setForm}
               errors={errors}
@@ -421,24 +457,21 @@ const GatewayCardFormModal = ({
           ) : null}
         </div>
 
-        <DialogFooter className="mx-0! mb-0! rounded-none sm:justify-between">
-          <div className="truncate text-xs font-semibold text-muted-foreground">
-            Step {step + 1} / {STEPS.length} · {STEPS[step]?.label} — {STEPS[step]?.desc}
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <Button type="button" variant="outline" onClick={prevStep} disabled={step === 0}>
-              ← Back
+        <DialogFooter className="mx-0! mb-0! rounded-none">
+          {step > 0 ? (
+            <Button type="button" variant="outline" onClick={prevStep} disabled={busy}>
+              Back
             </Button>
-            {step === STEPS.length - 1 ? (
-              <Button type="button" onClick={handleSave} disabled={busy}>
-                {busy ? "Saving…" : isEdit ? "Save Changes" : "Create Configuration"}
-              </Button>
-            ) : (
-              <Button type="button" onClick={nextStep} disabled={busy}>
-                Continue →
-              </Button>
-            )}
-          </div>
+          ) : null}
+          {step === STEPS.length - 1 ? (
+            <Button type="button" onClick={handleSave} disabled={busy}>
+              {busy ? "Saving…" : isEdit ? "Save changes" : "Save card"}
+            </Button>
+          ) : (
+            <Button type="button" onClick={nextStep} disabled={busy}>
+              Continue
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

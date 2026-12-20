@@ -1,7 +1,7 @@
 "use client";
 
-import { CheckCircle2, Link2 } from "lucide-react";
-import { COUNTRY_LIST, CURRENCY_LIST, bpsToPercent } from "./constants";
+import { CheckCircle2 } from "lucide-react";
+import { COUNTRY_LIST, CURRENCY_LIST, bpsToPercent, getProviderLabel } from "./constants";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,30 +21,11 @@ function SectionCard({ title, children }) {
   );
 }
 
-function Stat({ label, value, tone }) {
-  const toneCls =
-    tone === "good"
-      ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-      : tone === "warn"
-        ? "bg-amber-50 text-amber-700 border-amber-200"
-        : "bg-card text-foreground";
+function Row({ label, children }) {
   return (
-    <div className={`rounded-lg border px-4 py-3 ${toneCls}`}>
-      <div className="text-xs font-semibold uppercase tracking-wide opacity-75">{label}</div>
-      <div className="mt-0.5 text-sm font-bold">{value}</div>
-    </div>
-  );
-}
-
-function Row({ label, value, children, ok }) {
-  return (
-    <div className="flex items-center justify-between gap-4 border-b pb-3 last:border-0 last:pb-0">
-      <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
-      <dd className="text-right">
-        {children ?? (
-          <span className={`font-bold ${ok ? "text-foreground" : "text-muted-foreground"}`}>{value}</span>
-        )}
-      </dd>
+    <div className="flex items-start justify-between gap-4 border-b pb-3 last:border-0 last:pb-0">
+      <dt className="shrink-0 text-xs font-semibold text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right">{children}</dd>
     </div>
   );
 }
@@ -57,114 +38,105 @@ function mask(str, keepStart = 6) {
 }
 
 const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
+  const providerLabel = getProviderLabel(provider);
   const scaEntries = Object.entries(form.scaThresholdsByCurrency || {})
     .filter(([code]) => /^[A-Z]{3}$/.test(String(code)))
     .sort(([a], [b]) => a.localeCompare(b));
+  const regionTags = Array.isArray(form.regionTags) ? form.regionTags.filter(Boolean) : [];
+  const defaultFee = provider === "paypal" ? 349 : 290;
+  const priority = Number(form.priority ?? 50);
+  const feeBps = Number(form.feeBps ?? 0);
+  const hasAdvanced = priority !== 50 || feeBps !== defaultFee || scaEntries.length > 0 || regionTags.length > 0;
+  const hasExtra = Boolean(form.description || form.adminNotes);
+  const country = COUNTRY_LIST.find((c) => c.code === form.merchantCountry);
 
   return (
     <div className="space-y-4">
-      <SectionCard title="Review & Confirm">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-          <Stat label="Name" value={form.name || "—"} />
-          <Stat
-            label="Environment"
-            value={effectiveEnv === "live" ? "Live" : "Test"}
-            tone={effectiveEnv === "live" ? "warn" : "good"}
-          />
-          <Stat label="Priority" value={String(form.priority ?? 50) + " / 100"} />
-          <Stat label="Fee" value={bpsToPercent(form.feeBps) + "%"} />
-        </div>
-        <p className="mt-3 text-xs text-muted-foreground">
-          Double-check everything below. Click Create when ready.
-        </p>
+      <SectionCard title="Card summary">
+        <dl className="space-y-3">
+          <Row label="Provider">
+            <span className="font-bold text-foreground">{providerLabel}</span>
+          </Row>
+          <Row label="Card name">
+            <span className="font-bold text-foreground">{form.name || "—"}</span>
+          </Row>
+          <Row label="Mode">
+            <Badge
+              variant="outline"
+              className={
+                effectiveEnv === "live"
+                  ? "border-red-200 bg-red-50 text-red-800"
+                  : "border-amber-200 bg-amber-50 text-amber-800"
+              }
+            >
+              {effectiveEnv === "live" ? "LIVE — real donations" : "TEST — fake payments"}
+            </Badge>
+          </Row>
+          <Row label="Business country">
+            {country ? (
+              <span className="font-semibold text-foreground">
+                {country.flag} {country.name}
+              </span>
+            ) : form.merchantCountry ? (
+              <span className="font-semibold text-foreground">{form.merchantCountry}</span>
+            ) : (
+              <span className="text-muted-foreground">Not set</span>
+            )}
+          </Row>
+          <Row label="Currencies">
+            {(form.supportedCurrencies || []).length === 0 ? (
+              <span className="text-xs text-muted-foreground">No currencies selected</span>
+            ) : (
+              <span className="flex flex-wrap justify-end gap-1">
+                {(form.supportedCurrencies || []).map((cc) => {
+                  const cur = CURRENCY_LIST.find((c) => c.code === cc);
+                  const isDef = cc === form.defaultCurrency;
+                  return (
+                    <Badge key={cc} variant={isDef ? "default" : "outline"} className="gap-1 font-semibold">
+                      <span>{cur?.flag || "🏳️"}</span>
+                      {cc}
+                      {isDef ? <span className="opacity-75">· default</span> : null}
+                    </Badge>
+                  );
+                })}
+              </span>
+            )}
+          </Row>
+          <Row label="Default card">
+            <span className={`font-bold ${form.isDefault ? "text-emerald-600" : "text-muted-foreground"}`}>
+              {form.isDefault ? "Yes" : "No"}
+            </span>
+          </Row>
+        </dl>
       </SectionCard>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <SectionCard title="Jurisdiction">
-          <dl className="space-y-3">
-            <Row label="Merchant Country" ok={Boolean(form.merchantCountry)}>
-              {form.merchantCountry ? (
-                (() => {
-                  const c = COUNTRY_LIST.find((x) => x.code === form.merchantCountry);
-                  return c ? (
-                    <span className="inline-flex items-center gap-2 font-bold text-foreground">
-                      <span className="text-base leading-none">{c.flag}</span>
-                      {c.name} <span className="text-muted-foreground">({c.code})</span>
-                    </span>
-                  ) : (
-                    <span className="font-bold">{form.merchantCountry}</span>
-                  );
-                })()
-              ) : (
-                <span className="text-muted-foreground">Not set</span>
-              )}
-            </Row>
-            <Row label="SCA Threshold" ok>
-              {scaEntries.length ? (
-                <span className="flex flex-wrap justify-end gap-1">
-                  {scaEntries.map(([code, amount]) => (
-                    <Badge key={code} variant="outline" className="font-semibold tabular-nums">
-                      {code} {(Number(amount) / 100).toFixed(2)}
-                    </Badge>
-                  ))}
-                </span>
-              ) : (
-                <span className="text-muted-foreground">No threshold</span>
-              )}
-            </Row>
-            <Row label="Default card" ok>
-              <span className={`font-bold ${form.isDefault ? "text-emerald-600" : "text-muted-foreground"}`}>
-                {form.isDefault ? "✓ Yes — this will be the default" : "No"}
-              </span>
-            </Row>
-          </dl>
-        </SectionCard>
-
-        <SectionCard title={`Currencies (${form.supportedCurrencies?.length || 0})`}>
-          <div className="flex flex-wrap gap-2">
-            {(form.supportedCurrencies || []).length === 0 ? (
-              <span className="text-xs text-muted-foreground">No currencies added yet</span>
-            ) : (
-              (form.supportedCurrencies || []).map((cc) => {
-                const cur = CURRENCY_LIST.find((c) => c.code === cc);
-                const isDefault = cc === form.defaultCurrency;
-                return (
-                  <Badge key={cc} variant={isDefault ? "default" : "outline"} className="gap-1.5 py-1.5 font-bold">
-                    <span className="text-sm leading-none">{cur?.flag || "🏳️"}</span>
-                    {cc}
-                    {isDefault ? <span className="opacity-75">· DEFAULT</span> : ""}
-                  </Badge>
-                );
-              })
-            )}
-          </div>
-        </SectionCard>
-      </div>
-
-      <SectionCard title="Credentials Summary">
-        <dl className="space-y-3.5">
+      <SectionCard title="Keys">
+        <dl className="space-y-3">
           {provider === "stripe" ? (
             <>
-              <Row label="Publishable Key" ok={Boolean(form.apiKey)}>
+              <Row label="Publishable key">
                 {form.apiKey ? (
                   <span className="font-mono text-xs font-bold text-foreground">{mask(form.apiKey, 8)}</span>
                 ) : (
                   <span className="font-bold text-destructive">Missing</span>
                 )}
               </Row>
-              <Row label="Secret Key" ok={Boolean(form.secretKey) || isEdit}>
-                {form.secretKey || isEdit ? (
-                  <span className="font-bold text-emerald-700">
-                    {form.secretKey ? (
-                      <span className="font-mono text-xs">{mask(form.secretKey, 6)}</span>
-                    ) : isEdit ? (
-                      "✓ Will preserve existing value"
-                    ) : (
-                      ""
-                    )}
-                  </span>
+              <Row label="Secret key">
+                {form.secretKey ? (
+                  <span className="font-mono text-xs font-bold text-foreground">{mask(form.secretKey, 6)}</span>
+                ) : isEdit ? (
+                  <span className="font-semibold text-emerald-700">Kept from before</span>
                 ) : (
                   <span className="font-bold text-destructive">Missing</span>
+                )}
+              </Row>
+              <Row label="Signing secret">
+                {form.webhookSigningSecret ? (
+                  <span className="font-mono text-xs font-bold text-foreground">
+                    {mask(form.webhookSigningSecret, 6)}
+                  </span>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Not set (optional)</span>
                 )}
               </Row>
             </>
@@ -172,68 +144,96 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
 
           {provider === "paypal" ? (
             <>
-              <Row label="Client ID" ok={Boolean(form.clientId)}>
+              <Row label="Client ID">
                 {form.clientId ? (
                   <span className="font-mono text-xs font-bold text-foreground">{mask(form.clientId, 6)}</span>
                 ) : (
                   <span className="font-bold text-destructive">Missing</span>
                 )}
               </Row>
-              <Row label="Client Secret" ok={Boolean(form.clientSecret) || isEdit}>
-                {form.clientSecret || isEdit ? (
-                  <span className="font-bold text-emerald-700">
-                    {form.clientSecret ? (
-                      <span className="font-mono text-xs">{mask(form.clientSecret, 6)}</span>
-                    ) : (
-                      "✓ Will preserve existing value"
-                    )}
-                  </span>
+              <Row label="Client secret">
+                {form.clientSecret ? (
+                  <span className="font-mono text-xs font-bold text-foreground">{mask(form.clientSecret, 6)}</span>
+                ) : isEdit ? (
+                  <span className="font-semibold text-emerald-700">Kept from before</span>
                 ) : (
                   <span className="font-bold text-destructive">Missing</span>
                 )}
               </Row>
-              <Row label="Webhook ID" ok={Boolean(form.webhookId)}>
+              <Row label="Webhook ID">
                 {form.webhookId ? (
                   <span className="font-mono text-xs font-bold text-foreground">{mask(form.webhookId, 4)}</span>
                 ) : (
                   <span className="font-bold text-destructive">Missing</span>
                 )}
               </Row>
-              {form.webhookUrl ? (
-                <Row label="Webhook URL (legacy)" ok>
-                  <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-muted px-2 py-0.5 align-middle">
-                    <Link2 className="size-3.5 shrink-0 text-muted-foreground" />
-                    <span className="max-w-[280px] truncate font-mono text-xs text-muted-foreground" title={String(form.webhookUrl || "")}>
-                      {String(form.webhookUrl || "")}
-                    </span>
-                  </span>
-                </Row>
-              ) : null}
             </>
           ) : null}
         </dl>
       </SectionCard>
 
-      {form.description ? (
-        <SectionCard title="Donor-Facing Description">
-          <div className="whitespace-pre-wrap rounded-lg bg-muted/50 p-4 text-sm text-foreground">
-            {form.description}
+      {hasAdvanced || hasExtra ? (
+        <details className="rounded-lg border bg-card shadow-sm">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-foreground">
+            Advanced & extra settings
+          </summary>
+          <div className="space-y-4 border-t p-4">
+            {hasAdvanced ? (
+              <dl className="space-y-3">
+                <Row label="Priority">
+                  <span className="font-semibold text-foreground">{priority}</span>
+                </Row>
+                <Row label="Processing fee">
+                  <span className="font-semibold text-foreground">{bpsToPercent(feeBps)}%</span>
+                </Row>
+                {scaEntries.length > 0 ? (
+                  <Row label="3D Secure limits">
+                    <span className="flex flex-wrap justify-end gap-1">
+                      {scaEntries.map(([code, amount]) => (
+                        <Badge key={code} variant="outline" className="font-semibold tabular-nums">
+                          {code} {(Number(amount) / 100).toFixed(2)}
+                        </Badge>
+                      ))}
+                    </span>
+                  </Row>
+                ) : null}
+                {regionTags.length > 0 ? (
+                  <Row label="Regions">
+                    <span className="flex flex-wrap justify-end gap-1">
+                      {regionTags.map((tag) => (
+                        <Badge key={tag} variant="outline">{tag}</Badge>
+                      ))}
+                    </span>
+                  </Row>
+                ) : null}
+              </dl>
+            ) : null}
+
+            {form.description ? (
+              <div>
+                <div className="text-xs font-semibold text-muted-foreground">Receipt description</div>
+                <div className="mt-1 whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-sm text-foreground">
+                  {form.description}
+                </div>
+              </div>
+            ) : null}
+
+            {form.adminNotes ? (
+              <div>
+                <div className="text-xs font-semibold text-muted-foreground">Internal notes</div>
+                <div className="mt-1 whitespace-pre-wrap rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+                  {form.adminNotes}
+                </div>
+              </div>
+            ) : null}
           </div>
-        </SectionCard>
+        </details>
       ) : null}
 
-      {form.adminNotes ? (
-        <SectionCard title="Internal Admin Notes">
-          <div className="whitespace-pre-wrap rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-            {form.adminNotes}
-          </div>
-        </SectionCard>
-      ) : null}
-
-      {effectiveEnv === "live" && Number(form.feeBps) === 0 ? (
+      {effectiveEnv === "live" && feeBps === 0 ? (
         <Alert className="border-amber-200 bg-amber-50 text-amber-800">
           <AlertDescription className="text-amber-800">
-            <span className="font-bold">⚠ LIVE mode with 0% processing fee —</span> confirm this is intentional before saving.
+            <span className="font-bold">LIVE mode with 0% processing fee.</span> Check this is correct before saving.
           </AlertDescription>
         </Alert>
       ) : null}

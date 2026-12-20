@@ -1,12 +1,13 @@
 "use client";
 
-import { KeyRound, Settings2 } from "lucide-react";
+import { useState } from "react";
+import { ChevronDown, KeyRound } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 function SectionCard({ icon, title, subtitle, children }) {
@@ -25,7 +26,8 @@ function SectionCard({ icon, title, subtitle, children }) {
   );
 }
 
-const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, isEdit }) => {
+const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
+  const [optionalOpen, setOptionalOpen] = useState(false);
   const origin = typeof window !== "undefined" ? new URL(window.location.origin).origin : "";
   const webhookUrl = `${origin}/api/v1/donations/webhook/stripe${
     form.configurationId ? `?gwConfId=${String(form.configurationId)}` : "?gwConfId=<this-gateway-configuration-id>"
@@ -36,12 +38,12 @@ const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, is
       {provider === "stripe" ? (
         <SectionCard
           icon={<KeyRound className="size-4" />}
-          title="Stripe API Credentials"
-          subtitle="Copy from Stripe Dashboard → Developers → API keys"
+          title="Stripe keys"
+          subtitle="Find these in Stripe Dashboard → Developers → API keys."
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field data-invalid={Boolean(errors?.apiKey)}>
-              <FieldLabel htmlFor="gateway-api-key">Publishable Key {!isEdit ? "*" : ""}</FieldLabel>
+              <FieldLabel htmlFor="gateway-api-key">Publishable key {!isEdit ? "*" : ""}</FieldLabel>
               <Input
                 id="gateway-api-key"
                 value={form.apiKey || ""}
@@ -49,43 +51,52 @@ const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, is
                 placeholder="pk_live_xxxxxxxxxxxxxxxxxxxxxxxx"
                 aria-invalid={Boolean(errors?.apiKey)}
               />
-              <FieldDescription>starts with pk_...</FieldDescription>
+              <FieldDescription>Starts with pk_. Safe to show on your website.</FieldDescription>
               <FieldError>{errors?.apiKey}</FieldError>
             </Field>
             <Field data-invalid={Boolean(errors?.secretKey)}>
-              <FieldLabel htmlFor="gateway-secret-key">Secret Key {!isEdit ? "*" : ""}</FieldLabel>
+              <FieldLabel htmlFor="gateway-secret-key">Secret key {!isEdit ? "*" : ""}</FieldLabel>
               <Input
                 id="gateway-secret-key"
                 type="password"
                 value={form.secretKey || ""}
                 onChange={(e) => setForm((p) => ({ ...(p || {}), secretKey: e.target.value }))}
-                placeholder={isEdit ? "•••••••••••• (re-enter to change)" : "Enter Stripe secret key"}
+                placeholder={isEdit ? "Leave empty to keep current key" : "Enter Stripe secret key"}
                 aria-invalid={Boolean(errors?.secretKey)}
               />
-              <FieldDescription>starts with sk_...</FieldDescription>
+              <FieldDescription>Starts with sk_. Keep this private.</FieldDescription>
               <FieldError>{errors?.secretKey}</FieldError>
             </Field>
           </div>
 
           <div className="mt-6 border-t pt-6">
-            <div className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              Webhook Signing Secret
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <div className="text-sm font-semibold text-foreground">Webhook signing secret</div>
+              <Badge variant="outline">Optional</Badge>
             </div>
             <Alert className="mb-4">
               <AlertDescription>
-                <div className="font-semibold text-foreground">
-                  Register this endpoint URL in Stripe Dashboard → Developers → Webhooks → Add endpoint
+                <div className="text-xs font-semibold text-foreground">
+                  In Stripe Dashboard: Developers → Webhooks → Add endpoint. Paste this URL:
                 </div>
                 <div className="mt-1 break-all font-mono text-xs text-foreground">{webhookUrl}</div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  Select events to send: <span className="font-semibold">payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled, setup_intent.succeeded, setup_intent.setup_failed, charge.refunded, charge.refund.updated</span>.
-                  After you click <span className="font-semibold">Add endpoint</span> in Stripe, copy the generated <span className="font-mono">whsec_...</span> signing secret and paste it below.
+                <details className="mt-2 text-xs text-muted-foreground">
+                  <summary className="cursor-pointer font-medium text-foreground">
+                    Which events should I select?
+                  </summary>
+                  <p className="mt-1">
+                    payment_intent.succeeded, payment_intent.payment_failed, payment_intent.canceled,
+                    setup_intent.succeeded, setup_intent.setup_failed, charge.refunded, charge.refund.updated
+                  </p>
+                </details>
+                <div className="mt-2 text-xs text-muted-foreground">
+                  After saving the endpoint, copy its signing secret (starts with whsec_) and paste it below.
                 </div>
               </AlertDescription>
             </Alert>
 
             <Field data-invalid={Boolean(errors?.webhookSigningSecret)}>
-              <FieldLabel htmlFor="gateway-webhook-secret">Signing Secret</FieldLabel>
+              <FieldLabel htmlFor="gateway-webhook-secret">Signing secret</FieldLabel>
               <Input
                 id="gateway-webhook-secret"
                 type="password"
@@ -94,7 +105,7 @@ const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, is
                 placeholder="whsec_xxxxxxxxxxxxxxxxxxxxxxxx"
                 aria-invalid={Boolean(errors?.webhookSigningSecret)}
               />
-              <FieldDescription>Must start with whsec_</FieldDescription>
+              <FieldDescription>Starts with whsec_. Leave empty if you do not use webhooks yet.</FieldDescription>
               <FieldError>{errors?.webhookSigningSecret}</FieldError>
             </Field>
           </div>
@@ -104,8 +115,8 @@ const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, is
       {provider === "paypal" ? (
         <SectionCard
           icon={<KeyRound className="size-4" />}
-          title="PayPal App Credentials"
-          subtitle="Copy from PayPal Developer → Apps & Credentials"
+          title="PayPal keys"
+          subtitle="Copy from PayPal Developer → Apps & Credentials."
         >
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field data-invalid={Boolean(errors?.clientId)}>
@@ -117,18 +128,20 @@ const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, is
                 placeholder="AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"
                 aria-invalid={Boolean(errors?.clientId)}
               />
+              <FieldDescription>Public app ID from PayPal.</FieldDescription>
               <FieldError>{errors?.clientId}</FieldError>
             </Field>
             <Field data-invalid={Boolean(errors?.clientSecret)}>
-              <FieldLabel htmlFor="gateway-client-secret">Client Secret {!isEdit ? "*" : ""}</FieldLabel>
+              <FieldLabel htmlFor="gateway-client-secret">Client secret {!isEdit ? "*" : ""}</FieldLabel>
               <Input
                 id="gateway-client-secret"
                 type="password"
                 value={form.clientSecret || ""}
                 onChange={(e) => setForm((p) => ({ ...(p || {}), clientSecret: e.target.value }))}
-                placeholder={isEdit ? "•••••••••••• (re-enter to change)" : "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"}
+                placeholder={isEdit ? "Leave empty to keep current secret" : "AbCdEfGhIjKlMnOpQrStUvWxYz0123456789"}
                 aria-invalid={Boolean(errors?.clientSecret)}
               />
+              <FieldDescription>Private key. Keep it secret.</FieldDescription>
               <FieldError>{errors?.clientSecret}</FieldError>
             </Field>
           </div>
@@ -143,71 +156,70 @@ const GatewaySecretsStep = ({ provider, providerLabel, form, setForm, errors, is
                 placeholder="0EL26188R1234567A"
                 aria-invalid={Boolean(errors?.webhookId)}
               />
+              <FieldDescription>Found in PayPal Developer → Webhooks → Webhook ID column.</FieldDescription>
               <FieldError>{errors?.webhookId}</FieldError>
             </Field>
           </div>
         </SectionCard>
       ) : null}
 
-      <SectionCard
-        icon={<Settings2 className="size-4" />}
-        title="Advanced Options"
-        subtitle="Defaults + operator notes (never exposed public)"
-      >
-        <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-lg bg-muted/50 p-4">
-            <Checkbox
-              id="gateway-default-config"
-              checked={Boolean(form.isDefault)}
-              onCheckedChange={(checked) => setForm((p) => ({ ...(p || {}), isDefault: Boolean(checked) }))}
-            />
-            <Label htmlFor="gateway-default-config" className="block cursor-pointer font-normal">
-              <div className="text-sm font-semibold text-foreground">Default configuration</div>
+      <Collapsible open={optionalOpen} onOpenChange={setOptionalOpen}>
+        <div className="rounded-lg border bg-card shadow-sm">
+          <CollapsibleTrigger
+            type="button"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+          >
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-foreground">Optional details</div>
               <div className="mt-0.5 text-xs text-muted-foreground">
-                This {providerLabel} card will be used when no explicit default is set.
+                Receipt description and internal notes. You can skip this.
               </div>
-            </Label>
-          </div>
+            </div>
+            <ChevronDown
+              className={`size-4 shrink-0 text-muted-foreground transition-transform ${optionalOpen ? "rotate-180" : ""}`}
+            />
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="grid grid-cols-1 gap-4 border-t p-4 md:grid-cols-2">
+              <Field>
+                <FieldLabel htmlFor="gateway-description">Receipt description (optional)</FieldLabel>
+                <Textarea
+                  id="gateway-description"
+                  value={form.description || ""}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setForm((p) => ({ ...(p || {}), description: v.length > 500 ? v.slice(0, 500) : v }));
+                  }}
+                  placeholder="Example: Donations via Stripe"
+                  className="min-h-[90px]"
+                />
+                <div className="text-right text-xs tabular-nums text-muted-foreground">
+                  {String(form.description || "").length} / 500
+                </div>
+                <FieldDescription>May appear on donor receipts.</FieldDescription>
+              </Field>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="gateway-description">Description (donor-facing)</FieldLabel>
-              <Textarea
-                id="gateway-description"
-                value={form.description || ""}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setForm((p) => ({ ...(p || {}), description: v.length > 500 ? v.slice(0, 500) : v }));
-                }}
-                placeholder="e.g. Primary card for EU donors via Stripe Payments Europe GmbH"
-                className="min-h-[90px]"
-              />
-              <div className="text-right text-xs tabular-nums text-muted-foreground">
-                {String(form.description || "").length} / 500
-              </div>
-              <FieldDescription>Optional. Max 500 chars. May appear on donor receipts.</FieldDescription>
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor="gateway-notes">Admin Notes (internal only)</FieldLabel>
-              <Textarea
-                id="gateway-notes"
-                value={form.adminNotes || ""}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setForm((p) => ({ ...(p || {}), adminNotes: v.length > 5000 ? v.slice(0, 5000) : v }));
-                }}
-                placeholder="e.g. Owned by Finance team (John). Ops contact: ops@example.com. EU cut-off 4:30pm CET. SLA for refunds is T+1."
-                className="min-h-[90px]"
-              />
-              <div className="text-right text-xs tabular-nums text-muted-foreground">
-                {String(form.adminNotes || "").length} / 5000
-              </div>
-              <FieldDescription>Optional. Max 5,000 chars. Never shown public.</FieldDescription>
-            </Field>
-          </div>
+              <Field>
+                <FieldLabel htmlFor="gateway-notes">Internal notes (optional)</FieldLabel>
+                <Textarea
+                  id="gateway-notes"
+                  value={form.adminNotes || ""}
+                  onChange={(e) => {
+                    const v = e.target.value;
+                    setForm((p) => ({ ...(p || {}), adminNotes: v.length > 5000 ? v.slice(0, 5000) : v }));
+                  }}
+                  placeholder="Example: Contact person, refund process, or finance team notes."
+                  className="min-h-[90px]"
+                />
+                <div className="text-right text-xs tabular-nums text-muted-foreground">
+                  {String(form.adminNotes || "").length} / 5000
+                </div>
+                <FieldDescription>Only admins see this. Never shown to donors.</FieldDescription>
+              </Field>
+            </div>
+          </CollapsibleContent>
         </div>
-      </SectionCard>
+      </Collapsible>
     </div>
   );
 };

@@ -185,7 +185,7 @@ const GatewayCard = ({
 
   return (
     <Card
-      className={`gap-0 overflow-hidden p-0 transition ${
+      className={`w-full min-w-0 max-w-full gap-0 overflow-hidden p-0 transition ${
         isSelected ? "ring-2 ring-primary/25" : ""
       } ${inSheet ? "border-0 shadow-none" : ""}`}
     >
@@ -245,7 +245,7 @@ const GatewayCard = ({
         )}
       </div>
 
-      <div className="space-y-3 border-t bg-muted/30 p-4 text-xs">
+      <div className="min-w-0 space-y-3 border-t bg-muted/30 p-4 text-xs">
         <div>
           <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             <Wallet className="size-3.5" /> Supported Currencies
@@ -270,9 +270,9 @@ const GatewayCard = ({
           </CollapsibleTrigger>
         </div>
         <CollapsibleContent>
-          <div className="space-y-3 border-t bg-muted/30 p-4 text-xs">
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-          <div className="flex items-start gap-2">
+          <div className="min-w-0 space-y-3 border-t bg-muted/30 p-4 text-xs">
+            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="flex min-w-0 items-start gap-2">
             <Globe className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">SCA Thresholds</div>
@@ -307,7 +307,7 @@ const GatewayCard = ({
             </div>
           </div>
 
-          <div className="flex items-start gap-2">
+          <div className="flex min-w-0 items-start gap-2">
             <Coins className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Processing Fee</div>
@@ -336,11 +336,11 @@ const GatewayCard = ({
         </div>
 
         {webhookUrl ? (
-          <div className="flex items-start gap-2">
+          <div className="flex min-w-0 items-start gap-2">
             <Link2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
               <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Webhook URL</div>
-              <div className="mt-1 flex items-center gap-2">
+              <div className="mt-1 flex min-w-0 items-center gap-2">
                 <code
                   className="min-w-0 flex-1 truncate rounded-lg border bg-background px-2 py-1.5 font-mono text-xs text-foreground"
                   title={webhookUrl}
@@ -356,7 +356,7 @@ const GatewayCard = ({
           </div>
         ) : null}
 
-        <div className="flex items-start gap-2">
+        <div className="flex min-w-0 items-start gap-2">
           <Activity className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
             <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Circuit Health</div>
@@ -396,7 +396,7 @@ const GatewayCard = ({
         </CollapsibleContent>
       </Collapsible>
 
-      <div className="border-t p-3">
+      <div className="min-w-0 border-t p-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-1 flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => onEdit?.(provider, config)} disabled={busy || loading} className="gap-1.5">

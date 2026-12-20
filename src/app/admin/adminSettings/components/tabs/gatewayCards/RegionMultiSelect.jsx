@@ -62,7 +62,7 @@ const RegionMultiSelect = ({ value = [], onChange, disabled = false, maxItems = 
       >
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {selectedInfo.length === 0 && unknownSelected.length === 0 ? (
-            <span className="text-sm text-muted-foreground">Select routing regions…</span>
+            <span className="text-sm text-muted-foreground">Select regions (optional)…</span>
           ) : (
             <>
               {selectedInfo.map((info, i) => (

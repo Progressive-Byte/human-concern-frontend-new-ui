@@ -27,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 
@@ -576,25 +576,26 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         </CollapsibleContent>
       </Collapsible>
 
-      <Sheet
+      <Dialog
         open={Boolean(detailConfig)}
         onOpenChange={(open) => {
           if (!open) setDetailKey("");
         }}
       >
-        <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md">
-          <SheetHeader className="border-b px-4 py-3">
-            <SheetTitle>Gateway card details</SheetTitle>
-            <SheetDescription>Manage this card and see its full settings.</SheetDescription>
-          </SheetHeader>
+        <DialogContent className="grid-cols-1 max-h-[92vh] gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-lg">
+          <DialogHeader className="border-b px-4 py-3 pr-10">
+            <DialogTitle>Gateway card details</DialogTitle>
+            <DialogDescription>Manage this card and see its full settings.</DialogDescription>
+          </DialogHeader>
           {detailConfig ? (
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+            <div className="min-w-0 p-4">
               <GatewayCard
                 provider={String(detailConfig.provider || "").toLowerCase()}
                 config={detailConfig}
                 isSelected={false}
                 hideSelect
                 inSheet
+                index={allConfigs.findIndex((cfg) => keyOf(cfg) === detailKey)}
                 defaultDetailsOpen
                 loading={loading}
                 busy={busy || localBusy}
@@ -623,8 +624,8 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
               />
             </div>
           ) : null}
-        </SheetContent>
-      </Sheet>
+        </DialogContent>
+      </Dialog>
 
       <GatewayCardFormModal
         open={modalOpen}

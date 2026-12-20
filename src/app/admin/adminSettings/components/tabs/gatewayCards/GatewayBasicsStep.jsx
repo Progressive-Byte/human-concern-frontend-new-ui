@@ -1,12 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { AlertTriangle, ChevronsUpDown, CreditCard, Globe2, Building2, CircleDollarSign, Plus, X } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { AlertTriangle, ChevronDown, ChevronsUpDown, CreditCard, Globe2, Building2, CircleDollarSign, Plus, X } from "lucide-react";
 import { COUNTRY_LIST, CURRENCY_LIST, bpsToPercent } from "./constants";
 import CurrencyMultiSelect from "./CurrencyDefaultChips";
 import RegionMultiSelect from "./RegionMultiSelect";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -139,7 +141,7 @@ function AddScaThresholdDropdown({ addable, onPick }) {
       >
         <span className="inline-flex items-center gap-1.5">
           <Plus className="size-4" />
-          Add SCA threshold for a currency…
+          Add a currency limit…
         </span>
         <ChevronsUpDown className="size-4 text-muted-foreground" />
       </PopoverTrigger>
@@ -261,15 +263,15 @@ function ScaThresholdsMapEditor({ value, onChange, supportedCurrencies = [], err
     <div className="space-y-2">
       {rows.length === 0 ? (
         <div className="rounded-lg border border-input bg-muted/40 px-4 py-5 text-center">
-          <div className="text-sm font-semibold text-foreground">No SCA thresholds set</div>
+          <div className="text-sm font-semibold text-foreground">No 3D Secure limit set</div>
           <div className="mt-1 text-xs text-muted-foreground">
-            All currencies fall back to LENIENT mode — no 3DS forced, issuer-bank decides.
+            The bank decides if extra verification is needed.
           </div>
         </div>
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <div className="grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-muted/50 px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <div>Currency · SCA threshold (minor units)</div>
+            <div>Currency · limit (in cents)</div>
             <div className="w-10" />
           </div>
           {rows.map(({ code, amount }, i) => {
@@ -289,7 +291,7 @@ function ScaThresholdsMapEditor({ value, onChange, supportedCurrencies = [], err
                     {supportedSet.has(code) ? null : (
                       <AlertTriangle
                         className="size-3.5 text-amber-600"
-                        title="Warning: this currency is NOT ticked in Supported Currencies (above) — it will be ignored by routing until added."
+                        title="Add this currency to Supported Currencies too, or this limit will be ignored."
                       />
                     )}
                   </div>
@@ -339,13 +341,31 @@ function ScaThresholdsMapEditor({ value, onChange, supportedCurrencies = [], err
 
 const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, setForm, errors, envValue, effectiveEnv }) => {
   const providerLabel = provider === "paypal" ? "PayPal" : "Stripe";
+  const [advancedOpen, setAdvancedOpen] = useState(() => {
+    const defaultFee = provider === "paypal" ? 349 : 290;
+    return (
+      Number(form.priority ?? 50) !== 50 ||
+      Number(form.feeBps ?? 0) !== defaultFee ||
+      (Array.isArray(form.regionTags) && form.regionTags.length > 0) ||
+      Object.keys(form.scaThresholdsByCurrency || {}).length > 0
+    );
+  });
+  const hasAdvancedError = Boolean(
+    errors?.regionTags ||
+    errors?.feeBps ||
+    Object.keys(errors || {}).some((k) => k.startsWith("sca_"))
+  );
+
+  useEffect(() => {
+    if (hasAdvancedError) setAdvancedOpen(true);
+  }, [hasAdvancedError]);
 
   return (
     <div className="space-y-4">
       <SectionCard
         icon={<CreditCard className="size-4" />}
-        title="Payment Provider"
-        subtitle={providerLocked ? "Provider is locked when editing. Create a new card to switch." : "Choose which payment network this card connects to."}
+        title="Payment provider"
+        subtitle={providerLocked ? "Provider cannot be changed while editing." : "Choose where the donation money will go."}
       >
         <RadioGroup
           value={provider}
@@ -360,9 +380,7 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
             <RadioGroupItem value="stripe" id="gateway-provider-stripe" disabled={providerLocked} className="mt-0.5" />
             <div className="min-w-0">
               <Label htmlFor="gateway-provider-stripe" className="cursor-pointer font-semibold">Stripe</Label>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Card + Apple Pay / Google Pay. Default fee: <span className="font-bold tabular-nums text-foreground">2.90%</span>
-              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">Cards, Apple Pay and Google Pay.</p>
             </div>
           </div>
           <div
@@ -372,31 +390,34 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
             <RadioGroupItem value="paypal" id="gateway-provider-paypal" disabled={providerLocked} className="mt-0.5" />
             <div className="min-w-0">
               <Label htmlFor="gateway-provider-paypal" className="cursor-pointer font-semibold">PayPal</Label>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                Wallet + Card. Default fee: <span className="font-bold tabular-nums text-foreground">3.49%</span>
-              </p>
+              <p className="mt-0.5 text-xs text-muted-foreground">PayPal wallet and card payments.</p>
             </div>
           </div>
         </RadioGroup>
       </SectionCard>
 
-      <SectionCard icon={<Building2 className="size-4" />} title="Gateway Identity" subtitle="Basic information about this gateway card">
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_200px]">
-          <div className="grid grid-cols-1 gap-4">
-            <Field data-invalid={Boolean(errors?.name)}>
-              <FieldLabel htmlFor="gateway-name">Configuration Name *</FieldLabel>
-              <Input
-                id="gateway-name"
-                value={form.name || ""}
-                onChange={(e) => setForm((p) => ({ ...(p || {}), name: e.target.value }))}
-                placeholder={provider === "stripe" ? "Primary Stripe Live" : "Primary PayPal Live"}
-                aria-invalid={Boolean(errors?.name)}
-              />
-              <FieldError>{errors?.name}</FieldError>
-            </Field>
+      <SectionCard
+        icon={<Building2 className="size-4" />}
+        title="Card details"
+        subtitle="Give this card a name and choose test or live."
+      >
+        <div className="space-y-4">
+          <Field data-invalid={Boolean(errors?.name)}>
+            <FieldLabel htmlFor="gateway-name">Card name *</FieldLabel>
+            <Input
+              id="gateway-name"
+              value={form.name || ""}
+              onChange={(e) => setForm((p) => ({ ...(p || {}), name: e.target.value }))}
+              placeholder={provider === "stripe" ? "Main Stripe Live" : "Main PayPal Live"}
+              aria-invalid={Boolean(errors?.name)}
+            />
+            <FieldDescription>Only you see this name. Example: Main Stripe Live.</FieldDescription>
+            <FieldError>{errors?.name}</FieldError>
+          </Field>
 
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <Field>
-              <FieldLabel>Environment *</FieldLabel>
+              <FieldLabel>Mode *</FieldLabel>
               <RadioGroup
                 value={envValue}
                 onValueChange={(v) => setForm((p) => ({ ...(p || {}), environment: v }))}
@@ -404,143 +425,178 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
               >
                 <div
                   onClick={() => setForm((p) => ({ ...(p || {}), environment: "TEST" }))}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 ${envValue === "TEST" ? "border-primary bg-primary/5" : "border-border"}`}
+                  className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 ${envValue === "TEST" ? "border-primary bg-primary/5" : "border-border"}`}
                 >
-                  <RadioGroupItem value="TEST" id="gateway-env-test" />
-                  <Label htmlFor="gateway-env-test" className="cursor-pointer">Test</Label>
+                  <RadioGroupItem value="TEST" id="gateway-env-test" className="mt-0.5" />
+                  <Label htmlFor="gateway-env-test" className="cursor-pointer">
+                    <span className="block text-sm font-semibold">Test</span>
+                    <span className="block text-xs font-normal text-muted-foreground">Fake payments for testing</span>
+                  </Label>
                 </div>
                 <div
                   onClick={() => setForm((p) => ({ ...(p || {}), environment: "LIVE" }))}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border p-2.5 ${envValue === "LIVE" ? "border-primary bg-primary/5" : "border-border"}`}
+                  className={`flex cursor-pointer items-start gap-2 rounded-lg border p-2.5 ${envValue === "LIVE" ? "border-primary bg-primary/5" : "border-border"}`}
                 >
-                  <RadioGroupItem value="LIVE" id="gateway-env-live" />
-                  <Label htmlFor="gateway-env-live" className="cursor-pointer">Live</Label>
+                  <RadioGroupItem value="LIVE" id="gateway-env-live" className="mt-0.5" />
+                  <Label htmlFor="gateway-env-live" className="cursor-pointer">
+                    <span className="block text-sm font-semibold">Live</span>
+                    <span className="block text-xs font-normal text-muted-foreground">Real donations</span>
+                  </Label>
                 </div>
               </RadioGroup>
-              <FieldDescription>Choose Test (sandbox) for trial/dev credentials or Live for real payments</FieldDescription>
+            </Field>
+
+            <Field data-invalid={Boolean(errors?.merchantCountry)}>
+              <FieldLabel>Business country {effectiveEnv === "live" ? "*" : ""}</FieldLabel>
+              <SearchableCountryDropdown
+                value={form.merchantCountry || ""}
+                onChange={(code) => setForm((p) => ({ ...(p || {}), merchantCountry: code }))}
+                placeholder="Select your business country"
+                required={effectiveEnv === "live"}
+              />
+              {errors?.merchantCountry ? (
+                <FieldError>{errors.merchantCountry}</FieldError>
+              ) : (
+                <FieldDescription>
+                  Country where your business is registered.{effectiveEnv === "test" ? " Optional for Test mode." : ""}
+                </FieldDescription>
+              )}
             </Field>
           </div>
 
-          <Field>
-            <FieldLabel htmlFor="gateway-priority">Priority</FieldLabel>
-            <Input
-              id="gateway-priority"
-              type="number"
-              min={0}
-              max={100}
-              value={Number(form.priority ?? 50)}
-              onChange={(e) => {
-                const n = Number(e.target.value);
-                setForm((p) => ({ ...(p || {}), priority: isNaN(n) ? 0 : Math.min(100, Math.max(0, n)) }));
-              }}
-              className="text-center font-bold tabular-nums"
+          <div className="flex items-start gap-3 rounded-lg border bg-muted/30 p-3">
+            <Checkbox
+              id="gateway-default-config"
+              checked={Boolean(form.isDefault)}
+              onCheckedChange={(checked) => setForm((p) => ({ ...(p || {}), isDefault: Boolean(checked) }))}
             />
-            <FieldDescription>0 lowest, 100 highest</FieldDescription>
-          </Field>
-        </div>
-      </SectionCard>
-
-      <SectionCard
-        icon={<Globe2 className="size-4" />}
-        title="Jurisdiction & SCA Rules"
-        subtitle="Merchant country + per-currency 3DS exemption thresholds"
-      >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field data-invalid={Boolean(errors?.merchantCountry)}>
-            <FieldLabel>Merchant Country {effectiveEnv === "live" ? "*" : ""}</FieldLabel>
-            <SearchableCountryDropdown
-              value={form.merchantCountry || ""}
-              onChange={(code) => setForm((p) => ({ ...(p || {}), merchantCountry: code }))}
-              placeholder="Select your registered merchant country"
-              required={effectiveEnv === "live"}
-            />
-            {errors?.merchantCountry ? (
-              <FieldError>{errors.merchantCountry}</FieldError>
-            ) : effectiveEnv === "live" ? (
-              <FieldDescription>Required for LIVE</FieldDescription>
-            ) : null}
-          </Field>
-
-          <Field data-invalid={Boolean(Object.keys(errors || {}).find((k) => k.startsWith("sca_")))}>
-            <FieldLabel>SCA Thresholds</FieldLabel>
-            <FieldDescription>
-              Per-currency Strong Customer Authentication exemption. Currencies not listed here use LENIENT fallback (no 3DS forced, bank decides). Values are MINOR UNITS (no decimals): e.g. EUR 50.00 = 5000.
-            </FieldDescription>
-            <ScaThresholdsMapEditor
-              supportedCurrencies={form.supportedCurrencies || []}
-              value={form.scaThresholdsByCurrency || {}}
-              errors={errors || {}}
-              onChange={(nextMap) => setForm((p) => ({ ...(p || {}), scaThresholdsByCurrency: nextMap }))}
-            />
-            {Object.keys(errors || {}).find((k) => k.startsWith("sca_")) ? (
-              <FieldError>See row errors above.</FieldError>
-            ) : null}
-          </Field>
+            <Label htmlFor="gateway-default-config" className="block cursor-pointer font-normal">
+              <div className="text-sm font-medium text-foreground">Make this the default card</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">New donations try this card first.</div>
+            </Label>
+          </div>
         </div>
       </SectionCard>
 
       <SectionCard
         icon={<CircleDollarSign className="size-4" />}
-        title="Pricing & Rules"
-        subtitle="Processing fee, routing tags & accepted currencies"
+        title="Currencies"
+        subtitle="Which currencies donors can pay in."
       >
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Field data-invalid={Boolean(errors?.feeBps)}>
-            <FieldLabel htmlFor="gateway-fee">Processing Fee</FieldLabel>
-            <div className="flex items-center gap-3">
-              <Input
-                id="gateway-fee"
-                type="number"
-                min={0}
-                max={5000}
-                value={Number(form.feeBps ?? 0)}
-                onChange={(e) => {
-                  const n = Number(e.target.value);
-                  setForm((p) => ({ ...(p || {}), feeBps: isNaN(n) ? 0 : Math.min(5000, Math.max(0, n)) }));
-                }}
-                className="font-bold tabular-nums"
-                aria-invalid={Boolean(errors?.feeBps)}
-              />
-              <div className="shrink-0 rounded-lg bg-muted px-4 py-2 text-sm font-bold text-foreground tabular-nums">
-                {bpsToPercent(form.feeBps)}%
+        <Field>
+          <FieldLabel>Supported currencies</FieldLabel>
+          <FieldDescription>
+            Pick every currency you accept. The default currency is used for new donations.
+          </FieldDescription>
+          <CurrencyMultiSelect
+            supportedCurrencies={form.supportedCurrencies || []}
+            defaultCurrency={form.defaultCurrency || ""}
+            provider={providerLabel}
+            onChange={(nextCurrencies, nextDefault) =>
+              setForm((p) => ({
+                ...(p || {}),
+                supportedCurrencies: nextCurrencies,
+                defaultCurrency: nextDefault,
+              }))
+            }
+          />
+        </Field>
+      </SectionCard>
+
+      <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
+        <div className="rounded-lg border bg-card shadow-sm">
+          <CollapsibleTrigger
+            type="button"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+          >
+            <div className="min-w-0">
+              <div className="text-sm font-semibold text-foreground">Advanced settings (optional)</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                Priority, processing fee, 3D Secure limits and regions. You can leave these as they are.
               </div>
             </div>
-            <FieldDescription>0 to 5000 bps (100 bps = 1%)</FieldDescription>
-            <FieldError>{errors?.feeBps}</FieldError>
-          </Field>
-
-          <Field data-invalid={Boolean(errors?.regionTags)}>
-            <FieldLabel>Region Tags</FieldLabel>
-            <FieldDescription>
-              Fixed routing labels from a standard region list. Used by order-region rules, fraud-signals, and ops dashboards to slice traffic by jurisdiction.
-            </FieldDescription>
-            <RegionMultiSelect
-              value={form.regionTags || []}
-              onChange={(next) => setForm((p) => ({ ...(p || {}), regionTags: next }))}
+            <ChevronDown
+              className={`size-4 shrink-0 text-muted-foreground transition-transform ${advancedOpen ? "rotate-180" : ""}`}
             />
-            <FieldError>{errors?.regionTags}</FieldError>
-          </Field>
-        </div>
+          </CollapsibleTrigger>
+          <CollapsibleContent>
+            <div className="space-y-4 border-t p-4">
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <Field>
+                  <FieldLabel htmlFor="gateway-priority">Priority</FieldLabel>
+                  <Input
+                    id="gateway-priority"
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={Number(form.priority ?? 50)}
+                    onChange={(e) => {
+                      const n = Number(e.target.value);
+                      setForm((p) => ({ ...(p || {}), priority: isNaN(n) ? 0 : Math.min(100, Math.max(0, n)) }));
+                    }}
+                    className="text-center font-bold tabular-nums"
+                  />
+                  <FieldDescription>
+                    Higher number = tried first when you have more than one card. Leave 50 if unsure.
+                  </FieldDescription>
+                </Field>
 
-        <div className="mt-6">
-          <Field>
-            <FieldLabel>Supported Currencies</FieldLabel>
-            <FieldDescription>Tick to include, click Make Default to set the settlement default</FieldDescription>
-            <CurrencyMultiSelect
-              supportedCurrencies={form.supportedCurrencies || []}
-              defaultCurrency={form.defaultCurrency || ""}
-              provider={providerLabel}
-              onChange={(nextCurrencies, nextDefault) =>
-                setForm((p) => ({
-                  ...(p || {}),
-                  supportedCurrencies: nextCurrencies,
-                  defaultCurrency: nextDefault,
-                }))
-              }
-            />
-          </Field>
+                <Field data-invalid={Boolean(errors?.feeBps)}>
+                  <FieldLabel htmlFor="gateway-fee">Processing fee</FieldLabel>
+                  <div className="flex items-center gap-3">
+                    <Input
+                      id="gateway-fee"
+                      type="number"
+                      min={0}
+                      max={5000}
+                      value={Number(form.feeBps ?? 0)}
+                      onChange={(e) => {
+                        const n = Number(e.target.value);
+                        setForm((p) => ({ ...(p || {}), feeBps: isNaN(n) ? 0 : Math.min(5000, Math.max(0, n)) }));
+                      }}
+                      className="font-bold tabular-nums"
+                      aria-invalid={Boolean(errors?.feeBps)}
+                    />
+                    <div className="shrink-0 rounded-lg bg-muted px-4 py-2 text-sm font-bold text-foreground tabular-nums">
+                      {bpsToPercent(form.feeBps)}%
+                    </div>
+                  </div>
+                  <FieldDescription>What your provider charges per payment. 290 = 2.90%.</FieldDescription>
+                  <FieldError>{errors?.feeBps}</FieldError>
+                </Field>
+              </div>
+
+              <Field data-invalid={Boolean(Object.keys(errors || {}).find((k) => k.startsWith("sca_")))}>
+                <FieldLabel>3D Secure limits (SCA)</FieldLabel>
+                <FieldDescription>
+                  Extra bank check limit for each currency. Leave empty to let the bank decide. Enter cents: 5000 = 50.00.
+                </FieldDescription>
+                <ScaThresholdsMapEditor
+                  supportedCurrencies={form.supportedCurrencies || []}
+                  value={form.scaThresholdsByCurrency || {}}
+                  errors={errors || {}}
+                  onChange={(nextMap) => setForm((p) => ({ ...(p || {}), scaThresholdsByCurrency: nextMap }))}
+                />
+                {Object.keys(errors || {}).find((k) => k.startsWith("sca_")) ? (
+                  <FieldError>See row errors above.</FieldError>
+                ) : null}
+              </Field>
+
+              <Field data-invalid={Boolean(errors?.regionTags)}>
+                <FieldLabel>Regions</FieldLabel>
+                <FieldDescription>
+                  Which regions this card is used for. Leave empty for all regions.
+                </FieldDescription>
+                <RegionMultiSelect
+                  value={form.regionTags || []}
+                  onChange={(next) => setForm((p) => ({ ...(p || {}), regionTags: next }))}
+                />
+                <FieldError>{errors?.regionTags}</FieldError>
+              </Field>
+            </div>
+          </CollapsibleContent>
         </div>
-      </SectionCard>
+      </Collapsible>
     </div>
   );
 };
