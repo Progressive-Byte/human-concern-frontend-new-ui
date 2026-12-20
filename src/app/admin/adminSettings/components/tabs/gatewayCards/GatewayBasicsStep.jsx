@@ -271,7 +271,7 @@ function ScaThresholdsMapEditor({ value, onChange, supportedCurrencies = [], err
       ) : (
         <div className="overflow-hidden rounded-lg border">
           <div className="grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-muted/50 px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <div>Currency · limit (in cents)</div>
+            <div>Currency · limit</div>
             <div className="w-10" />
           </div>
           {rows.map(({ code, amount }, i) => {
@@ -302,7 +302,7 @@ function ScaThresholdsMapEditor({ value, onChange, supportedCurrencies = [], err
                       step={1}
                       value={amount == null || amount === "" ? "" : Number(amount)}
                       onChange={(e) => updateAmount(code, e.target.value)}
-                      placeholder="e.g. 5000 = 50.00"
+                      placeholder="Amount in cents, e.g. 5000"
                       aria-invalid={Boolean(rowError)}
                       className="tabular-nums"
                     />
@@ -567,9 +567,9 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
               </div>
 
               <Field data-invalid={Boolean(Object.keys(errors || {}).find((k) => k.startsWith("sca_")))}>
-                <FieldLabel>3D Secure limits (SCA)</FieldLabel>
+                <FieldLabel>3D Secure limit (optional)</FieldLabel>
                 <FieldDescription>
-                  Extra bank check limit for each currency. Leave empty to let the bank decide. Enter cents: 5000 = 50.00.
+                  If a donation is at or above this amount, the donor is asked to verify with their bank (3D Secure). Leave empty to let the bank decide.
                 </FieldDescription>
                 <ScaThresholdsMapEditor
                   supportedCurrencies={form.supportedCurrencies || []}
