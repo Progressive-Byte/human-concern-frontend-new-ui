@@ -56,7 +56,7 @@ function SearchableCountryDropdown({ value, onChange, placeholder = "Select coun
     >
       <PopoverTrigger
         type="button"
-        className={`flex h-9 w-full items-center justify-between gap-2 rounded-lg border bg-transparent px-3 text-left text-sm outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${
+        className={`flex h-9 w-full items-center justify-between gap-2 rounded-lg border bg-background px-3 text-left text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${
           invalid && !value ? "border-destructive" : "border-input"
         }`}
       >
@@ -139,7 +139,7 @@ function AddScaThresholdDropdown({ addable, onPick }) {
     >
       <PopoverTrigger
         type="button"
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-transparent px-3 text-left text-sm font-semibold outline-none transition hover:bg-muted/50 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm font-semibold shadow-xs outline-none transition hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         <span className="inline-flex items-center gap-1.5">
           <Plus className="size-4" />

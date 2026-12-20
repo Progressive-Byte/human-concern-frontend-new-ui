@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronsUpDown, Filter } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { REGION_LIST, getRegionInfo } from "./constants";
@@ -58,7 +58,7 @@ const RegionMultiSelect = ({ value = [], onChange, disabled = false, maxItems = 
       <PopoverTrigger
         type="button"
         disabled={disabled}
-        className={buttonVariants({ variant: "outline", className: "w-full min-h-[42px] justify-between gap-2 font-normal" })}
+        className="flex min-h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 py-1.5 text-left text-sm font-normal shadow-xs outline-none transition hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50 aria-expanded:border-ring"
       >
         <span className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
           {selectedInfo.length === 0 && unknownSelected.length === 0 ? (
