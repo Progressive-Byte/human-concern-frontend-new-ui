@@ -238,8 +238,8 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
 
       <SectionCard
         icon={<CircleDollarSign className="size-4" />}
-        title="Currencies this card supports"
-        subtitle="Donation forms decide what donors can pay in. This card is preferred for these currencies."
+        title="Preferred currencies"
+        subtitle="Choose which currencies should use this card first. Other currencies can still use it."
       >
         <CurrencyMultiSelect
           supportedCurrencies={form.supportedCurrencies || []}
@@ -293,7 +293,7 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
                 <div>
                   <div className="text-sm font-medium text-foreground">Preferred regions</div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
-                    Donations from these regions prefer this card. Leave empty for all regions.
+                    Choose which regions should use this card first. Leave empty to treat all regions the same.
                   </p>
                 </div>
                 <div className="space-y-1">
