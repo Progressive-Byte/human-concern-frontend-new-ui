@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AlertTriangle, ChevronDown, ChevronsUpDown, CreditCard, Globe2, Building2, CircleDollarSign, Plus, X } from "lucide-react";
-import { COUNTRY_LIST, CURRENCY_LIST, bpsToPercent } from "./constants";
+import { useEffect, useState } from "react";
+import { ChevronDown, ChevronsUpDown, CreditCard, Building2, CircleDollarSign } from "lucide-react";
+import { COUNTRY_LIST } from "./constants";
 import CurrencyMultiSelect from "./CurrencyDefaultChips";
 import RegionMultiSelect from "./RegionMultiSelect";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -105,248 +104,15 @@ function SearchableCountryDropdown({ value, onChange, placeholder = "Select coun
   );
 }
 
-function AddScaThresholdDropdown({ addable, onPick }) {
-  const [open, setOpen] = useState(false);
-  const [search, setSearch] = useState("");
-
-  const options = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    const suggestedSet = new Set(addable);
-    const suggested = [];
-    const others = [];
-    for (const c of CURRENCY_LIST) {
-      if (q && !(
-        c.code.toLowerCase().includes(q) ||
-        c.name.toLowerCase().includes(q) ||
-        (c.symbol || "").toLowerCase().includes(q)
-      )) continue;
-      if (suggestedSet.has(c.code)) suggested.push(c);
-      else others.push(c);
-    }
-    return { suggested, others };
-  }, [search, addable]);
-
-  const hasSuggested = options.suggested.length > 0;
-  const hasOthers = options.others.length > 0;
-
-  return (
-    <Popover
-      open={open}
-      onOpenChange={(next) => {
-        setOpen(next);
-        if (!next) setSearch("");
-      }}
-    >
-      <PopoverTrigger
-        type="button"
-        className="flex h-9 w-full items-center justify-between gap-2 rounded-lg border border-input bg-background px-3 text-left text-sm font-semibold shadow-xs outline-none transition hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
-      >
-        <span className="inline-flex items-center gap-1.5">
-          <Plus className="size-4" />
-          Add a currency limit…
-        </span>
-        <ChevronsUpDown className="size-4 text-muted-foreground" />
-      </PopoverTrigger>
-
-      <PopoverContent align="start" className="w-[340px] max-w-[calc(100vw-2rem)] p-0">
-        <Command shouldFilter={false}>
-          <CommandInput value={search} onValueChange={setSearch} placeholder="Search currency, code or symbol…" />
-          <CommandList>
-            {!hasSuggested && !hasOthers ? (
-              <div className="py-6 text-center text-sm text-muted-foreground">No currencies match.</div>
-            ) : null}
-            {hasSuggested ? (
-              <CommandGroup heading="Suggested · from your Supported Currencies">
-                {options.suggested.map((c) => (
-                  <CommandItem
-                    key={`s-${c.code}`}
-                    value={`s-${c.code}`}
-                    onSelect={() => {
-                      onPick(c.code);
-                      setOpen(false);
-                      setSearch("");
-                    }}
-                  >
-                    <span className="text-base leading-none">{c.flag || "💱"}</span>
-                    <span className="w-10 shrink-0 text-xs font-bold text-foreground">{c.code}</span>
-                    <span className="flex-1 truncate text-sm">{c.name}</span>
-                    <span className="text-xs text-muted-foreground">{c.symbol || ""}</span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ) : null}
-            {hasOthers ? (
-              <CommandGroup heading="Other currencies">
-                {options.others.slice(0, hasSuggested ? 40 : 60).map((c) => (
-                  <CommandItem
-                    key={`o-${c.code}`}
-                    value={`o-${c.code}`}
-                    onSelect={() => {
-                      onPick(c.code);
-                      setOpen(false);
-                      setSearch("");
-                    }}
-                  >
-                    <span className="text-base leading-none">{c.flag || "💱"}</span>
-                    <span className="w-10 shrink-0 text-xs font-bold text-foreground">{c.code}</span>
-                    <span className="flex-1 truncate text-sm">{c.name}</span>
-                    <span className="text-xs text-muted-foreground">{c.symbol || ""}</span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ) : null}
-          </CommandList>
-        </Command>
-      </PopoverContent>
-    </Popover>
-  );
-}
-
-function ScaThresholdsMapEditor({ value, onChange, supportedCurrencies = [], errors = {} }) {
-  const sanitizedMap = useMemo(() => {
-    const out = {};
-    if (value && typeof value === "object") {
-      Object.entries(value).forEach(([k, v]) => {
-        const code = String(k || "").toUpperCase().trim();
-        if (!/^[A-Z]{3}$/.test(code)) return;
-        const n = Number(v);
-        out[code] = Number.isNaN(n) || n < 0 ? 0 : Math.trunc(n);
-      });
-    }
-    return out;
-  }, [value]);
-
-  const supportedSet = useMemo(
-    () => new Set((supportedCurrencies || []).map((c) => String(c || "").toUpperCase()).filter(Boolean)),
-    [supportedCurrencies]
-  );
-
-  const rows = useMemo(() => {
-    const arr = [];
-    Object.entries(sanitizedMap).forEach(([code, amount]) => {
-      arr.push({ code, amount });
-    });
-    arr.sort((a, b) => a.code.localeCompare(b.code));
-    return arr;
-  }, [sanitizedMap]);
-
-  function updateAmount(code, rawValue) {
-    const next = { ...sanitizedMap };
-    if (rawValue === "" || rawValue == null) {
-      next[code] = 0;
-    } else {
-      const n = Number(rawValue);
-      next[code] = Number.isNaN(n) ? 0 : Math.max(0, Math.trunc(n));
-    }
-    onChange(next);
-  }
-  function removeRow(code) {
-    const next = { ...sanitizedMap };
-    delete next[code];
-    onChange(next);
-  }
-  function addRow(code) {
-    const c = String(code || "").toUpperCase().trim();
-    if (!/^[A-Z]{3}$/.test(c)) return;
-    if (Object.prototype.hasOwnProperty.call(sanitizedMap, c)) return;
-    onChange({ ...sanitizedMap, [c]: 0 });
-  }
-
-  const addable = (() => {
-    const list = [];
-    supportedSet.forEach((code) => {
-      if (!Object.prototype.hasOwnProperty.call(sanitizedMap, code)) list.push(code);
-    });
-    list.sort();
-    return list;
-  })();
-
-  return (
-    <div className="space-y-2">
-      {rows.length > 0 ? (
-        <div className="overflow-hidden rounded-lg border">
-          <div className="grid grid-cols-[1fr_auto] items-center gap-2 border-b bg-muted/50 px-3.5 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            <div>Currency · limit</div>
-            <div className="w-10" />
-          </div>
-          {rows.map(({ code, amount }, i) => {
-            const info = CURRENCY_LIST.find((c) => c.code === code) || { flag: "💱", symbol: "", name: code };
-            const decimalized = (() => {
-              const n = Number(amount);
-              if (Number.isNaN(n)) return "—";
-              return (n / 100).toFixed(2);
-            })();
-            const rowError = errors[`sca_${code}`];
-            return (
-              <div key={code + i} className="grid grid-cols-[1fr_auto] items-center gap-2 border-b px-3.5 py-2.5 last:border-b-0">
-                <div className="flex items-center gap-2.5">
-                  <span className="text-base leading-none">{info.flag || "💱"}</span>
-                  <div className="flex w-12 shrink-0 items-center gap-1">
-                    <span className="text-xs font-bold text-foreground">{code}</span>
-                    {supportedSet.has(code) ? null : (
-                      <AlertTriangle
-                        className="size-3.5 text-amber-600"
-                        title="Add this currency to Supported Currencies too, or this limit will be ignored."
-                      />
-                    )}
-                  </div>
-                  <div className="relative flex-1">
-                    <Input
-                      type="number"
-                      min={0}
-                      step={1}
-                      value={amount == null || amount === "" ? "" : Number(amount)}
-                      onChange={(e) => updateAmount(code, e.target.value)}
-                      placeholder="Amount in cents, e.g. 5000"
-                      aria-invalid={Boolean(rowError)}
-                      className="tabular-nums"
-                    />
-                  </div>
-                  <div className="w-24 shrink-0 rounded-md bg-muted px-2.5 py-1.5 text-right text-xs font-semibold tabular-nums text-foreground">
-                    <span className="mr-0.5 text-muted-foreground">{info.symbol || ""}</span>
-                    {decimalized}
-                  </div>
-                </div>
-                <div className="flex w-10 justify-end">
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-xs"
-                    onClick={() => removeRow(code)}
-                    aria-label={`Remove ${code} threshold`}
-                  >
-                    <X />
-                  </Button>
-                </div>
-                {rowError ? (
-                  <div className="col-span-[1_/_-1] -mt-1.5 pl-[calc(1.5rem+0.625rem+3rem)] text-xs text-destructive">
-                    {rowError}
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
-      ) : null}
-
-      <AddScaThresholdDropdown addable={addable} onPick={addRow} />
-    </div>
-  );
-}
-
 const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, setForm, errors, envValue, effectiveEnv }) => {
   const providerLabel = provider === "paypal" ? "PayPal" : "Stripe";
   const [advancedOpen, setAdvancedOpen] = useState(() => {
-    const defaultFee = provider === "paypal" ? 349 : 290;
     return (
       Number(form.priority ?? 50) !== 50 ||
-      Number(form.feeBps ?? 0) !== defaultFee ||
-      (Array.isArray(form.regionTags) && form.regionTags.length > 0) ||
-      Object.keys(form.scaThresholdsByCurrency || {}).length > 0
+      (Array.isArray(form.regionTags) && form.regionTags.length > 0)
     );
   });
-  const hasScaError = Object.keys(errors || {}).some((k) => k.startsWith("sca_"));
-  const hasAdvancedError = Boolean(errors?.regionTags || errors?.feeBps || hasScaError);
+  const hasAdvancedError = Boolean(errors?.regionTags);
 
   useEffect(() => {
     if (hasAdvancedError) setAdvancedOpen(true);
@@ -521,54 +287,6 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
                   }}
                   className="w-28 font-bold tabular-nums"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 px-4 py-3.5 md:grid-cols-[250px_minmax(0,1fr)] md:items-start">
-                <div>
-                  <div className="text-sm font-medium text-foreground">Estimated provider fee</div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Used only to prefer the cheaper card when you have more than one. It does not change what your provider charges. 290 = 2.90%.
-                  </p>
-                </div>
-                <div className="space-y-1">
-                  <div className="flex items-center gap-3">
-                    <Input
-                      id="gateway-fee"
-                      type="number"
-                      min={0}
-                      max={5000}
-                      value={Number(form.feeBps ?? 0)}
-                      onChange={(e) => {
-                        const n = Number(e.target.value);
-                        setForm((p) => ({ ...(p || {}), feeBps: isNaN(n) ? 0 : Math.min(5000, Math.max(0, n)) }));
-                      }}
-                      className="w-28 font-bold tabular-nums"
-                      aria-invalid={Boolean(errors?.feeBps)}
-                    />
-                    <div className="rounded-lg bg-muted px-3 py-2 text-sm font-bold text-foreground tabular-nums">
-                      {bpsToPercent(form.feeBps)}%
-                    </div>
-                  </div>
-                  {errors?.feeBps ? <p className="text-xs text-destructive">{errors.feeBps}</p> : null}
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 px-4 py-3.5 md:grid-cols-[250px_minmax(0,1fr)] md:items-start">
-                <div>
-                  <div className="text-sm font-medium text-foreground">3D Secure limit</div>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    Ask the donor to verify with their bank at or above this amount. Leave empty to let the bank decide.
-                  </p>
-                </div>
-                <div className="space-y-2">
-                  <ScaThresholdsMapEditor
-                    supportedCurrencies={form.supportedCurrencies || []}
-                    value={form.scaThresholdsByCurrency || {}}
-                    errors={errors || {}}
-                    onChange={(nextMap) => setForm((p) => ({ ...(p || {}), scaThresholdsByCurrency: nextMap }))}
-                  />
-                  {hasScaError ? <p className="text-xs text-destructive">See row errors above.</p> : null}
-                </div>
               </div>
 
               <div className="grid grid-cols-1 gap-3 px-4 py-3.5 md:grid-cols-[250px_minmax(0,1fr)] md:items-start">

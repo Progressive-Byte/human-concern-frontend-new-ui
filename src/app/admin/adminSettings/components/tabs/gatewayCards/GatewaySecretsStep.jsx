@@ -10,6 +10,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { serverApiBase } from "@/utils/constants";
 
 function SectionCard({ icon, title, subtitle, children }) {
   return (
@@ -32,10 +33,11 @@ function SectionCard({ icon, title, subtitle, children }) {
 const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
   const [optionalOpen, setOptionalOpen] = useState(false);
   const [webhookCopied, setWebhookCopied] = useState(false);
-  const origin = typeof window !== "undefined" ? new URL(window.location.origin).origin : "";
-  const webhookUrl = `${origin}/api/v1/donations/webhook/stripe${
-    form.configurationId ? `?gwConfId=${String(form.configurationId)}` : "?gwConfId=<this-gateway-configuration-id>"
-  }`;
+  const webhookPath = provider === "paypal" ? "donations/webhook/paypal" : "donations/webhook/stripe";
+  const webhookBase = String(serverApiBase || "").replace(/\/+$/, "");
+  const webhookUrl = `${webhookBase}/${webhookPath}?gwConfId=${encodeURIComponent(
+    String(form.configurationId || "<this-gateway-configuration-id>")
+  )}`;
 
   async function copyWebhook() {
     try {
@@ -167,19 +169,38 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit }) => {
             </Field>
           </div>
 
-          <div className="mt-6 border-t pt-6">
-            <Field data-invalid={Boolean(errors?.webhookId)}>
-              <FieldLabel htmlFor="gateway-webhook-id">Webhook ID *</FieldLabel>
-              <Input
-                id="gateway-webhook-id"
-                value={form.webhookId || ""}
-                onChange={(e) => setForm((p) => ({ ...(p || {}), webhookId: e.target.value }))}
-                placeholder="0EL26188R1234567A"
-                aria-invalid={Boolean(errors?.webhookId)}
-              />
-              <FieldDescription>Found in PayPal Developer → Webhooks → Webhook ID column.</FieldDescription>
-              <FieldError>{errors?.webhookId}</FieldError>
-            </Field>
+          <div className="mt-5 border-t pt-5">
+            <div className="text-sm font-medium text-foreground">Webhook</div>
+            <p className="mt-1 text-xs text-muted-foreground">
+              In PayPal Developer → Webhooks → Add webhook, paste this URL:
+            </p>
+            <div className="mt-2 flex items-center gap-2">
+              <code
+                className="min-w-0 flex-1 truncate rounded-md border bg-muted/40 px-2.5 py-1.5 font-mono text-xs text-foreground"
+                title={webhookUrl}
+              >
+                {webhookUrl}
+              </code>
+              <Button type="button" variant="outline" size="sm" onClick={copyWebhook} className="gap-1.5">
+                {webhookCopied ? <Check /> : <Copy />}
+                {webhookCopied ? "Copied" : "Copy"}
+              </Button>
+            </div>
+
+            <div className="mt-4">
+              <Field data-invalid={Boolean(errors?.webhookId)}>
+                <FieldLabel htmlFor="gateway-webhook-id">Webhook ID *</FieldLabel>
+                <Input
+                  id="gateway-webhook-id"
+                  value={form.webhookId || ""}
+                  onChange={(e) => setForm((p) => ({ ...(p || {}), webhookId: e.target.value }))}
+                  placeholder="0EL26188R1234567A"
+                  aria-invalid={Boolean(errors?.webhookId)}
+                />
+                <FieldDescription>Copy it from the Webhook ID column in PayPal.</FieldDescription>
+                <FieldError>{errors?.webhookId}</FieldError>
+              </Field>
+            </div>
           </div>
         </SectionCard>
       ) : null}

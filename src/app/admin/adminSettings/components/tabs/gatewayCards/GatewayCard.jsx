@@ -21,8 +21,6 @@ import {
   shortId,
   getEnvironment,
   getCountryInfo,
-  bpsToPercent,
-  CURRENCY_LIST,
 } from "./constants";
 
 function ConfirmTypedDialog({ open, title, description, confirmText, cancelText, danger = false, inputMatch, inputPlaceholder, inputMatchHint, onConfirm, onCancel }) {
@@ -103,28 +101,8 @@ const GatewayCard = ({
   const environment = getEnvironment(config);
   const isLive = environment === "live";
   const priority = Number(config?.priority ?? 50);
-  const feeBps = Number(config?.feeBps ?? 0);
   const merchantCountry = String(config?.merchantCountry || "").trim();
   const countryInfo = getCountryInfo(merchantCountry);
-  const scaMap = (() => {
-    const map = {};
-    if (config && typeof config.scaThresholdsByCurrency === "object" && config.scaThresholdsByCurrency !== null) {
-      Object.entries(config.scaThresholdsByCurrency).forEach(([k, v]) => {
-        const code = String(k || "").toUpperCase().trim();
-        if (!/^[A-Z]{3}$/.test(code)) return;
-        const n = Number(v);
-        if (!Number.isNaN(n) && Number.isFinite(n) && n >= 0) map[code] = n;
-      });
-    } else if (config?.scaThresholdAmountMinor != null) {
-      const legacyCurrency = String(config?.scaThresholdCurrency || "").toUpperCase().trim();
-      const legacyAmount = Number(config.scaThresholdAmountMinor);
-      if (/^[A-Z]{3}$/.test(legacyCurrency) && !Number.isNaN(legacyAmount) && legacyAmount >= 0) {
-        map[legacyCurrency] = legacyAmount;
-      }
-    }
-    return map;
-  })();
-  const scaEntries = Object.entries(scaMap).sort(([a], [b]) => a.localeCompare(b));
   const regionTags = Array.isArray(config?.regionTags)
     ? config.regionTags.map((t) => String(t || "").trim()).filter((t) => t.length > 0 && t.length <= 20).slice(0, 20)
     : [];
@@ -271,55 +249,12 @@ const GatewayCard = ({
         </div>
         <CollapsibleContent>
           <div className="min-w-0 space-y-3 border-t bg-muted/30 p-4 text-xs">
-            <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
-          <div className="flex min-w-0 items-start gap-2">
-            <Globe className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">SCA Thresholds</div>
-              <div className="text-foreground">
-                {scaEntries.length > 0 ? (
-                  <div className="mt-1 flex flex-wrap items-center gap-1">
-                    <span className="text-xs text-muted-foreground">SCA:</span>
-                    {scaEntries.slice(0, 4).map(([code, amt]) => {
-                      const symbol = (CURRENCY_LIST.find((c) => c.code === code) || {}).symbol || "";
-                      return (
-                        <Badge
-                          key={code}
-                          variant="outline"
-                          title={`${code} threshold: ${symbol || code} ${(Number(amt) / 100).toFixed(2)} (minor units ${amt})`}
-                          className="gap-1 font-semibold"
-                        >
-                          <span className="text-muted-foreground">{code}</span>
-                          <span className="tabular-nums">{(Number(amt) / 100).toFixed(2)}</span>
-                        </Badge>
-                      );
-                    })}
-                    {scaEntries.length > 4 ? (
-                      <Badge variant="outline" title={scaEntries.slice(4).map(([code, amt]) => `${code} ${(Number(amt) / 100).toFixed(2)}`).join(" · ")}>
-                        +{scaEntries.length - 4}
-                      </Badge>
-                    ) : null}
-                  </div>
-                ) : (
-                  <span className="text-muted-foreground">None set</span>
-                )}
-              </div>
-            </div>
-          </div>
-
           <div className="flex min-w-0 items-start gap-2">
             <Coins className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Estimated Processing Fee</div>
+              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Priority</div>
               <div className="text-foreground">
-                <span className="font-semibold">{feeBps} bps</span>
-                <span className="ml-2 rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
-                  = {bpsToPercent(feeBps)} %
-                </span>
-                <div className="mt-0.5 text-xs text-muted-foreground">Used only to pick the cheaper card when you have more than one.</div>
-                <div className="mt-0.5 text-xs text-muted-foreground">
-                  Priority: <span className="font-semibold text-foreground">{priority}</span> / 100
-                </div>
+                <span className="font-semibold">{priority}</span> / 100
                 {regionTags.length > 0 ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1">
                     <span className="text-xs text-muted-foreground">Regions:</span>
@@ -334,7 +269,6 @@ const GatewayCard = ({
               </div>
             </div>
           </div>
-        </div>
 
         {webhookUrl ? (
           <div className="flex min-w-0 items-start gap-2">

@@ -40,8 +40,23 @@ function stepForErrors(errs) {
   return null;
 }
 
+function generateGatewayConfigId() {
+  try {
+    if (typeof globalThis !== "undefined" && globalThis.crypto?.getRandomValues) {
+      const bytes = new Uint8Array(12);
+      globalThis.crypto.getRandomValues(bytes);
+      return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (_e) {
+    /* fall through */
+  }
+  let out = "";
+  while (out.length < 24) out += Math.floor(Math.random() * 16).toString(16);
+  return out;
+}
+
 function getInitialForm(provider, config) {
-  const configurationId = getConfigId(config);
+  const configurationId = getConfigId(config) || generateGatewayConfigId();
   const name = String(config?.name || config?.label || config?.title || config?.displayName || "").trim();
   const priority = Number(config?.priority ?? 50);
   const supportedCurrencies = Array.isArray(config?.supportedCurrencies)

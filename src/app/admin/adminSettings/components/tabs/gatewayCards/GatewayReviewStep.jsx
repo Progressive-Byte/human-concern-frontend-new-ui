@@ -1,8 +1,7 @@
 "use client";
 
 import { CheckCircle2 } from "lucide-react";
-import { COUNTRY_LIST, CURRENCY_LIST, bpsToPercent, getProviderLabel } from "./constants";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { COUNTRY_LIST, CURRENCY_LIST, getProviderLabel } from "./constants";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 
@@ -37,14 +36,9 @@ function mask(str, keepStart = 6) {
 
 const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
   const providerLabel = getProviderLabel(provider);
-  const scaEntries = Object.entries(form.scaThresholdsByCurrency || {})
-    .filter(([code]) => /^[A-Z]{3}$/.test(String(code)))
-    .sort(([a], [b]) => a.localeCompare(b));
   const regionTags = Array.isArray(form.regionTags) ? form.regionTags.filter(Boolean) : [];
-  const defaultFee = provider === "paypal" ? 349 : 290;
   const priority = Number(form.priority ?? 50);
-  const feeBps = Number(form.feeBps ?? 0);
-  const hasAdvanced = priority !== 50 || feeBps !== defaultFee || scaEntries.length > 0 || regionTags.length > 0;
+  const hasAdvanced = priority !== 50 || regionTags.length > 0;
   const hasExtra = Boolean(form.description || form.adminNotes);
   const country = COUNTRY_LIST.find((c) => c.code === form.merchantCountry);
 
@@ -181,20 +175,6 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
                 <Row label="Priority">
                   <span className="font-semibold text-foreground">{priority}</span>
                 </Row>
-                <Row label="Estimated provider fee">
-                  <span className="font-semibold text-foreground">{bpsToPercent(feeBps)}%</span>
-                </Row>
-                {scaEntries.length > 0 ? (
-                  <Row label="3D Secure limits">
-                    <span className="flex flex-wrap justify-end gap-1">
-                      {scaEntries.map(([code, amount]) => (
-                        <Badge key={code} variant="outline" className="font-semibold tabular-nums">
-                          {code} {(Number(amount) / 100).toFixed(2)}
-                        </Badge>
-                      ))}
-                    </span>
-                  </Row>
-                ) : null}
                 {regionTags.length > 0 ? (
                   <Row label="Regions">
                     <span className="flex flex-wrap justify-end gap-1">
@@ -228,13 +208,6 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit }) => {
         </details>
       ) : null}
 
-      {effectiveEnv === "live" && feeBps === 0 ? (
-        <Alert className="border-amber-200 bg-amber-50 text-amber-800">
-          <AlertDescription className="text-amber-800">
-            <span className="font-bold">LIVE mode with 0% processing fee.</span> Check this is correct before saving.
-          </AlertDescription>
-        </Alert>
-      ) : null}
     </div>
   );
 };
