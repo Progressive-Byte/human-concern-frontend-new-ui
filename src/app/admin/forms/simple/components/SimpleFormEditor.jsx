@@ -72,7 +72,7 @@ function previewSnapshot(source = {}) {
     feeMaxPercent: source.feeMaxPercent ?? "",
     causeIds: Array.isArray(source.causeIds) ? source.causeIds : [],
     marketingConsentMode: source.marketingConsentMode || "checked",
-    addonsEnabled: source.addonsEnabled === true,
+    addonsEnabled: (Array.isArray(source.addOnIds) ? source.addOnIds : []).length > 0,
     addOnIds: Array.isArray(source.addOnIds) ? source.addOnIds : [],
     customNotes: Array.isArray(source.customNotes) ? source.customNotes : [],
   };
@@ -140,7 +140,6 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   const [causeIds, setCauseIds] = useState([]);
   const [allowRecurring, setAllowRecurring] = useState(false);
   const [marketingConsentMode, setMarketingConsentMode] = useState("checked");
-  const [addonsEnabled, setAddonsEnabled] = useState(false);
   const [addOnIds, setAddOnIds] = useState([]);
   const [customNotes, setCustomNotes] = useState([]);
   const [availableAddOns, setAvailableAddOns] = useState([]);
@@ -198,7 +197,6 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         ? String(initial.marketingConsentMode)
         : "checked"
     );
-    setAddonsEnabled(initial.addonsEnabled === true);
     setAddOnIds((Array.isArray(initial.addOnIds) ? initial.addOnIds : []).map((id) => String(id)));
     setCustomNotes(Array.isArray(initial.customNotes) ? initial.customNotes : []);
     setPreviewData(previewSnapshot(initial));
@@ -324,13 +322,12 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
       causeIds,
       allowRecurringDonations: allowRecurring === true,
       marketingConsentMode,
-      addonsEnabled,
-      addOnIds: addonsEnabled ? addOnIds : [],
+      addonsEnabled: addOnIds.length > 0,
+      addOnIds,
       customNotes,
     };
   }, [
     addOnIds,
-    addonsEnabled,
     allowRecurring,
     causeIds,
     currencies,
@@ -458,15 +455,14 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     (row) => Number(String(row?.amount ?? "").replace(/,/g, "")) > 0
   );
   const purposesOk = Array.isArray(causeIds) && causeIds.length > 0;
-  const addonsMissing = addonsEnabled && addOnIds.length === 0;
   const basicsStatus = sectionStatusMeta({ required: true, complete: nameOk, errors: [] });
   const amountsStatus = sectionStatusMeta({ required: true, complete: currencyOk && oneTimeOk, errors: [] });
   const purposesStatus = sectionStatusMeta({ required: true, complete: purposesOk, errors: [] });
   const marketingStatus = sectionStatusMeta({ required: false, complete: false, errors: [] });
   const addonsStatus = sectionStatusMeta({
     required: false,
-    complete: addonsEnabled && addOnIds.length > 0,
-    errors: addonsMissing ? ["Choose at least one add-on, or turn add-ons off."] : [],
+    complete: addOnIds.length > 0,
+    errors: [],
   });
   const customStatus = sectionStatusMeta({ required: false, complete: customNotes.length > 0, errors: [] });
   const previewAddOns = previewData.addonsEnabled
@@ -772,79 +768,63 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         <SimpleSection
           value="addons"
           icon={PackagePlus}
-          title={<>Add-ons{addonsEnabled ? <span className="text-destructive"> *</span> : null}</>}
+          title="Add-ons"
           description="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and cause code stay there, so nothing is typed twice."
           status={addonsStatus}
         >
-          <label className="flex h-8 w-fit cursor-pointer items-center gap-2 rounded-lg border bg-background px-3 text-sm text-foreground">
-            <Checkbox
-              checked={addonsEnabled}
-              disabled={busy}
-              onCheckedChange={(next) => {
-                setAddonsEnabled(Boolean(next));
-                touch();
-              }}
-            />
-            <span className={addonsEnabled ? "font-medium" : "text-muted-foreground"}>
-              Enable add-ons
-            </span>
-          </label>
+          <div className="flex max-h-[360px] flex-col gap-2 overflow-y-auto pr-1">
+            {addOnsLoading ? (
+              <p className="text-sm text-muted-foreground">Loading add-ons…</p>
+            ) : addOnsError ? (
+              <p className="text-sm text-destructive">{addOnsError}</p>
+            ) : availableAddOns.length === 0 ? (
+              <p className="text-sm text-muted-foreground">
+                No active add-ons yet. Create one under Add-ons first.
+              </p>
+            ) : (
+              availableAddOns.map((addOn) => {
+                const id = addOnIdentifier(addOn);
+                const checked = addOnIds.includes(id);
 
-          {addonsEnabled ? (
-            <div className="grid max-h-[260px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-              {addOnsLoading ? (
-                <p className="text-sm text-muted-foreground">Loading add-ons…</p>
-              ) : addOnsError ? (
-                <p className="text-sm text-destructive">{addOnsError}</p>
-              ) : availableAddOns.length === 0 ? (
-                <p className="text-sm text-muted-foreground">
-                  No active add-ons yet. Create one under Add-ons first.
-                </p>
-              ) : (
-                availableAddOns.map((addOn) => {
-                  const id = addOnIdentifier(addOn);
-                  const checked = addOnIds.includes(id);
-
-                  return (
-                    <label
-                      key={id}
-                      title={addOn.shortDescription || addOn.addonName}
-                      className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 ${
-                        checked ? "border-primary/40 bg-primary/5" : ""
-                      }`}
-                    >
-                      <Checkbox
-                        checked={checked}
-                        disabled={busy}
-                        onCheckedChange={() => {
-                          setAddOnIds((prev) =>
-                            prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
-                          );
-                          touch();
-                        }}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-baseline justify-between gap-2">
-                          <span className="truncate text-sm font-medium text-foreground">
-                            {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
-                            {addOn.addonName}
-                          </span>
-                          <span className="shrink-0 text-xs font-semibold text-muted-foreground">
-                            {addOnPriceLabel(addOn)}
-                          </span>
+                return (
+                  <label
+                    key={id}
+                    title={addOn.shortDescription || addOn.addonName}
+                    className={`flex w-full cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 ${
+                      checked ? "border-primary/40 bg-primary/5" : ""
+                    }`}
+                  >
+                    <Checkbox
+                      checked={checked}
+                      disabled={busy}
+                      onCheckedChange={() => {
+                        setAddOnIds((prev) =>
+                          prev.includes(id) ? prev.filter((value) => value !== id) : [...prev, id],
+                        );
+                        touch();
+                      }}
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="flex items-baseline justify-between gap-2">
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {addOn.iconEmoji ? `${addOn.iconEmoji} ` : ""}
+                          {addOn.addonName}
                         </span>
-                        {addOn.shortDescription ? (
-                          <span className="block truncate text-xs text-muted-foreground">
-                            {addOn.shortDescription}
-                          </span>
-                        ) : null}
+                        <span className="shrink-0 text-xs font-semibold text-muted-foreground">
+                          {addOnPriceLabel(addOn)}
+                        </span>
                       </span>
-                    </label>
-                  );
-                })
-              )}
-            </div>
-          ) : null}
+                      {addOn.shortDescription ? (
+                        <span className="block truncate text-xs text-muted-foreground">
+                          {addOn.shortDescription}
+                        </span>
+                      ) : null}
+                    </span>
+                  </label>
+                );
+              })
+            )}
+          </div>
         </SimpleSection>
 
         <SimpleSection
