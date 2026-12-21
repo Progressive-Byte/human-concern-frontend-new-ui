@@ -78,6 +78,24 @@ function previewSnapshot(source = {}) {
   };
 }
 
+function customNoteIssue(note) {
+  const n = note && typeof note === "object" ? note : {};
+  if (!String(n.label || "").trim()) return "Enter a question for each note.";
+  const type = String(n.type || "input");
+  if (type === "select" || type === "radio") {
+    const options = Array.isArray(n.options) ? n.options : [];
+    const completeOptions = options.filter(
+      (option) => String(option?.label || "").trim() && String(option?.value || "").trim()
+    );
+    if (completeOptions.length < 2) return "Add at least two choices.";
+  }
+  return "";
+}
+
+function isCompleteCustomNote(note) {
+  return !customNoteIssue(note);
+}
+
 function addOnIdentifier(addOn) {
   return String(addOn?.id || addOn?._id || "");
 }
@@ -324,7 +342,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
       marketingConsentMode,
       addonsEnabled: addOnIds.length > 0,
       addOnIds,
-      customNotes,
+      customNotes: (Array.isArray(customNotes) ? customNotes : []).filter(isCompleteCustomNote),
     };
   }, [
     addOnIds,
@@ -464,7 +482,27 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     complete: addOnIds.length > 0,
     errors: [],
   });
-  const customStatus = sectionStatusMeta({ required: false, complete: customNotes.length > 0, errors: [] });
+  const customStatus = sectionStatusMeta({
+    required: false,
+    complete: (Array.isArray(customNotes) ? customNotes : []).some(isCompleteCustomNote),
+    errors: [],
+  });
+
+  function handlePublishClick() {
+    const issues = [];
+    if (!nameOk) issues.push("Basics — Form Name needs at least 3 characters.");
+    if (!currencyOk || !oneTimeOk) issues.push("Amounts & fees — add at least one One-time Amount.");
+    if (!purposesOk) issues.push("Donation Purposes — select at least one purpose.");
+    const noteIssues = (Array.isArray(customNotes) ? customNotes : [])
+      .map(customNoteIssue)
+      .filter(Boolean);
+    if (noteIssues.length) issues.push(`Custom Fields — ${Array.from(new Set(noteIssues)).join(" ")}`);
+    if (issues.length) {
+      setError(`Before publishing, fix: ${issues.join(" ")}`);
+      return;
+    }
+    return run(onPublish);
+  }
   const previewAddOns = previewData.addonsEnabled
     ? availableAddOns.filter((addOn) => (previewData.addOnIds || []).includes(addOnIdentifier(addOn)))
     : [];
@@ -918,7 +956,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           saveState={saveState}
           message={error || message?.text}
           messageTone={error ? "bad" : message?.tone}
-          onPublish={() => run(onPublish)}
+          onPublish={() => handlePublishClick()}
           onPreview={() => preview()}
           onDiscard={onDiscard}
         />

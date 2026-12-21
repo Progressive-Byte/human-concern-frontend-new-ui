@@ -165,7 +165,7 @@ export function humanizeFormError(message) {
   if (exactKey) return EXACT_MESSAGES[exactKey];
 
   let match = text.match(/^String must contain at least (\d+) character\(s\)$/i);
-  if (match) return `Use at least ${match[1]} characters.`;
+  if (match) return match[1] === "1" ? "This field is required." : `Use at least ${match[1]} characters.`;
 
   match = text.match(/^String must contain at most (\d+) character\(s\)$/i);
   if (match) return `Use ${match[1]} characters or fewer.`;

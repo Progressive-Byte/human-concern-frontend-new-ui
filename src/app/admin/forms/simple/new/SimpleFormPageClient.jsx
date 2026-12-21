@@ -13,6 +13,7 @@ import {
   updateAdminFormSimple,
 } from "@/services/admin";
 import { hcusaSiteUrl } from "@/utils/constants";
+import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import FormEditorGuardProvider from "@/app/admin/forms/components/FormEditorGuardProvider";
 import StatusPill from "@/app/admin/forms/components/StatusPill";
@@ -33,6 +34,31 @@ const EMPTY_CONTENT = {
   causeIds: [],
   allowRecurringDonations: false,
 };
+
+// The publish endpoint returns per-section errors for a simple form. Turn them into one readable
+// sentence that names each section, so the admin knows where to go.
+const SIMPLE_SECTION_LABELS = {
+  basics: "Basics",
+  goalsDates: "Amounts & fees",
+  causes: "Donation Purposes",
+  addons: "Add-ons",
+};
+
+function formatSimplePublishError(error) {
+  const details = error?.body?.error?.details || error?.body?.details || null;
+  const bySection = details?.errorsBySection;
+  if (!bySection || typeof bySection !== "object") return "";
+
+  const parts = [];
+  for (const [key, value] of Object.entries(bySection)) {
+    const list = Array.isArray(value) ? value : value ? [value] : [];
+    const messages = list.map((item) => String(item || "").trim()).filter(Boolean);
+    if (!messages.length) continue;
+    const label = SIMPLE_SECTION_LABELS[key] || key;
+    parts.push(`${label} — ${messages.join(" ")}`);
+  }
+  return parts.length ? `Before publishing, fix: ${parts.join(" ")}` : "";
+}
 
 // The simple endpoints answer with { form, content, hasDraft, publishedAt }, where `content` is
 // already the saved draft when there is one, otherwise the published values.
@@ -159,7 +185,7 @@ function SimpleFormHost({ embedded = false, formIdProp = "", campaignIdProp = ""
         }
         return { ok: true, formId: parsed.formId || formId };
       } catch (e) {
-        const text = e?.message || "Failed to save the draft.";
+        const text = getFormErrorMessage(e, "Failed to save the draft.");
         if (!background) setError(text);
         return { ok: false, error: text };
       } finally {
@@ -185,7 +211,7 @@ function SimpleFormHost({ embedded = false, formIdProp = "", campaignIdProp = ""
       toast.success("Published");
       return { ok: true };
     } catch (e) {
-      const text = e?.message || "Failed to publish.";
+      const text = formatSimplePublishError(e) || getFormErrorMessage(e, "Failed to publish.");
       setError(text);
       return { ok: false, error: text };
     } finally {
