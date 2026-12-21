@@ -10,6 +10,7 @@ import PurposePicker from "./PurposePicker";
 import SimpleFormPreview from "./SimpleFormPreview";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
+import FieldError from "../../components/FieldError";
 import { SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
 import { SectionHeader, sectionStatusMeta } from "../../components/builder/sectionMeta";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -48,6 +49,20 @@ function toDecimalInput(raw) {
     .slice(0, 2);
 
   return `${whole}.${decimals}`;
+}
+
+function toFeePercentInput(raw) {
+  const cleaned = String(raw ?? "").replace(/[^\d.]/g, "");
+  if (!cleaned) return "";
+  const dot = cleaned.indexOf(".");
+  const normalized =
+    dot === -1
+      ? cleaned
+      : `${cleaned.slice(0, dot) || "0"}.${cleaned.slice(dot + 1).replace(/\./g, "").slice(0, 2)}`;
+  const value = Number(normalized);
+  if (!Number.isFinite(value)) return "";
+  if (value > MAX_FEE_PERCENT) return String(MAX_FEE_PERCENT);
+  return normalized;
 }
 
 function toRows(list) {
@@ -115,7 +130,11 @@ function addOnPriceLabel(addOn) {
 
 function SimpleSection({ value, icon, title, description, status, children }) {
   return (
-    <AccordionItem value={value} className="scroll-mt-4 rounded-xl border px-3.5 sm:px-4">
+    <AccordionItem
+      value={value}
+      id={`simple-section-${value}`}
+      className="scroll-mt-4 rounded-xl border px-3.5 sm:px-4"
+    >
       <AccordionTrigger className="py-3 hover:decoration-transparent">
         <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
           <SectionHeader
@@ -165,6 +184,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   const [addOnsError, setAddOnsError] = useState("");
   const [isDirty, setIsDirty] = useState(false);
   const [error, setError] = useState("");
+  const [showValidation, setShowValidation] = useState(false);
   const [saveState, setSaveState] = useState("idle");
   const [openSections, setOpenSections] = useState(() => ["basics"]);
   const [previewData, setPreviewData] = useState(() => previewSnapshot(initial));
@@ -220,6 +240,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     setPreviewData(previewSnapshot(initial));
     setIsDirty(false);
     setSaveState("idle");
+    setShowValidation(false);
   }, [initial]);
 
   /* Only currencies with a saved rate can actually be converted, so the rest are not offered. */
@@ -283,6 +304,27 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
       alive = false;
     };
   }, []);
+
+  const feeMinNumber = feeMinPercent === "" ? null : Number(feeMinPercent);
+  const feeMaxNumber = feeMaxPercent === "" ? null : Number(feeMaxPercent);
+  const feeDefaultNumber = feePercent === "" ? null : Number(feePercent);
+  const feeMinValue = Number.isFinite(feeMinNumber) ? feeMinNumber : null;
+  const feeMaxValue = Number.isFinite(feeMaxNumber) ? feeMaxNumber : null;
+  const feeDefaultValue = Number.isFinite(feeDefaultNumber) ? feeDefaultNumber : null;
+
+  const feeErrors = { max: "", default: "" };
+  if (feeMinValue !== null && feeMaxValue !== null && feeMinValue > feeMaxValue) {
+    feeErrors.max = `Max (${feeMaxValue}%) is lower than Min (${feeMinValue}%).`;
+  }
+  if (feeDefaultValue !== null) {
+    if (feeMinValue !== null && feeDefaultValue < feeMinValue) {
+      feeErrors.default = `Default (${feeDefaultValue}%) is lower than Min (${feeMinValue}%).`;
+    } else if (feeMaxValue !== null && feeDefaultValue > feeMaxValue) {
+      feeErrors.default = `Default (${feeDefaultValue}%) is higher than Max (${feeMaxValue}%).`;
+    }
+  }
+  const feeErrorList = [feeErrors.max, feeErrors.default].filter(Boolean);
+  const feesValid = feeErrorList.length === 0;
 
   const buildPayload = useCallback(() => {
     const name = String(displayName || "").trim();
@@ -414,6 +456,8 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     if (!isDirty || !payloadKey) return undefined;
 
     setSaveState("dirty");
+    if (!feesValid) return undefined;
+
     const keyAtStart = payloadKey;
     const timer = window.setTimeout(async () => {
       setSaveState("saving");
@@ -432,7 +476,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     }, 800);
 
     return () => window.clearTimeout(timer);
-  }, [isDirty, payloadKey]);
+  }, [isDirty, payloadKey, feesValid]);
 
   async function run(action) {
     const payload = buildPayload();
@@ -452,6 +496,11 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
 
   /* The page saves and makes the link; this only hands it the values on screen. */
   async function preview() {
+    if (!feesValid) {
+      setShowValidation(true);
+      openAndScrollToSection("amounts");
+      return;
+    }
     const payload = buildPayload();
     if (!payload) {
       setError("Form name needs at least 3 characters.");
@@ -473,9 +522,50 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     (row) => Number(String(row?.amount ?? "").replace(/,/g, "")) > 0
   );
   const purposesOk = Array.isArray(causeIds) && causeIds.length > 0;
-  const basicsStatus = sectionStatusMeta({ required: true, complete: nameOk, errors: [] });
-  const amountsStatus = sectionStatusMeta({ required: true, complete: currencyOk && oneTimeOk, errors: [] });
-  const purposesStatus = sectionStatusMeta({ required: true, complete: purposesOk, errors: [] });
+
+  const nameError = showValidation && !nameOk ? "Form name needs at least 3 characters." : "";
+  const amountErrors = [];
+  if (showValidation) {
+    if (!currencyOk) amountErrors.push("Choose at least one currency.");
+    if (!oneTimeOk) amountErrors.push("Add at least one one-time amount.");
+  }
+  const purposesError = showValidation && !purposesOk ? "Select at least one purpose." : "";
+
+  const customNoteErrors = showValidation
+    ? (Array.isArray(customNotes) ? customNotes : []).map((note) => {
+        const n = note && typeof note === "object" ? note : {};
+        const out = {};
+        if (!String(n.label || "").trim()) out.label = "Enter a question.";
+        const type = String(n.type || "input");
+        if (type === "select" || type === "radio") {
+          const options = Array.isArray(n.options) ? n.options : [];
+          const completeOptions = options.filter(
+            (option) => String(option?.label || "").trim() && String(option?.value || "").trim()
+          );
+          if (completeOptions.length < 2) out.optionsMessage = "Add at least two choices.";
+        }
+        return out;
+      })
+    : [];
+  const customErrors = Array.from(
+    new Set(customNoteErrors.flatMap((entry) => Object.values(entry)).filter(Boolean))
+  );
+
+  const basicsStatus = sectionStatusMeta({
+    required: true,
+    complete: nameOk,
+    errors: nameError ? [nameError] : [],
+  });
+  const amountsStatus = sectionStatusMeta({
+    required: true,
+    complete: currencyOk && oneTimeOk && feesValid,
+    errors: [...amountErrors, ...feeErrorList],
+  });
+  const purposesStatus = sectionStatusMeta({
+    required: true,
+    complete: purposesOk,
+    errors: purposesError ? [purposesError] : [],
+  });
   const marketingStatus = sectionStatusMeta({ required: false, complete: false, errors: [] });
   const addonsStatus = sectionStatusMeta({
     required: false,
@@ -485,20 +575,30 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   const customStatus = sectionStatusMeta({
     required: false,
     complete: (Array.isArray(customNotes) ? customNotes : []).some(isCompleteCustomNote),
-    errors: [],
+    errors: customErrors,
   });
 
+  function openAndScrollToSection(sectionKey) {
+    setOpenSections((prev) => (prev.includes(sectionKey) ? prev : [...prev, sectionKey]));
+    window.setTimeout(() => {
+      const el = document.getElementById(`simple-section-${sectionKey}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  }
+
   function handlePublishClick() {
-    const issues = [];
-    if (!nameOk) issues.push("Basics — Form Name needs at least 3 characters.");
-    if (!currencyOk || !oneTimeOk) issues.push("Amounts & fees — add at least one One-time Amount.");
-    if (!purposesOk) issues.push("Donation Purposes — select at least one purpose.");
-    const noteIssues = (Array.isArray(customNotes) ? customNotes : [])
-      .map(customNoteIssue)
-      .filter(Boolean);
-    if (noteIssues.length) issues.push(`Custom Fields — ${Array.from(new Set(noteIssues)).join(" ")}`);
-    if (issues.length) {
-      setError(`Before publishing, fix: ${issues.join(" ")}`);
+    const invalidSections = [];
+    if (!nameOk) invalidSections.push("basics");
+    if (!currencyOk || !oneTimeOk || !feesValid) invalidSections.push("amounts");
+    if (!purposesOk) invalidSections.push("purposes");
+    if ((Array.isArray(customNotes) ? customNotes : []).some((note) => Boolean(customNoteIssue(note)))) {
+      invalidSections.push("custom");
+    }
+
+    if (invalidSections.length) {
+      setShowValidation(true);
+      setError("");
+      openAndScrollToSection(invalidSections[0]);
       return;
     }
     return run(onPublish);
@@ -559,6 +659,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
               }}
               placeholder="e.g. General Donation"
             />
+            <FieldError message={nameError} />
           </SettingsGroup>
 
           <SettingsGroup
@@ -631,6 +732,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             onDirty={touch}
             disabled={busy}
           />
+          <FieldError message={showValidation && !oneTimeOk ? "Add at least one one-time amount." : ""} />
 
           <PresetListEditor
             title="Monthly Amounts"
@@ -674,7 +776,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                     inputMode="numeric"
                     disabled={busy}
                     onChange={(e) => {
-                      setFeeMinPercent(e.target.value.replace(/[^\d.]/g, ""));
+                      setFeeMinPercent(toFeePercentInput(e.target.value));
                       touch();
                     }}
                     placeholder="0"
@@ -688,12 +790,13 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                     inputMode="numeric"
                     disabled={busy}
                     onChange={(e) => {
-                      setFeeMaxPercent(e.target.value.replace(/[^\d.]/g, ""));
+                      setFeeMaxPercent(toFeePercentInput(e.target.value));
                       touch();
                     }}
                     placeholder={`0-${MAX_FEE_PERCENT}`}
                     className="h-9"
                   />
+                  <FieldError message={feeErrors.max} />
                 </div>
                 <div className="space-y-1">
                   <Label className="text-xs font-medium text-muted-foreground">Default %</Label>
@@ -702,12 +805,13 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                     inputMode="numeric"
                     disabled={busy}
                     onChange={(e) => {
-                      setFeePercent(e.target.value.replace(/[^\d.]/g, ""));
+                      setFeePercent(toFeePercentInput(e.target.value));
                       touch();
                     }}
                     placeholder="Start"
                     className="h-9"
                   />
+                  <FieldError message={feeErrors.default} />
                 </div>
               </div>
             </div>
@@ -728,6 +832,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             onDirty={touch}
             disabled={busy}
           />
+          <FieldError message={purposesError} />
         </SimpleSection>
 
         <div className="flex items-center gap-3 pt-2">
@@ -876,6 +981,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             title=""
             hideDescription
             value={customNotes}
+            errors={customNoteErrors}
             onChange={(next) => {
               setCustomNotes(next);
               touch();
