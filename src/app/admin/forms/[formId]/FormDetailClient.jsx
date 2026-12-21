@@ -448,6 +448,14 @@ const FormDetailClient = () => {
   const goalCustomNotes = Array.isArray(goals.customNotes) ? goals.customNotes : [];
   const goalPaymentMethods = Array.isArray(goals.paymentMethods) ? goals.paymentMethods : [];
   const allowRecurring = Boolean(goals.allowRecurringDonations);
+  const marketingConsentMode = String(
+    meta?.publicDisplay?.marketingConsentMode ??
+      reviewForm?.publicDisplay?.marketingConsentMode ??
+      "checked"
+  )
+    .trim()
+    .toLowerCase();
+  const marketingConsentOn = marketingConsentMode !== "hidden";
   const builderSectionStatuses = {
     amount: sectionStatusMeta({
       required: true,
@@ -474,7 +482,19 @@ const FormDetailClient = () => {
       complete: addOns.length > 0,
       errors: errorsBySection.addons,
     }),
-    marketing: sectionStatusMeta({ required: false, complete: false, errors: null }),
+    marketing: {
+      required: false,
+      statusLabel: marketingConsentOn ? "On" : "Off",
+      statusVariant: "outline",
+      statusClassName: marketingConsentOn
+        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+        : "border-border bg-muted text-muted-foreground",
+      secondaryLabel: marketingConsentOn ? "Complete" : "Optional",
+      secondaryVariant: "outline",
+      secondaryClassName: marketingConsentOn ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "",
+      statusHint: "",
+      statusErrors: [],
+    },
     details: sectionStatusMeta({ required: false, complete: false, errors: null }),
     notes: sectionStatusMeta({ required: false, complete: goalCustomNotes.length > 0, errors: null }),
     payment: sectionStatusMeta({ required: false, complete: goalPaymentMethods.length > 0, errors: null }),

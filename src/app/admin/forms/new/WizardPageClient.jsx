@@ -61,11 +61,18 @@ function BuilderSection({
               description={meta.description}
               statusHint={status?.statusHint || ""}
             />
-            {status?.statusLabel ? (
-              <Badge variant={status.statusVariant} className={status.statusClassName}>
-                {status.statusLabel}
-              </Badge>
-            ) : null}
+            <span className="flex shrink-0 items-center gap-1.5">
+              {status?.statusLabel ? (
+                <Badge variant={status.statusVariant} className={status.statusClassName}>
+                  {status.statusLabel}
+                </Badge>
+              ) : null}
+              {status?.secondaryLabel ? (
+                <Badge variant={status.secondaryVariant} className={status.secondaryClassName}>
+                  {status.secondaryLabel}
+                </Badge>
+              ) : null}
+            </span>
           </span>
         </AccordionTrigger>
         <AccordionContent keepMounted>
@@ -427,7 +434,7 @@ const WizardContent = ({
       {step === "gift" ? (
         <div className="space-y-2">
           <BuilderSection
-            title="Amounts & recurring"
+            title="Amounts, fees & currencies"
             sectionKey="amount"
             openSignal={sectionFocus.section === "amount" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "amount"}

@@ -39,7 +39,7 @@ const EMPTY_CONTENT = {
 // sentence that names each section, so the admin knows where to go.
 const SIMPLE_SECTION_LABELS = {
   basics: "Basics",
-  goalsDates: "Amounts & fees",
+  goalsDates: "Amounts, fees & currencies",
   causes: "Donation Purposes",
   addons: "Add-ons",
 };

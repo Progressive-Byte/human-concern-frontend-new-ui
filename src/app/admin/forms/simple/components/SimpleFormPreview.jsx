@@ -30,6 +30,7 @@ export default function SimpleFormPreview({
   feeMaxPercent = "",
   purposes = [],
   marketingConsentMode = "checked",
+  marketingConsentText = "Yes, send me updates about this campaign and future appeals.",
   addOns = [],
   customNotes = [],
 }) {
@@ -373,6 +374,7 @@ export default function SimpleFormPreview({
               showConsent={showConsent}
               marketingConsent={marketingConsent}
               consentMode={consentMode}
+              consentText={String(marketingConsentText || "").trim() || "Yes, send me updates about this campaign and future appeals."}
               setConsentChoice={setConsentChoice}
               isOrganization={isOrganization}
               setIsOrganization={setIsOrganization}

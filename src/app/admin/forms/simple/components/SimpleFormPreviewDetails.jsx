@@ -21,6 +21,7 @@ export default function SimpleFormPreviewDetails({
   showConsent,
   marketingConsent,
   consentMode,
+  consentText = "Yes, send me updates about this campaign and future appeals.",
   setConsentChoice,
   isOrganization,
   setIsOrganization,
@@ -176,7 +177,7 @@ export default function SimpleFormPreviewDetails({
             className="mt-0.5 size-4 shrink-0 accent-[#e32226]"
           />
           <span className="leading-snug">
-            Yes, send me updates about this campaign and future appeals.
+            {consentText}
           </span>
         </label>
       ) : null}

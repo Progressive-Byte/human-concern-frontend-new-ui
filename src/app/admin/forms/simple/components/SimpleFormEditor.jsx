@@ -22,9 +22,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 
 const MAX_LABEL_LENGTH = 80;
 const MAX_FEE_PERCENT = 20;
+const MAX_CONSENT_TEXT_LENGTH = 300;
+const DEFAULT_MARKETING_CONSENT_TEXT = "Yes, send me updates about this campaign and future appeals.";
 
 /* The same rule as the advanced form: USD plus every currency with a saved exchange rate. */
 function currencyOptionsFromRates(rates = []) {
@@ -87,6 +90,7 @@ function previewSnapshot(source = {}) {
     feeMaxPercent: source.feeMaxPercent ?? "",
     causeIds: Array.isArray(source.causeIds) ? source.causeIds : [],
     marketingConsentMode: source.marketingConsentMode || "checked",
+    marketingConsentText: String(source.marketingConsentText || "").trim() || DEFAULT_MARKETING_CONSENT_TEXT,
     addonsEnabled: (Array.isArray(source.addOnIds) ? source.addOnIds : []).length > 0,
     addOnIds: Array.isArray(source.addOnIds) ? source.addOnIds : [],
     customNotes: Array.isArray(source.customNotes) ? source.customNotes : [],
@@ -143,11 +147,18 @@ function SimpleSection({ value, icon, title, description, status, children }) {
             description={description}
             statusHint={status?.statusHint || ""}
           />
-          {status?.statusLabel ? (
-            <Badge variant={status.statusVariant} className={status.statusClassName}>
-              {status.statusLabel}
-            </Badge>
-          ) : null}
+          <span className="flex shrink-0 items-center gap-1.5">
+            {status?.statusLabel ? (
+              <Badge variant={status.statusVariant} className={status.statusClassName}>
+                {status.statusLabel}
+              </Badge>
+            ) : null}
+            {status?.secondaryLabel ? (
+              <Badge variant={status.secondaryVariant} className={status.secondaryClassName}>
+                {status.secondaryLabel}
+              </Badge>
+            ) : null}
+          </span>
         </span>
       </AccordionTrigger>
       <AccordionContent keepMounted>
@@ -177,6 +188,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
   const [causeIds, setCauseIds] = useState([]);
   const [allowRecurring, setAllowRecurring] = useState(false);
   const [marketingConsentMode, setMarketingConsentMode] = useState("checked");
+  const [marketingConsentText, setMarketingConsentText] = useState(DEFAULT_MARKETING_CONSENT_TEXT);
   const [addOnIds, setAddOnIds] = useState([]);
   const [customNotes, setCustomNotes] = useState([]);
   const [availableAddOns, setAvailableAddOns] = useState([]);
@@ -235,6 +247,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         ? String(initial.marketingConsentMode)
         : "checked"
     );
+    setMarketingConsentText(String(initial.marketingConsentText || "").trim() || DEFAULT_MARKETING_CONSENT_TEXT);
     setAddOnIds((Array.isArray(initial.addOnIds) ? initial.addOnIds : []).map((id) => String(id)));
     setCustomNotes(Array.isArray(initial.customNotes) ? initial.customNotes : []);
     setPreviewData(previewSnapshot(initial));
@@ -382,6 +395,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
       causeIds,
       allowRecurringDonations: allowRecurring === true,
       marketingConsentMode,
+      marketingConsentText: String(marketingConsentText || "").trim() || DEFAULT_MARKETING_CONSENT_TEXT,
       addonsEnabled: addOnIds.length > 0,
       addOnIds,
       customNotes: (Array.isArray(customNotes) ? customNotes : []).filter(isCompleteCustomNote),
@@ -400,6 +414,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     feePercent,
     goalAmount,
     marketingConsentMode,
+    marketingConsentText,
     monthlyPresets,
     presets,
   ]);
@@ -566,7 +581,20 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     complete: purposesOk,
     errors: purposesError ? [purposesError] : [],
   });
-  const marketingStatus = sectionStatusMeta({ required: false, complete: false, errors: [] });
+  const marketingOn = marketingConsentMode !== "hidden";
+  const marketingStatus = {
+    required: false,
+    statusLabel: marketingOn ? "On" : "Off",
+    statusVariant: "outline",
+    statusClassName: marketingOn
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : "border-border bg-muted text-muted-foreground",
+    secondaryLabel: marketingOn ? "Complete" : "Optional",
+    secondaryVariant: "outline",
+    secondaryClassName: marketingOn ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "",
+    statusHint: "",
+    statusErrors: [],
+  };
   const addonsStatus = sectionStatusMeta({
     required: false,
     complete: addOnIds.length > 0,
@@ -690,7 +718,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         <SimpleSection
           value="amounts"
           icon={CircleDollarSign}
-          title="Amounts & fees"
+          title="Amounts, fees & currencies"
           description="Currencies, preset amounts and platform fee."
           status={amountsStatus}
         >
@@ -872,8 +900,28 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             </SettingsRows>
 
             {marketingConsentMode !== "hidden" ? (
-              <div className="space-y-1.5">
-                <Label>Default state</Label>
+              <>
+                <div className="space-y-1.5">
+                  <Label htmlFor="simple-consent-text">Consent text</Label>
+                  <Textarea
+                    id="simple-consent-text"
+                    value={marketingConsentText}
+                    maxLength={MAX_CONSENT_TEXT_LENGTH}
+                    rows={2}
+                    disabled={busy}
+                    onChange={(e) => {
+                      setMarketingConsentText(e.target.value);
+                      touch();
+                    }}
+                    placeholder={DEFAULT_MARKETING_CONSENT_TEXT}
+                  />
+                  <div className="text-xs text-muted-foreground">
+                    Shown beside the email updates checkbox. {marketingConsentText.length}/{MAX_CONSENT_TEXT_LENGTH}
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label>Default state</Label>
                 <RadioGroup
                   value={marketingConsentMode}
                   onValueChange={changeMarketingConsent}
@@ -904,6 +952,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                   </div>
                 </RadioGroup>
               </div>
+              </>
             ) : null}
           </SettingsGroup>
         </SimpleSection>
@@ -1044,6 +1093,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                   feeMaxPercent={previewData.feeMaxPercent}
                   purposes={previewPurposes}
                   marketingConsentMode={previewData.marketingConsentMode}
+                  marketingConsentText={previewData.marketingConsentText}
                   addOns={previewAddOns}
                   customNotes={previewData.customNotes}
                 />

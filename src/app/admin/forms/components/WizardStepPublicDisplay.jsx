@@ -13,11 +13,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
 import { SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
 import useToggleRow from "./builder/useToggleRow";
 
 const DEFAULT_DONATE_BUTTON_LABEL = "Support";
 const MAX_LABEL_LENGTH = 40;
+const MAX_CONSENT_TEXT_LENGTH = 300;
+const DEFAULT_MARKETING_CONSENT_TEXT = "Yes, send me updates about this campaign and future appeals.";
 
 /**
  * The API wraps every payload as `{ data: { publicDisplay, sectionsCompleted } }` and the client
@@ -65,6 +68,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
   const [donateButtonLabel, setDonateButtonLabel] = useState("");
   // How the marketing opt-in checkbox starts on the donation form.
   const [marketingConsentMode, setMarketingConsentMode] = useState("checked");
+  const [marketingConsentText, setMarketingConsentText] = useState(DEFAULT_MARKETING_CONSENT_TEXT);
 
   function applyServerValue(pd) {
     // Same rule as before this step existed: never set means ON.
@@ -79,6 +83,9 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
     setDonateButtonLabel(label === DEFAULT_DONATE_BUTTON_LABEL ? "" : label);
     const mode = String(pd?.marketingConsentMode || "").trim().toLowerCase();
     setMarketingConsentMode(["checked", "unchecked", "hidden"].includes(mode) ? mode : "checked");
+    setMarketingConsentText(
+      String(pd?.marketingConsentText || "").trim() || DEFAULT_MARKETING_CONSENT_TEXT
+    );
   }
 
   useEffect(() => {
@@ -115,8 +122,8 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
   // Same autosave contract as every other step.
   useStepAutosave({
     formId,
-    deps: [showProgressBar, showStartEndDates, showAmountRaised, showTargetAmount, showDonorCount, donateButtonLabel, marketingConsentMode],
-    regions: [[], [], [], [], [], [], ["marketing"]],
+    deps: [showProgressBar, showStartEndDates, showAmountRaised, showTargetAmount, showDonorCount, donateButtonLabel, marketingConsentMode, marketingConsentText],
+    regions: [[], [], [], [], [], [], ["marketing"], ["marketing"]],
     ready: !loading,
     persist: () => save({ silent: true }),
   });
@@ -145,6 +152,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
         showDonorCount: Boolean(showDonorCount),
         donateButtonLabel: String(donateButtonLabel || "").trim(),
         marketingConsentMode,
+        marketingConsentText: String(marketingConsentText || "").trim(),
       });
       // Autosave already has the exact values it sent. Re-applying the response on a silent
       // save can overwrite a newer toggle that was changed while the request was running.
@@ -286,37 +294,55 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
           />
 
           {marketingConsentMode !== "hidden" ? (
-            <div className="space-y-1.5">
-              <Label>Default state</Label>
-              <RadioGroup
-                value={marketingConsentMode}
-                onValueChange={setMarketingConsentMode}
-                disabled={controlsDisabled}
-                className="grid grid-cols-1 gap-2 sm:grid-cols-2"
-              >
-                <div
-                  onClick={() => !controlsDisabled && setMarketingConsentMode("checked")}
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
-                    marketingConsentMode === "checked" ? "border-primary bg-primary/5" : "border-border"
-                  }`}
-                >
-                  <RadioGroupItem value="checked" id="consent-default-checked" disabled={controlsDisabled} />
-                  <Label htmlFor="consent-default-checked" className="cursor-pointer text-sm font-medium">
-                    Checked by default
-                  </Label>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="marketing-consent-text">Consent text</Label>
+                <Textarea
+                  id="marketing-consent-text"
+                  value={marketingConsentText}
+                  maxLength={MAX_CONSENT_TEXT_LENGTH}
+                  rows={2}
+                  disabled={controlsDisabled}
+                  onChange={(e) => setMarketingConsentText(e.target.value)}
+                  placeholder={DEFAULT_MARKETING_CONSENT_TEXT}
+                />
+                <div className="text-xs text-muted-foreground">
+                  Shown beside the email updates checkbox. {marketingConsentText.length}/{MAX_CONSENT_TEXT_LENGTH}
                 </div>
-                <div
-                  onClick={() => !controlsDisabled && setMarketingConsentMode("unchecked")}
-                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
-                    marketingConsentMode === "unchecked" ? "border-primary bg-primary/5" : "border-border"
-                  }`}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Default state</Label>
+                <RadioGroup
+                  value={marketingConsentMode}
+                  onValueChange={setMarketingConsentMode}
+                  disabled={controlsDisabled}
+                  className="grid grid-cols-1 gap-2 sm:grid-cols-2"
                 >
-                  <RadioGroupItem value="unchecked" id="consent-default-unchecked" disabled={controlsDisabled} />
-                  <Label htmlFor="consent-default-unchecked" className="cursor-pointer text-sm font-medium">
-                    Unchecked by default
-                  </Label>
-                </div>
-              </RadioGroup>
+                  <div
+                    onClick={() => !controlsDisabled && setMarketingConsentMode("checked")}
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                      marketingConsentMode === "checked" ? "border-primary bg-primary/5" : "border-border"
+                    }`}
+                  >
+                    <RadioGroupItem value="checked" id="consent-default-checked" disabled={controlsDisabled} />
+                    <Label htmlFor="consent-default-checked" className="cursor-pointer text-sm font-medium">
+                      Checked by default
+                    </Label>
+                  </div>
+                  <div
+                    onClick={() => !controlsDisabled && setMarketingConsentMode("unchecked")}
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2.5 ${
+                      marketingConsentMode === "unchecked" ? "border-primary bg-primary/5" : "border-border"
+                    }`}
+                  >
+                    <RadioGroupItem value="unchecked" id="consent-default-unchecked" disabled={controlsDisabled} />
+                    <Label htmlFor="consent-default-unchecked" className="cursor-pointer text-sm font-medium">
+                      Unchecked by default
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </div>
             </div>
           ) : null}
         </div>

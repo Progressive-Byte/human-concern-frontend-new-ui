@@ -59,12 +59,16 @@ export function getChangedPreviewRegions(previous, next) {
 
   const prevDisplay = previous.display ?? {};
   const nextDisplay = next.display ?? {};
-  if (changed(prevDisplay.marketingConsentMode, nextDisplay.marketingConsentMode)) {
+  if (
+    changed(prevDisplay.marketingConsentMode, nextDisplay.marketingConsentMode) ||
+    changed(prevDisplay.marketingConsentText, nextDisplay.marketingConsentText)
+  ) {
     regions.add("marketing");
   }
   const withoutMarketing = (display) => {
     const out = { ...(display || {}) };
     delete out.marketingConsentMode;
+    delete out.marketingConsentText;
     return out;
   };
   if (changed(withoutMarketing(prevDisplay), withoutMarketing(nextDisplay))) {
