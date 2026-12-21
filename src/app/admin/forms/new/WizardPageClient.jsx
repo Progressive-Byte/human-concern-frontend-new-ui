@@ -569,7 +569,7 @@ const WizardContent = ({
           </BuilderSection>
 
           <BuilderSection
-            title="Custom notes"
+            title="Custom Fields"
             sectionKey="notes"
             openSignal={sectionFocus.section === "notes" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "notes"}

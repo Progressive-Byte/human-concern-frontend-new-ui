@@ -214,7 +214,7 @@ export default function SimpleFormPreviewDetails({
               return (
                 <div key={key}>
                   <label className="text-[0.75rem] text-[#383838]">
-                    {note.label || `Question ${index + 1}`}
+                    {note.label || `Field ${index + 1}`}
                     {note.required ? <span className="text-[#e32226]"> *</span> : null}
                   </label>
                   {type === "input" ? (

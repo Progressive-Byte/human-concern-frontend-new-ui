@@ -743,7 +743,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       }
 
       if (!allowedTypes.has(type)) rowErr.type = "Choose a valid answer type.";
-      if (!label) rowErr.label = "Enter a question.";
+      if (!label) rowErr.label = "Enter a field label.";
 
       const out = {
         ...(n.id ? { id: n.id } : {}),
@@ -801,7 +801,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     });
 
     if (notesErrors.some((e) => e && Object.keys(e).length)) {
-      errors.customNotes = "Check the custom questions below.";
+      errors.customNotes = "Check the custom fields below.";
     }
 
     const normalizedPaymentMethods = filterPaymentMethodsToOptions(paymentMethods, paymentMethodOptions);
@@ -947,7 +947,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
     if (showNotes) {
       if (result.errors.customNotes) messages.push(result.errors.customNotes);
       if ((result.notesErrors || []).some((row) => row && Object.keys(row).length)) {
-        if (!result.errors.customNotes) messages.push("Check the custom questions below.");
+        if (!result.errors.customNotes) messages.push("Check the custom fields below.");
       }
     }
 
@@ -1206,7 +1206,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           />
           <SettingsRow
             title="Show global notes"
-            description="Display the global custom notes configured in settings."
+            description="Display the global custom fields configured in settings."
             control={
               <Switch
                 checked={showGlobalNote}

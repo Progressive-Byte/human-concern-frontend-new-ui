@@ -27,7 +27,7 @@ function CheckField({ label, checked, onChange, disabled }) {
   );
 }
 
-const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonClassName = "", title = "Custom Notes", hideDescription = false }) => {
+const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonClassName = "", title = "Custom Fields", hideDescription = false }) => {
   const notes = Array.isArray(value) ? value : [];
   const [advancedOpen, setAdvancedOpen] = useState({});
 
@@ -80,7 +80,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
       description={hideDescription ? undefined : "Extra questions asked at checkout. Give it a label and pick an answer type."}
       aside={
         <span className="text-xs text-muted-foreground">
-          {notes.length} {notes.length === 1 ? "question" : "questions"}
+          {notes.length} {notes.length === 1 ? "field" : "fields"}
         </span>
       }
     >
@@ -111,7 +111,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                   <div className="flex items-start justify-between gap-3">
                     <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-3">
                       <div className="space-y-1.5 md:col-span-2">
-                        <Label>Question <span className="text-destructive">*</span></Label>
+                        <Label>Field label <span className="text-destructive">*</span></Label>
                         <Input
                           value={String(n.label ?? "")}
                           onChange={(e) => setNote(idx, { label: e.target.value })}
@@ -162,7 +162,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                       size="icon"
                       onClick={() => removeNote(idx)}
                       disabled={disabled}
-                      aria-label="Remove custom note"
+                      aria-label="Remove custom field"
                     >
                       <Trash2 />
                     </Button>
@@ -310,7 +310,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
           </div>
         ) : (
           <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-            No custom notes added.
+            No custom fields added.
           </div>
         )}
 
@@ -323,7 +323,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
             disabled={disabled}
             className={addButtonClassName}
           >
-            Add note
+            Add field
           </Button>
         </div>
       </div>

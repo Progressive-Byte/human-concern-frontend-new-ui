@@ -99,7 +99,7 @@ function previewSnapshot(source = {}) {
 
 function customNoteIssue(note) {
   const n = note && typeof note === "object" ? note : {};
-  if (!String(n.label || "").trim()) return "Enter a question for each note.";
+  if (!String(n.label || "").trim()) return "Enter a label for each custom field.";
   const type = String(n.type || "input");
   if (type === "select" || type === "radio") {
     const options = Array.isArray(n.options) ? n.options : [];
@@ -550,7 +550,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     ? (Array.isArray(customNotes) ? customNotes : []).map((note) => {
         const n = note && typeof note === "object" ? note : {};
         const out = {};
-        if (!String(n.label || "").trim()) out.label = "Enter a question.";
+        if (!String(n.label || "").trim()) out.label = "Enter a field label.";
         const type = String(n.type || "input");
         if (type === "select" || type === "radio") {
           const options = Array.isArray(n.options) ? n.options : [];
