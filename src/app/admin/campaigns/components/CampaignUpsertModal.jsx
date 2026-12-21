@@ -149,10 +149,6 @@ const CampaignUpsertModal = ({ open, mode, campaignId, onClose, onSuccess }) => 
       setError("Name is required.");
       return;
     }
-    if (!payload.description) {
-      setError("Description is required.");
-      return;
-    }
 
     if (isEdit) {
       const nextSlug = String(slug || "").trim();
@@ -199,7 +195,9 @@ const CampaignUpsertModal = ({ open, mode, campaignId, onClose, onSuccess }) => 
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="campaign-name">Name</Label>
+              <Label htmlFor="campaign-name">
+                Name <span className="text-destructive">*</span>
+              </Label>
               <Input
                 id="campaign-name"
                 value={name}
@@ -265,7 +263,9 @@ const CampaignUpsertModal = ({ open, mode, campaignId, onClose, onSuccess }) => 
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="campaign-description">Description</Label>
+              <Label htmlFor="campaign-description">
+                Description <span className="font-normal text-muted-foreground">(optional)</span>
+              </Label>
               <Textarea
                 id="campaign-description"
                 value={description}
