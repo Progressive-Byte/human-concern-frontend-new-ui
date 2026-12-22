@@ -7,7 +7,18 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import FilterSelectPill from "./FilterSelectPill";
+import FilterMultiSelectPill from "./FilterMultiSelectPill";
 import AnalyticsDateRangePicker from "./AnalyticsDateRangePicker";
+
+const toList = (value) =>
+  value
+    ? String(value)
+        .split(",")
+        .map((part) => part.trim())
+        .filter(Boolean)
+    : [];
+
+const toCsv = (list) => (Array.isArray(list) && list.length ? list.join(",") : "");
 
 const GROUP_BY = [
   { value: "", label: "Auto" },
@@ -65,21 +76,18 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
   const [open, setOpen] = useState(false);
   const set = (key) => (value) => onChange({ [key]: value });
 
-  const campaignOptions = [
-    { value: "", label: "All campaigns" },
-    ...(options.campaigns || []).map((c) => ({ value: c.id, label: c.name })),
-  ];
-  const fundOptions = [
-    { value: "", label: "All funds" },
-    ...(options.funds || []).map((f) => ({
-      value: f.fundCode || f.id,
-      label: f.fundCode ? `${f.fundCode} · ${f.name}` : f.name,
-    })),
-  ];
-  const designationOptions = [
-    { value: "", label: "All designations" },
-    ...(options.designations || []).map((d) => ({ value: d.id, label: d.name })),
-  ];
+  const campaignOptions = (options.campaigns || []).map((c) => ({
+    value: String(c.id),
+    label: c.name,
+  }));
+  const fundOptions = (options.funds || []).map((f) => ({
+    value: String(f.fundCode || f.id),
+    label: f.fundCode ? `${f.fundCode} · ${f.name}` : f.name,
+  }));
+  const designationOptions = (options.designations || []).map((d) => ({
+    value: String(d.id),
+    label: d.name,
+  }));
   const sourceOptions = [
     { value: "", label: "All sources" },
     ...(options.sources || []).map((s) => ({ value: s, label: s })),
@@ -88,6 +96,10 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
     { value: "", label: "All mediums" },
     ...(options.mediums || []).map((s) => ({ value: s, label: s })),
   ];
+  const deviceOptions = DEVICES.filter((d) => d.value).map((d) => ({
+    value: d.value,
+    label: d.label,
+  }));
 
   const advancedActive = ADVANCED_KEYS.filter((key) => Boolean(filters?.[key]));
   const hasActiveFilter =
@@ -113,29 +125,33 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
           options={sourceOptions}
           onChange={set("source")}
         />
-        <FilterSelectPill
+        <FilterMultiSelectPill
           label="Campaign"
-          value={filters.campaignId || ""}
+          values={toList(filters.campaignId)}
           options={campaignOptions}
-          onChange={set("campaignId")}
+          allOptionLabel="All campaigns"
+          onChange={(next) => set("campaignId")(toCsv(next))}
         />
-        <FilterSelectPill
+        <FilterMultiSelectPill
           label="Fund"
-          value={filters.fundCode || ""}
+          values={toList(filters.fundCode)}
           options={fundOptions}
-          onChange={set("fundCode")}
+          allOptionLabel="All funds"
+          onChange={(next) => set("fundCode")(toCsv(next))}
         />
-        <FilterSelectPill
+        <FilterMultiSelectPill
           label="Designation"
-          value={filters.designationId || ""}
+          values={toList(filters.designationId)}
           options={designationOptions}
-          onChange={set("designationId")}
+          allOptionLabel="All designations"
+          onChange={(next) => set("designationId")(toCsv(next))}
         />
-        <FilterSelectPill
+        <FilterMultiSelectPill
           label="Device"
-          value={filters.device || ""}
-          options={DEVICES}
-          onChange={set("device")}
+          values={toList(filters.device)}
+          options={deviceOptions}
+          allOptionLabel="All devices"
+          onChange={(next) => set("device")(toCsv(next))}
         />
         <FilterSelectPill
           label="Type"
