@@ -181,6 +181,16 @@ const TransactionDetailClient = () => {
                 {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
                 {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
               </div>
+              {designations.length ? (
+                <div className="flex flex-wrap items-center gap-1.5 text-sm">
+                  <span className="text-muted-foreground">Designation:</span>
+                  <span className="font-medium text-foreground">
+                    {designations
+                      .map((d) => (d.code ? `${d.name} (${d.code})` : d.name))
+                      .join(", ")}
+                  </span>
+                </div>
+              ) : null}
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                 <span>
                   Donation from{" "}
