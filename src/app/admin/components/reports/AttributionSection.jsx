@@ -72,7 +72,7 @@ const AttributionSection = ({
         </div>
       </div>
 
-      <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+      <Card className="gap-0 overflow-hidden p-0">
         {loading ? (
           <div className="space-y-3 px-5 py-4">
             <Skeleton className="h-10 rounded-lg" />
@@ -81,7 +81,7 @@ const AttributionSection = ({
         ) : rows.length === 0 ? (
           <div className="px-5 py-10 text-center text-sm text-muted-foreground">No attributed donations in this period.</div>
         ) : (
-          <div className="hc-table-scroll">
+          <div className="overflow-x-auto">
             <Table containerClassName="overflow-visible" className="min-w-[760px]">
               <TableHeader>
                 <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">

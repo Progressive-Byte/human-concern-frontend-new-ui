@@ -43,7 +43,7 @@ function MiniList({ title, items, currency, valueKey }) {
   );
 }
 
-const CampaignPerformanceSection = ({ data, loading }) => {
+const CampaignPerformanceSection = ({ data, loading, showTrend = true }) => {
   const currency = data?.currency || "USD";
   const items = Array.isArray(data?.goalItems)
     ? data.goalItems
@@ -66,9 +66,11 @@ const CampaignPerformanceSection = ({ data, loading }) => {
         <MiniList title="Top 5 by donation volume" items={data?.topByVolume || []} currency={currency} valueKey="donations" />
       </div>
 
-      <TrendChart series={data?.trend || []} bucket={data?.range?.bucket || "day"} />
+      {showTrend ? (
+        <TrendChart series={data?.trend || []} bucket={data?.range?.bucket || "day"} />
+      ) : null}
 
-      <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+      <Card className="gap-0 overflow-hidden p-0">
         <div className="border-b px-5 py-4">
           <h3 className="text-[15px] font-semibold text-foreground">
             Goal vs raised{" "}
@@ -83,7 +85,7 @@ const CampaignPerformanceSection = ({ data, loading }) => {
         ) : items.length === 0 ? (
           <div className="px-5 py-10 text-center text-sm text-muted-foreground">No campaigns with a goal or donations yet.</div>
         ) : (
-          <div className="hc-table-scroll">
+          <div className="overflow-x-auto">
             <Table containerClassName="overflow-visible" className="min-w-[760px]">
               <TableHeader>
                 <TableRow className="text-left text-xs font-medium text-muted-foreground hover:bg-transparent">

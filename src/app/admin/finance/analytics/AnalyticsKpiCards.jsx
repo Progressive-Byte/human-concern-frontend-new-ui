@@ -1,54 +1,73 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
-import { Card } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function KpiCard({ label, value, sub }) {
+function MainKpiCard({ label, value, sub }) {
   return (
-    <Card className="gap-0 p-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="mt-2 text-xl font-semibold text-foreground">{value}</div>
-      {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
+    <Card size="sm" className="gap-0 py-4">
+      <CardHeader className="px-4">
+        <CardDescription className="text-xs font-medium uppercase tracking-wide">{label}</CardDescription>
+        <CardTitle className="text-xl font-semibold">{value}</CardTitle>
+        {sub ? <CardDescription className="text-xs">{sub}</CardDescription> : null}
+      </CardHeader>
     </Card>
+  );
+}
+
+function SmallStat({ label, value }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
+      <div className="mt-1 truncate text-sm font-semibold text-foreground">{value}</div>
+    </div>
   );
 }
 
 const AnalyticsKpiCards = ({ summary, loading }) => {
   if (loading) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <Skeleton key={i} className="h-[96px] rounded-xl" />
-        ))}
+      <div className="space-y-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Skeleton key={i} className="h-[112px] rounded-xl" />
+          ))}
+        </div>
+        <Skeleton className="h-[68px] rounded-xl" />
       </div>
     );
   }
 
   const currency = summary?.currency || "USD";
   const kpis = summary?.kpis || {};
+  const donors = kpis.donors || { total: 0 };
   const money = (value) => formatCurrency(Number(value || 0), currency);
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-6">
-      <KpiCard label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
-      <KpiCard
-        label="Weekly Average"
-        value={money(summary?.weeklyAverage)}
-        sub="Committed per week in range"
-      />
-      <KpiCard label="Collected" value={money(kpis.collected)} sub="Payments received" />
-      <KpiCard
-        label="Average Gift"
-        value={money(kpis.averageGift)}
-        sub={`${Number(kpis.donationCount || 0).toLocaleString()} donations`}
-      />
-      <KpiCard
-        label="Active Recurring Plans"
-        value={Number(kpis.activeSubscriptions || 0).toLocaleString()}
-        sub="Running schedules"
-      />
-      <KpiCard label="MRR" value={money(kpis.mrr)} sub="Due this month" />
+    <div className="space-y-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <MainKpiCard label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
+        <MainKpiCard
+          label="Weekly Average"
+          value={money(summary?.weeklyAverage)}
+          sub="Committed per week in range"
+        />
+        <MainKpiCard label="Collected" value={money(kpis.collected)} sub="Payments received" />
+        <MainKpiCard label="MRR" value={money(kpis.mrr)} sub="Due this month" />
+      </div>
+
+      <Card size="sm" className="gap-0 py-3">
+        <div className="grid grid-cols-2 gap-4 px-4 sm:grid-cols-4">
+          <SmallStat label="Donations" value={Number(kpis.donationCount || 0).toLocaleString()} />
+          <SmallStat label="Average Gift" value={money(kpis.averageGift)} />
+          <SmallStat
+            label="Active Recurring Plans"
+            value={Number(kpis.activeSubscriptions || 0).toLocaleString()}
+          />
+          <SmallStat label="Donors" value={Number(donors.total || 0).toLocaleString()} />
+        </div>
+      </Card>
     </div>
   );
 };

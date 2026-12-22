@@ -2,6 +2,7 @@
 
 import { formatCurrency } from "@/utils/helpers";
 import { Card } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -49,7 +50,18 @@ const PaymentMethodsSection = ({ data, loading, currency = "USD" }) => {
                   <TableCell className="px-5 py-3 font-semibold">{row.label}</TableCell>
                   <TableCell className="py-3">{Number(row.count || 0).toLocaleString()}</TableCell>
                   <TableCell className="py-3 font-semibold">{money(row.amount)}</TableCell>
-                  <TableCell className="py-3 pr-5">{Number(row.percentOfTotal || 0)}%</TableCell>
+                  <TableCell className="py-3 pr-5">
+                    <div className="flex min-w-[120px] items-center gap-2">
+                      <Progress
+                        value={Math.min(100, Number(row.percentOfTotal || 0))}
+                        className="w-20"
+                        trackClassName="h-1.5"
+                      />
+                      <span className="text-xs tabular-nums text-muted-foreground">
+                        {Number(row.percentOfTotal || 0)}%
+                      </span>
+                    </div>
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>

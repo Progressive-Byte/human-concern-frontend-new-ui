@@ -8,10 +8,10 @@ import {
   buildReportQuery,
 } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import ReportFilterBar from "@/app/admin/components/reports/ReportFilterBar";
 import CampaignPerformanceSection from "@/app/admin/components/reports/CampaignPerformanceSection";
 import FundPerformanceSection from "@/app/admin/components/reports/FundPerformanceSection";
 import AttributionSection from "@/app/admin/components/reports/AttributionSection";
+import AnalyticsFilterBar from "./AnalyticsFilterBar";
 import AnalyticsKpiCards from "./AnalyticsKpiCards";
 import AnalyticsSectionNav from "./AnalyticsSectionNav";
 import OverviewSection from "./OverviewSection";
@@ -31,9 +31,9 @@ const FILTER_KEYS = [
 function SectionHeading({ title, description }) {
   return (
     <div>
-      <h2 className="text-lg font-semibold text-foreground">{title}</h2>
+      <h2 className="text-base font-semibold text-foreground">{title}</h2>
       {description ? (
-        <p className="mt-1 text-[13px] text-muted-foreground">{description}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
       ) : null}
     </div>
   );
@@ -133,10 +133,10 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
   const currency = data?.currency || "USD";
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <AnalyticsKpiCards summary={data?.summary} loading={loading} />
 
-      <ReportFilterBar
+      <AnalyticsFilterBar
         filters={filters}
         options={options}
         onChange={updateFilters}
@@ -174,7 +174,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
               description="Funds, designations and fundraising campaign performance."
             />
             <FundPerformanceSection data={data?.designations} loading={loading} />
-            <CampaignPerformanceSection data={data?.campaigns} loading={loading} />
+            <CampaignPerformanceSection data={data?.campaigns} loading={loading} showTrend={false} />
           </section>
 
           <section id="analytics-devices" className="scroll-mt-24 space-y-4">

@@ -25,7 +25,7 @@ const FundPerformanceSection = ({ data, loading }) => {
   }
 
   return (
-    <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
+    <Card className="gap-0 overflow-hidden p-0">
       <CardHeader className="px-5 py-3.5">
         <CardTitle className="text-base">Cause code &amp; designation performance</CardTitle>
         <CardDescription className="text-xs">
