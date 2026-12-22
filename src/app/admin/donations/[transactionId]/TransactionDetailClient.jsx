@@ -45,14 +45,23 @@ function SectionCard({ title, children }) {
   );
 }
 
-function Row({ label, value, hint }) {
+function Row({ label, value, hint, className = "" }) {
   return (
-    <div className="flex items-start justify-between gap-6 py-1.5 text-sm">
+    <div className={`flex items-start justify-between gap-6 py-1.5 text-sm ${className}`}>
       <span className="shrink-0 text-muted-foreground">{label}</span>
       <span className="min-w-0 text-right">
         <span className="block break-words text-foreground">{value ?? "—"}</span>
         {hint ? <span className="mt-0.5 block text-xs text-muted-foreground">{hint}</span> : null}
       </span>
+    </div>
+  );
+}
+
+function MetaField({ label, children }) {
+  return (
+    <div className="min-w-0">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-0.5 break-words text-sm text-foreground">{children}</div>
     </div>
   );
 }
@@ -63,6 +72,27 @@ function TableEmpty({ text }) {
       <EmptyDescription>{text}</EmptyDescription>
     </Empty>
   );
+}
+
+const TRANSACTION_TYPE_LABELS = {
+  one_time: "One-time",
+  split_parent: "Recurring plan",
+  installment: "Installment",
+};
+
+const PAYMENT_MODE_LABELS = {
+  one_time: "One-time",
+  split: "Recurring",
+};
+
+function transactionTypeLabel(value) {
+  if (!value) return "—";
+  return TRANSACTION_TYPE_LABELS[value] || String(value).replace(/_/g, " ");
+}
+
+function paymentModeLabel(value) {
+  if (!value) return "—";
+  return PAYMENT_MODE_LABELS[value] || String(value).replace(/_/g, " ");
 }
 
 const TransactionDetailClient = () => {
@@ -171,9 +201,9 @@ const TransactionDetailClient = () => {
         </div>
 
         <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
-          <CardContent className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-start md:justify-between">
-            <div className="min-w-0 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
+          <CardContent className="space-y-3 px-5 py-4">
+            <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
                   {money(amounts.total)}
                 </div>
@@ -181,86 +211,38 @@ const TransactionDetailClient = () => {
                 {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
                 {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
               </div>
-              {designations.length ? (
-                <div className="flex flex-wrap items-center gap-1.5 text-sm">
-                  <span className="text-muted-foreground">Designation:</span>
-                  <span className="font-medium text-foreground">
-                    {designations
-                      .map((d) => (d.code ? `${d.name} (${d.code})` : d.name))
-                      .join(", ")}
-                  </span>
-                </div>
-              ) : null}
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
-                <span>
-                  Donation from{" "}
-                  <span className="font-medium text-foreground">{donor?.name || "donor"}</span>
-                </span>
-                <span className="text-muted-foreground/40">·</span>
-                <span>{formatDateTime(transaction.createdAt)}</span>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
-                <span>{providerRef.label}:</span>
-                <span className="break-all rounded bg-muted px-1.5 py-0.5 font-mono text-foreground/80">
-                  {transaction.providerTransactionId || transaction.id}
-                </span>
+
+              <div className="flex shrink-0 flex-wrap items-center gap-2">
+                {donation?.source ? <SourceBadge source={donation.source} /> : null}
+                <Button onClick={() => setExcelOpen(true)} className="gap-2">
+                  <Download />
+                  Download Excel
+                </Button>
               </div>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2">
-              <SourceBadge source={donation?.source} />
-              <Button onClick={() => setExcelOpen(true)} className="gap-2">
-                <Download />
-                Download Excel
-              </Button>
+            <div className="grid grid-cols-1 gap-3 rounded-xl bg-muted/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
+              <MetaField label="Donor">{donor?.name || "—"}</MetaField>
+              <MetaField label="Date">{formatDateTime(transaction.createdAt)}</MetaField>
+              <MetaField label="Designation">
+                {designations.length
+                  ? designations
+                      .map((d) => (d.code ? `${d.name} (${d.code})` : d.name))
+                      .join(", ")
+                  : "None"}
+              </MetaField>
+              <MetaField label={providerRef.label}>
+                <span className="break-all rounded bg-card px-1.5 py-0.5 font-mono text-xs text-foreground/80">
+                  {transaction.providerTransactionId || transaction.id}
+                </span>
+              </MetaField>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <SectionCard title="Designation">
-        {designations.length ? (
-          <div className="flex flex-wrap gap-2">
-            {designations.map((d) => (
-              <span
-                key={d.id || d.code || d.name}
-                className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm text-foreground"
-              >
-                {d.name || d.code || "—"}
-                {d.name && d.code ? (
-                  <span className="font-mono text-xs text-muted-foreground">{d.code}</span>
-                ) : null}
-              </span>
-            ))}
-          </div>
-        ) : (
-          <TableEmpty text="No designation linked to this form." />
-        )}
-      </SectionCard>
-
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
-          <SectionCard title="Payment">
-            <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-              <Row
-                label={providerRef.label}
-                value={<span className="font-mono text-xs">{transaction.providerTransactionId || "—"}</span>}
-                hint={providerRef.hint}
-              />
-              <Row label="Provider" value={<span className="capitalize">{transaction.provider || "—"}</span>} />
-              <Row label="Type" value={(transaction.transactionType || "—").replace("_", " ")} />
-              <Row label="Payment mode" value={(donation?.paymentMode || "—").replace("_", " ")} />
-              <Row label="Status" value={<span className="capitalize">{transaction.status || "—"}</span>} />
-              <Row label="Created" value={formatDateTime(transaction.createdAt)} />
-              {installmentLabel ? <Row label="Installment" value={installmentLabel} /> : null}
-              {showDueDate ? <Row label="Due date" value={formatDateTime(transaction.dueDate)} /> : null}
-              <Row label="Transaction ID" value={<span className="text-xs text-muted-foreground">{transaction.id}</span>} />
-              {showDonationId ? (
-                <Row label="Donation ID" value={<span className="text-xs text-muted-foreground">{donation.id}</span>} />
-              ) : null}
-            </div>
-          </SectionCard>
-
           <SectionCard title="Amounts">
             <div className="rounded-xl bg-muted/40 px-4 py-3">
               <Row label="Base amount" value={money(amounts.baseAmount)} />
@@ -277,6 +259,28 @@ const TransactionDetailClient = () => {
                 <span className="text-sm font-semibold text-foreground">Total charged</span>
                 <span className="text-lg font-semibold tabular-nums text-foreground">{money(amounts.total)}</span>
               </div>
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Payment">
+            <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
+              <Row
+                label={providerRef.label}
+                value={<span className="font-mono text-xs">{transaction.providerTransactionId || "—"}</span>}
+                hint={providerRef.hint}
+                className="sm:col-span-2"
+              />
+              <Row label="Provider" value={<span className="capitalize">{transaction.provider || "—"}</span>} />
+              <Row label="Type" value={transactionTypeLabel(transaction.transactionType)} />
+              <Row label="Payment mode" value={paymentModeLabel(donation?.paymentMode)} />
+              <Row label="Status" value={<span className="capitalize">{transaction.status || "—"}</span>} />
+              <Row label="Created" value={formatDateTime(transaction.createdAt)} />
+              {installmentLabel ? <Row label="Installment" value={installmentLabel} /> : null}
+              {showDueDate ? <Row label="Due date" value={formatDateTime(transaction.dueDate)} /> : null}
+              <Row label="Transaction ID" value={<span className="text-xs text-muted-foreground">{transaction.id}</span>} />
+              {showDonationId ? (
+                <Row label="Donation ID" value={<span className="text-xs text-muted-foreground">{donation.id}</span>} />
+              ) : null}
             </div>
           </SectionCard>
 
