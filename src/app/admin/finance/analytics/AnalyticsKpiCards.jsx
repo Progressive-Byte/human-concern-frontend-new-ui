@@ -1,26 +1,24 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
-import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function MainKpiCard({ label, value, sub }) {
+function Metric({ label, value, sub }) {
   return (
-    <Card size="sm" className="gap-0 py-4">
-      <CardHeader className="px-4">
-        <CardDescription className="text-xs font-medium uppercase tracking-wide">{label}</CardDescription>
-        <CardTitle className="text-xl font-semibold">{value}</CardTitle>
-        {sub ? <CardDescription className="text-xs">{sub}</CardDescription> : null}
-      </CardHeader>
-    </Card>
+    <div className="bg-card px-5 py-4">
+      <div className="text-xs font-medium text-muted-foreground">{label}</div>
+      <div className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+      {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
+    </div>
   );
 }
 
 function SmallStat({ label, value }) {
   return (
-    <div className="min-w-0">
-      <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1 truncate text-sm font-semibold text-foreground">{value}</div>
+    <div className="flex items-center justify-between gap-3 sm:block">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="text-sm font-semibold tabular-nums text-foreground sm:mt-1">{value}</div>
     </div>
   );
 }
@@ -28,14 +26,20 @@ function SmallStat({ label, value }) {
 const AnalyticsKpiCards = ({ summary, loading }) => {
   if (loading) {
     return (
-      <div className="space-y-3">
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Card className="gap-0 overflow-hidden py-0">
+        <div className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-[112px] rounded-xl" />
+            <div key={i} className="bg-card px-5 py-4">
+              <Skeleton className="h-3.5 w-24 rounded-md" />
+              <Skeleton className="mt-2 h-7 w-28 rounded-md" />
+              <Skeleton className="mt-2 h-3 w-32 rounded-md" />
+            </div>
           ))}
         </div>
-        <Skeleton className="h-[68px] rounded-xl" />
-      </div>
+        <div className="border-t px-5 py-3">
+          <Skeleton className="h-5 w-full rounded-md" />
+        </div>
+      </Card>
     );
   }
 
@@ -45,30 +49,27 @@ const AnalyticsKpiCards = ({ summary, loading }) => {
   const money = (value) => formatCurrency(Number(value || 0), currency);
 
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <MainKpiCard label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
-        <MainKpiCard
+    <Card className="gap-0 overflow-hidden py-0">
+      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+        <Metric label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
+        <Metric
           label="Weekly Average"
           value={money(summary?.weeklyAverage)}
           sub="Committed per week in range"
         />
-        <MainKpiCard label="Collected" value={money(kpis.collected)} sub="Payments received" />
-        <MainKpiCard label="MRR" value={money(kpis.mrr)} sub="Due this month" />
+        <Metric label="Collected" value={money(kpis.collected)} sub="Payments received" />
+        <Metric label="MRR" value={money(kpis.mrr)} sub="Due this month" />
       </div>
-
-      <Card size="sm" className="gap-0 py-3">
-        <div className="grid grid-cols-2 gap-4 px-4 sm:grid-cols-4">
-          <SmallStat label="Donations" value={Number(kpis.donationCount || 0).toLocaleString()} />
-          <SmallStat label="Average Gift" value={money(kpis.averageGift)} />
-          <SmallStat
-            label="Active Recurring Plans"
-            value={Number(kpis.activeSubscriptions || 0).toLocaleString()}
-          />
-          <SmallStat label="Donors" value={Number(donors.total || 0).toLocaleString()} />
-        </div>
-      </Card>
-    </div>
+      <div className="grid grid-cols-2 gap-3 border-t bg-muted/30 px-5 py-3 sm:grid-cols-4">
+        <SmallStat label="Donations" value={Number(kpis.donationCount || 0).toLocaleString()} />
+        <SmallStat label="Average Gift" value={money(kpis.averageGift)} />
+        <SmallStat
+          label="Active Recurring Plans"
+          value={Number(kpis.activeSubscriptions || 0).toLocaleString()}
+        />
+        <SmallStat label="Donors" value={Number(donors.total || 0).toLocaleString()} />
+      </div>
+    </Card>
   );
 };
 

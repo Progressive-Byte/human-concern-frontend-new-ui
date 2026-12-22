@@ -44,6 +44,9 @@ const AnalyticsSectionNav = ({ className = "" }) => {
 
   return (
     <nav aria-label="Analytics sections" className={className}>
+      <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+        Sections
+      </div>
       <ul className="flex gap-1 overflow-x-auto xl:flex-col xl:overflow-visible">
         {ANALYTICS_SECTIONS.map((section) => {
           const isActive = activeId === section.id;

@@ -8,16 +8,15 @@ import {
   buildReportQuery,
 } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import CampaignPerformanceSection from "@/app/admin/components/reports/CampaignPerformanceSection";
-import FundPerformanceSection from "@/app/admin/components/reports/FundPerformanceSection";
-import AttributionSection from "@/app/admin/components/reports/AttributionSection";
 import AnalyticsFilterBar from "./AnalyticsFilterBar";
 import AnalyticsKpiCards from "./AnalyticsKpiCards";
 import AnalyticsSectionNav from "./AnalyticsSectionNav";
 import OverviewSection from "./OverviewSection";
+import DesignationsSection from "./DesignationsSection";
 import DevicesSection from "./DevicesSection";
 import RecurringPlansSection from "./RecurringPlansSection";
 import DayTimeHeatmap from "./DayTimeHeatmap";
+import SourceSection from "./SourceSection";
 import PaymentMethodsSection from "./PaymentMethodsSection";
 import GeoSection from "./GeoSection";
 
@@ -27,17 +26,6 @@ const FILTER_KEYS = [
   "donationType", "transactionStatus", "donationId", "donorId", "email",
   "paymentTransactionId", "currency",
 ];
-
-function SectionHeading({ title, description }) {
-  return (
-    <div>
-      <h2 className="text-base font-semibold text-foreground">{title}</h2>
-      {description ? (
-        <p className="mt-1 text-xs text-muted-foreground">{description}</p>
-      ) : null}
-    </div>
-  );
-}
 
 const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
   const router = useRouter();
@@ -149,47 +137,38 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
         </Alert>
       ) : null}
 
-      <div className="rounded-xl border bg-card p-1 xl:hidden">
+      <div className="rounded-xl bg-card p-1 ring-1 ring-foreground/10 xl:hidden">
         <AnalyticsSectionNav />
       </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_200px]">
-        <div className="min-w-0 space-y-8">
-          <section id="analytics-overview" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Overview"
-              description="Total raised, zakat raised and donation amount distribution."
-            />
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_180px]">
+        <div className="min-w-0 space-y-6">
+          <section id="analytics-overview" className="scroll-mt-24 space-y-3">
+            <h2 className="text-base font-semibold text-foreground">Overview</h2>
             <OverviewSection
               overview={data?.overview}
               range={data?.range}
               currency={currency}
               loading={loading}
+              totalRaised={data?.summary?.kpis?.committed || 0}
             />
           </section>
 
-          <section id="analytics-designations" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Designations"
-              description="Funds, designations and fundraising campaign performance."
+          <section id="analytics-designations" className="scroll-mt-24 space-y-3">
+            <h2 className="text-base font-semibold text-foreground">Designations</h2>
+            <DesignationsSection
+              designations={data?.designations}
+              campaigns={data?.campaigns}
+              loading={loading}
+              currency={currency}
             />
-            <FundPerformanceSection data={data?.designations} loading={loading} />
-            <CampaignPerformanceSection data={data?.campaigns} loading={loading} showTrend={false} />
           </section>
 
-          <section id="analytics-devices" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Devices"
-              description="Donations by device type captured from the checkout request."
-            />
+          <section id="analytics-devices" className="scroll-mt-24">
             <DevicesSection data={data?.devices} loading={loading} currency={currency} />
           </section>
 
-          <section id="analytics-recurring" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Recurring Plans"
-              description="Active plans, monthly recurring revenue and plan types."
-            />
+          <section id="analytics-recurring" className="scroll-mt-24">
             <RecurringPlansSection
               data={data?.recurring}
               loading={loading}
@@ -197,28 +176,15 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
             />
           </section>
 
-          <section id="analytics-day-time" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Day and Time"
-              description="When paid donations are created during the week."
-            />
+          <section id="analytics-day-time" className="scroll-mt-24">
             <DayTimeHeatmap data={data?.dayTime} loading={loading} currency={currency} />
           </section>
 
           <section id="analytics-source" className="scroll-mt-24">
-            <AttributionSection
-              data={data?.source}
-              loading={loading}
-              title="Source"
-              description="Last-touch and first-touch source, medium and campaign."
-            />
+            <SourceSection data={data?.source} loading={loading} currency={currency} />
           </section>
 
-          <section id="analytics-payment-methods" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Payment Methods"
-              description="Donations grouped by payment provider."
-            />
+          <section id="analytics-payment-methods" className="scroll-mt-24">
             <PaymentMethodsSection
               data={data?.paymentMethods}
               loading={loading}
@@ -226,11 +192,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
             />
           </section>
 
-          <section id="analytics-geo" className="scroll-mt-24 space-y-4">
-            <SectionHeading
-              title="Geo"
-              description="Donations grouped by the country saved on the donor address."
-            />
+          <section id="analytics-geo" className="scroll-mt-24">
             <GeoSection data={data?.geo} loading={loading} currency={currency} />
           </section>
         </div>
