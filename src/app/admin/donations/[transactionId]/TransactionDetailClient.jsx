@@ -221,7 +221,7 @@ const TransactionDetailClient = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 rounded-xl bg-muted/40 p-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-3 rounded-xl bg-muted/40 p-3 sm:grid-cols-3">
               <MetaField label="Donor">{donor?.name || "—"}</MetaField>
               <MetaField label="Date">{formatDateTime(transaction.createdAt)}</MetaField>
               <MetaField label="Designation">
@@ -230,11 +230,6 @@ const TransactionDetailClient = () => {
                       .map((d) => (d.code ? `${d.name} (${d.code})` : d.name))
                       .join(", ")
                   : "None"}
-              </MetaField>
-              <MetaField label={providerRef.label}>
-                <span className="break-all rounded bg-card px-1.5 py-0.5 font-mono text-xs text-foreground/80">
-                  {transaction.providerTransactionId || transaction.id}
-                </span>
               </MetaField>
             </div>
           </CardContent>
