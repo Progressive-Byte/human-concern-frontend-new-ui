@@ -155,7 +155,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           </section>
 
           <section id="analytics-designations" className="scroll-mt-24 space-y-3">
-            <h2 className="text-base font-semibold text-foreground">Designations</h2>
+            <h2 className="text-base font-semibold text-foreground">Funds &amp; campaigns</h2>
             <DesignationsSection
               designations={data?.designations}
               campaigns={data?.campaigns}

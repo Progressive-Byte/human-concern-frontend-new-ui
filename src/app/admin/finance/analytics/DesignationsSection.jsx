@@ -83,6 +83,8 @@ function DesignationsCard({ data, loading, currency }) {
   const items = Array.from(merged.values()).sort((a, b) => b.amount - a.amount);
   const total = items.reduce((sum, item) => sum + item.amount, 0);
 
+  if (!loading && items.length === 0) return null;
+
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="px-5 py-4">
@@ -95,10 +97,6 @@ function DesignationsCard({ data, loading, currency }) {
         <div className="space-y-4 p-5">
           <Skeleton className="h-16 w-full rounded-lg" />
           <Skeleton className="h-16 w-full rounded-lg" />
-        </div>
-      ) : items.length === 0 ? (
-        <div className="px-5 py-10 text-center text-sm text-muted-foreground">
-          No designation tagged donations in this period.
         </div>
       ) : (
         <CardContent className="space-y-2 p-2">

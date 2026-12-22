@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export const ANALYTICS_SECTIONS = [
   { id: "analytics-overview", label: "Overview" },
-  { id: "analytics-designations", label: "Designations" },
+  { id: "analytics-designations", label: "Funds & campaigns" },
   { id: "analytics-devices", label: "Devices" },
   { id: "analytics-recurring", label: "Recurring Plans" },
   { id: "analytics-day-time", label: "Day and Time" },
