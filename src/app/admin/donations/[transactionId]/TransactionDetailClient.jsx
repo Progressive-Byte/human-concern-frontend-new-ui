@@ -36,11 +36,11 @@ import {
 
 function SectionCard({ title, children }) {
   return (
-    <Card className="hc-animate-fade-up gap-0 py-0">
-      <CardHeader className="border-b px-5 py-3.5">
+    <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-sm font-semibold">{title}</CardTitle>
       </CardHeader>
-      <CardContent className="px-5 py-4">{children}</CardContent>
+      <CardContent className="px-5 pt-2 pb-5">{children}</CardContent>
     </Card>
   );
 }
@@ -98,7 +98,7 @@ const TransactionDetailClient = () => {
 
   if (loading) {
     return (
-      <main className="min-w-0 space-y-4 p-4 md:p-6">
+      <main className="min-h-full min-w-0 space-y-4 bg-muted/40 p-4 md:p-6">
         <Skeleton className="h-10 w-64 rounded-lg" />
         <Skeleton className="h-40 rounded-xl" />
         <Skeleton className="h-40 rounded-xl" />
@@ -108,7 +108,7 @@ const TransactionDetailClient = () => {
 
   if (error || !detail) {
     return (
-      <main className="min-w-0 space-y-3 p-4 md:p-6">
+      <main className="min-h-full min-w-0 space-y-3 bg-muted/40 p-4 md:p-6">
         <Alert variant="destructive">
           <AlertTitle>Transaction not available</AlertTitle>
           <AlertDescription>{error || "No transaction with this id."}</AlertDescription>
@@ -157,7 +157,7 @@ const TransactionDetailClient = () => {
       : "";
 
   return (
-    <main className="min-w-0 space-y-5 p-4 md:p-6">
+    <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       <div className="hc-animate-fade-up flex flex-col gap-4">
         <div>
           <button
@@ -170,7 +170,7 @@ const TransactionDetailClient = () => {
           </button>
         </div>
 
-        <Card className="hc-animate-fade-up gap-0 py-0">
+        <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
           <CardContent className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-start md:justify-between">
             <div className="min-w-0 space-y-2">
               <div className="flex flex-wrap items-center gap-2">
@@ -252,7 +252,7 @@ const TransactionDetailClient = () => {
           </SectionCard>
 
           <SectionCard title="Amounts">
-            <div className="rounded-lg bg-muted/50 px-4 py-3">
+            <div className="rounded-xl bg-muted/40 px-4 py-3">
               <Row label="Base amount" value={money(amounts.baseAmount)} />
               {amounts.addonsTotal > 0 ? <Row label="Add-ons" value={money(amounts.addonsTotal)} /> : null}
               {amounts.tipAmount > 0 ? (
@@ -263,8 +263,7 @@ const TransactionDetailClient = () => {
               ) : null}
               {amounts.fees > 0 ? <Row label="Processing fee" value={`-${money(amounts.fees)}`} /> : null}
               {amounts.fees > 0 ? <Row label="Net amount" value={money(amounts.netAmount)} /> : null}
-              <div className="my-2 border-t" />
-              <div className="flex items-center justify-between gap-6 py-1.5">
+              <div className="mt-2 flex items-center justify-between gap-6 rounded-lg bg-card px-3 py-2.5">
                 <span className="text-sm font-semibold text-foreground">Total charged</span>
                 <span className="text-lg font-semibold tabular-nums text-foreground">{money(amounts.total)}</span>
               </div>
@@ -274,8 +273,8 @@ const TransactionDetailClient = () => {
           <SectionCard title="Cause allocations">
             {giftAllocations.length ? (
               <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                <TableHeader className="[&_tr]:border-b-0">
+                  <TableRow className="border-0 hover:bg-transparent">
                     <TableHead className={tableHeadClass}>Cause code</TableHead>
                     <TableHead className={tableHeadClass}>Cause</TableHead>
                     <TableHead className={tableHeadRightClass}>Amount</TableHead>
@@ -283,7 +282,7 @@ const TransactionDetailClient = () => {
                 </TableHeader>
                 <TableBody>
                   {giftAllocations.map((a, i) => (
-                    <TableRow key={`${a?.causeId || "alloc"}-${i}`} className="hover:bg-muted/50">
+                    <TableRow key={`${a?.causeId || "alloc"}-${i}`} className="border-0 hover:bg-muted/40">
                       <TableCell className="h-11 px-4 py-0 font-medium">{a?.fundCode || "—"}</TableCell>
                       <TableCell className="h-11 whitespace-normal px-4 py-0">{a?.label || "—"}</TableCell>
                       <TableCell className="h-11 px-4 py-0 text-right tabular-nums">
@@ -301,15 +300,15 @@ const TransactionDetailClient = () => {
           <SectionCard title="Add-ons">
             {addons.length ? (
               <Table>
-                <TableHeader>
-                  <TableRow className="hover:bg-transparent">
+                <TableHeader className="[&_tr]:border-b-0">
+                  <TableRow className="border-0 hover:bg-transparent">
                     <TableHead className={tableHeadClass}>Add-on</TableHead>
                     <TableHead className={tableHeadRightClass}>Amount</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {addons.map((a, i) => (
-                    <TableRow key={`${a?.addOnId || "addon"}-${i}`} className="hover:bg-muted/50">
+                    <TableRow key={`${a?.addOnId || "addon"}-${i}`} className="border-0 hover:bg-muted/40">
                       <TableCell className="h-11 whitespace-normal px-4 py-0">{a?.name || "Add-on"}</TableCell>
                       <TableCell className="h-11 px-4 py-0 text-right tabular-nums">
                         {money(Number(a?.amount || 0))}
