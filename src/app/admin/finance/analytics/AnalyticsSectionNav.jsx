@@ -47,7 +47,7 @@ const AnalyticsSectionNav = ({ className = "" }) => {
       <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         Sections
       </div>
-      <ul className="flex gap-1 overflow-x-auto xl:flex-col xl:overflow-visible">
+      <ul className="hc-mini-scroll flex gap-1 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
         {ANALYTICS_SECTIONS.map((section) => {
           const isActive = activeId === section.id;
           return (

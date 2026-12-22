@@ -45,7 +45,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
             No donations in this period.
           </div>
         ) : (
-          <div className="overflow-x-auto p-5">
+          <div className="hc-mini-scroll overflow-x-auto p-5">
             <TooltipProvider delay={100}>
               <div className="min-w-[760px]">
                 <div className="grid grid-cols-[44px_repeat(24,minmax(18px,1fr))] gap-1">

@@ -134,8 +134,6 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
 
   return (
     <div className="-mx-4 -mb-4 -mt-2 space-y-4 bg-muted/40 px-4 pb-6 pt-4 md:-mx-6 md:-mb-6 md:px-6">
-      <AnalyticsKpiCards summary={data?.summary} loading={loading} />
-
       <AnalyticsFilterBar
         filters={filters}
         options={options}
@@ -148,6 +146,8 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           <AlertDescription>{error}</AlertDescription>
         </Alert>
       ) : null}
+
+      <AnalyticsKpiCards summary={data?.summary} loading={loading} />
 
       <div className="rounded-xl bg-card p-1 ring-0 xl:hidden">
         <AnalyticsSectionNav />

@@ -228,7 +228,7 @@ function CampaignsCard({ data, loading, currency }) {
             No campaigns with a goal or donations yet.
           </div>
         ) : (
-          <CardContent className="max-h-[360px] space-y-2 overflow-y-auto p-2">
+          <CardContent className="hc-mini-scroll max-h-[360px] space-y-2 overflow-y-auto p-2">
             {goals.map((c, i) => {
               const percent = c.goalPercent === null || c.goalPercent === undefined
                 ? null

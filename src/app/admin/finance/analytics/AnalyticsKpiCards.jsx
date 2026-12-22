@@ -8,7 +8,7 @@ function Metric({ label, value, sub }) {
   return (
     <div className="rounded-lg bg-muted/40 px-5 py-4">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
+      <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-foreground">{value}</div>
       {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
     </div>
   );

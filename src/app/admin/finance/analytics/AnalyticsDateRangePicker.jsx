@@ -159,7 +159,7 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger
-        className="flex h-8 w-fit items-center gap-2 rounded-lg border border-input bg-transparent px-2.5 text-xs whitespace-nowrap transition-colors outline-none hover:bg-muted/40 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="flex h-8 w-fit items-center gap-2 rounded-lg border border-input bg-background px-2.5 text-xs whitespace-nowrap text-foreground shadow-sm transition-[color,box-shadow,background-color] outline-none hover:bg-accent/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
       >
         <span className="text-muted-foreground">Date range</span>
         <span className="font-semibold text-foreground">{triggerLabel}</span>
