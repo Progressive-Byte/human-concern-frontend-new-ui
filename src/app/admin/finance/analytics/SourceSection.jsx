@@ -34,7 +34,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
   const totalCommitted = rows.reduce((sum, row) => sum + Number(row.committed || 0), 0);
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 px-5 py-4">
         <div className="space-y-1">
           <CardTitle>Source</CardTitle>
@@ -42,7 +42,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
             First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself.
           </CardDescription>
         </div>
-        <div className="inline-flex rounded-lg border bg-muted/30 p-0.5">
+        <div className="inline-flex rounded-lg bg-muted/30 p-0.5">
           {TABS.map((t) => (
             <Button
               key={t.key}
@@ -57,7 +57,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
           ))}
         </div>
       </CardHeader>
-      <CardContent className="border-t p-0">
+      <CardContent className="p-0">
         {loading ? (
           <div className="space-y-4 p-5">
             <Skeleton className="h-12 w-full rounded-lg" />
@@ -68,13 +68,13 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
             No attributed donations in this period.
           </div>
         ) : (
-          <div className="divide-y">
+          <div className="space-y-2 p-2">
             {rows.map((row, index) => {
               const percent = totalCommitted > 0
                 ? Math.round((Number(row.committed || 0) / totalCommitted) * 1000) / 10
                 : 0;
               return (
-                <div key={`${row.source}-${row.medium}-${row.campaign}-${index}`} className="px-5 py-3.5">
+                <div key={`${row.source}-${row.medium}-${row.campaign}-${index}`} className="rounded-lg bg-muted/40 px-5 py-3.5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium text-foreground">

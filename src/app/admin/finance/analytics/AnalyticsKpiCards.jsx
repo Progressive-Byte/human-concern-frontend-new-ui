@@ -6,7 +6,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function Metric({ label, value, sub }) {
   return (
-    <div className="bg-card px-5 py-4">
+    <div className="rounded-lg bg-muted/40 px-5 py-4">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
       <div className="mt-1.5 text-2xl font-semibold tracking-tight text-foreground">{value}</div>
       {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
@@ -26,17 +26,17 @@ function SmallStat({ label, value }) {
 const AnalyticsKpiCards = ({ summary, loading }) => {
   if (loading) {
     return (
-      <Card className="gap-0 overflow-hidden py-0">
-        <div className="grid grid-cols-2 gap-px bg-border lg:grid-cols-4">
+      <Card className="gap-0 overflow-hidden py-0 ring-0">
+        <div className="grid grid-cols-2 gap-2 p-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-card px-5 py-4">
+            <div key={i} className="rounded-lg bg-muted/40 px-5 py-4">
               <Skeleton className="h-3.5 w-24 rounded-md" />
               <Skeleton className="mt-2 h-7 w-28 rounded-md" />
               <Skeleton className="mt-2 h-3 w-32 rounded-md" />
             </div>
           ))}
         </div>
-        <div className="border-t px-5 py-3">
+        <div className="mx-2 mb-2 rounded-lg bg-muted/40 px-5 py-3">
           <Skeleton className="h-5 w-full rounded-md" />
         </div>
       </Card>
@@ -49,8 +49,8 @@ const AnalyticsKpiCards = ({ summary, loading }) => {
   const money = (value) => formatCurrency(Number(value || 0), currency);
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
+      <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 lg:grid-cols-4">
         <Metric label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
         <Metric label="Collected" value={money(kpis.collected)} sub="Payments received" />
         <Metric
@@ -60,7 +60,7 @@ const AnalyticsKpiCards = ({ summary, loading }) => {
         />
         <Metric label="MRR" value={money(kpis.mrr)} sub="Due this month" />
       </div>
-      <div className="grid grid-cols-2 gap-3 border-t bg-muted/30 px-5 py-3 sm:grid-cols-4">
+      <div className="mx-2 mb-2 grid grid-cols-2 gap-3 rounded-lg bg-muted/40 px-5 py-3 sm:grid-cols-4">
         <SmallStat label="Donations" value={Number(kpis.donationCount || 0).toLocaleString()} />
         <SmallStat label="Average Gift" value={money(kpis.averageGift)} />
         <SmallStat

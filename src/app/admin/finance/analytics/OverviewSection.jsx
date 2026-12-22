@@ -21,7 +21,7 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
 
   return (
     <div className="space-y-4">
-      <Card className="gap-0 overflow-hidden py-0">
+      <Card className="gap-0 overflow-hidden py-0 ring-0">
         <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 py-4">
           <div className="space-y-1">
             <CardTitle>Total Raised</CardTitle>
@@ -72,7 +72,7 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
       </Card>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <Card className="gap-0 overflow-hidden py-0">
+        <Card className="gap-0 overflow-hidden py-0 ring-0">
           <CardHeader className="flex flex-row items-start justify-between gap-3 px-5 py-4">
             <div className="space-y-1">
               <CardTitle>Zakat Raised</CardTitle>
@@ -117,7 +117,7 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
           </CardContent>
         </Card>
 
-        <Card className="gap-0 overflow-hidden py-0">
+        <Card className="gap-0 overflow-hidden py-0 ring-0">
           <CardHeader className="flex flex-row items-start justify-between gap-3 px-5 py-4">
             <div className="space-y-1">
               <CardTitle>Donation Amounts</CardTitle>

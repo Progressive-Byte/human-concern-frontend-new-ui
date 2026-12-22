@@ -14,14 +14,14 @@ const DevicesSection = ({ data, loading, currency = "USD" }) => {
   }));
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="px-5 py-4">
         <CardTitle>Devices</CardTitle>
         <CardDescription>
           Donations by device type captured from checkout. Older donations show Unknown.
         </CardDescription>
       </CardHeader>
-      <CardContent className="border-t p-0">
+      <CardContent className="p-0">
         <ShareList
           rows={rows}
           loading={loading}

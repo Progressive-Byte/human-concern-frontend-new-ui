@@ -14,12 +14,12 @@ const GeoSection = ({ data, loading, currency = "USD" }) => {
   }));
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="px-5 py-4">
         <CardTitle>Geo</CardTitle>
         <CardDescription>Donations grouped by the country saved on the donor address.</CardDescription>
       </CardHeader>
-      <CardContent className="max-h-[440px] overflow-y-auto border-t p-0">
+      <CardContent className="max-h-[440px] overflow-y-auto p-0">
         <ShareList
           rows={rows}
           loading={loading}

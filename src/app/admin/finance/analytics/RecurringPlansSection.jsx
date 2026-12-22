@@ -15,7 +15,7 @@ const STATUSES = [
 
 function StatTile({ label, value, sub }) {
   return (
-    <div className="bg-card px-5 py-4">
+    <div className="rounded-lg bg-muted/40 px-5 py-4">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
       <div className="mt-1.5 text-xl font-semibold tracking-tight text-foreground">{value}</div>
       {sub ? <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div> : null}
@@ -26,20 +26,20 @@ function StatTile({ label, value, sub }) {
 const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
   if (loading) {
     return (
-      <Card className="gap-0 overflow-hidden py-0">
+      <Card className="gap-0 overflow-hidden py-0 ring-0">
         <CardHeader className="px-5 py-4">
           <Skeleton className="h-5 w-36 rounded-md" />
           <Skeleton className="h-3.5 w-64 rounded-md" />
         </CardHeader>
-        <div className="grid grid-cols-2 gap-px bg-border sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="bg-card px-5 py-4">
+            <div key={i} className="rounded-lg bg-muted/40 px-5 py-4">
               <Skeleton className="h-3.5 w-20 rounded-md" />
               <Skeleton className="mt-2 h-6 w-24 rounded-md" />
             </div>
           ))}
         </div>
-        <div className="space-y-3 border-t p-5">
+        <div className="space-y-3 p-5">
           <Skeleton className="h-8 w-full rounded-md" />
           <Skeleton className="h-8 w-full rounded-md" />
         </div>
@@ -64,13 +64,13 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
   }));
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="px-5 py-4">
         <CardTitle>Recurring Plans</CardTitle>
         <CardDescription>Active plans, monthly recurring revenue and plan types.</CardDescription>
       </CardHeader>
 
-      <div className="grid grid-cols-2 gap-px border-t bg-border sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
         <StatTile
           label="Active Plans"
           value={Number(data?.currentActive || 0).toLocaleString()}
@@ -93,8 +93,8 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
         />
       </div>
 
-      <div className="grid grid-cols-1 border-t lg:grid-cols-2 lg:divide-x">
-        <div className="p-5">
+      <div className="grid grid-cols-1 gap-2 p-2 lg:grid-cols-2">
+        <div className="rounded-lg bg-muted/40 p-5">
           <div className="text-sm font-medium text-foreground">Plan status in period</div>
           <div className="mt-3 space-y-2">
             {STATUSES.map(({ key, label }) => (
@@ -106,7 +106,7 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
               </div>
             ))}
           </div>
-          <div className="mt-4 border-t pt-3 text-xs text-muted-foreground">
+          <div className="mt-4 pt-3 text-xs text-muted-foreground">
             {Number(oneTime.count || 0).toLocaleString()} one-time donations ·{" "}
             {Number(recurring.count || 0).toLocaleString()} recurring plans
           </div>

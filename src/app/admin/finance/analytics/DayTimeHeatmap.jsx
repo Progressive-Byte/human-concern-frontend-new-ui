@@ -15,7 +15,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
   const byCell = new Map(items.map((row) => [`${row.day}-${row.hour}`, row]));
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 py-4">
         <div className="space-y-1">
           <CardTitle>Day and Time</CardTitle>
@@ -31,7 +31,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
           </div>
         ) : null}
       </CardHeader>
-      <CardContent className="border-t p-0">
+      <CardContent className="p-0">
         {loading ? (
           <div className="p-5">
             <Skeleton className="h-[260px] w-full rounded-xl" />
@@ -68,7 +68,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
                               ? `${day} ${hour}:00 — ${money(amount)} (${count} donations)`
                               : `${day} ${hour}:00 — No donations`
                           }
-                          className="h-6 rounded border border-border/40"
+                          className="h-6 rounded bg-muted/40"
                           style={{
                             backgroundColor:
                               amount > 0

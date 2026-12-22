@@ -161,7 +161,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
             ) : null}
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[360px] max-w-[calc(100vw-2rem)] p-0">
-            <div className="border-b px-4 py-3">
+            <div className="px-4 py-3">
               <div className="text-sm font-semibold text-foreground">More filters</div>
               <div className="mt-0.5 text-xs text-muted-foreground">
                 Narrow results by attribution or transaction details.
@@ -223,7 +223,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
               key={key}
               type="button"
               onClick={() => onChange({ [key]: "" })}
-              className="inline-flex items-center gap-1 rounded-full border bg-muted/40 px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1 rounded-full bg-muted/40 px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted"
             >
               <span className="text-muted-foreground">{ADVANCED_LABELS[key] || key}:</span>
               <span className="max-w-[160px] truncate">{filters[key]}</span>

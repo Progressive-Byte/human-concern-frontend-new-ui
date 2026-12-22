@@ -121,7 +121,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
   const currency = data?.currency || "USD";
 
   return (
-    <div className="space-y-4">
+    <div className="-mx-4 -mb-4 -mt-2 space-y-4 bg-muted/40 px-4 pb-6 pt-4 md:-mx-6 md:-mb-6 md:px-6">
       <AnalyticsKpiCards summary={data?.summary} loading={loading} />
 
       <AnalyticsFilterBar
@@ -137,7 +137,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
         </Alert>
       ) : null}
 
-      <div className="rounded-xl bg-card p-1 ring-1 ring-foreground/10 xl:hidden">
+      <div className="rounded-xl bg-card p-1 ring-0 xl:hidden">
         <AnalyticsSectionNav />
       </div>
 

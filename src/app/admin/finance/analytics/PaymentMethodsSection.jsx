@@ -14,12 +14,12 @@ const PaymentMethodsSection = ({ data, loading, currency = "USD" }) => {
   }));
 
   return (
-    <Card className="gap-0 overflow-hidden py-0">
+    <Card className="gap-0 overflow-hidden py-0 ring-0">
       <CardHeader className="px-5 py-4">
         <CardTitle>Payment Methods</CardTitle>
         <CardDescription>Donations grouped by payment provider.</CardDescription>
       </CardHeader>
-      <CardContent className="border-t p-0">
+      <CardContent className="p-0">
         <ShareList
           rows={rows}
           loading={loading}
