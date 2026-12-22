@@ -172,21 +172,24 @@ const TransactionDetailClient = () => {
 
         <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="break-all text-2xl font-semibold tracking-tight text-foreground">
-                Donation from {donor?.name || "donor"}
-              </h1>
-            </div>
-            <p className="mt-1 break-all text-sm text-muted-foreground">
-              {providerRef.label}:{" "}
-              <span className="font-mono text-foreground">{transaction.providerTransactionId || transaction.id}</span>
-            </p>
-            <div className="mt-2 flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                {money(amounts.total)}
+              </div>
               <DonationStatusPill status={transaction.status} />
               <SourceBadge source={donation?.source} />
               {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
               {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
             </div>
+            <p className="mt-1 break-all text-sm text-muted-foreground">
+              Donation from{" "}
+              <span className="font-medium text-foreground">{donor?.name || "donor"}</span> ·{" "}
+              {formatDateTime(transaction.createdAt)}
+            </p>
+            <p className="mt-1 break-all text-sm text-muted-foreground">
+              {providerRef.label}:{" "}
+              <span className="font-mono text-foreground">{transaction.providerTransactionId || transaction.id}</span>
+            </p>
           </div>
 
           <Button onClick={() => setExcelOpen(true)} className="shrink-0 gap-2">
