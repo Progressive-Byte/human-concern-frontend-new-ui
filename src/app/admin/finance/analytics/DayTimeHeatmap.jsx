@@ -4,9 +4,16 @@ import { Fragment } from "react";
 import { formatCurrency } from "@/utils/helpers";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const HOURS = Array.from({ length: 24 }, (_, i) => i);
+const HEAT_COLOR = "var(--admin-primary, #dc2626)";
 
 const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
   const items = Array.isArray(data?.items) ? data.items : [];
@@ -19,7 +26,12 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
       {!loading && items.length ? (
         <div className="flex items-center justify-end gap-2 px-5 pt-4 text-[11px] text-muted-foreground">
           Low
-          <span className="h-2.5 w-14 rounded-full bg-gradient-to-r from-muted to-primary" />
+          <span
+            className="h-2.5 w-14 rounded-full"
+            style={{
+              backgroundImage: `linear-gradient(to right, var(--muted), ${HEAT_COLOR})`,
+            }}
+          />
           High
         </div>
       ) : null}
@@ -34,46 +46,67 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
           </div>
         ) : (
           <div className="overflow-x-auto p-5">
-            <div className="min-w-[760px]">
-              <div className="grid grid-cols-[44px_repeat(24,minmax(18px,1fr))] gap-1">
-                <span />
-                {HOURS.map((hour) => (
-                  <span key={hour} className="text-center text-[10px] text-muted-foreground">
-                    {hour}
-                  </span>
-                ))}
-                {DAYS.map((day) => (
-                  <Fragment key={day}>
-                    <span className="flex items-center text-[11px] font-medium text-muted-foreground">
-                      {day}
+            <TooltipProvider delay={100}>
+              <div className="min-w-[760px]">
+                <div className="grid grid-cols-[44px_repeat(24,minmax(18px,1fr))] gap-1">
+                  <span />
+                  {HOURS.map((hour) => (
+                    <span key={hour} className="text-center text-[10px] text-muted-foreground">
+                      {hour}
                     </span>
-                    {HOURS.map((hour) => {
-                      const cell = byCell.get(`${day}-${hour}`);
-                      const amount = Number(cell?.amount || 0);
-                      const count = Number(cell?.count || 0);
-                      const pct = amount > 0 ? Math.round(14 + (amount / maxAmount) * 76) : 0;
-                      return (
-                        <div
-                          key={`${day}-${hour}`}
-                          title={
-                            cell
-                              ? `${day} ${hour}:00 — ${money(amount)} (${count} donations)`
-                              : `${day} ${hour}:00 — No donations`
-                          }
-                          className="h-6 rounded bg-muted/40"
-                          style={{
-                            backgroundColor:
-                              amount > 0
-                                ? `color-mix(in oklab, var(--primary) ${pct}%, transparent)`
-                                : "transparent",
-                          }}
-                        />
-                      );
-                    })}
-                  </Fragment>
-                ))}
+                  ))}
+                  {DAYS.map((day) => (
+                    <Fragment key={day}>
+                      <span className="flex items-center text-[11px] font-medium text-muted-foreground">
+                        {day}
+                      </span>
+                      {HOURS.map((hour) => {
+                        const cell = byCell.get(`${day}-${hour}`);
+                        const amount = Number(cell?.amount || 0);
+                        const count = Number(cell?.count || 0);
+                        const pct = amount > 0 ? Math.round(14 + (amount / maxAmount) * 76) : 0;
+                        const time = `${String(hour).padStart(2, "0")}:00`;
+                        return (
+                          <Tooltip key={`${day}-${hour}`}>
+                            <TooltipTrigger
+                              render={
+                                <div
+                                  aria-label={
+                                    amount > 0
+                                      ? `${day} ${time}, ${money(amount)}, ${count} donations`
+                                      : `${day} ${time}, no donations`
+                                  }
+                                  className="h-6 rounded bg-muted transition-transform duration-150 hover:scale-110 hover:ring-2 hover:ring-foreground/40"
+                                  style={
+                                    amount > 0
+                                      ? {
+                                          backgroundColor: `color-mix(in oklab, ${HEAT_COLOR} ${pct}%, var(--muted))`,
+                                        }
+                                      : undefined
+                                  }
+                                />
+                              }
+                            />
+                            <TooltipContent side="top" sideOffset={6}>
+                              <div className="space-y-0.5">
+                                <div className="font-medium">
+                                  {day} · {time}
+                                </div>
+                                <div className="text-background/80">
+                                  {amount > 0
+                                    ? `${money(amount)} · ${count} donations`
+                                    : "No donations"}
+                                </div>
+                              </div>
+                            </TooltipContent>
+                          </Tooltip>
+                        );
+                      })}
+                    </Fragment>
+                  ))}
+                </div>
               </div>
-            </div>
+            </TooltipProvider>
           </div>
         )}
       </CardContent>
