@@ -1152,6 +1152,10 @@ function reportRequest(path, filters) {
   return adminApiRequest(query ? `${path}?${query}` : path, { method: "GET" });
 }
 
+export function getAdminFinanceAnalytics(filters) {
+  return reportRequest("/admin/reports/analytics", filters);
+}
+
 export function getAdminReportSummary(filters) {
   return reportRequest("/admin/reports/summary", filters);
 }

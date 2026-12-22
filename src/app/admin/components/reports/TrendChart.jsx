@@ -15,19 +15,19 @@ function formatCurrency(value) {
   return `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
 }
 
-const TrendChart = ({ series = [], bucket = "day", loading = false }) => {
+const TrendChart = ({ series = [], bucket = "day", loading = false, title = "" }) => {
   const data = (Array.isArray(series) ? series : []).map((p) => ({
     bucket: String(p?.bucket || ""),
     amount: Number(p?.amount || 0),
     donations: Number(p?.count || 0),
   }));
 
-  const title = bucket === "month" ? "Donation trend (monthly)" : bucket === "week" ? "Donation trend (weekly)" : "Donation trend (daily)";
+  const resolvedTitle = title || (bucket === "month" ? "Donation trend (monthly)" : bucket === "week" ? "Donation trend (weekly)" : "Donation trend (daily)");
 
   return (
     <Card className="hc-animate-fade-up h-full gap-0 overflow-hidden p-0">
       <CardHeader className="px-5 py-3.5">
-        <CardTitle className="text-base">{title}</CardTitle>
+        <CardTitle className="text-base">{resolvedTitle}</CardTitle>
       </CardHeader>
       <div className="border-t" />
 

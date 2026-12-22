@@ -30,6 +30,21 @@ const TX_STATUSES = [
   { value: "refunded", label: "Refunded" },
 ];
 
+const GROUP_BY = [
+  { value: "", label: "Auto" },
+  { value: "day", label: "Daily" },
+  { value: "week", label: "Weekly" },
+  { value: "month", label: "Monthly" },
+];
+
+const DEVICES = [
+  { value: "", label: "All devices" },
+  { value: "desktop", label: "Desktop" },
+  { value: "mobile", label: "Mobile" },
+  { value: "tablet", label: "Tablet" },
+  { value: "unknown", label: "Unknown" },
+];
+
 function FilterSelect({ label, value, onChange, options }) {
   return (
     <div className="space-y-1.5">
@@ -98,10 +113,12 @@ const ReportFilterBar = ({ filters, options, onChange, onReset }) => {
       ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <FilterSelect label="Group by" value={filters.bucket} onChange={set("bucket")} options={GROUP_BY} />
         <FilterSelect label="Fundraising campaign" value={filters.campaignId} onChange={set("campaignId")} options={campaignOptions} />
         <FilterSelect label="Cause code" value={filters.fundCode} onChange={set("fundCode")} options={fundOptions} />
         <FilterSelect label="Designation" value={filters.designationId} onChange={set("designationId")} options={designationOptions} />
         <FilterSelect label="Donation type" value={filters.donationType} onChange={set("donationType")} options={DONATION_TYPES} />
+        <FilterSelect label="Device" value={filters.device} onChange={set("device")} options={DEVICES} />
       </div>
 
       <div className="flex items-center justify-between">

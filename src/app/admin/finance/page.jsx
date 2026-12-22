@@ -15,15 +15,14 @@ import DataExportLink from "@/app/admin/components/DataExportLink";
 import AdminDonationsPage from "@/app/admin/donations/page";
 import AdminSchedulesPage from "@/app/admin/schedules/page";
 import AdminFundBreakdownPage from "@/app/admin/fund-breakdown/page";
-
-const AnalyticsTab = () => null;
+import FinanceAnalyticsTab from "./analytics/FinanceAnalyticsTab";
 
 const FINANCE_TABS = [
   {
     value: "analytics",
     label: "Analytics",
     permission: ["transactions.read", "schedules.read"],
-    Component: AnalyticsTab,
+    Component: FinanceAnalyticsTab,
   },
   {
     value: "transactions",

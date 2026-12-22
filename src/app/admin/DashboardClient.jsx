@@ -31,6 +31,7 @@ import { firstAllowedAdminHref } from "@/utils/adminNav";
 // and keeps every section on the page reading the same values.
 const FILTER_KEYS = [
   "range", "from", "to", "campaignId", "formId", "fundCode", "designationId",
+  "bucket", "device",
   "touch", "source", "medium", "campaign", "term", "content",
   "donationType", "transactionStatus", "donationId", "donorId", "email",
   "paymentTransactionId", "currency",

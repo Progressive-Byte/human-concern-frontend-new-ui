@@ -20,7 +20,12 @@ const TABS = [
   { key: "firstTouch", label: "First touch" },
 ];
 
-const AttributionSection = ({ data, loading }) => {
+const AttributionSection = ({
+  data,
+  loading,
+  title = "Acquisition & attribution",
+  description = "First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself.",
+}) => {
   const currency = data?.currency || "USD";
   const items = Array.isArray(data?.items) ? data.items : [];
   const [tab, setTab] = useState("lastTouch");
@@ -45,9 +50,9 @@ const AttributionSection = ({ data, loading }) => {
     <section className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-foreground">Acquisition &amp; attribution</h2>
+          <h2 className="text-lg font-semibold text-foreground">{title}</h2>
           <p className="mt-1 text-[13px] text-muted-foreground">
-            First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself.
+            {description}
           </p>
         </div>
 
