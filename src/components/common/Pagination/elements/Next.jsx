@@ -47,7 +47,7 @@ const Next = ({
             ) : (
                 <>
                     <div
-                        className="flex items-center gap-[2px] md:gap-1 text-body text-[10px] md:text-sm font-inter font-normal 
+                        className="flex items-center gap-[2px] md:gap-1 text-body text-[10px] md:text-sm font-normal 
                         py-2 px-3 border border-body/10 rounded cursor-not-allowed"
                     >
                         <span>Next</span>
@@ -63,7 +63,7 @@ const Next = ({
                         </div>
                     </div>
                     <div
-                        className="hidden md:flex items-center gap-1 text-body text-sm font-inter font-normal 
+                        className="hidden md:flex items-center gap-1 text-body text-sm font-normal 
                         py-2 px-3 border border-body/10 rounded cursor-not-allowed"
                     >
                         <span>Last</span>

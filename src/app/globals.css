@@ -117,7 +117,7 @@
 
 @layer base {
   :root {
-    --font-sans: "Inter", system-ui, sans-serif;
+    --font-sans: var(--font-inter), "Inter", system-ui, sans-serif;
     /* One site-wide scale for the human-concern frontend. 1.10 means 10% bigger. */
     --hc-site-zoom: 1.10;
   }
@@ -928,7 +928,6 @@
   padding-bottom: 0.5rem;
   padding-left: 0.75rem;
   padding-right: 0.75rem;
-  font-family: var(--font-inter);
   font-size: 10px;
   font-weight: 400;
   --tw-text-opacity: 1;

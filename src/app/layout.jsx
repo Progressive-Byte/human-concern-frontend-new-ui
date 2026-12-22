@@ -1,9 +1,23 @@
 import "./globals.css";
 import Script from "next/script";
+import { Inter, Playfair_Display } from "next/font/google";
 import { AuthProvider } from "@/context/AuthContext";
 import RouteProgressBar from "@/components/layout/RouteProgressBar";
 import DonationSessionCleaner from "@/components/common/DonationSessionCleaner";
 import { serverApiBase, siteUrl } from "@/utils/constants";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-playfair",
+  display: "swap",
+});
 
 const DEFAULT_FAVICON = "/icons/favicon.png";
 
@@ -45,7 +59,7 @@ export async function generateMetadata() {
 
 const RootLayout = ({ children }) => {
   return (
-    <html lang="en">
+    <html lang="en" className={`${inter.variable} ${playfair.variable}`}>
       <head>
         <Script id="hc-early-probe-tolerance" strategy="beforeInteractive">
           {`

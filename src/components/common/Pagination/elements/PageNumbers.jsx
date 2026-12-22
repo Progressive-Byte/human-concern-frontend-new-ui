@@ -49,7 +49,7 @@ const Pagination = ({ total = 1, current = 1 }) => {
                 return number === "..." ? (
                     <div
                         key={index}
-                        className={`flex items-center gap-1 text-[10px] md:text-sm font-inter font-normal py-2 px-3 border 
+                        className={`flex items-center gap-1 text-[10px] md:text-sm font-normal py-2 px-3 border 
                         text-body border-body/10 rounded cursor-not-allowed`}
                     >
                         {number}
@@ -58,7 +58,7 @@ const Pagination = ({ total = 1, current = 1 }) => {
                     <Link
                         key={index}
                         href={`/plugins/page/${number}`}
-                        className={`flex items-center gap-1 text-[10px] md:text-sm font-inter font-normal py-2 px-3 border ${
+                        className={`flex items-center gap-1 text-[10px] md:text-sm font-normal py-2 px-3 border ${
                             number === Number(current)
                                 ? "border-primary bg-primary text-white"
                                 : "text-body border-body/10 hover:bg-transparent"
