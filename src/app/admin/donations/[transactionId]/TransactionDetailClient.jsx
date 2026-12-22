@@ -170,33 +170,42 @@ const TransactionDetailClient = () => {
           </button>
         </div>
 
-        <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
-                {money(amounts.total)}
+        <Card className="hc-animate-fade-up gap-0 py-0">
+          <CardContent className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-start md:justify-between">
+            <div className="min-w-0 space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                  {money(amounts.total)}
+                </div>
+                <DonationStatusPill status={transaction.status} />
+                {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
+                {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
               </div>
-              <DonationStatusPill status={transaction.status} />
-              <SourceBadge source={donation?.source} />
-              {transaction.isMakeUp ? <StatusBadge tone="warning">Make-up payment</StatusBadge> : null}
-              {transaction.reconciled ? <StatusBadge tone="success">Reconciled</StatusBadge> : null}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+                <span>
+                  Donation from{" "}
+                  <span className="font-medium text-foreground">{donor?.name || "donor"}</span>
+                </span>
+                <span className="text-muted-foreground/40">·</span>
+                <span>{formatDateTime(transaction.createdAt)}</span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+                <span>{providerRef.label}:</span>
+                <span className="break-all rounded bg-muted px-1.5 py-0.5 font-mono text-foreground/80">
+                  {transaction.providerTransactionId || transaction.id}
+                </span>
+              </div>
             </div>
-            <p className="mt-1 break-all text-sm text-muted-foreground">
-              Donation from{" "}
-              <span className="font-medium text-foreground">{donor?.name || "donor"}</span> ·{" "}
-              {formatDateTime(transaction.createdAt)}
-            </p>
-            <p className="mt-1 break-all text-sm text-muted-foreground">
-              {providerRef.label}:{" "}
-              <span className="font-mono text-foreground">{transaction.providerTransactionId || transaction.id}</span>
-            </p>
-          </div>
 
-          <Button onClick={() => setExcelOpen(true)} className="shrink-0 gap-2">
-            <Download />
-            Download Excel
-          </Button>
-        </div>
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              <SourceBadge source={donation?.source} />
+              <Button onClick={() => setExcelOpen(true)} className="gap-2">
+                <Download />
+                Download Excel
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
