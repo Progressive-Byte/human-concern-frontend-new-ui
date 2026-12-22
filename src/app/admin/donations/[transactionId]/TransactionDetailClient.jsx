@@ -124,7 +124,7 @@ const TransactionDetailClient = () => {
     );
   }
 
-  const { transaction, donation, donor, campaign, form, causes } = detail;
+  const { transaction, donation, donor, campaign, form, causes, designations = [] } = detail;
   const amounts = computeAmounts(detail);
   const allocations = Array.isArray(causes?.allocations) ? causes.allocations : [];
   const giftAllocations = allocations.filter((a) => !(a && (a.isAddOn === true || a.addOnId)));
@@ -207,6 +207,26 @@ const TransactionDetailClient = () => {
           </CardContent>
         </Card>
       </div>
+
+      <SectionCard title="Designation">
+        {designations.length ? (
+          <div className="flex flex-wrap gap-2">
+            {designations.map((d) => (
+              <span
+                key={d.id || d.code || d.name}
+                className="inline-flex items-center gap-2 rounded-full bg-muted px-3 py-1 text-sm text-foreground"
+              >
+                {d.name || d.code || "—"}
+                {d.name && d.code ? (
+                  <span className="font-mono text-xs text-muted-foreground">{d.code}</span>
+                ) : null}
+              </span>
+            ))}
+          </div>
+        ) : (
+          <TableEmpty text="No designation linked to this form." />
+        )}
+      </SectionCard>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
