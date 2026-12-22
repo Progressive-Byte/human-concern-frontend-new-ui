@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -44,8 +44,6 @@ const TOUCH_OPTIONS = [
   { value: "first", label: "First touch" },
 ];
 
-const ATTRIBUTION_KEYS = ["medium", "touch"];
-const DETAIL_KEYS = ["transactionStatus"];
 const ADVANCED_KEYS = ["medium", "touch", "transactionStatus"];
 
 const ADVANCED_LABELS = {
@@ -65,13 +63,7 @@ function AdvancedField({ label, children }) {
 
 const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
   const [open, setOpen] = useState(false);
-  const [showAdvanced, setShowAdvanced] = useState(false);
   const set = (key) => (value) => onChange({ [key]: value });
-
-  function handlePopoverChange(next) {
-    setOpen(next);
-    if (!next) setShowAdvanced(false);
-  }
 
   const campaignOptions = [
     { value: "", label: "All campaigns" },
@@ -98,8 +90,6 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
   ];
 
   const advancedActive = ADVANCED_KEYS.filter((key) => Boolean(filters?.[key]));
-  const attributionActive = ATTRIBUTION_KEYS.filter((key) => Boolean(filters?.[key])).length;
-  const detailActive = DETAIL_KEYS.filter((key) => Boolean(filters?.[key])).length;
   const hasActiveFilter =
     advancedActive.length > 0 ||
     Boolean(filters.source || filters.campaignId || filters.fundCode || filters.designationId || filters.device || filters.donationType || filters.bucket) ||
@@ -154,7 +144,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
           onChange={set("donationType")}
         />
 
-        <Popover open={open} onOpenChange={handlePopoverChange}>
+        <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger
             className={buttonVariants({
               variant: "outline",
@@ -178,71 +168,34 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
               </div>
             </div>
 
-            <div className="space-y-4 p-4">
-              <div>
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
-                    Attribution
-                  </span>
-                  {attributionActive ? (
-                    <span className="text-[11px] text-muted-foreground">
-                      {attributionActive} applied
-                    </span>
-                  ) : null}
-                </div>
-                <div className="grid grid-cols-2 gap-3">
-                  <AdvancedField label="Medium">
-                    <AdminSelect
-                      value={filters.medium || ""}
-                      onChange={set("medium")}
-                      options={mediumOptions}
-                      className="h-8 w-full text-xs"
-                    />
-                  </AdvancedField>
-                  <AdvancedField label="Touch">
-                    <AdminSelect
-                      value={filters.touch || ""}
-                      onChange={set("touch")}
-                      options={TOUCH_OPTIONS}
-                      className="h-8 w-full text-xs"
-                    />
-                  </AdvancedField>
-                </div>
-              </div>
-
-              <div className="border-t pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowAdvanced((value) => !value)}
-                  className="flex w-full items-center justify-between gap-2 text-left"
-                >
-                  <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                    Advanced filters
-                    {detailActive ? (
-                      <span className="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
-                        {detailActive}
-                      </span>
-                    ) : null}
-                  </span>
-                  <ChevronDown
-                    className={`size-4 text-muted-foreground transition-transform ${
-                      showAdvanced ? "rotate-180" : ""
-                    }`}
+            <div className="p-4">
+              <div className="grid grid-cols-2 gap-3">
+                <AdvancedField label="Medium">
+                  <AdminSelect
+                    value={filters.medium || ""}
+                    onChange={set("medium")}
+                    options={mediumOptions}
+                    className="h-8 w-full text-xs"
                   />
-                </button>
-
-                {showAdvanced ? (
-                  <div className="mt-3 grid grid-cols-2 gap-3">
-                    <AdvancedField label="Status">
-                      <AdminSelect
-                        value={filters.transactionStatus || ""}
-                        onChange={set("transactionStatus")}
-                        options={TX_STATUSES}
-                        className="h-8 w-full text-xs"
-                      />
-                    </AdvancedField>
-                  </div>
-                ) : null}
+                </AdvancedField>
+                <AdvancedField label="Touch">
+                  <AdminSelect
+                    value={filters.touch || ""}
+                    onChange={set("touch")}
+                    options={TOUCH_OPTIONS}
+                    className="h-8 w-full text-xs"
+                  />
+                </AdvancedField>
+                <div className="col-span-2">
+                  <AdvancedField label="Status">
+                    <AdminSelect
+                      value={filters.transactionStatus || ""}
+                      onChange={set("transactionStatus")}
+                      options={TX_STATUSES}
+                      className="h-8 w-full text-xs"
+                    />
+                  </AdvancedField>
+                </div>
               </div>
             </div>
           </PopoverContent>
