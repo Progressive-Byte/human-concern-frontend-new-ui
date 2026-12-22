@@ -263,23 +263,35 @@ const TransactionDetailClient = () => {
           </SectionCard>
 
           <SectionCard title="Payment">
-            <div className="grid grid-cols-1 gap-x-8 sm:grid-cols-2">
-              <Row
-                label={providerRef.label}
-                value={<span className="font-mono text-xs">{transaction.providerTransactionId || "—"}</span>}
-                hint={providerRef.hint}
-                className="sm:col-span-2"
-              />
-              <Row label="Provider" value={<span className="capitalize">{transaction.provider || "—"}</span>} />
-              <Row label="Type" value={transactionTypeLabel(transaction.transactionType)} />
-              <Row label="Payment mode" value={paymentModeLabel(donation?.paymentMode)} />
-              <Row label="Status" value={<span className="capitalize">{transaction.status || "—"}</span>} />
-              <Row label="Created" value={formatDateTime(transaction.createdAt)} />
-              {installmentLabel ? <Row label="Installment" value={installmentLabel} /> : null}
-              {showDueDate ? <Row label="Due date" value={formatDateTime(transaction.dueDate)} /> : null}
-              <Row label="Transaction ID" value={<span className="text-xs text-muted-foreground">{transaction.id}</span>} />
+            <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <MetaField label={providerRef.label}>
+                  <div className="flex flex-col gap-1">
+                    <span className="break-all font-mono text-xs text-foreground/80">
+                      {transaction.providerTransactionId || "—"}
+                    </span>
+                    <span className="text-xs text-muted-foreground">{providerRef.hint}</span>
+                  </div>
+                </MetaField>
+              </div>
+              <MetaField label="Provider">
+                <span className="capitalize">{transaction.provider || "—"}</span>
+              </MetaField>
+              <MetaField label="Type">{transactionTypeLabel(transaction.transactionType)}</MetaField>
+              <MetaField label="Payment mode">{paymentModeLabel(donation?.paymentMode)}</MetaField>
+              <MetaField label="Status">
+                <span className="capitalize">{transaction.status || "—"}</span>
+              </MetaField>
+              <MetaField label="Created">{formatDateTime(transaction.createdAt)}</MetaField>
+              {installmentLabel ? <MetaField label="Installment">{installmentLabel}</MetaField> : null}
+              {showDueDate ? <MetaField label="Due date">{formatDateTime(transaction.dueDate)}</MetaField> : null}
+              <MetaField label="Transaction ID">
+                <span className="break-all font-mono text-xs text-muted-foreground">{transaction.id}</span>
+              </MetaField>
               {showDonationId ? (
-                <Row label="Donation ID" value={<span className="text-xs text-muted-foreground">{donation.id}</span>} />
+                <MetaField label="Donation ID">
+                  <span className="break-all font-mono text-xs text-muted-foreground">{donation.id}</span>
+                </MetaField>
               ) : null}
             </div>
           </SectionCard>
