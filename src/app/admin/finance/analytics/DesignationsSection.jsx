@@ -33,9 +33,11 @@ function FundsCard({ data, loading, currency }) {
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                      {fund.fundCode || "—"}
-                    </span>
+                    {fund.fundCode ? (
+                      <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                        {fund.fundCode}
+                      </span>
+                    ) : null}
                     <span className="truncate text-sm font-medium text-foreground">
                       {fund.fundName}
                     </span>

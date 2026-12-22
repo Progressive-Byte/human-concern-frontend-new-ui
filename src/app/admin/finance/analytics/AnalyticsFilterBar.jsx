@@ -73,7 +73,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
     { value: "", label: "All funds" },
     ...(options.funds || []).map((f) => ({
       value: f.fundCode || f.id,
-      label: `${f.fundCode || "—"} · ${f.name}`,
+      label: f.fundCode ? `${f.fundCode} · ${f.name}` : f.name,
     })),
   ];
   const designationOptions = [
