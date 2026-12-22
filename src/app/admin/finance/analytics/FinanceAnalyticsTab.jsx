@@ -210,25 +210,27 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
             <DayTimeHeatmap data={data?.dayTime} loading={loading} currency={currency} />
           </section>
 
-          <section id="analytics-source" className="scroll-mt-24 space-y-3">
-            <SectionHeading
-              title="Source"
-              description="First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself."
-            />
-            <SourceSection data={data?.source} loading={loading} currency={currency} />
-          </section>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <section id="analytics-source" className="min-w-0 scroll-mt-24 space-y-3">
+              <SectionHeading
+                title="Source"
+                description="First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself."
+              />
+              <SourceSection data={data?.source} loading={loading} currency={currency} />
+            </section>
 
-          <section id="analytics-payment-methods" className="scroll-mt-24 space-y-3">
-            <SectionHeading
-              title="Payment Methods"
-              description="Donations grouped by payment provider."
-            />
-            <PaymentMethodsSection
-              data={data?.paymentMethods}
-              loading={loading}
-              currency={currency}
-            />
-          </section>
+            <section id="analytics-payment-methods" className="min-w-0 scroll-mt-24 space-y-3">
+              <SectionHeading
+                title="Payment Methods"
+                description="Donations grouped by payment provider."
+              />
+              <PaymentMethodsSection
+                data={data?.paymentMethods}
+                loading={loading}
+                currency={currency}
+              />
+            </section>
+          </div>
 
           <section id="analytics-geo" className="scroll-mt-24 space-y-3">
             <SectionHeading
