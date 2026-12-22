@@ -1,7 +1,7 @@
 "use client";
 
 import { formatCurrency } from "@/utils/helpers";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import ShareList from "./ShareList";
 
@@ -27,10 +27,6 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
   if (loading) {
     return (
       <Card className="gap-0 overflow-hidden py-0 ring-0">
-        <CardHeader className="px-5 py-4">
-          <Skeleton className="h-5 w-36 rounded-md" />
-          <Skeleton className="h-3.5 w-64 rounded-md" />
-        </CardHeader>
         <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="rounded-lg bg-muted/40 px-5 py-4">
@@ -65,11 +61,6 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <CardHeader className="px-5 py-4">
-        <CardTitle>Recurring Plans</CardTitle>
-        <CardDescription>Active plans, monthly recurring revenue and plan types.</CardDescription>
-      </CardHeader>
-
       <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
         <StatTile
           label="Active Plans"

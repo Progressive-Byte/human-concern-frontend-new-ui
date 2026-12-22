@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import ShareList from "./ShareList";
 
 const DevicesSection = ({ data, loading, currency = "USD" }) => {
@@ -15,12 +15,6 @@ const DevicesSection = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <CardHeader className="px-5 py-4">
-        <CardTitle>Devices</CardTitle>
-        <CardDescription>
-          Donations by device type captured from checkout. Older donations show Unknown.
-        </CardDescription>
-      </CardHeader>
       <CardContent className="p-0">
         <ShareList
           rows={rows}

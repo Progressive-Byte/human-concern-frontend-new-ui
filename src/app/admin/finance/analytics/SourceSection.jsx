@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { formatCurrency } from "@/utils/helpers";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -35,14 +35,8 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 px-5 py-4">
-        <div className="space-y-1">
-          <CardTitle>Source</CardTitle>
-          <CardDescription>
-            First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself.
-          </CardDescription>
-        </div>
-        <div className="inline-flex rounded-lg bg-muted/30 p-0.5">
+      <div className="flex justify-end px-5 pt-4">
+        <div className="inline-flex rounded-lg bg-muted/40 p-0.5">
           {TABS.map((t) => (
             <Button
               key={t.key}
@@ -56,7 +50,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
             </Button>
           ))}
         </div>
-      </CardHeader>
+      </div>
       <CardContent className="p-0">
         {loading ? (
           <div className="space-y-4 p-5">

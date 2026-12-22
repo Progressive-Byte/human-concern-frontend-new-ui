@@ -2,7 +2,7 @@
 
 import { Fragment } from "react";
 import { formatCurrency } from "@/utils/helpers";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const DAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -16,21 +16,13 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 py-4">
-        <div className="space-y-1">
-          <CardTitle>Day and Time</CardTitle>
-          <CardDescription>
-            Paid donations by day and hour (UTC). Darker cell means more amount raised.
-          </CardDescription>
+      {!loading && items.length ? (
+        <div className="flex items-center justify-end gap-2 px-5 pt-4 text-[11px] text-muted-foreground">
+          Low
+          <span className="h-2.5 w-14 rounded-full bg-gradient-to-r from-muted to-primary" />
+          High
         </div>
-        {!loading && items.length ? (
-          <div className="flex shrink-0 items-center gap-2 pt-1 text-[11px] text-muted-foreground">
-            Low
-            <span className="h-2.5 w-14 rounded-full bg-gradient-to-r from-muted to-primary" />
-            High
-          </div>
-        ) : null}
-      </CardHeader>
+      ) : null}
       <CardContent className="p-0">
         {loading ? (
           <div className="p-5">
