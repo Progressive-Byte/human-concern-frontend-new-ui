@@ -46,13 +46,12 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
   const money = (value) => formatCurrency(Number(value || 0), currency);
   const statusCounts = data?.statusCounts || {};
   const frequency = Array.isArray(data?.frequency) ? data.frequency : [];
-  const oneTime = data?.oneTime || { amount: 0, count: 0 };
   const recurring = data?.recurring || { amount: 0, count: 0 };
   const frequencyTotalAmount = frequency.reduce((sum, row) => sum + Number(row.amount || 0), 0);
   const frequencyRows = frequency.map((row) => ({
     key: row.key,
     label: row.label,
-    sub: `${Number(row.activeCount || 0).toLocaleString()} active · ${Number(row.count || 0).toLocaleString()} plans`,
+    sub: `${Number(row.activeCount || 0).toLocaleString()} active of ${Number(row.count || 0).toLocaleString()} plans`,
     amount: row.amount,
     percent: frequencyTotalAmount > 0
       ? Math.round((Number(row.amount || 0) / frequencyTotalAmount) * 1000) / 10
@@ -65,28 +64,28 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
         <StatTile
           label="Active Plans"
           value={Number(data?.currentActive || 0).toLocaleString()}
-          sub="Running schedules"
+          sub="Currently running"
         />
         <StatTile
-          label="MRR"
+          label="Due This Month"
           value={money(data?.mrr)}
-          sub={`${Number(data?.mrrPayments || 0).toLocaleString()} payments due`}
+          sub={`${Number(data?.mrrPayments || 0).toLocaleString()} payments due this month`}
         />
         <StatTile
-          label="Plans in Period"
+          label="Plans This Period"
           value={Number(data?.plansInRange || 0).toLocaleString()}
-          sub={`${Number(data?.openEnded || 0).toLocaleString()} open-ended`}
+          sub={`${Number(data?.openEnded || 0).toLocaleString()} with no end date`}
         />
         <StatTile
-          label="One-time vs Recurring"
-          value={money(oneTime.amount)}
-          sub={`${money(recurring.amount)} recurring`}
+          label="Recurring Donations"
+          value={money(recurring.amount)}
+          sub={`${Number(recurring.count || 0).toLocaleString()} recurring donations`}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-2 p-2 lg:grid-cols-2">
         <div className="rounded-lg bg-muted/40 p-5">
-          <div className="text-sm font-medium text-foreground">Plan status in period</div>
+          <div className="text-sm font-medium text-foreground">Plan status (this period)</div>
           <div className="mt-3 space-y-2">
             {STATUSES.map(({ key, label }) => (
               <div key={key} className="flex items-center justify-between gap-3 text-sm">
@@ -97,14 +96,10 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
               </div>
             ))}
           </div>
-          <div className="mt-4 pt-3 text-xs text-muted-foreground">
-            {Number(oneTime.count || 0).toLocaleString()} one-time donations ·{" "}
-            {Number(recurring.count || 0).toLocaleString()} recurring plans
-          </div>
         </div>
 
         <div className="min-w-0">
-          <div className="px-5 pt-5 text-sm font-medium text-foreground">Plan type / frequency</div>
+          <div className="px-5 pt-5 text-sm font-medium text-foreground">Plans by frequency</div>
           <CardContent className="p-0">
             <ShareList
               rows={frequencyRows}

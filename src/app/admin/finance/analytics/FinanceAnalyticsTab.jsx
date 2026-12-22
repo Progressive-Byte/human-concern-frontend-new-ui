@@ -193,7 +193,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           <section id="analytics-recurring" className="scroll-mt-24 space-y-3">
             <SectionHeading
               title="Recurring Plans"
-              description="Active plans, monthly recurring revenue and plan types."
+              description="Active recurring plans, amounts due this month and plan frequency."
             />
             <RecurringPlansSection
               data={data?.recurring}
