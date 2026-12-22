@@ -2,9 +2,8 @@
 
 import { useState } from "react";
 import { Check, ChevronDown, Copy, KeyRound } from "lucide-react";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
@@ -13,18 +12,15 @@ import { serverApiBase } from "@/utils/constants";
 
 function SectionCard({ icon, title, subtitle, children }) {
   return (
-    <Card className="gap-0 py-0 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        {icon ? (
-          <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-            {icon}
-          </span>
-        ) : null}
-        <CardTitle className="text-sm">{title}</CardTitle>
-        {subtitle ? <span className="text-xs text-muted-foreground">{subtitle}</span> : null}
-      </div>
-      <div className="border-t" />
-      <CardContent className="px-4 py-4">{children}</CardContent>
+    <Card className="gap-0 py-0">
+      <CardHeader className="px-4 py-3">
+        <CardTitle className="flex items-center gap-2 text-sm font-medium">
+          {icon ? <span className="text-muted-foreground">{icon}</span> : null}
+          <span>{title}</span>
+        </CardTitle>
+        {subtitle ? <CardDescription className="text-xs">{subtitle}</CardDescription> : null}
+      </CardHeader>
+      <CardContent className="border-t px-4 py-4">{children}</CardContent>
     </Card>
   );
 }
@@ -206,13 +202,13 @@ const GatewaySecretsStep = ({ provider, form, setForm, errors, isEdit, hasSavedW
       ) : null}
 
       <Collapsible open={optionalOpen} onOpenChange={setOptionalOpen}>
-        <div className="rounded-lg border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border">
           <CollapsibleTrigger
             type="button"
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40"
           >
             <div className="min-w-0">
-              <div className="text-sm font-semibold text-foreground">Optional details</div>
+              <div className="text-sm font-medium text-foreground">Optional details</div>
               <div className="mt-0.5 text-xs text-muted-foreground">
                 Receipt description and internal notes. You can skip this.
               </div>

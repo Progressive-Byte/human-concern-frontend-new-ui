@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { AlertTriangle } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
 import GatewayBasicsStep from "./GatewayBasicsStep";
 import GatewaySecretsStep from "./GatewaySecretsStep";
 import GatewayReviewStep from "./GatewayReviewStep";
@@ -398,38 +399,21 @@ const GatewayCardFormModal = ({
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="grid max-h-[calc(100vh-32px)] grid-rows-[auto_minmax(0,1fr)_auto] gap-0 overflow-hidden p-0 sm:max-w-3xl">
-        <DialogHeader className="gap-2 border-b px-5 py-4 pr-12">
+        <DialogHeader className="gap-1.5 px-5 pt-5 pb-1 pr-12">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {isEdit ? "Update this card's details." : "Fill these in order. Only 3 short steps."}
           </DialogDescription>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-            {STEPS.map((s, i) => (
-              <div key={s.key} className="flex items-center gap-2">
-                <div
-                  className={`flex size-7 items-center justify-center rounded-full text-xs font-bold ${
-                    i < step
-                      ? "bg-emerald-500 text-white"
-                      : i === step
-                        ? "bg-foreground text-background"
-                        : "bg-muted text-muted-foreground"
-                  }`}
-                  title={`${s.label} — ${s.desc}`}
-                >
-                  {i < step ? "✓" : i + 1}
-                </div>
-                <span className={`text-xs font-semibold ${i === step ? "text-foreground" : "text-muted-foreground"}`}>
-                  {s.label}
-                </span>
-                {i < STEPS.length - 1 ? (
-                  <div className={`h-0.5 w-5 rounded-full ${i < step ? "bg-emerald-500" : "bg-border"}`} />
-                ) : null}
-              </div>
-            ))}
+          <div className="mt-2 flex items-center gap-3">
+            <Progress value={((step + 1) / STEPS.length) * 100} className="w-24 sm:w-32" />
+            <span className="text-xs text-muted-foreground">
+              Step {step + 1} of {STEPS.length} ·{" "}
+              <span className="font-medium text-foreground">{STEPS[step].label}</span> — {STEPS[step].desc}
+            </span>
           </div>
         </DialogHeader>
 
-        <div ref={scrollRef} className="min-h-0 overflow-y-auto bg-muted/30 px-4 py-4">
+        <div ref={scrollRef} className="min-h-0 overflow-y-auto px-5 py-4">
           {isEdit && step === 1 ? (
             <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-800">
               <AlertTriangle />

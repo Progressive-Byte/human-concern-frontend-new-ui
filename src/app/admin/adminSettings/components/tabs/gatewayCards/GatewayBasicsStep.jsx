@@ -5,7 +5,7 @@ import { ChevronDown, ChevronsUpDown, CreditCard, Building2, CircleDollarSign } 
 import { COUNTRY_LIST } from "./constants";
 import CurrencyMultiSelect from "./CurrencyDefaultChips";
 import RegionMultiSelect from "./RegionMultiSelect";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
@@ -17,18 +17,15 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 function SectionCard({ icon, title, subtitle, children }) {
   return (
-    <Card className="gap-0 py-0 shadow-sm">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3">
-        {icon ? (
-          <span className="inline-flex size-7 shrink-0 items-center justify-center rounded-lg bg-muted text-foreground">
-            {icon}
-          </span>
-        ) : null}
-        <CardTitle className="text-sm">{title}</CardTitle>
-        {subtitle ? <span className="text-xs text-muted-foreground">{subtitle}</span> : null}
-      </div>
-      <div className="border-t" />
-      <CardContent className="px-4 py-4">{children}</CardContent>
+    <Card className="gap-0 py-0">
+      <CardHeader className="px-4 py-3">
+        <CardTitle className="flex items-center gap-2 text-sm font-medium">
+          {icon ? <span className="text-muted-foreground">{icon}</span> : null}
+          <span>{title}</span>
+        </CardTitle>
+        {subtitle ? <CardDescription className="text-xs">{subtitle}</CardDescription> : null}
+      </CardHeader>
+      <CardContent className="border-t px-4 py-4">{children}</CardContent>
     </Card>
   );
 }
@@ -133,21 +130,25 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
         >
           <div
             onClick={() => !providerLocked && switchProvider("stripe")}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${provider === "stripe" ? "border-primary bg-primary/5" : "border-border"}`}
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+              provider === "stripe" ? "border-primary bg-primary/[0.03] ring-1 ring-primary/20" : "border-border hover:bg-muted/40"
+            }`}
           >
             <RadioGroupItem value="stripe" id="gateway-provider-stripe" disabled={providerLocked} className="mt-0.5" />
             <div className="min-w-0">
-              <Label htmlFor="gateway-provider-stripe" className="cursor-pointer font-semibold">Stripe</Label>
+              <Label htmlFor="gateway-provider-stripe" className="cursor-pointer font-medium">Stripe</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">Cards, Apple Pay and Google Pay.</p>
             </div>
           </div>
           <div
             onClick={() => !providerLocked && switchProvider("paypal")}
-            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 ${provider === "paypal" ? "border-primary bg-primary/5" : "border-border"}`}
+            className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
+              provider === "paypal" ? "border-primary bg-primary/[0.03] ring-1 ring-primary/20" : "border-border hover:bg-muted/40"
+            }`}
           >
             <RadioGroupItem value="paypal" id="gateway-provider-paypal" disabled={providerLocked} className="mt-0.5" />
             <div className="min-w-0">
-              <Label htmlFor="gateway-provider-paypal" className="cursor-pointer font-semibold">PayPal</Label>
+              <Label htmlFor="gateway-provider-paypal" className="cursor-pointer font-medium">PayPal</Label>
               <p className="mt-0.5 text-xs text-muted-foreground">PayPal wallet and card payments.</p>
             </div>
           </div>
@@ -183,21 +184,25 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
               >
                 <div
                   onClick={() => setForm((p) => ({ ...(p || {}), environment: "TEST" }))}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 ${envValue === "TEST" ? "border-primary bg-primary/5" : "border-border"}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors ${
+                    envValue === "TEST" ? "border-primary bg-primary/[0.03] ring-1 ring-primary/20" : "border-border hover:bg-muted/40"
+                  }`}
                 >
                   <RadioGroupItem value="TEST" id="gateway-env-test" />
                   <Label htmlFor="gateway-env-test" className="cursor-pointer">
-                    <span className="block text-sm font-semibold leading-tight">Test</span>
+                    <span className="block text-sm font-medium leading-tight">Test</span>
                     <span className="block text-xs font-normal leading-tight text-muted-foreground">Fake payments for testing</span>
                   </Label>
                 </div>
                 <div
                   onClick={() => setForm((p) => ({ ...(p || {}), environment: "LIVE" }))}
-                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 ${envValue === "LIVE" ? "border-primary bg-primary/5" : "border-border"}`}
+                  className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2.5 transition-colors ${
+                    envValue === "LIVE" ? "border-primary bg-primary/[0.03] ring-1 ring-primary/20" : "border-border hover:bg-muted/40"
+                  }`}
                 >
                   <RadioGroupItem value="LIVE" id="gateway-env-live" />
                   <Label htmlFor="gateway-env-live" className="cursor-pointer">
-                    <span className="block text-sm font-semibold leading-tight">Live</span>
+                    <span className="block text-sm font-medium leading-tight">Live</span>
                     <span className="block text-xs font-normal leading-tight text-muted-foreground">Real donations</span>
                   </Label>
                 </div>
@@ -256,12 +261,12 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
       </SectionCard>
 
       <Collapsible open={advancedOpen} onOpenChange={setAdvancedOpen}>
-        <div className="rounded-lg border bg-card shadow-sm">
+        <div className="overflow-hidden rounded-xl border">
           <CollapsibleTrigger
             type="button"
-            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40"
           >
-            <div className="min-w-0 text-sm font-semibold text-foreground">Advanced settings (optional)</div>
+            <div className="min-w-0 text-sm font-medium text-foreground">Advanced settings (optional)</div>
             <ChevronDown
               className={`size-4 shrink-0 text-muted-foreground transition-transform ${advancedOpen ? "rotate-180" : ""}`}
             />
@@ -285,7 +290,7 @@ const GatewayBasicsStep = ({ provider, providerLocked, switchProvider, form, set
                     const n = Number(e.target.value);
                     setForm((p) => ({ ...(p || {}), priority: isNaN(n) ? 0 : Math.min(100, Math.max(0, n)) }));
                   }}
-                  className="w-28 font-bold tabular-nums"
+                  className="w-28 tabular-nums"
                 />
               </div>
 

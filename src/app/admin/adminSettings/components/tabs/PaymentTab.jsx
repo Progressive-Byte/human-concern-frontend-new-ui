@@ -393,9 +393,9 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
         </div>
       ) : null}
 
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-sm font-semibold text-foreground">Gateway cards</div>
+          <div className="text-sm font-medium text-foreground">Gateway cards</div>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {allConfigs.length === 0
               ? "No cards yet"
@@ -404,7 +404,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
                 : `Showing ${displayConfigs.length} of ${allConfigs.length} cards`}
           </p>
         </div>
-        <Button type="button" onClick={() => openAdd("stripe")} disabled={loading || localBusy} className="gap-2">
+        <Button type="button" size="sm" onClick={() => openAdd("stripe")} disabled={loading || localBusy} className="gap-1.5">
           <Plus />
           Add New Gateway Card
         </Button>
@@ -477,13 +477,13 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
       <Collapsible
         open={fallbackOpen}
         onOpenChange={setFallbackOpen}
-        className="mt-4 rounded-lg border"
+        className="mt-4 overflow-hidden rounded-xl border"
       >
-        <CollapsibleTrigger className="flex w-full items-start justify-between gap-3 p-4 text-left">
+        <CollapsibleTrigger className="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition-colors hover:bg-muted/40">
           <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2 text-sm font-semibold text-foreground">
+            <div className="flex flex-wrap items-center gap-2 text-sm font-medium text-foreground">
               Cross-Provider Fallback
-              <Badge variant="outline">
+              <Badge variant={orchestration.allowCrossProviderFallback ? "secondary" : "outline"}>
                 {orchestration.allowCrossProviderFallback ? "On" : "Off"}
               </Badge>
             </div>
@@ -492,18 +492,18 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
             </p>
           </div>
           <ChevronDown
-            className={`mt-0.5 size-4 shrink-0 text-muted-foreground transition-transform ${
+            className={`size-4 shrink-0 text-muted-foreground transition-transform ${
               fallbackOpen ? "rotate-180" : ""
             }`}
           />
         </CollapsibleTrigger>
         <CollapsibleContent>
-          <div className="space-y-3 border-t p-4">
+          <div className="space-y-4 border-t px-4 py-4">
             <p className="text-xs text-muted-foreground">
               Applies to one-time and recurring donations only.
             </p>
             <div className="flex items-start justify-between gap-4">
-              <div className="flex min-w-0 flex-col">
+              <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">Allow cross-provider failover</span>
                 <span className="text-xs text-muted-foreground">If all gateway cards of the chosen provider are down, the system uses the other provider automatically.</span>
               </div>
@@ -515,7 +515,7 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
               />
             </div>
             <div className="flex items-start justify-between gap-4">
-              <div className="flex min-w-0 flex-col">
+              <div className="flex min-w-0 flex-col gap-0.5">
                 <span className="text-sm font-medium text-foreground">Only switch in supported regions</span>
                 <span className="text-xs text-muted-foreground">The system switches only when the other provider covers the donor&apos;s country, or is set to all regions.</span>
               </div>
@@ -536,19 +536,18 @@ const PaymentTab = ({ value, loading, busy, onConfigure, onToggleEnabled, onDisc
           if (!open) setDetailKey("");
         }}
       >
-        <DialogContent className="grid-cols-1 max-h-[92vh] gap-0 overflow-x-hidden overflow-y-auto p-0 sm:max-w-lg">
-          <DialogHeader className="border-b px-4 py-3 pr-10">
+        <DialogContent className="grid max-h-[92vh] grid-cols-1 gap-0 overflow-hidden p-0 sm:max-w-xl">
+          <DialogHeader className="px-5 py-4 pr-12">
             <DialogTitle>Gateway card details</DialogTitle>
             <DialogDescription>Manage this card and see its full settings.</DialogDescription>
           </DialogHeader>
           {detailConfig ? (
-            <div className="min-w-0 p-4">
+            <div className="min-w-0 overflow-y-auto border-t px-5 py-4">
               <GatewayCard
                 provider={String(detailConfig.provider || "").toLowerCase()}
                 config={detailConfig}
                 isSelected={false}
                 hideSelect
-                inSheet
                 index={allConfigs.findIndex((cfg) => keyOf(cfg) === detailKey)}
                 defaultDetailsOpen
                 loading={loading}

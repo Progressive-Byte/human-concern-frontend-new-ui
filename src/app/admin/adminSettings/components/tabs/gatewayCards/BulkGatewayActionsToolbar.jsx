@@ -34,49 +34,40 @@ const BulkGatewayActionsToolbar = ({
   }
 
   return (
-    <div className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="inline-flex size-8 items-center justify-center rounded-lg bg-amber-500/15 text-amber-700">
-            <CheckCircle2 className="size-4" />
-          </div>
-          <div className="text-sm font-semibold text-amber-900">
-            {count} gateway card{count === 1 ? "" : "s"} selected
-          </div>
-          {Object.keys(byProvider).length > 0 ? (
-            <div className="flex flex-wrap items-center gap-1.5">
-              {Object.entries(byProvider).map(([p, n]) => (
-                <Badge key={p} variant="outline" className="border-amber-200 bg-white text-amber-800">
-                  {getProviderLabel(p)} × {n}
-                </Badge>
-              ))}
-            </div>
-          ) : null}
-          <Button variant="link" size="sm" className="h-auto p-0 text-amber-800" onClick={onClear}>
-            Clear
-          </Button>
-        </div>
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-muted/40 px-3 py-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <Badge variant="secondary">{count} selected</Badge>
+        {Object.keys(byProvider).length > 0 ? (
+          Object.entries(byProvider).map(([p, n]) => (
+            <Badge key={p} variant="outline" className="font-normal">
+              {getProviderLabel(p)} × {n}
+            </Badge>
+          ))
+        ) : null}
+        <Button variant="ghost" size="sm" className="h-7 px-2 text-muted-foreground" onClick={onClear}>
+          Clear
+        </Button>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" className="gap-1.5" disabled={busy} onClick={() => onBulkEnable?.(selected)}>
-            <CheckCircle2 />
-            Enable selected
-          </Button>
-          <Button variant="outline" size="sm" className="gap-1.5" disabled={busy} onClick={() => onBulkDisable?.(selected)}>
-            <Ban />
-            Disable selected
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 text-destructive"
-            disabled={busy}
-            onClick={() => setConfirmDisconnect(true)}
-          >
-            <Trash2 />
-            Disconnect all selected
-          </Button>
-        </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" size="sm" className="gap-1.5" disabled={busy} onClick={() => onBulkEnable?.(selected)}>
+          <CheckCircle2 />
+          Enable
+        </Button>
+        <Button variant="outline" size="sm" className="gap-1.5" disabled={busy} onClick={() => onBulkDisable?.(selected)}>
+          <Ban />
+          Disable
+        </Button>
+        <Button
+          variant="destructive"
+          size="sm"
+          className="gap-1.5"
+          disabled={busy}
+          onClick={() => setConfirmDisconnect(true)}
+        >
+          <Trash2 />
+          Disconnect
+        </Button>
       </div>
 
       <ConfirmDialog

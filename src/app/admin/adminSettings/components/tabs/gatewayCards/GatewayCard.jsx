@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { Activity, Check, ChevronDown, Coins, Copy, Globe, Link2, Settings2, Star, Trash2, Wallet } from "lucide-react";
-import StatusBadge from "@/app/admin/components/StatusBadge";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -85,7 +84,6 @@ const GatewayCard = ({
   index,
   hideSelect = false,
   defaultDetailsOpen = false,
-  inSheet = false,
 }) => {
   const configurationId = getConfigId(config);
   const cardName = String(config?.name || config?.label || config?.title || "").trim() || `${getProviderLabel(provider)} ${index + 1}`;
@@ -163,11 +161,11 @@ const GatewayCard = ({
 
   return (
     <Card
-      className={`w-full min-w-0 max-w-full gap-0 overflow-hidden p-0 transition ${
-        isSelected ? "ring-2 ring-primary/25" : ""
-      } ${inSheet ? "border-0 shadow-none" : ""}`}
+      className={`w-full min-w-0 max-w-full gap-0 overflow-hidden py-0 ${
+        isSelected ? "ring-2 ring-primary/30" : "ring-0"
+      }`}
     >
-      <div className="flex items-start gap-3 p-4">
+      <div className="flex items-start gap-3 px-5 py-4">
         {!hideSelect ? (
           <div className="mt-1">
             <Checkbox
@@ -180,52 +178,56 @@ const GatewayCard = ({
 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex size-9 items-center justify-center rounded-lg bg-muted text-lg">
+            <div className="inline-flex size-9 items-center justify-center rounded-lg border bg-muted/40 text-base">
               {getProviderIcon(provider)}
             </div>
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-1.5">
-                <div className="truncate text-sm font-semibold text-foreground">{cardName}</div>
+                <div className="truncate text-base font-medium text-foreground">{cardName}</div>
                 {isDefault ? (
-                  <Badge variant="outline" className="border-amber-200 bg-amber-50 text-amber-800">DEFAULT</Badge>
+                  <Badge variant="secondary" className="gap-1 font-normal">
+                    <Star className="size-3" />
+                    Default
+                  </Badge>
                 ) : null}
               </div>
-              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
                 <span>{getProviderLabel(provider)}</span>
                 {configurationId ? (
-                  <Badge variant="outline" className="font-mono">{shortId(configurationId)}</Badge>
+                  <Badge variant="outline" className="font-mono font-normal">{shortId(configurationId)}</Badge>
                 ) : null}
-                <Badge
-                  variant="outline"
-                  className={isLive ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-800"}
-                >
-                  {isLive ? "LIVE" : "TEST"}
+                <Badge variant="outline" className="gap-1.5 font-normal">
+                  <span className={`size-1.5 rounded-full ${isLive ? "bg-red-500" : "bg-amber-500"}`} />
+                  {isLive ? "Live" : "Test"}
                 </Badge>
-                <StatusBadge tone={enabled ? "success" : "muted"}>{enabled ? "Enabled" : "Disabled"}</StatusBadge>
+                <Badge variant="outline" className="gap-1.5 font-normal">
+                  <span className={`size-1.5 rounded-full ${enabled ? "bg-emerald-500" : "bg-muted-foreground/40"}`} />
+                  {enabled ? "Enabled" : "Disabled"}
+                </Badge>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-t bg-muted/30 px-4 py-3 text-xs text-foreground">
-        <Globe className="size-4 shrink-0 text-muted-foreground" />
+      <div className="flex flex-wrap items-center gap-2 border-t px-5 py-3 text-sm text-muted-foreground">
+        <Globe className="size-4 shrink-0" />
         {countryInfo ? (
           <span className="inline-flex items-center gap-1.5">
             <span>{countryInfo.flag}</span>
-            <span className="font-semibold">{countryInfo.code}</span>
-            <span className="text-muted-foreground">{countryInfo.name}</span>
+            <span className="font-medium text-foreground">{countryInfo.code}</span>
+            <span>{countryInfo.name}</span>
           </span>
         ) : merchantCountry ? (
-          <span className="font-semibold">{merchantCountry}</span>
+          <span className="font-medium text-foreground">{merchantCountry}</span>
         ) : (
-          <span className="text-muted-foreground">Jurisdiction not set</span>
+          <span>Jurisdiction not set</span>
         )}
       </div>
 
-      <div className="min-w-0 space-y-3 border-t bg-muted/30 p-4 text-xs">
+      <div className="min-w-0 space-y-2 border-t px-5 py-4 text-sm">
         <div>
-          <div className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="mb-1.5 flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <Wallet className="size-3.5" /> Supported Currencies
           </div>
           <CurrencyDefaultChips
@@ -241,28 +243,28 @@ const GatewayCard = ({
       </div>
 
       <Collapsible open={detailsOpen} onOpenChange={setDetailsOpen}>
-        <div className="border-t px-4 py-2">
-          <CollapsibleTrigger className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground transition-colors hover:text-foreground">
+        <div className="border-t px-5 py-3">
+          <CollapsibleTrigger className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground">
             <ChevronDown className={`size-4 transition-transform ${detailsOpen ? "rotate-180" : ""}`} />
             Details
           </CollapsibleTrigger>
         </div>
         <CollapsibleContent>
-          <div className="min-w-0 space-y-3 border-t bg-muted/30 p-4 text-xs">
+          <div className="min-w-0 space-y-4 border-t px-5 py-4 text-sm">
           <div className="flex min-w-0 items-start gap-2">
             <Coins className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Priority</div>
+              <div className="text-xs font-medium text-muted-foreground">Priority</div>
               <div className="text-foreground">
-                <span className="font-semibold">{priority}</span> / 100
+                <span className="font-medium">{priority}</span> / 100
                 {regionTags.length > 0 ? (
                   <div className="mt-1.5 flex flex-wrap items-center gap-1">
                     <span className="text-xs text-muted-foreground">Regions:</span>
                     {regionTags.slice(0, 8).map((t, i) => (
-                      <Badge key={`${t}-${i}`} variant="outline" title={`Region tag: ${t}`}>{t}</Badge>
+                      <Badge key={`${t}-${i}`} variant="outline" className="font-normal" title={`Region tag: ${t}`}>{t}</Badge>
                     ))}
                     {regionTags.length > 8 ? (
-                      <Badge variant="outline" title={regionTags.slice(8).join(" · ")}>+{regionTags.length - 8}</Badge>
+                      <Badge variant="outline" className="font-normal" title={regionTags.slice(8).join(" · ")}>+{regionTags.length - 8}</Badge>
                     ) : null}
                   </div>
                 ) : null}
@@ -274,10 +276,10 @@ const GatewayCard = ({
           <div className="flex min-w-0 items-start gap-2">
             <Link2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Webhook URL</div>
+              <div className="text-xs font-medium text-muted-foreground">Webhook URL</div>
               <div className="mt-1 flex min-w-0 items-center gap-2">
                 <code
-                  className="min-w-0 flex-1 truncate rounded-lg border bg-background px-2 py-1.5 font-mono text-xs text-foreground"
+                  className="min-w-0 flex-1 truncate rounded-lg border bg-muted/40 px-2 py-1.5 font-mono text-xs text-foreground"
                   title={webhookUrl}
                 >
                   {webhookUrl}
@@ -294,13 +296,13 @@ const GatewayCard = ({
         <div className="flex min-w-0 items-start gap-2">
           <Activity className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Circuit Health</div>
+            <div className="text-xs font-medium text-muted-foreground">Circuit Health</div>
             <div className="flex flex-wrap items-center gap-3 text-foreground">
               <div>
-                <span className="font-semibold text-emerald-700">{circuitSuccesses}</span>
+                <span className="font-medium text-emerald-700">{circuitSuccesses}</span>
                 <span className="text-xs text-muted-foreground"> ok</span>
                 <span className="mx-1 text-muted-foreground">/</span>
-                <span className="font-semibold text-red-700">{circuitFailures}</span>
+                <span className="font-medium text-red-700">{circuitFailures}</span>
                 <span className="text-xs text-muted-foreground"> fail</span>
               </div>
               {healthScore != null ? (
@@ -311,7 +313,7 @@ const GatewayCard = ({
                     trackClassName="h-1.5"
                     indicatorClassName={healthScore >= 90 ? "bg-emerald-500" : healthScore >= 70 ? "bg-amber-500" : "bg-red-500"}
                   />
-                  <span className={`text-xs font-semibold ${
+                  <span className={`text-xs font-medium ${
                     healthScore >= 90 ? "text-emerald-700" : healthScore >= 70 ? "text-amber-700" : "text-red-700"
                   }`}>
                     {healthScore}/100
@@ -328,10 +330,10 @@ const GatewayCard = ({
           </div>
         </div>
           </div>
-        </CollapsibleContent>
+          </CollapsibleContent>
       </Collapsible>
 
-      <div className="min-w-0 border-t p-3">
+      <div className="min-w-0 border-t px-5 py-3">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex flex-1 flex-wrap items-center gap-2">
             <Button variant="outline" size="sm" onClick={() => onEdit?.(provider, config)} disabled={busy || loading} className="gap-1.5">
@@ -360,8 +362,8 @@ const GatewayCard = ({
               Disconnect
             </Button>
           </div>
-          <div className="flex items-center gap-2 rounded-lg border bg-muted/50 px-3 py-2">
-            <span className="text-xs font-semibold text-muted-foreground">Enabled</span>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">Enabled</span>
             <Switch
               checked={enabled}
               onCheckedChange={handleEnabledToggle}

@@ -3,17 +3,18 @@
 import { CheckCircle2 } from "lucide-react";
 import { COUNTRY_LIST, CURRENCY_LIST, getProviderLabel } from "./constants";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 function SectionCard({ title, children }) {
   return (
-    <Card className="gap-0 py-0 shadow-sm">
-      <div className="flex items-center gap-2 px-4 py-3">
-        <CheckCircle2 className="size-4 text-muted-foreground" />
-        <CardTitle className="text-sm">{title}</CardTitle>
-      </div>
-      <div className="border-t" />
-      <CardContent className="px-4 py-4">{children}</CardContent>
+    <Card className="gap-0 py-0">
+      <CardHeader className="px-4 py-3">
+        <CardTitle className="flex items-center gap-2 text-sm font-medium">
+          <CheckCircle2 className="size-4 text-muted-foreground" />
+          <span>{title}</span>
+        </CardTitle>
+      </CardHeader>
+      <CardContent className="border-t px-4 py-4">{children}</CardContent>
     </Card>
   );
 }
@@ -21,8 +22,8 @@ function SectionCard({ title, children }) {
 function Row({ label, children }) {
   return (
     <div className="flex items-start justify-between gap-4 border-b pb-3 last:border-0 last:pb-0">
-      <dt className="shrink-0 text-xs font-semibold text-muted-foreground">{label}</dt>
-      <dd className="min-w-0 text-right">{children}</dd>
+      <dt className="shrink-0 text-sm text-muted-foreground">{label}</dt>
+      <dd className="min-w-0 text-right text-sm">{children}</dd>
     </div>
   );
 }
@@ -47,21 +48,17 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit, hasSavedWebho
       <SectionCard title="Card summary">
         <dl className="space-y-3">
           <Row label="Provider">
-            <span className="font-bold text-foreground">{providerLabel}</span>
+            <span className="font-medium text-foreground">{providerLabel}</span>
           </Row>
           <Row label="Card name">
-            <span className="font-bold text-foreground">{form.name || "—"}</span>
+            <span className="font-medium text-foreground">{form.name || "—"}</span>
           </Row>
           <Row label="Mode">
-            <Badge
-              variant="outline"
-              className={
-                effectiveEnv === "live"
-                  ? "border-red-200 bg-red-50 text-red-800"
-                  : "border-amber-200 bg-amber-50 text-amber-800"
-              }
-            >
-              {effectiveEnv === "live" ? "LIVE — real donations" : "TEST — fake payments"}
+            <Badge variant="outline" className="gap-1.5 font-normal">
+              <span
+                className={`size-1.5 rounded-full ${effectiveEnv === "live" ? "bg-red-500" : "bg-amber-500"}`}
+              />
+              {effectiveEnv === "live" ? "Live — real donations" : "Test — fake payments"}
             </Badge>
           </Row>
           <Row label="Business country">
@@ -95,7 +92,7 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit, hasSavedWebho
             )}
           </Row>
           <Row label="Default card">
-            <span className={`font-bold ${form.isDefault ? "text-emerald-600" : "text-muted-foreground"}`}>
+            <span className={`font-medium ${form.isDefault ? "text-foreground" : "text-muted-foreground"}`}>
               {form.isDefault ? "Yes" : "No"}
             </span>
           </Row>
@@ -167,9 +164,9 @@ const GatewayReviewStep = ({ provider, form, effectiveEnv, isEdit, hasSavedWebho
       </SectionCard>
 
       {hasAdvanced || hasExtra ? (
-        <details className="rounded-lg border bg-card shadow-sm">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold text-foreground">
-            Advanced & extra settings
+        <details className="overflow-hidden rounded-xl border bg-card">
+          <summary className="cursor-pointer px-4 py-3 text-sm font-medium text-foreground">
+            Advanced &amp; extra settings
           </summary>
           <div className="space-y-4 border-t p-4">
             {hasAdvanced ? (
