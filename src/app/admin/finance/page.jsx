@@ -16,7 +16,15 @@ import AdminDonationsPage from "@/app/admin/donations/page";
 import AdminSchedulesPage from "@/app/admin/schedules/page";
 import AdminFundBreakdownPage from "@/app/admin/fund-breakdown/page";
 
+const AnalyticsTab = () => null;
+
 const FINANCE_TABS = [
+  {
+    value: "analytics",
+    label: "Analytics",
+    permission: ["transactions.read", "schedules.read"],
+    Component: AnalyticsTab,
+  },
   {
     value: "transactions",
     label: "Transactions",
@@ -46,7 +54,7 @@ const FinancePageContent = () => {
   const { admin } = useAdminAuth();
   const [selectedTab, setSelectedTab] = useState(() => {
     const requested = String(searchParams.get("tab") || "");
-    return FINANCE_TABS.some((tab) => tab.value === requested) ? requested : "transactions";
+    return FINANCE_TABS.some((tab) => tab.value === requested) ? requested : "analytics";
   });
   const [refreshKey, setRefreshKey] = useState(0);
 
@@ -61,7 +69,11 @@ const FinancePageContent = () => {
 
   useEffect(() => {
     const requested = String(searchParams.get("tab") || "");
-    if (!requested) return;
+    if (!requested) {
+      const fallback = allowedTabs[0]?.value || "";
+      setSelectedTab(fallback);
+      return;
+    }
     if (!allowedTabs.some((tab) => tab.value === requested)) return;
     setSelectedTab(requested);
   }, [searchParams, allowedTabs]);
