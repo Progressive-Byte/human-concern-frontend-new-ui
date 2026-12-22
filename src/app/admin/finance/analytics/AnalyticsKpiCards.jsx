@@ -52,12 +52,12 @@ const AnalyticsKpiCards = ({ summary, loading }) => {
     <Card className="gap-0 overflow-hidden py-0">
       <div className="grid grid-cols-1 gap-px bg-border sm:grid-cols-2 lg:grid-cols-4">
         <Metric label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
+        <Metric label="Collected" value={money(kpis.collected)} sub="Payments received" />
         <Metric
           label="Weekly Average"
           value={money(summary?.weeklyAverage)}
           sub="Committed per week in range"
         />
-        <Metric label="Collected" value={money(kpis.collected)} sub="Payments received" />
         <Metric label="MRR" value={money(kpis.mrr)} sub="Due this month" />
       </div>
       <div className="grid grid-cols-2 gap-3 border-t bg-muted/30 px-5 py-3 sm:grid-cols-4">

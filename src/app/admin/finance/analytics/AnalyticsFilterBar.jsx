@@ -1,10 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import FilterSelectPill from "./FilterSelectPill";
@@ -45,23 +44,14 @@ const TOUCH_OPTIONS = [
   { value: "first", label: "First touch" },
 ];
 
-const ADVANCED_KEYS = [
-  "medium", "campaign", "touch", "term", "content", "transactionStatus",
-  "donationId", "donorId", "email", "paymentTransactionId", "currency",
-];
+const ATTRIBUTION_KEYS = ["medium", "touch"];
+const DETAIL_KEYS = ["transactionStatus"];
+const ADVANCED_KEYS = ["medium", "touch", "transactionStatus"];
 
 const ADVANCED_LABELS = {
   medium: "Medium",
-  campaign: "UTM campaign",
   touch: "Touch",
-  term: "UTM term",
-  content: "UTM content",
   transactionStatus: "Status",
-  donationId: "Donation ID",
-  donorId: "Donor ID",
-  email: "Email",
-  paymentTransactionId: "Payment ID",
-  currency: "Currency",
 };
 
 function AdvancedField({ label, children }) {
@@ -75,7 +65,13 @@ function AdvancedField({ label, children }) {
 
 const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
   const [open, setOpen] = useState(false);
+  const [showAdvanced, setShowAdvanced] = useState(false);
   const set = (key) => (value) => onChange({ [key]: value });
+
+  function handlePopoverChange(next) {
+    setOpen(next);
+    if (!next) setShowAdvanced(false);
+  }
 
   const campaignOptions = [
     { value: "", label: "All campaigns" },
@@ -102,6 +98,8 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
   ];
 
   const advancedActive = ADVANCED_KEYS.filter((key) => Boolean(filters?.[key]));
+  const attributionActive = ATTRIBUTION_KEYS.filter((key) => Boolean(filters?.[key])).length;
+  const detailActive = DETAIL_KEYS.filter((key) => Boolean(filters?.[key])).length;
   const hasActiveFilter =
     advancedActive.length > 0 ||
     Boolean(filters.source || filters.campaignId || filters.fundCode || filters.designationId || filters.device || filters.donationType || filters.bucket) ||
@@ -156,7 +154,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
           onChange={set("donationType")}
         />
 
-        <Popover open={open} onOpenChange={setOpen}>
+        <Popover open={open} onOpenChange={handlePopoverChange}>
           <PopoverTrigger
             className={buttonVariants({
               variant: "outline",
@@ -172,81 +170,80 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
               </span>
             ) : null}
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-[430px] max-w-[calc(100vw-2rem)] p-4">
-            <div className="mb-3 text-sm font-semibold text-foreground">More filters</div>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <AdvancedField label="Medium (utm_medium)">
-                <AdminSelect
-                  value={filters.medium || ""}
-                  onChange={set("medium")}
-                  options={mediumOptions}
-                  className="h-8 w-full text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Marketing campaign (utm_campaign)">
-                <Input
-                  value={filters.campaign || ""}
-                  onChange={(e) => set("campaign")(e.target.value)}
-                  placeholder="ramadan2027"
-                  className="h-8 text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Attribution touch">
-                <AdminSelect
-                  value={filters.touch || ""}
-                  onChange={set("touch")}
-                  options={TOUCH_OPTIONS}
-                  className="h-8 w-full text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Term (utm_term)">
-                <Input
-                  value={filters.term || ""}
-                  onChange={(e) => set("term")(e.target.value)}
-                  placeholder="utm_term"
-                  className="h-8 text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Content (utm_content)">
-                <Input
-                  value={filters.content || ""}
-                  onChange={(e) => set("content")(e.target.value)}
-                  placeholder="utm_content"
-                  className="h-8 text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Transaction status">
-                <AdminSelect
-                  value={filters.transactionStatus || ""}
-                  onChange={set("transactionStatus")}
-                  options={TX_STATUSES}
-                  className="h-8 w-full text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="HCI Donation ID">
-                <Input
-                  value={filters.donationId || ""}
-                  onChange={(e) => set("donationId")(e.target.value)}
-                  placeholder="Invoice id"
-                  className="h-8 text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Donor email">
-                <Input
-                  value={filters.email || ""}
-                  onChange={(e) => set("email")(e.target.value)}
-                  placeholder="donor@example.com"
-                  className="h-8 text-xs"
-                />
-              </AdvancedField>
-              <AdvancedField label="Payment transaction ID">
-                <Input
-                  value={filters.paymentTransactionId || ""}
-                  onChange={(e) => set("paymentTransactionId")(e.target.value)}
-                  placeholder="pi_… / order id"
-                  className="h-8 text-xs"
-                />
-              </AdvancedField>
+          <PopoverContent align="start" className="w-[360px] max-w-[calc(100vw-2rem)] p-0">
+            <div className="border-b px-4 py-3">
+              <div className="text-sm font-semibold text-foreground">More filters</div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                Narrow results by attribution or transaction details.
+              </div>
+            </div>
+
+            <div className="space-y-4 p-4">
+              <div>
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                    Attribution
+                  </span>
+                  {attributionActive ? (
+                    <span className="text-[11px] text-muted-foreground">
+                      {attributionActive} applied
+                    </span>
+                  ) : null}
+                </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <AdvancedField label="Medium">
+                    <AdminSelect
+                      value={filters.medium || ""}
+                      onChange={set("medium")}
+                      options={mediumOptions}
+                      className="h-8 w-full text-xs"
+                    />
+                  </AdvancedField>
+                  <AdvancedField label="Touch">
+                    <AdminSelect
+                      value={filters.touch || ""}
+                      onChange={set("touch")}
+                      options={TOUCH_OPTIONS}
+                      className="h-8 w-full text-xs"
+                    />
+                  </AdvancedField>
+                </div>
+              </div>
+
+              <div className="border-t pt-3">
+                <button
+                  type="button"
+                  onClick={() => setShowAdvanced((value) => !value)}
+                  className="flex w-full items-center justify-between gap-2 text-left"
+                >
+                  <span className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                    Advanced filters
+                    {detailActive ? (
+                      <span className="rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+                        {detailActive}
+                      </span>
+                    ) : null}
+                  </span>
+                  <ChevronDown
+                    className={`size-4 text-muted-foreground transition-transform ${
+                      showAdvanced ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {showAdvanced ? (
+                  <div className="mt-3 grid grid-cols-2 gap-3">
+                    <AdvancedField label="Status">
+                      <AdminSelect
+                        value={filters.transactionStatus || ""}
+                        onChange={set("transactionStatus")}
+                        options={TX_STATUSES}
+                        className="h-8 w-full text-xs"
+                      />
+                    </AdvancedField>
+                  </div>
+                ) : null}
+              </div>
             </div>
           </PopoverContent>
         </Popover>
