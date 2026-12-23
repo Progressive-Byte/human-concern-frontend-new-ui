@@ -9,6 +9,7 @@ import CampaignUpsertModal from "./components/CampaignUpsertModal";
 import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Button } from "@/components/ui/button";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -21,16 +22,20 @@ function useDebouncedValue(value, delayMs) {
   return debounced;
 }
 
-const AdminCampaignsPage = () => {
-  const [filters, setFilters] = useState({
-    page: "1",
-    limit: "10",
-    sort: "createdAt",
-    order: "desc",
-    q: "",
-    status: "",
-  });
+const DEFAULT_FILTERS = {
+  page: "1",
+  limit: "10",
+  sort: "createdAt",
+  order: "desc",
+  q: "",
+  status: "",
+};
 
+const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
+
+const AdminCampaignsPage = () => {
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [urlReady, setUrlReady] = useState(false);
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
   const [loading, setLoading] = useState(true);
@@ -60,6 +65,35 @@ const AdminCampaignsPage = () => {
   }
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const next = { ...DEFAULT_FILTERS };
+    for (const key of URL_FILTER_KEYS) {
+      if (!sp.has(key)) continue;
+      const raw = sp.get(key);
+      if (raw !== null) next[key] = raw;
+    }
+    setFilters(next);
+    setUrlReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of URL_FILTER_KEYS) {
+      const value = String(filters[key] ?? "");
+      const defaultValue = String(DEFAULT_FILTERS[key] ?? "");
+      if (!value || value === defaultValue) sp.delete(key);
+      else sp.set(key, value);
+    }
+    const query = sp.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [filters, urlReady]);
+
+  useEffect(() => {
+    if (!urlReady) return;
     let alive = true;
 
     async function load() {
@@ -92,10 +126,20 @@ const AdminCampaignsPage = () => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey]);
+  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey, urlReady]);
 
   const currency = useMemo(() => items?.find((i) => i?.currency)?.currency || "USD", [items]);
   const pagination = meta?.pagination || null;
+  const hasActiveFilters = Boolean(
+    filters.q ||
+    filters.status ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.order !== DEFAULT_FILTERS.order
+  );
+
+  function clearFilters() {
+    setFilters((prev) => ({ ...DEFAULT_FILTERS, limit: prev.limit }));
+  }
 
   function setPage(next) {
     setFilters((prev) => ({ ...prev, page: String(next) }));
@@ -110,15 +154,22 @@ const AdminCampaignsPage = () => {
       {error && (
         <Alert variant="destructive">
           <AlertIcon size={16} />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       )}
 
       <CampaignsFilters
         q={filters.q}
         status={filters.status}
+        hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        onClearFilters={clearFilters}
       />
 
       <CampaignsTable
@@ -126,6 +177,19 @@ const AdminCampaignsPage = () => {
         currency={currency}
         loading={loading}
         pagination={pagination}
+        sort={filters.sort}
+        order={filters.order}
+        hasActiveFilters={hasActiveFilters}
+        onSort={(field) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            sort: field,
+            order: prev.sort === field ? (prev.order === "asc" ? "desc" : "asc") : "desc",
+          }))
+        }
+        onClearFilters={clearFilters}
+        onCreate={openCreate}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}
         onEdit={openEdit}

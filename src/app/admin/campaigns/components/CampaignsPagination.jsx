@@ -49,7 +49,7 @@ const CampaignsPagination = ({ pagination, onPrev, onNext }) => {
         </div>
       </div>
 
-      <span className="text-sm text-muted-foreground">{limit} per page</span>
+      <span className="text-sm text-muted-foreground">Page size: {limit}</span>
     </div>
   );
 };
