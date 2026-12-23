@@ -51,7 +51,7 @@ const DonationsFilters = ({
           onChange={(next) => onChangeStatus?.(next)}
           options={[
             { value: "", label: "All statuses" },
-            { value: "succeeded", label: "Succeeded" },
+            { value: "succeeded", label: "Completed" },
             { value: "failed", label: "Failed" },
             { value: "refunded", label: "Refunded" },
             { value: "processing", label: "Processing" },

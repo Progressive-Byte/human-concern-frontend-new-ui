@@ -75,6 +75,7 @@ export default function TableColumnPicker({ tableKey, columns = [], className = 
     .filter((column) => !column.fixed && hidden.has(column.key))
     .map((column) => column.index)
     .filter((index) => Number.isInteger(index) && index > 0);
+  const visibleCount = Math.max(0, columns.length - hidden.size);
 
   const scope = tableColumnClass(tableKey);
   const selectors = hiddenIndices
@@ -87,12 +88,15 @@ export default function TableColumnPicker({ tableKey, columns = [], className = 
       <div className={`flex items-center justify-end ${className}`.trim()}>
         <Popover>
           <PopoverTrigger
-            aria-label="Choose columns"
+            aria-label={`Choose columns (${visibleCount} of ${columns.length} visible)`}
             className="flex h-8 w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             <span className="inline-flex items-center gap-1.5">
               <Columns3 className="size-4" />
               Columns
+              <span className="text-xs text-muted-foreground">
+                ({visibleCount}/{columns.length})
+              </span>
             </span>
             <ChevronDown className="size-4 text-muted-foreground" />
           </PopoverTrigger>

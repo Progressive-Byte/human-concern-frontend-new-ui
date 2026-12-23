@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { ChevronDown, ChevronUp, ChevronsUpDown, Copy } from "lucide-react";
+import { Check, ChevronDown, ChevronUp, ChevronsUpDown, Clock, Copy, RotateCcw, X } from "lucide-react";
 import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
@@ -26,8 +26,13 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { formatCurrency } from "@/utils/helpers";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import DonationRowActions from "./DonationRowActions";
-import DonationStatusPill from "./DonationStatusPill";
 
 function formatDate(value) {
   if (!value) return "—";
@@ -57,6 +62,26 @@ function causeNamesFor(row) {
   const fallback = String(row?.causeLabel || "").trim();
   if (!fallback || fallback === "—") return [];
   return Array.from(new Set(fallback.split(",").map((name) => name.trim()).filter(Boolean)));
+}
+
+function statusMeta(status) {
+  const key = String(status || "").toLowerCase();
+  if (key === "completed" || key === "succeeded") {
+    return { label: "Completed", Icon: Check, tone: "text-emerald-600" };
+  }
+  if (key === "failed") {
+    return { label: "Failed", Icon: X, tone: "text-red-600" };
+  }
+  if (key === "pending") {
+    return { label: "Pending", Icon: Clock, tone: "text-amber-600" };
+  }
+  if (key === "processing") {
+    return { label: "Processing", Icon: Clock, tone: "text-amber-600" };
+  }
+  if (key === "refunded") {
+    return { label: "Refunded", Icon: RotateCcw, tone: "text-muted-foreground" };
+  }
+  return { label: key || "Unknown", Icon: null, tone: "text-muted-foreground" };
 }
 
 function SortableHead({ label, field, align = "left", sort, order, onSort }) {
@@ -129,13 +154,13 @@ const DonationsTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
+      <TooltipProvider delay={100}>
+        <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Payment ID</TableHead>
             <TableHead className={tableHeadClass}>Donor</TableHead>
             <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
-            <SortableHead label="Status" field="status" sort={sort} order={order} onSort={onSort} />
             <SortableHead label="Date" field="createdAt" sort={sort} order={order} onSort={onSort} />
             <TableHead className={tableHeadClass}>Campaign</TableHead>
             <TableHead className={tableHeadClass}>Source</TableHead>
@@ -149,10 +174,10 @@ const DonationsTable = ({
 
         <TableBody>
           {loading ? (
-            <AdminTableSkeletonRows colSpan={12} height="h-16" />
+            <AdminTableSkeletonRows colSpan={11} height="h-16" />
           ) : rows.length === 0 ? (
             <AdminTableEmptyRow
-              colSpan={12}
+              colSpan={11}
               title="No transactions found"
               description={
                 hasActiveFilters
@@ -180,7 +205,8 @@ const DonationsTable = ({
               // Processor fee/net are recorded when the payment settles; blank until then.
               const fees = Number(d?.fees || 0);
               const netAmount = Number(d?.netAmount || 0);
-              const status = String(d?.statusLabel || d?.status || "—");
+              const status = statusMeta(d?.statusLabel || d?.status);
+              const StatusIcon = status.Icon;
               const createdAt = d?.createdAt;
               // Each payment is formatted in its OWN currency; one CAD row must not relabel USD ones.
               const rowCurrency = String(d?.currency || currency || "USD");
@@ -259,10 +285,30 @@ const DonationsTable = ({
                   </TableCell>
 
                   <TableCell className="h-16 px-4 py-0">
-                    <DonationStatusPill status={status} />
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <span>{formatDate(createdAt)}</span>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span
+                              aria-label={`Status: ${status.label}`}
+                              tabIndex={0}
+                              className={`inline-flex size-5 items-center justify-center rounded-full ${status.tone} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                            >
+                              {StatusIcon ? (
+                                <StatusIcon className="size-3.5" />
+                              ) : (
+                                <span className="size-1.5 rounded-full bg-current" />
+                              )}
+                            </span>
+                          }
+                        />
+                        <TooltipContent side="top" sideOffset={6}>
+                          {status.label}
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
                   </TableCell>
-
-                  <TableCell className="h-16 px-4 py-0 text-muted-foreground">{formatDate(createdAt)}</TableCell>
 
                   <TableCell className="h-16 max-w-[260px] px-4 py-0">
                     <div className="min-w-0">
@@ -313,7 +359,8 @@ const DonationsTable = ({
             })
           )}
         </TableBody>
-      </Table>
+        </Table>
+      </TooltipProvider>
 
       <AdminTablePagination
         page={page}

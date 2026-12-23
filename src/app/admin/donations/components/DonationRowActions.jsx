@@ -74,7 +74,7 @@ const DonationRowActions = ({ donation }) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Row actions" className={buttonVariants({ variant: "ghost", size: "icon" })}>
+      <DropdownMenuTrigger aria-label="Transaction actions" className={buttonVariants({ variant: "ghost", size: "icon" })}>
         <MoreHorizontal />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
@@ -83,7 +83,7 @@ const DonationRowActions = ({ donation }) => {
         </DropdownMenuItem>
         {isCompleted ? (
           <DropdownMenuItem disabled={!donationId || sending} onClick={handleSendReceipt}>
-            {sending ? "Sending…" : "Send Receipt"}
+            {sending ? "Sending…" : "Send receipt"}
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem disabled={!id} onClick={handleCopyId}>
