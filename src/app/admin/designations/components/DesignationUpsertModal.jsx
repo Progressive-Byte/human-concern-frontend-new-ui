@@ -26,7 +26,7 @@ const DesignationUpsertModal = ({ open, mode, designation, onClose, onSuccess })
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
 
-  const title = useMemo(() => (isEdit ? "Edit Designation" : "Create New Designation"), [isEdit]);
+  const title = useMemo(() => (isEdit ? "Edit Designation" : "Create Designation"), [isEdit]);
   const primaryLabel = useMemo(() => (isEdit ? "Save Changes" : "Create Designation"), [isEdit]);
 
   useEffect(() => {
@@ -90,7 +90,11 @@ const DesignationUpsertModal = ({ open, mode, designation, onClose, onSuccess })
       <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Designation codes are used to tag donations for reporting.</DialogDescription>
+          <DialogDescription>
+            {isEdit
+              ? "Update this designation's name or code."
+              : "Designation codes are used to tag donations for reporting."}
+          </DialogDescription>
         </DialogHeader>
 
         {error ? (
@@ -101,7 +105,7 @@ const DesignationUpsertModal = ({ open, mode, designation, onClose, onSuccess })
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="designation-name">Designation Name</Label>
+            <Label htmlFor="designation-name">Designation name</Label>
             <Input
               id="designation-name"
               value={name}
@@ -111,13 +115,18 @@ const DesignationUpsertModal = ({ open, mode, designation, onClose, onSuccess })
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="designation-code">Designation Code</Label>
+            <Label htmlFor="designation-code">Designation code</Label>
             <Input
               id="designation-code"
               value={code}
               onChange={(e) => setCode(e.target.value)}
               placeholder="e.g. 100"
             />
+            {isEdit ? (
+              <p className="text-xs text-muted-foreground">
+                Changing an existing code can affect reports and future allocations.
+              </p>
+            ) : null}
           </div>
 
           <DialogFooter>

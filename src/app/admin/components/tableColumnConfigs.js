@@ -43,7 +43,8 @@ export const TABLE_COLUMN_CONFIGS = {
     { key: "code", label: "Designation Code", index: 1, fixed: true },
     { key: "name", label: "Designation Name", index: 2 },
     { key: "status", label: "Status", index: 3 },
-    { key: "actions", label: "Actions", index: 4, fixed: true },
+    { key: "created", label: "Created On", index: 4 },
+    { key: "actions", label: "Actions", index: 5, fixed: true },
   ],
   addons: [
     { key: "addon", label: "Add-On", index: 1, fixed: true },

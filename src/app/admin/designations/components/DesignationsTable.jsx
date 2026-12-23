@@ -1,6 +1,10 @@
-import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+"use client";
 
+import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
@@ -10,69 +14,180 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import DesignationRowActions from "./DesignationRowActions";
 import DesignationStatusPill from "./DesignationStatusPill";
 
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
 
-const DesignationsTable = ({ items, loading, onEdit, onArchive, onRestore }) => {
-  const rows = Array.isArray(items) ? items : [];
+function SortableHead({ label, field, sort, order, onSort }) {
+  const active = sort === field;
+  const Icon = active ? (order === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
 
   return (
-    <Table className={`${tableColumnClass("designations")} min-w-[680px]`}>
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Designation Code</TableHead>
-          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Designation Name</TableHead>
-          <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
-          <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
-            <span className="sr-only">Actions</span>
-          </TableHead>
-        </TableRow>
-      </TableHeader>
+    <TableHead
+      aria-sort={active ? (order === "asc" ? "ascending" : "descending") : "none"}
+      className="h-11 px-0 text-xs font-semibold text-foreground"
+    >
+      <button
+        type="button"
+        onClick={() => onSort?.(field)}
+        className="flex h-11 w-full items-center gap-1 px-4 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80"
+      >
+        <span>{label}</span>
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-muted-foreground"}`} />
+      </button>
+    </TableHead>
+  );
+}
 
-      <TableBody>
-        {loading ? (
-          [0, 1, 2, 3].map((row) => (
-            <TableRow key={row} className="hover:bg-transparent">
-              <TableCell colSpan={4} className="h-11 px-4 py-2">
-                <Skeleton className="h-6 w-full rounded-md" />
-              </TableCell>
-            </TableRow>
-          ))
-        ) : rows.length === 0 ? (
-          <TableRow className="hover:bg-transparent">
-            <TableCell colSpan={4} className="h-[240px] px-4 py-0 text-center">
-              <div className="flex flex-col items-center justify-center">
-                <p className="text-base font-semibold text-foreground">No designations found</p>
-                <p className="mt-1 text-sm text-muted-foreground">No designations match these filters.</p>
-              </div>
-            </TableCell>
-          </TableRow>
-        ) : (
-          rows.map((item) => (
-            <TableRow key={item?.id || item?.code} className="group hover:bg-muted/50">
-              <TableCell className="h-11 px-4 py-0">
-                <Badge variant="secondary">{item?.code || "—"}</Badge>
-              </TableCell>
+const DesignationsTable = ({
+  items,
+  loading,
+  pagination,
+  sort = "createdAt",
+  order = "desc",
+  hasActiveFilters = false,
+  onSort,
+  onClearFilters,
+  onCreate,
+  onPrevPage,
+  onNextPage,
+  onEdit,
+  onArchive,
+  onRestore,
+}) => {
+  const rows = Array.isArray(items) ? items : [];
+  const page = Number(pagination?.page || 1);
+  const limit = Number(pagination?.limit || 50);
+  const total = Number(pagination?.total || 0);
+  const totalPages = Number(pagination?.totalPages || 1);
+  const start = total === 0 ? 0 : (page - 1) * limit + 1;
+  const end = Math.min(page * limit, total);
 
-              <TableCell className="h-11 w-[360px] max-w-[360px] px-4 py-0">
-                <div className="truncate font-medium text-foreground" title={item?.name || ""}>
-                  {item?.name || "—"}
-                </div>
-              </TableCell>
+  return (
+    <div className="space-y-4">
+      <div className="overflow-hidden rounded-xl bg-card/40 p-1">
+        <TooltipProvider delay={100}>
+          <Table className={`${tableColumnClass("designations")} min-w-[760px]`}>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <SortableHead label="Designation Code" field="code" sort={sort} order={order} onSort={onSort} />
+                <SortableHead label="Designation Name" field="name" sort={sort} order={order} onSort={onSort} />
+                <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
+                <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
+                <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
 
-              <TableCell className="h-11 px-4 py-0">
-                <DesignationStatusPill status={item?.status} />
-              </TableCell>
+            <TableBody>
+              {loading ? (
+                [0, 1, 2, 3].map((row) => (
+                  <TableRow key={row} className="hover:bg-transparent">
+                    <TableCell colSpan={5} className="h-11 px-4 py-2">
+                      <Skeleton className="h-6 w-full rounded-md" />
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : rows.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={5} className="h-[240px] px-4 py-0 text-center">
+                    <div className="flex flex-col items-center justify-center">
+                      <p className="text-base font-semibold text-foreground">
+                        {hasActiveFilters ? "No designations found" : "No designations yet"}
+                      </p>
+                      <p className="mt-1 text-sm text-muted-foreground">
+                        {hasActiveFilters
+                          ? "No designations match these filters."
+                          : "Create your first designation to get started."}
+                      </p>
+                      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                        {hasActiveFilters ? (
+                          <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                            Clear filters
+                          </Button>
+                        ) : null}
+                        {onCreate ? (
+                          <Button type="button" size="sm" onClick={onCreate}>
+                            Create Designation
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ) : (
+                rows.map((item) => (
+                  <TableRow key={item?.id || item?.code} className="group hover:bg-muted/50">
+                    <TableCell className="h-11 px-4 py-0">
+                      <Badge variant="secondary" className="font-mono">{item?.code || "—"}</Badge>
+                    </TableCell>
 
-              <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
-                <DesignationRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
-              </TableCell>
-            </TableRow>
-          ))
-        )}
-      </TableBody>
-    </Table>
+                    <TableCell className="h-11 max-w-[360px] px-4 py-0">
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <button
+                              type="button"
+                              onClick={() => onEdit?.(item)}
+                              className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+                            >
+                              {item?.name || "—"}
+                            </button>
+                          }
+                        />
+                        <TooltipContent>{item?.name || "—"}</TooltipContent>
+                      </Tooltip>
+                    </TableCell>
+
+                    <TableCell className="h-11 px-4 py-0">
+                      <DesignationStatusPill status={item?.status} />
+                    </TableCell>
+
+                    <TableCell className="h-11 px-4 py-0 text-muted-foreground">
+                      {formatDate(item?.createdAt)}
+                    </TableCell>
+
+                    <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
+                      <DesignationRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
+                    </TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
+        </TooltipProvider>
+      </div>
+
+      {pagination && total > 0 ? (
+        <AdminTablePagination
+          page={page}
+          totalPages={totalPages}
+          hasPrev={page > 1}
+          hasNext={page < totalPages}
+          onPrev={onPrevPage}
+          onNext={onNextPage}
+          summary={
+            <>
+              Showing <span className="font-medium text-foreground">{start} - {end}</span> of{" "}
+              <span className="font-medium text-foreground">{total}</span> designations
+            </>
+          }
+        />
+      ) : null}
+    </div>
   );
 };
 

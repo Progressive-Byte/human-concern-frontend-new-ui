@@ -25,14 +25,14 @@ function getConfirmCopy(action) {
   if (action === "archive") {
     return {
       title: "Archive designation?",
-      description: "Archived designations are removed from active use.",
+      description: "Archived designations are removed from active use. Designations used by active forms cannot be archived.",
       confirmText: "Archive",
     };
   }
   if (action === "restore") {
     return {
       title: "Restore designation?",
-      description: "This will restore the designation from archived state.",
+      description: "This will restore the designation to active.",
       confirmText: "Restore",
     };
   }
