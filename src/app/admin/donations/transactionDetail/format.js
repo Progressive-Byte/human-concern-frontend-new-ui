@@ -22,9 +22,11 @@ export function computeAmounts(detail) {
   const amounts = detail?.amounts || {};
   const total = toNumber(amounts.total);
   const addonsTotal = toNumber(amounts.addonsTotal);
-  const tipAmount = toNumber(amounts.tipAmount);
   const fees = toNumber(amounts.fees);
-  const baseAmount = toNumber(amounts.baseAmount, Math.max(0, total - addonsTotal - tipAmount));
+  const rawTipAmount = toNumber(amounts.tipAmount);
+  const baseAmount = toNumber(amounts.baseAmount, Math.max(0, total - addonsTotal - rawTipAmount));
+  const derivedTip = Math.max(0, Number((total - baseAmount - addonsTotal).toFixed(2)));
+  const tipAmount = rawTipAmount > 0 ? rawTipAmount : derivedTip;
   const netAmount = toNumber(amounts.netAmount, total - fees);
 
   return { total, baseAmount, addonsTotal, tipAmount, fees, netAmount };
