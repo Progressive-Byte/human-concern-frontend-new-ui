@@ -22,7 +22,7 @@ const ScheduleDonorCard = ({ schedule, loading = false }) => {
     .toUpperCase();
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Donor</CardTitle>
       </CardHeader>

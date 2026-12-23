@@ -26,7 +26,7 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
     : "";
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Admin actions</CardTitle>
       </CardHeader>

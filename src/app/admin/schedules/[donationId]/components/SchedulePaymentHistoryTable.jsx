@@ -116,7 +116,7 @@ const SchedulePaymentHistoryTable = ({
   }
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Payment history</CardTitle>
         <CardDescription>

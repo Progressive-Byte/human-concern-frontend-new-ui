@@ -32,7 +32,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Transaction activity</CardTitle>
       </CardHeader>

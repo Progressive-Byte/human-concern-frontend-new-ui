@@ -49,7 +49,7 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
   const primaryCause = String(schedule?.primaryCauseLabel || "");
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Recurring Details</CardTitle>
         <CardDescription>Total, progress, and reference.</CardDescription>

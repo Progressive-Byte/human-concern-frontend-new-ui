@@ -27,7 +27,7 @@ const ScheduleStatsCard = ({ stats, loading = false, currency = "USD" }) => {
   const skipCount = Number(s?.skipCount ?? 0);
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Statistics</CardTitle>
         <CardDescription>{"Totals for this recurring payment."}</CardDescription>

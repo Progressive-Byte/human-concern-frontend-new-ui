@@ -43,7 +43,7 @@ const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
       ) : null}
 
       {loading ? (
-        <Card>
+        <Card className="ring-0">
           <CardHeader>
             <Skeleton className="h-6 w-64 rounded-md" />
             <Skeleton className="h-4 w-80 rounded-md" />
@@ -53,7 +53,7 @@ const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
           </CardContent>
         </Card>
       ) : (
-        <Card>
+        <Card className="ring-0">
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1">
               <CardTitle className="truncate text-xl">{formName}</CardTitle>

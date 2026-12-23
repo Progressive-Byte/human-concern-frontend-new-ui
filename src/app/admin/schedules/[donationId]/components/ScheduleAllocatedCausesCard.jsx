@@ -13,7 +13,7 @@ const ScheduleAllocatedCausesCard = ({ allocatedCauses, loading = false, currenc
       : [];
 
   return (
-    <Card>
+    <Card className="ring-0">
       <CardHeader>
         <CardTitle>Allocated causes</CardTitle>
       </CardHeader>
