@@ -224,6 +224,12 @@ const TransactionDetailClient = () => {
     .replace(/[^A-Za-z0-9._-]/g, "-");
   const receiptTitle = "Your donation receipt";
   const receiptButtonLabel = receipt?.sentAt ? "View receipt" : "Preview receipt";
+  const paidAt = transaction.paidAt || null;
+  const primaryDate = paidAt || transaction.createdAt;
+  const primaryDateLabel = paidAt ? "Paid" : "Created";
+  const showCreatedSeparately = Boolean(
+    paidAt && transaction.createdAt && formatDateTime(paidAt) !== formatDateTime(transaction.createdAt)
+  );
 
   return (
     <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
@@ -269,8 +275,8 @@ const TransactionDetailClient = () => {
                 <span className="truncate text-foreground">{donor?.name || "—"}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <span className="text-muted-foreground">Created</span>
-                <span className="text-foreground">{formatDateTime(transaction.createdAt)}</span>
+                <span className="text-muted-foreground">{primaryDateLabel}</span>
+                <span className="text-foreground">{formatDateTime(primaryDate)}</span>
               </div>
               {designations.length ? (
                 <div className="flex min-w-0 items-center gap-1.5">
@@ -401,11 +407,18 @@ const TransactionDetailClient = () => {
                     <MetaField label="Payment method">{paymentMethodLabel}</MetaField>
                   ) : null}
                   {paymentMethodExpiry ? <MetaField label="Expires">{paymentMethodExpiry}</MetaField> : null}
-                  {transaction.paidAt ? <MetaField label="Paid">{formatDateTime(transaction.paidAt)}</MetaField> : null}
+                  {showCreatedSeparately ? (
+                    <MetaField label="Created">{formatDateTime(transaction.createdAt)}</MetaField>
+                  ) : null}
                   {showDueDate ? <MetaField label="Due date">{formatDateTime(transaction.dueDate)}</MetaField> : null}
                 </div>
               </div>
 
+            </div>
+          </SectionCard>
+
+          <SectionCard title="Receipt & references">
+            <div className="space-y-4">
               {transaction.status === "succeeded" ? (
                 <div>
                   <div className="mb-2 text-xs font-medium text-muted-foreground">Receipt email</div>
@@ -499,7 +512,8 @@ const TransactionDetailClient = () => {
                     ) : null}
                   </div>
                 </div>
-              </div>            </div>
+              </div>
+            </div>
           </SectionCard>
         </div>
 
