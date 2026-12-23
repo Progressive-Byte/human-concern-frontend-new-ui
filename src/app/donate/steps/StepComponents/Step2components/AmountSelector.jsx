@@ -315,9 +315,6 @@ const AmountSelector = ({
                 className="flex-1 pr-4 py-2.5 sm:py-3 text-[13px] sm:text-[16px] outline-none bg-transparent text-[#383838]"
               />
             </div>
-            {customAmountError && (
-              <p className="text-[12px] text-red-600 mt-1.5 px-1">{customAmountError}</p>
-            )}
           </div>
 
           {feeSlot ? <div>{feeSlot}</div> : null}

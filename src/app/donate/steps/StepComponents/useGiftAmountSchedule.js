@@ -293,6 +293,43 @@ export function useGiftAmountSchedule({
     return out;
   }, [resolvedAmountCents]);
 
+  // Campaign limits check only the first payment's base amount. Tips, add-ons and fees
+  // are not part of this number.
+  const sortedScheduleDates = useMemo(() => [...scheduleDates].sort(), [scheduleDates]);
+  const firstPaymentBase = useMemo(() => {
+    if (!isRecurring) return Number(effectiveAmount) || 0;
+    const firstDate = sortedScheduleDates[0];
+    if (!firstDate) return 0;
+    const override = scheduleState.scheduleConfig?.dateAmounts?.[firstDate];
+    if (override !== undefined && override !== null && String(override).trim() !== "" && Number.isFinite(Number(override))) {
+      return Number(override);
+    }
+    const resolved = resolvedAmountDollars[firstDate];
+    if (resolved !== undefined && resolved !== null && Number.isFinite(Number(resolved))) {
+      return Number(resolved);
+    }
+    return Number(defaultPerDate) || 0;
+  }, [isRecurring, effectiveAmount, sortedScheduleDates, scheduleState.scheduleConfig?.dateAmounts, resolvedAmountDollars, defaultPerDate]);
+
+  const amountLimitError = useMemo(() => {
+    if (!Number.isFinite(firstPaymentBase) || firstPaymentBase <= 0) return "";
+    const currencyCode = data.currency ?? "USD";
+    const rateEntry = (currenciesWithRates ?? []).find((x) => x.currency === currencyCode);
+    const rate = rateEntry ? (parseFloat(rateEntry.rate) || 1) : 1;
+    const round2 = (v) => Math.round(v * 100) / 100;
+    const converted = round2(firstPaymentBase);
+    const fmt = (v) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(2));
+    const min = minDonation != null ? round2(Number(minDonation) * rate) : null;
+    if (min != null && converted < min) {
+      return `First payment must be at least ${sym}${fmt(min)}`;
+    }
+    const max = maxDonation != null ? round2(Number(maxDonation) * rate) : null;
+    if (max != null && converted > max) {
+      return `First payment must not exceed ${sym}${fmt(max)}`;
+    }
+    return "";
+  }, [firstPaymentBase, data.currency, currenciesWithRates, minDonation, maxDonation, sym]);
+
   // Sync local state to context in real-time. paymentType is included because Step 3 and the
   // summary read it from the context, and the link may have seeded it without a click.
   useEffect(() => {
@@ -330,6 +367,7 @@ export function useGiftAmountSchedule({
     activePreset: preset,
     openEnded: openEndedNext,
   }) => {
+    setAmountError(false);
     setOccurrences(occ);
     if (remOcc !== undefined) setRemainingOccurrences(remOcc);
     if (mk !== undefined) setMakeUpMissedDates(Boolean(mk));
@@ -342,6 +380,7 @@ export function useGiftAmountSchedule({
     // Same guard as the render: with no end date the choice is not offered, so it cannot be set.
     if (!showSplitChoice && val !== "repeat") return;
     setSplitMode(val);
+    setAmountError(false);
     // Switching to divide clears any per-date overrides so the new per-date
     // default (total ÷ count) applies evenly to all dates.
     if (val === "divide") {
@@ -408,7 +447,9 @@ export function useGiftAmountSchedule({
     defaultPresetId,
     initAmount,
     effectiveAmount,
+    firstPaymentBase,
     amountError,
+    amountLimitError,
     handleAmountChange,
     handlePaymentTypeChange,
     occurrences,

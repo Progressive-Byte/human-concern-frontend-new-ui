@@ -93,6 +93,7 @@ const Step1Gift = ({ campaignSlug }) => {
     initAmount,
     effectiveAmount,
     amountError,
+    amountLimitError,
     handleAmountChange,
     handlePaymentTypeChange,
     occurrences,
@@ -308,7 +309,7 @@ const Step1Gift = ({ campaignSlug }) => {
   };
 
   const validateAndNext = () => {
-    if (amountError) return;
+    if (amountError || amountLimitError) return;
 
     let giftError = null;
     if (!isPreview && !isEditMode) {
@@ -460,6 +461,9 @@ const Step1Gift = ({ campaignSlug }) => {
               ) : null
             }
           />
+          {amountLimitError && (
+            <p className="mt-2 text-[12px] font-medium text-red-600" role="alert">{amountLimitError}</p>
+          )}
         </div>
 
         {allowRecurring && (

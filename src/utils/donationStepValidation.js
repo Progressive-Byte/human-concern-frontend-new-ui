@@ -13,8 +13,7 @@ export const MAX_INSTALLMENTS = 365;
 const toDayKey = (v) => String(v ?? "").slice(0, 10);
 
 // Step 1 — amount, currency and the recurring schedule.
-// Min/max donation is enforced by AmountSelector, which already applies the backend's
-// total-based semantics with currency conversion.
+// Min/max donation is enforced on the first payment base amount by the amount step.
 export function validateAmountScheduleStep({
   amount,
   isRecurring,
