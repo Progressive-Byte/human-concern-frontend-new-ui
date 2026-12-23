@@ -386,7 +386,10 @@ const StripeCheckoutForm = ({ grandTotal, currency, isRecurring, actionSlot }) =
         */}
         <PaymentElement
           options={{
-            layout: "accordion",
+            layout: {
+              type: "accordion",
+              defaultCollapsed: false,
+            },
             paymentMethodOrder: ["card"],
             wallets: { link: "never" },
           }}
