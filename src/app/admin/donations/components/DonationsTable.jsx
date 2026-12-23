@@ -222,7 +222,7 @@ const DonationsTable = ({
                           openDetail(d);
                         }}
                         title={donorName}
-                        className="h-auto max-w-full justify-start truncate p-0 font-medium"
+                        className="h-auto max-w-full justify-start truncate p-0 font-medium group-hover:underline underline-offset-4"
                       >
                         {donorName}
                       </Button>
