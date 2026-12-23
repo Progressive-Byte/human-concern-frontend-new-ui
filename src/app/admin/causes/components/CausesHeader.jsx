@@ -12,7 +12,7 @@ const CausesHeader = ({ onCreate }) => {
   return (
     <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Donation Causes</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Causes</h1>
         <p className="mt-1 text-sm text-muted-foreground">Create and manage donation causes</p>
       </div>
 

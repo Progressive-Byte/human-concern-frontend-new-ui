@@ -22,12 +22,12 @@ function buildMenu(status) {
 }
 
 function getConfirmCopy(action) {
-  if (action === "archive") return { title: "Archive cause?", description: "Archived causes are removed from active use.", confirmText: "Archive" };
+  if (action === "archive") return { title: "Archive cause?", description: "Archived causes are removed from active use. Causes used by active forms cannot be archived.", confirmText: "Archive" };
   if (action === "restore") return { title: "Restore cause?", description: "This will restore the cause from archived state.", confirmText: "Restore" };
   return { title: "Confirm action", description: "", confirmText: "Confirm" };
 }
 
-const CauseRowActions = ({ item, onEdit, onDelete, onArchive, onRestore }) => {
+const CauseRowActions = ({ item, onEdit, onArchive, onRestore }) => {
   const [confirmAction, setConfirmAction] = useState("");
   const [loading, setLoading] = useState(false);
 

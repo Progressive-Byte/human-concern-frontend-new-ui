@@ -74,7 +74,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
   const [zakatEligible, setZakatEligible] = useState(false);
   const [enabled, setEnabled] = useState(true);
 
-  const title = useMemo(() => (isEdit ? "Edit Cause" : "Create New Cause"), [isEdit]);
+  const title = useMemo(() => (isEdit ? "Edit Cause" : "Create Cause"), [isEdit]);
   const primaryLabel = useMemo(() => (isEdit ? "Save Changes" : "Create Cause"), [isEdit]);
 
   useEffect(() => {
@@ -118,7 +118,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
       return;
     }
     if (!payload.fundCode) {
-      setError("Cause code is required.");
+      setError("Fund code is required.");
       return;
     }
     if (!payload.description) {
@@ -154,7 +154,11 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
       <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Add a new donation cause to the platform.</DialogDescription>
+          <DialogDescription>
+            {isEdit
+              ? "Update this cause's details."
+              : "Add a new donation cause to the platform."}
+          </DialogDescription>
         </DialogHeader>
 
         {error ? (
@@ -165,7 +169,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="cause-name">Cause Name</Label>
+            <Label htmlFor="cause-name">Cause name</Label>
             <Input
               id="cause-name"
               value={name}
@@ -175,7 +179,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="cause-code">Cause Code</Label>
+            <Label htmlFor="cause-code">Fund code</Label>
             <Input
               id="cause-code"
               value={fundCode}
@@ -203,7 +207,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
           <div className="space-y-2">
             <div className="flex items-center gap-2">
               <Checkbox id="zakat-eligible" checked={zakatEligible} onCheckedChange={setZakatEligible} />
-              <Label htmlFor="zakat-eligible" className="font-medium">Zakat Eligible</Label>
+              <Label htmlFor="zakat-eligible" className="font-medium">Zakat eligible</Label>
             </div>
 
             <div className="flex items-center gap-2">

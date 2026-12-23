@@ -25,12 +25,13 @@ export const TABLE_COLUMN_CONFIGS = {
   ],
   causes: [
     { key: "cause", label: "Cause", index: 1, fixed: true },
-    { key: "code", label: "Cause Code", index: 2 },
+    { key: "code", label: "Fund Code", index: 2 },
     { key: "description", label: "Description", index: 3 },
     { key: "zakat", label: "Zakat Eligible", index: 4 },
     { key: "status", label: "Status", index: 5 },
     { key: "enabled", label: "Enabled", index: 6 },
-    { key: "actions", label: "Actions", index: 7, fixed: true },
+    { key: "created", label: "Created On", index: 7 },
+    { key: "actions", label: "Actions", index: 8, fixed: true },
   ],
   categories: [
     { key: "category", label: "Category", index: 1, fixed: true },
