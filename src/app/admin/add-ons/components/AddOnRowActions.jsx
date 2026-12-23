@@ -22,8 +22,8 @@ function buildMenu(status) {
 }
 
 function getConfirmCopy(action) {
-  if (action === "archive") return { title: "Archive add-on?", description: "Archived add-ons are removed from active use.", confirmText: "Archive" };
-  if (action === "restore") return { title: "Restore add-on?", description: "This will restore the add-on from archived state.", confirmText: "Restore" };
+  if (action === "archive") return { title: "Archive add-on?", description: "Archived add-ons are removed from active use. Add-ons used by active forms cannot be archived.", confirmText: "Archive" };
+  if (action === "restore") return { title: "Restore add-on?", description: "This will restore the add-on to active.", confirmText: "Restore" };
   return { title: "Confirm action", description: "", confirmText: "Confirm" };
 }
 

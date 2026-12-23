@@ -29,15 +29,14 @@ function EmojiPickerField({ value, onChange }) {
 
   return (
     <div className="flex items-center gap-2">
-      <div className="flex h-10 w-10 items-center justify-center rounded-lg border bg-background text-lg">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background text-lg">
         {value || "🎁"}
       </div>
-
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline" })}>
-          Choose
+        <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline", size: "sm", className: "h-9 shrink-0" })}>
+          Pick
         </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={4} className="w-auto p-0">
+        <PopoverContent align="end" sideOffset={4} className="w-auto p-0">
           <EmojiPicker
             width={360}
             height={420}
@@ -51,12 +50,12 @@ function EmojiPickerField({ value, onChange }) {
           />
         </PopoverContent>
       </Popover>
-
       <Input
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
         placeholder="e.g. 🎁"
-        className="min-w-0 flex-1"
+        aria-label="Emoji value"
+        className="h-9 min-w-0 flex-1"
       />
     </div>
   );
@@ -127,17 +126,20 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
   const [designationCode, setDesignationCode] = useState("");
   const [fundOptions, setFundOptions] = useState([]);
   const [designationOptions, setDesignationOptions] = useState([]);
+  const [optionsError, setOptionsError] = useState("");
+  const [optionsReloadKey, setOptionsReloadKey] = useState(0);
 
   const [pricingMode, setPricingMode] = useState("fixed");
   const [pricingState, setPricingState] = useState({ formula: "", inputs: [] });
 
-  const title = useMemo(() => (isEdit ? "Edit Add-On" : "Create New Add-On"), [isEdit]);
-  const primaryLabel = useMemo(() => (isEdit ? "Save Changes" : "Create Add-On"), [isEdit]);
+  const title = useMemo(() => (isEdit ? "Edit add-on" : "Create add-on"), [isEdit]);
+  const primaryLabel = useMemo(() => (isEdit ? "Save changes" : "Create add-on"), [isEdit]);
 
   // Fund codes come from existing causes; designations from the Designations list ("General" = none).
   useEffect(() => {
     if (!open) return;
     let alive = true;
+    setOptionsError("");
     (async () => {
       try {
         const [causesRes, designationsRes] = await Promise.all([
@@ -157,13 +159,13 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
             .filter((d) => d.code)
         );
       } catch {
-        // The add-on can still be saved with a typed value if these lists fail to load.
+        if (alive) setOptionsError("Could not load fund codes and designations.");
       }
     })();
     return () => {
       alive = false;
     };
-  }, [open]);
+  }, [open, optionsReloadKey]);
 
   useEffect(() => {
     if (!open) return;
@@ -247,7 +249,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
       return;
     }
     if (!payload.fundCode) {
-      setError("Cause code is required.");
+      setError("Fund code is required.");
       return;
     }
 
@@ -284,7 +286,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
   }
 
   const fundSelectOptions = [
-    { value: "", label: "Select a cause code…" },
+    { value: "", label: "Select a fund code…" },
     ...fundOptions.map((code) => ({ value: code, label: code })),
     ...(fundCode && !fundOptions.includes(fundCode) ? [{ value: fundCode, label: fundCode }] : []),
   ];
@@ -299,133 +301,162 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
 
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
-      <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[680px]">
-        <DialogHeader>
+      <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[720px]">
+        <DialogHeader className="border-b px-6 py-5">
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Add a donation add-on to the platform.</DialogDescription>
+          <DialogDescription>
+            {isEdit
+              ? "Update this add-on's pricing and details."
+              : "Create a donation add-on for forms."}
+          </DialogDescription>
         </DialogHeader>
 
         {error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
+          <div className="px-6 pt-4">
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
+          </div>
         ) : null}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>Icon (emoji)</Label>
-            <EmojiPickerField value={iconEmoji} onChange={setIconEmoji} />
+        {optionsError ? (
+          <div className="px-6 pt-4">
+            <Alert variant="destructive">
+              <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+                <span>{optionsError}</span>
+                <Button type="button" variant="outline" size="sm" onClick={() => setOptionsReloadKey((key) => key + 1)}>
+                  Retry
+                </Button>
+              </AlertDescription>
+            </Alert>
           </div>
+        ) : null}
 
-          <div className="space-y-1.5">
-            <Label htmlFor="addon-name">Add-On Name</Label>
-            <Input
-              id="addon-name"
-              value={addonName}
-              onChange={(e) => setAddonName(e.target.value)}
-              placeholder='e.g. "Fitrana (Zakat al-Fitr)"'
-            />
-          </div>
+        <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+          <div className="space-y-5 overflow-y-auto px-6 py-5">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+              <div className="space-y-1.5">
+                <Label htmlFor="addon-name">Add-on name</Label>
+                <Input
+                  id="addon-name"
+                  value={addonName}
+                  onChange={(e) => setAddonName(e.target.value)}
+                  placeholder='e.g. "Fitrana (Zakat al-Fitr)"'
+                  className="h-9"
+                />
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="addon-short-description">Short Description</Label>
-            <Input
-              id="addon-short-description"
-              value={shortDescription}
-              onChange={(e) => setShortDescription(e.target.value)}
-              placeholder="Optional"
-            />
-          </div>
+              <div className="space-y-1.5">
+                <Label>Icon</Label>
+                <EmojiPickerField value={iconEmoji} onChange={setIconEmoji} />
+              </div>
+            </div>
 
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div className="space-y-1.5">
-              <Label htmlFor="addon-amount-label">Amount Field Label</Label>
+              <Label htmlFor="addon-short-description">Short description</Label>
               <Input
-                id="addon-amount-label"
-                value={amountFieldLabel}
-                onChange={(e) => setAmountFieldLabel(e.target.value)}
-                placeholder="e.g. Amount per Person"
+                id="addon-short-description"
+                value={shortDescription}
+                onChange={(e) => setShortDescription(e.target.value)}
+                placeholder="Optional"
+                className="h-9"
               />
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="addon-amount">Amount</Label>
-              <Input
-                id="addon-amount"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                placeholder="e.g. 12"
-              />
-            </div>
-          </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="addon-label-under-amount">Label Under Amount</Label>
-            <Textarea
-              id="addon-label-under-amount"
-              value={labelUnderAmount}
-              onChange={(e) => setLabelUnderAmount(e.target.value)}
-              className="min-h-[88px] resize-none"
-              placeholder="Optional"
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="addon-amount">Amount (USD)</Label>
+                <Input
+                  id="addon-amount"
+                  value={amount}
+                  onChange={(e) => setAmount(e.target.value)}
+                  placeholder="e.g. 12"
+                  inputMode="decimal"
+                  className="h-9"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="addon-amount-label">Amount field label</Label>
+                <Input
+                  id="addon-amount-label"
+                  value={amountFieldLabel}
+                  onChange={(e) => setAmountFieldLabel(e.target.value)}
+                  placeholder="e.g. Amount per Person"
+                  className="h-9"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="addon-label-under-amount">Label under amount</Label>
+              <Textarea
+                id="addon-label-under-amount"
+                value={labelUnderAmount}
+                onChange={(e) => setLabelUnderAmount(e.target.value)}
+                className="min-h-[72px] resize-none"
+                placeholder="Optional"
+              />
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Fund code</Label>
+                <AdminSelect
+                  value={fundCode}
+                  onChange={setFundCode}
+                  options={fundSelectOptions}
+                  className="w-full"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Defined on Causes. Cannot change per form.
+                </p>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Designation code</Label>
+                <AdminSelect
+                  value={designationCode}
+                  onChange={setDesignationCode}
+                  options={designationSelectOptions}
+                  className="w-full"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Blank means <strong>General</strong>.
+                </p>
+              </div>
+            </div>
+
+            <label htmlFor="addon-enabled" className="flex cursor-pointer items-center gap-3 rounded-xl bg-muted/30 px-4 py-3">
+              <Checkbox id="addon-enabled" checked={enabled} onCheckedChange={setEnabled} />
+              <span>
+                <span className="block text-sm font-medium text-foreground">Enabled</span>
+                <span className="block text-xs text-muted-foreground">Available for selection in forms.</span>
+              </span>
+            </label>
+
+            <PricingBuilder
+              mode={pricingMode}
+              pricing={pricingState}
+              baseUnitAmount={amount}
+              onChangeMode={(m) => {
+                if (m === "formula") {
+                  setPricingMode("formula");
+                  setPricingState((prev) => ({
+                    formula: prev?.formula || "baseUnitAmount * persons",
+                    inputs:
+                      Array.isArray(prev?.inputs) && prev.inputs.length > 0
+                        ? prev.inputs
+                        : [{ key: "persons", label: "Number of persons" }],
+                  }));
+                } else {
+                  setPricingMode("fixed");
+                  setPricingState({ formula: "", inputs: [] });
+                }
+              }}
+              onChangePricing={setPricingState}
             />
           </div>
 
-          {/* Fixed at creation: this is the fund/designation every invoice line from this
-              add-on will post to. Editing it later never changes past donations. */}
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label>Cause Code</Label>
-              <AdminSelect
-                value={fundCode}
-                onChange={setFundCode}
-                options={fundSelectOptions}
-                className="w-full"
-              />
-              <p className="text-xs text-muted-foreground">
-                From the cause codes defined on Causes. Cannot change per form.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label>Designation Code</Label>
-              <AdminSelect
-                value={designationCode}
-                onChange={setDesignationCode}
-                options={designationSelectOptions}
-                className="w-full"
-              />
-              <p className="text-xs text-muted-foreground">
-                Blank means <strong>General</strong>.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Checkbox id="addon-enabled" checked={enabled} onCheckedChange={setEnabled} />
-            <Label htmlFor="addon-enabled" className="font-medium">Enabled</Label>
-          </div>
-
-          <PricingBuilder
-            mode={pricingMode}
-            pricing={pricingState}
-            baseUnitAmount={amount}
-            onChangeMode={(m) => {
-              if (m === "formula") {
-                setPricingMode("formula");
-                setPricingState((prev) => ({
-                  formula: prev?.formula || "baseUnitAmount * persons",
-                  inputs:
-                    Array.isArray(prev?.inputs) && prev.inputs.length > 0
-                      ? prev.inputs
-                      : [{ key: "persons", label: "Number of persons" }],
-                }));
-              } else {
-                setPricingMode("fixed");
-                setPricingState({ formula: "", inputs: [] });
-              }
-            }}
-            onChangePricing={setPricingState}
-          />
-
-          <DialogFooter>
+          <DialogFooter className="mx-0 mb-0 border-t bg-background px-6 py-4">
             <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
               Cancel
             </Button>
@@ -437,5 +468,5 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
       </DialogContent>
     </Dialog>
   );
-}
+};
 export default AddOnUpsertModal;

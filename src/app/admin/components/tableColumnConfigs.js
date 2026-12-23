@@ -48,13 +48,14 @@ export const TABLE_COLUMN_CONFIGS = {
     { key: "actions", label: "Actions", index: 5, fixed: true },
   ],
   addons: [
-    { key: "addon", label: "Add-On", index: 1, fixed: true },
-    { key: "amount", label: "Amount", index: 2 },
+    { key: "addon", label: "Add-on", index: 1, fixed: true },
+    { key: "amount", label: "Amount (USD)", index: 2 },
     { key: "fund", label: "Fund / Designation", index: 3 },
-    { key: "pricingType", label: "Pricing Type", index: 4 },
+    { key: "pricingType", label: "Pricing", index: 4 },
     { key: "status", label: "Status", index: 5 },
     { key: "enabled", label: "Enabled", index: 6 },
-    { key: "actions", label: "Actions", index: 7, fixed: true },
+    { key: "created", label: "Created On", index: 7 },
+    { key: "actions", label: "Actions", index: 8, fixed: true },
   ],
   objectives: [
     { key: "objective", label: "Objective", index: 1, fixed: true },

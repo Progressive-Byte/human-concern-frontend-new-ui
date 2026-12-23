@@ -10,6 +10,7 @@ import FundraisingTabs from "@/app/admin/components/FundraisingTabs";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AlertIcon } from "@/components/common/SvgIcon";
+import { Button } from "@/components/ui/button";
 
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
@@ -48,23 +49,28 @@ function normalizeAddOn(raw) {
   const labelUnderAmount = String(raw?.labelUnderAmount || "");
   const enabled = Boolean(raw?.enabled ?? false);
   const status = String(raw?.status || "");
+  const createdAt = String(raw?.createdAt || "");
   const pricing = raw?.pricing || null;
 
-  return { id, iconEmoji, addonName, shortDescription, amountFieldLabel, amount, labelUnderAmount, enabled, status, pricing };
+  return { id, iconEmoji, addonName, shortDescription, amountFieldLabel, amount, labelUnderAmount, enabled, status, createdAt, pricing };
 }
+
+const DEFAULT_FILTERS = {
+  page: "1",
+  limit: "20",
+  sort: "createdAt",
+  order: "desc",
+  q: "",
+  status: "",
+};
+
+const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
 
 const AdminAddOnsPage = () => {
   const toast = useToast();
 
-  const [filters, setFilters] = useState({
-    page: "1",
-    limit: "20",
-    sort: "createdAt",
-    order: "desc",
-    q: "",
-    status: "",
-  });
-
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [urlReady, setUrlReady] = useState(false);
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
   const [loading, setLoading] = useState(true);
@@ -94,6 +100,35 @@ const AdminAddOnsPage = () => {
   }
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const next = { ...DEFAULT_FILTERS };
+    for (const key of URL_FILTER_KEYS) {
+      if (!sp.has(key)) continue;
+      const raw = sp.get(key);
+      if (raw !== null) next[key] = raw;
+    }
+    setFilters(next);
+    setUrlReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of URL_FILTER_KEYS) {
+      const value = String(filters[key] ?? "");
+      const defaultValue = String(DEFAULT_FILTERS[key] ?? "");
+      if (!value || value === defaultValue) sp.delete(key);
+      else sp.set(key, value);
+    }
+    const query = sp.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [filters, urlReady]);
+
+  useEffect(() => {
+    if (!urlReady) return;
     let alive = true;
 
     async function load() {
@@ -137,6 +172,7 @@ const AdminAddOnsPage = () => {
     filters.status,
     debouncedQ,
     refreshKey,
+    urlReady,
   ]);
 
   async function handleToggleEnabled(addOnId, nextEnabled) {
@@ -181,6 +217,16 @@ const AdminAddOnsPage = () => {
 
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
+  const hasActiveFilters = Boolean(
+    filters.q ||
+    filters.status ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.order !== DEFAULT_FILTERS.order
+  );
+
+  function clearFilters() {
+    setFilters((prev) => ({ ...DEFAULT_FILTERS, limit: prev.limit }));
+  }
 
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
@@ -191,7 +237,12 @@ const AdminAddOnsPage = () => {
       {error ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
@@ -200,12 +251,27 @@ const AdminAddOnsPage = () => {
         status={filters.status}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
       />
 
       <AddOnsTable
         items={items}
         loading={loading}
         pagination={pagination}
+        sort={filters.sort}
+        order={filters.order}
+        hasActiveFilters={hasActiveFilters}
+        onSort={(field) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            sort: field,
+            order: prev.sort === field ? (prev.order === "asc" ? "desc" : "asc") : "desc",
+          }))
+        }
+        onClearFilters={clearFilters}
+        onCreate={openCreate}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onEdit={openEdit}
