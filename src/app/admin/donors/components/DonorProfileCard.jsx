@@ -1,8 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatDate } from "@/utils/helpers";
-import DonorStatusPill from "./DonorStatusPill";
 
 function formatLocation(address) {
   const line1 = String(address?.line1 || address?.streetName || "").trim();
@@ -13,7 +11,7 @@ function formatLocation(address) {
 
   const cityLine = [city, state, postalCode].filter(Boolean).join(" ");
   const parts = [line1, cityLine, country].filter(Boolean);
-  return parts.length ? parts.join(", ") : "—";
+  return parts.length ? parts.join(", ") : "";
 }
 
 function ProfileRow({ label, value, bold = false }) {
@@ -42,23 +40,19 @@ function SkeletonCard() {
   );
 }
 
-const DonorProfileCard = ({ donor, stats, loading, onEdit }) => {
+const DonorProfileCard = ({ donor, loading, onEdit }) => {
   if (loading) return <SkeletonCard />;
 
   const name =
     String(donor?.name || "").trim() || String([donor?.firstName, donor?.lastName].filter(Boolean).join(" ")).trim() || "—";
-  const email = String(donor?.email || "").trim() || "—";
-  const phone = String(donor?.phone || "").trim() || "—";
-  const org = String(donor?.organization || "").trim() || "—";
+  const email = String(donor?.email || "").trim();
+  const phone = String(donor?.phone || "").trim();
+  const org = String(donor?.organization || "").trim();
   const location = formatLocation(donor?.address);
-  const country = String(donor?.address?.country || "").trim() || "—";
-  const donorId = String(donor?.key || donor?.donorKey || donor?.id || "").trim() || "—";
+  const donorId = String(donor?.key || donor?.donorKey || donor?.id || "").trim();
   const shortId = donorId.includes(":") ? donorId.split(":").slice(-1)[0] : donorId;
-  const donorType = String(donor?.type || donor?.donorType || "").toLowerCase();
-  const typeLabel = donorType ? donorType.charAt(0).toUpperCase() + donorType.slice(1) : "—";
-  const registeredAt = donor?.createdAt ? formatDate(donor.createdAt) : "—";
-  const firstDonationAt = stats?.firstDonationAt ? formatDate(stats.firstDonationAt) : "—";
-  const lastDonationAt = stats?.lastDonationAt ? formatDate(stats.lastDonationAt) : "—";
+
+  const hasMarketingConsent = donor?.marketingConsent === true;
 
   return (
     <Card className="hc-animate-fade-up gap-0">
@@ -74,23 +68,12 @@ const DonorProfileCard = ({ donor, stats, loading, onEdit }) => {
 
       <CardContent className="divide-y px-5 py-2">
         <ProfileRow label="Full Name" value={name} bold />
-        <ProfileRow label="Email Address" value={email} />
-        <ProfileRow label="Phone Number" value={phone} />
-        <ProfileRow label="Organization" value={org} />
-        <ProfileRow label="Marketing Consent" value={donor?.marketingConsent ? "Yes" : "No"} />
-        <ProfileRow label="Country" value={country} />
-        <ProfileRow label="Address" value={location} />
-        <ProfileRow label="Donor Type" value={typeLabel} />
-        <ProfileRow label="Donor ID" value={shortId} />
-        <ProfileRow label="Registered" value={registeredAt} />
-        <ProfileRow label="First Donation" value={firstDonationAt} />
-        <ProfileRow label="Last Donation" value={lastDonationAt} />
-        <div className="flex items-start justify-between gap-4 py-2.5">
-          <span className="text-sm text-muted-foreground">Account Status</span>
-          <div className="shrink-0">
-            <DonorStatusPill status={donor?.status} />
-          </div>
-        </div>
+        {email ? <ProfileRow label="Email Address" value={email} /> : null}
+        {phone ? <ProfileRow label="Phone Number" value={phone} /> : null}
+        {org ? <ProfileRow label="Organization" value={org} /> : null}
+        <ProfileRow label="Marketing Consent" value={hasMarketingConsent ? "Yes" : "No"} />
+        {location ? <ProfileRow label="Address" value={location} /> : null}
+        {shortId ? <ProfileRow label="Donor ID" value={shortId} /> : null}
       </CardContent>
     </Card>
   );

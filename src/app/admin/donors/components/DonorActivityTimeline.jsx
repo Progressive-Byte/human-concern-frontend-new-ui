@@ -1,4 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
@@ -28,7 +29,7 @@ function SkeletonCard() {
   );
 }
 
-const DonorActivityTimeline = ({ activity, loading }) => {
+const DonorActivityTimeline = ({ activity, loading, onViewAll }) => {
   if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(activity?.data) ? activity.data : [];
@@ -37,6 +38,11 @@ const DonorActivityTimeline = ({ activity, loading }) => {
     <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
         <CardTitle className="text-base">Activity Timeline</CardTitle>
+        <CardAction>
+          <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
+            View All
+          </Button>
+        </CardAction>
       </CardHeader>
       <div className="border-t" />
 
@@ -62,7 +68,7 @@ const DonorActivityTimeline = ({ activity, loading }) => {
                   </div>
                   <div className="min-w-0 flex-1 rounded-lg bg-muted/50 px-4 py-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="min-w-0 truncate text-sm font-semibold text-foreground">{summary}</div>
+                      <div className="min-w-0 break-words text-sm font-semibold text-foreground">{summary}</div>
                       <div className="shrink-0 text-xs text-muted-foreground">{formatDateTime(ts)}</div>
                     </div>
                     {formName ? <div className="mt-1 text-xs text-muted-foreground">{formName}</div> : null}

@@ -5,12 +5,12 @@ import { useParams, useRouter } from "next/navigation";
 import { goBackOr } from "@/utils/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
   getAdminDonorActivity,
   getAdminDonorBreakdown,
   getAdminDonorByKey,
-  getAdminDonorCauses,
   getAdminDonorDonations,
   getAdminDonorSchedules,
   updateAdminDonorStatus,
@@ -21,16 +21,13 @@ import DonorDetailHeader from "../components/DonorDetailHeader";
 import DonorGivingSummaryCard from "../components/DonorGivingSummaryCard";
 import DonorActionsPanel from "../components/DonorActionsPanel";
 import DonorProfileCard from "../components/DonorProfileCard";
-import DonorCausesCard from "../components/DonorCausesCard";
 import DonorSchedulesCard from "../components/DonorSchedulesCard";
 import DonorDonationsTable from "../components/DonorDonationsTable";
 import DonorFundBreakdownCard from "../components/DonorFundBreakdownCard";
-import DonorCampaignFormBreakdownCard from "../components/DonorCampaignFormBreakdownCard";
 import DonorActivityTimeline from "../components/DonorActivityTimeline";
 import EditDonorProfileModal from "../components/EditDonorProfileModal";
 import DonorTransactionsModal from "../components/DonorTransactionsModal";
 import DonorSchedulesModal from "../components/DonorSchedulesModal";
-import DonorCausesModal from "../components/DonorCausesModal";
 import DonorActivityModal from "../components/DonorActivityModal";
 
 function decodeDonorKey(param) {
@@ -86,125 +83,217 @@ function unwrapPagination(res) {
   return normalizePagination(raw);
 }
 
+function SectionError({ message, onRetry }) {
+  return (
+    <Alert variant="destructive">
+      <AlertIcon size={16} />
+      <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+        <span>{message}</span>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+          Retry
+        </Button>
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 const AdminDonorDetailPage = () => {
   const toast = useToast();
   const router = useRouter();
   const params = useParams();
   const donorKey = useMemo(() => decodeDonorKey(params?.donorKey), [params]);
 
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
+  const [donorLoading, setDonorLoading] = useState(true);
+  const [donorError, setDonorError] = useState("");
   const [donor, setDonor] = useState(null);
   const [stats, setStats] = useState(null);
-  const [causes, setCauses] = useState({ data: [], summary: null });
+
   const [donations, setDonations] = useState({ data: [], pagination: null, summary: null });
   const [activity, setActivity] = useState({ data: [], pagination: null });
   const [breakdown, setBreakdown] = useState(null);
+  const [sectionLoading, setSectionLoading] = useState({ donations: true, activity: true, breakdown: true });
+  const [sectionErrors, setSectionErrors] = useState({});
 
   const [schedulesStatus, setSchedulesStatus] = useState("active");
   const [schedules, setSchedules] = useState({ data: [], summary: null });
   const [schedulesLoading, setSchedulesLoading] = useState(true);
+  const [schedulesError, setSchedulesError] = useState("");
+
+  const [retryToken, setRetryToken] = useState({
+    core: 0,
+    donations: 0,
+    activity: 0,
+    breakdown: 0,
+    schedules: 0,
+  });
 
   const [confirmStatusOpen, setConfirmStatusOpen] = useState(false);
   const [confirmStatusLoading, setConfirmStatusLoading] = useState(false);
-
   const [emailOpen, setEmailOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [txOpen, setTxOpen] = useState(false);
   const [schedulesOpen, setSchedulesOpen] = useState(false);
-  const [causesOpen, setCausesOpen] = useState(false);
   const [activityOpen, setActivityOpen] = useState(false);
+
+  function retrySection(name) {
+    setRetryToken((prev) => ({ ...prev, [name]: (prev[name] || 0) + 1 }));
+  }
+
+  function retryAllSections() {
+    setRetryToken((prev) => ({
+      core: prev.core + (donorError ? 1 : 0),
+      donations: prev.donations + (sectionErrors.donations ? 1 : 0),
+      activity: prev.activity + (sectionErrors.activity ? 1 : 0),
+      breakdown: prev.breakdown + (sectionErrors.breakdown ? 1 : 0),
+      schedules: prev.schedules + (schedulesError ? 1 : 0),
+    }));
+  }
 
   useEffect(() => {
     let alive = true;
     if (!donorKey) return;
 
-    async function load() {
-      setLoading(true);
-      setError("");
+    async function loadDonor() {
+      setDonorLoading(true);
+      setDonorError("");
       try {
-        const [donorRes, causesRes, donationsRes, activityRes, breakdownRes] = await Promise.all([
-          getAdminDonorByKey(donorKey),
-          getAdminDonorCauses(donorKey),
-          getAdminDonorDonations(donorKey, { page: "1", limit: "10", sort: "createdAt", order: "desc" }),
-          getAdminDonorActivity(donorKey),
-          getAdminDonorBreakdown(donorKey),
-        ]);
-
+        const donorRes = await getAdminDonorByKey(donorKey);
         if (!alive) return;
-
         const donorPayload = unwrapObject(donorRes);
         const donorObj = donorPayload?.donor && typeof donorPayload.donor === "object" ? donorPayload.donor : donorPayload;
         const statsObj = donorPayload?.stats && typeof donorPayload.stats === "object" ? donorPayload.stats : null;
-
         const normalizedDonor = donorObj
           ? {
               ...donorObj,
               key: String(donorObj?.key || donorObj?.donorKey || donorPayload?.donorKey || donorObj?.id || ""),
               type: String(donorObj?.type || donorObj?.donorType || ""),
+              donorType: String(donorObj?.donorType || donorObj?.type || ""),
             }
           : null;
-
         setDonor(normalizedDonor);
         setStats(statsObj);
-        setCauses({
-          data: unwrapArray(causesRes),
-          summary: unwrapSummary(causesRes),
-        });
-        setDonations({
-          data: unwrapArray(donationsRes),
-          pagination: unwrapPagination(donationsRes),
-          summary: unwrapSummary(donationsRes),
-        });
-        setActivity({
-          data: unwrapArray(activityRes),
-          pagination: unwrapPagination(activityRes),
-        });
+      } catch (e) {
+        if (!alive) return;
+        setDonorError(e?.message || "Failed to load donor details.");
+      } finally {
+        if (alive) setDonorLoading(false);
+      }
+    }
 
-        const breakdownPayload = unwrapObject(breakdownRes);
+    loadDonor();
+    return () => {
+      alive = false;
+    };
+  }, [donorKey, retryToken.core]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!donorKey) return;
+
+    async function loadDonations() {
+      setSectionLoading((prev) => ({ ...prev, donations: true }));
+      setSectionErrors((prev) => ({ ...prev, donations: "" }));
+      try {
+        const res = await getAdminDonorDonations(donorKey, { page: "1", limit: "10", sort: "createdAt", order: "desc" });
+        if (!alive) return;
+        setDonations({
+          data: unwrapArray(res),
+          pagination: unwrapPagination(res),
+          summary: unwrapSummary(res),
+        });
+      } catch (e) {
+        if (!alive) return;
+        setSectionErrors((prev) => ({ ...prev, donations: e?.message || "Failed to load payments." }));
+        setDonations({ data: [], pagination: null, summary: null });
+      } finally {
+        if (alive) setSectionLoading((prev) => ({ ...prev, donations: false }));
+      }
+    }
+
+    loadDonations();
+    return () => {
+      alive = false;
+    };
+  }, [donorKey, retryToken.donations]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!donorKey) return;
+
+    async function loadActivity() {
+      setSectionLoading((prev) => ({ ...prev, activity: true }));
+      setSectionErrors((prev) => ({ ...prev, activity: "" }));
+      try {
+        const res = await getAdminDonorActivity(donorKey);
+        if (!alive) return;
+        setActivity({ data: unwrapArray(res), pagination: unwrapPagination(res) });
+      } catch (e) {
+        if (!alive) return;
+        setSectionErrors((prev) => ({ ...prev, activity: e?.message || "Failed to load activity." }));
+        setActivity({ data: [], pagination: null });
+      } finally {
+        if (alive) setSectionLoading((prev) => ({ ...prev, activity: false }));
+      }
+    }
+
+    loadActivity();
+    return () => {
+      alive = false;
+    };
+  }, [donorKey, retryToken.activity]);
+
+  useEffect(() => {
+    let alive = true;
+    if (!donorKey) return;
+
+    async function loadBreakdown() {
+      setSectionLoading((prev) => ({ ...prev, breakdown: true }));
+      setSectionErrors((prev) => ({ ...prev, breakdown: "" }));
+      try {
+        const res = await getAdminDonorBreakdown(donorKey);
+        if (!alive) return;
+        const payload = unwrapObject(res);
         setBreakdown(
-          breakdownPayload && typeof breakdownPayload === "object"
+          payload && typeof payload === "object"
             ? {
-                summary: breakdownPayload.summary || null,
-                funds: Array.isArray(breakdownPayload.funds) ? breakdownPayload.funds : [],
-                campaigns: Array.isArray(breakdownPayload.campaigns) ? breakdownPayload.campaigns : [],
-                forms: Array.isArray(breakdownPayload.forms) ? breakdownPayload.forms : [],
+                summary: payload.summary || null,
+                funds: Array.isArray(payload.funds) ? payload.funds : [],
+                campaigns: Array.isArray(payload.campaigns) ? payload.campaigns : [],
+                forms: Array.isArray(payload.forms) ? payload.forms : [],
               }
             : { summary: null, funds: [], campaigns: [], forms: [] },
         );
       } catch (e) {
         if (!alive) return;
-        setError(e?.message || "Failed to load donor details.");
+        setSectionErrors((prev) => ({ ...prev, breakdown: e?.message || "Failed to load breakdown." }));
+        setBreakdown(null);
       } finally {
-        if (!alive) return;
-        setLoading(false);
+        if (alive) setSectionLoading((prev) => ({ ...prev, breakdown: false }));
       }
     }
 
-    load();
+    loadBreakdown();
     return () => {
       alive = false;
     };
-  }, [donorKey]);
+  }, [donorKey, retryToken.breakdown]);
 
-  // Schedules are filtered on their own so switching the tab does not reload the whole page.
   useEffect(() => {
     let alive = true;
     if (!donorKey) return;
 
     async function loadSchedules() {
       setSchedulesLoading(true);
+      setSchedulesError("");
       try {
         const res = await getAdminDonorSchedules(donorKey, { status: schedulesStatus });
         if (!alive) return;
         setSchedules({ data: unwrapArray(res), summary: unwrapSummary(res) });
       } catch (e) {
         if (!alive) return;
-        toast.error(e?.message || "Failed to load schedules");
+        setSchedulesError(e?.message || "Failed to load recurring payments.");
       } finally {
-        if (!alive) return;
-        setSchedulesLoading(false);
+        if (alive) setSchedulesLoading(false);
       }
     }
 
@@ -212,12 +301,11 @@ const AdminDonorDetailPage = () => {
     return () => {
       alive = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [donorKey, schedulesStatus]);
+  }, [donorKey, schedulesStatus, retryToken.schedules]);
 
   async function confirmToggleStatus() {
     if (!donorKey) return;
-    if (String(donor?.type || "").toLowerCase() !== "user") {
+    if (String(donor?.donorType || donor?.type || "").toLowerCase() !== "user") {
       toast.info("Status change applies to registered users only.");
       setConfirmStatusOpen(false);
       return;
@@ -238,61 +326,147 @@ const AdminDonorDetailPage = () => {
     }
   }
 
+  const lifetime = Number(stats?.lifetimeAmountUsd ?? stats?.totalDonated ?? donor?.totalDonated ?? 0);
+  const paidCount = Number(stats?.paidReceiptCount ?? stats?.donationCount ?? donor?.donationCount ?? 0);
+  const scheduleCount =
+    Number(stats?.activeSchedules || 0) +
+    Number(stats?.pausedSchedules || 0) +
+    Number(stats?.cancelledSchedules || 0) +
+    Number(stats?.completedSchedules || 0);
+  const hasGivingHistory =
+    lifetime > 0 ||
+    paidCount > 0 ||
+    scheduleCount > 0 ||
+    donations.data.length > 0 ||
+    schedules.data.length > 0 ||
+    (Array.isArray(breakdown?.funds) && breakdown.funds.length > 0);
+  const givingLoading =
+    donorLoading ||
+    (sectionLoading.donations && donations.data.length === 0) ||
+    (sectionLoading.breakdown && !breakdown) ||
+    (schedulesLoading && schedules.data.length === 0);
+  const showActivity =
+    givingLoading || hasGivingHistory || activity.data.length > 0 || Boolean(sectionErrors.activity);
+  const anySectionError = Boolean(
+    sectionErrors.donations || sectionErrors.activity || sectionErrors.breakdown || schedulesError
+  );
+
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
-      {error ? (
+      {donorError ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{donorError}</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => retrySection("core")}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {anySectionError ? (
+        <Alert variant="destructive">
+          <AlertIcon size={16} />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>Some sections could not be loaded.</span>
+            <Button type="button" variant="outline" size="sm" onClick={retryAllSections}>
+              Retry failed sections
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
       <DonorDetailHeader
         donor={donor}
-        loading={loading}
+        stats={stats}
+        loading={donorLoading}
         onSendEmail={() => setEmailOpen(true)}
         onBack={() => goBackOr(router, "/admin/donors")}
       />
 
-      <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={loading} />
+      <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={donorLoading} />
 
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-7">
-          <DonorProfileCard donor={donor} stats={stats} loading={loading} onEdit={() => setEditOpen(true)} />
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-foreground">Giving History</h2>
+
+        {givingLoading || hasGivingHistory ? (
+          <>
+            {schedulesError ? (
+              <SectionError message={schedulesError} onRetry={() => retrySection("schedules")} />
+            ) : (
+              <DonorSchedulesCard
+                schedules={schedules}
+                loading={donorLoading || (schedulesLoading && schedules.data.length === 0)}
+                refreshing={schedulesLoading && schedules.data.length > 0}
+                status={schedulesStatus}
+                onStatusChange={setSchedulesStatus}
+                onViewAll={() => setSchedulesOpen(true)}
+              />
+            )}
+
+            {sectionErrors.donations ? (
+              <SectionError message={sectionErrors.donations} onRetry={() => retrySection("donations")} />
+            ) : (
+              <DonorDonationsTable
+                donations={donations}
+                loading={donorLoading || (sectionLoading.donations && donations.data.length === 0)}
+                onViewAll={() => setTxOpen(true)}
+              />
+            )}
+
+            {sectionErrors.breakdown ? (
+              <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
+            ) : (
+              <DonorFundBreakdownCard
+                breakdown={breakdown}
+                loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
+              />
+            )}
+          </>
+        ) : (
+          <div className="rounded-xl bg-muted/30 px-5 py-8 text-center text-sm text-muted-foreground">
+            No giving history yet.
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-lg font-semibold text-foreground">Donor Details</h2>
+        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
+          </div>
+          <div className="lg:col-span-4">
+            <DonorActionsPanel
+              donor={donor}
+              loading={donorLoading}
+              onToggleStatus={() => setConfirmStatusOpen(true)}
+            />
+          </div>
         </div>
-        <div className="space-y-4 lg:col-span-5">
-          <DonorActionsPanel
-            donor={donor}
-            loading={loading}
-            onSendEmail={() => setEmailOpen(true)}
-            onToggleStatus={() => setConfirmStatusOpen(true)}
-            onEditProfile={() => setEditOpen(true)}
-          />
-          <DonorCausesCard causes={causes} loading={loading} onViewAll={() => setCausesOpen(true)} />
-        </div>
-      </div>
 
-      <DonorSchedulesCard
-        schedules={schedules}
-        loading={loading || (schedulesLoading && schedules.data.length === 0)}
-        status={schedulesStatus}
-        onStatusChange={setSchedulesStatus}
-        onViewAll={() => setSchedulesOpen(true)}
-      />
-
-      <DonorDonationsTable donations={donations} loading={loading} onViewAll={() => setTxOpen(true)} />
-
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        <DonorFundBreakdownCard breakdown={breakdown} loading={loading} />
-        <DonorCampaignFormBreakdownCard breakdown={breakdown} loading={loading} />
-      </div>
-
-      <DonorActivityTimeline activity={activity} loading={loading} />
+        {showActivity ? (
+          sectionErrors.activity ? (
+            <SectionError message={sectionErrors.activity} onRetry={() => retrySection("activity")} />
+          ) : (
+            <DonorActivityTimeline
+              activity={activity}
+              loading={donorLoading || (sectionLoading.activity && activity.data.length === 0)}
+              onViewAll={() => setActivityOpen(true)}
+            />
+          )
+        ) : null}
+      </section>
 
       <ConfirmDialog
         open={confirmStatusOpen}
-        title="Confirm status change"
-        description="Change donor account status?"
+        title={String(donor?.status || "").toLowerCase() === "active" ? "Suspend donor?" : "Activate donor?"}
+        description={
+          donor
+            ? `${String(donor?.status || "").toLowerCase() === "active" ? "Suspend" : "Activate"} ${String(donor?.name || donor?.email || "this donor")}?`
+            : "Change donor status?"
+        }
         confirmText={String(donor?.status || "").toLowerCase() === "active" ? "Suspend" : "Activate"}
         loading={confirmStatusLoading}
         onConfirm={confirmToggleStatus}
@@ -310,16 +484,25 @@ const AdminDonorDetailPage = () => {
         donor={donor}
         onClose={() => setEditOpen(false)}
         onSaved={(fresh) => {
-          if (fresh) setDonor(fresh);
+          if (fresh) {
+            setDonor((prev) => ({
+              ...prev,
+              ...fresh,
+              key: String(fresh.key || fresh.donorKey || fresh.id || prev?.key || ""),
+              type: String(fresh.type || fresh.donorType || prev?.type || ""),
+              donorType: String(fresh.donorType || fresh.type || prev?.donorType || ""),
+            }));
+          }
           setEditOpen(false);
+          retrySection("core");
         }}
       />
 
       <DonorTransactionsModal open={txOpen} donorKey={donorKey} onClose={() => setTxOpen(false)} />
       <DonorSchedulesModal open={schedulesOpen} donorKey={donorKey} onClose={() => setSchedulesOpen(false)} />
-      <DonorCausesModal open={causesOpen} donorKey={donorKey} onClose={() => setCausesOpen(false)} />
       <DonorActivityModal open={activityOpen} donorKey={donorKey} onClose={() => setActivityOpen(false)} />
     </main>
   );
-}
+};
+
 export default AdminDonorDetailPage;

@@ -51,7 +51,7 @@ function MetaItem({ label, value }) {
   );
 }
 
-const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusChange, onViewAll }) => {
+const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "active", onStatusChange, onViewAll }) => {
   if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(schedules?.data) ? schedules.data : [];
@@ -60,7 +60,7 @@ const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusCha
   return (
     <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-base">Recurring Schedules</CardTitle>
+        <CardTitle className="text-base">Recurring Payments</CardTitle>
         <CardAction className="flex flex-wrap items-center justify-end gap-2">
           <AdminTabBar
             ariaLabel="Schedule status"
@@ -92,12 +92,16 @@ const DonorSchedulesCard = ({ schedules, loading, status = "active", onStatusCha
         </div>
       ) : null}
 
+      {refreshing ? (
+        <div className="px-5 pt-3 text-xs text-muted-foreground">Loading…</div>
+      ) : null}
+
       {rows.length === 0 ? (
         <Empty className="border-0 py-8">
-          <EmptyDescription>No schedules found.</EmptyDescription>
+          <EmptyDescription>{refreshing ? "Loading recurring payments…" : "No recurring payments found."}</EmptyDescription>
         </Empty>
       ) : (
-        <div className="space-y-3 px-5 py-4">
+        <div className={`space-y-3 px-5 py-4 ${refreshing ? "pointer-events-none opacity-50" : ""}`}>
           {rows.map((sch, idx) => {
             const title = String(sch?.fundLabel || sch?.campaignName || "Recurring donation");
             const baseAmount = Number(sch?.baseAmount || 0);

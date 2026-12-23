@@ -54,7 +54,7 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
   return (
     <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-base">Receipt History</CardTitle>
+        <CardTitle className="text-base">Payment History</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
             View All
@@ -74,7 +74,7 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
             <TableHead className={tableHeadClass}>Campaign / Form</TableHead>
             <TableHead className={tableHeadClass}>Payment</TableHead>
             <TableHead className={tableHeadClass}>Status</TableHead>
-            <TableHead className={tableHeadClass}>Receipt ID</TableHead>
+            <TableHead className={tableHeadClass}>Payment ID</TableHead>
             <AdminTableActionHead width="w-[70px] min-w-[70px] max-w-[70px]" />
           </TableRow>
         </TableHeader>
@@ -82,7 +82,7 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
           {loading ? (
             <AdminTableSkeletonRows colSpan={8} height="h-12" />
           ) : rows.length === 0 ? (
-            <AdminTableEmptyRow colSpan={8} title="No receipts found" description="No receipts match this donor." />
+            <AdminTableEmptyRow colSpan={8} title="No payments found" description="No payments recorded for this donor yet." />
           ) : (
             rows.map((r, idx) => {
               const id = String(r?.id || idx);
@@ -115,7 +115,7 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
                         size="sm"
                         onClick={() => toggle(id)}
                         disabled={lines.length === 0}
-                        aria-label={isOpen ? "Hide line items" : "Show line items"}
+                        aria-label={`${isOpen ? "Hide" : "Show"} line items for ${r?.receiptId || formatDate(r?.createdAt) || "payment"}`}
                         className="gap-1"
                       >
                         <ChevronDown className={`size-3.5 transition-transform ${isOpen ? "rotate-180" : ""}`} />
@@ -128,11 +128,11 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
                       <TableCell colSpan={8} className="p-3">
                         <div className="rounded-lg bg-background px-4 py-3">
-                          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Line items</div>
+                          <div className="text-xs font-medium text-muted-foreground">Line items</div>
                           <Table className="mt-2">
                             <TableHeader>
-                              <TableRow className="text-left text-xs uppercase tracking-wide text-muted-foreground hover:bg-transparent">
-                                <TableHead className="py-1.5 pl-0">Cause code</TableHead>
+                              <TableRow className="text-left text-xs text-muted-foreground hover:bg-transparent">
+                                <TableHead className="py-1.5 pl-0 text-xs font-semibold text-muted-foreground">Fund code</TableHead>
                                 <TableHead className="py-1.5">Designation</TableHead>
                                 <TableHead className="py-1.5">Description</TableHead>
                                 <TableHead className="py-1.5">Amount</TableHead>
