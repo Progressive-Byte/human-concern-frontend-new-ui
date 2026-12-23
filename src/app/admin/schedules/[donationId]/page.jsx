@@ -17,6 +17,7 @@ import ScheduleRecentActivityCard from "./components/ScheduleRecentActivityCard"
 import SchedulePaymentHistoryTable from "./components/SchedulePaymentHistoryTable";
 import ScheduleAdminActionsCard from "./components/ScheduleAdminActionsCard";
 import SendDonorEmailModal from "@/app/admin/donors/components/SendDonorEmailModal";
+import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 
 function decodeParam(param) {
   const v = Array.isArray(param) ? param[0] : param;
@@ -66,6 +67,7 @@ const AdminScheduleDetailPage = () => {
   const [payload, setPayload] = useState(null);
   const [cancelLoading, setCancelLoading] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
+  const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [retryingId, setRetryingId] = useState("");
   const canRetrySchedule = useHasPermission("schedules.write");
@@ -87,7 +89,7 @@ const AdminScheduleDetailPage = () => {
         setPayload(unwrapObject(res));
       } catch (e) {
         if (!alive) return;
-        setError(e?.message || "Failed to load recurring payment details.");
+        setError(e?.message || "Failed to load recurring plan details.");
         setPayload(null);
       } finally {
         if (!alive) return;
@@ -112,12 +114,13 @@ const AdminScheduleDetailPage = () => {
     setCancelLoading(true);
     try {
       await cancelAdminSchedule(donationId);
-      toast.success("Recurring payment cancelled");
+      toast.success("Plan cancelled");
       refresh();
     } catch (e) {
       toast.error(e?.message || "Cancel failed");
     } finally {
       setCancelLoading(false);
+      setCancelConfirmOpen(false);
     }
   }
 
@@ -147,7 +150,6 @@ const AdminScheduleDetailPage = () => {
 
       <ScheduleDetailHeader
         schedule={schedule}
-        donationId={donationId}
         loading={loading}
         onBack={() => goBackOr(router, "/admin/schedules")}
       />
@@ -156,16 +158,20 @@ const AdminScheduleDetailPage = () => {
         <div className="space-y-5 lg:col-span-2">
           <ScheduleDonorCard schedule={schedule} loading={loading} />
           <ScheduleDetailsCard schedule={schedule} stats={stats} loading={loading} />
-          <ScheduleAllocatedCausesCard allocatedCauses={allocatedCauses} loading={loading} />
+          <ScheduleAllocatedCausesCard
+            allocatedCauses={allocatedCauses}
+            loading={loading}
+            currency={String(schedule?.currency || "USD")}
+          />
           <ScheduleRecentActivityCard items={recentActivity} loading={loading} />
         </div>
 
         <div className="space-y-5">
-          <ScheduleStatsCard stats={stats} loading={loading} />
+          <ScheduleStatsCard stats={stats} loading={loading} currency={String(schedule?.currency || "USD")} />
           <ScheduleAdminActionsCard
             schedule={schedule}
             loading={loading}
-            onCancel={handleCancel}
+            onCancel={() => setCancelConfirmOpen(true)}
             cancelLoading={cancelLoading}
             onEmailDonor={() => setEmailOpen(true)}
           />
@@ -179,6 +185,16 @@ const AdminScheduleDetailPage = () => {
         retryingId={retryingId}
         onRetry={handleRetry}
         openEnded={schedule?.openEnded === true}
+      />
+
+      <ConfirmDialog
+        open={cancelConfirmOpen}
+        title="Cancel this recurring plan?"
+        description="Future payments will stop. This cannot be undone."
+        confirmText="Cancel plan"
+        loading={cancelLoading}
+        onClose={() => setCancelConfirmOpen(false)}
+        onConfirm={handleCancel}
       />
 
       <SendDonorEmailModal

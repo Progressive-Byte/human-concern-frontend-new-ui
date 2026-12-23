@@ -1,6 +1,7 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { formatCurrency } from "@/utils/helpers";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function StatTile({ label, value, loading, className = "" }) {
@@ -16,9 +17,10 @@ function StatTile({ label, value, loading, className = "" }) {
   );
 }
 
-const ScheduleStatsCard = ({ stats, loading = false }) => {
+const ScheduleStatsCard = ({ stats, loading = false, currency = "USD" }) => {
   const s = stats && typeof stats === "object" ? stats : {};
   const successRate = `${Number(s?.successRate ?? 0)}%`;
+  const averagePayment = formatCurrency(Number(s?.avgAmount ?? 0), currency);
   const failedPayments = Number(s?.failedPayments ?? 0);
   const missedPayments = Number(s?.missedPayments ?? 0);
   const pauseCount = Number(s?.pauseCount ?? 0);
@@ -28,14 +30,16 @@ const ScheduleStatsCard = ({ stats, loading = false }) => {
     <Card>
       <CardHeader>
         <CardTitle>Statistics</CardTitle>
+        <CardDescription>{"Totals across this plan's recorded payments."}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-3">
-          <StatTile label="Success Rate" value={successRate} loading={loading} className="col-span-2" />
-          <StatTile label="Failed Payments" value={failedPayments} loading={loading} />
-          <StatTile label="Missed Payments" value={missedPayments} loading={loading} />
-          <StatTile label="Pause Count" value={pauseCount} loading={loading} />
-          <StatTile label="Skip Count" value={skipCount} loading={loading} />
+          <StatTile label="Success rate" value={successRate} loading={loading} className="col-span-2" />
+          <StatTile label="Average payment" value={averagePayment} loading={loading} className="col-span-2" />
+          <StatTile label="Failed payments" value={failedPayments} loading={loading} />
+          <StatTile label="Missed payments" value={missedPayments} loading={loading} />
+          <StatTile label="Pause count" value={pauseCount} loading={loading} />
+          <StatTile label="Skip count" value={skipCount} loading={loading} />
         </div>
       </CardContent>
     </Card>

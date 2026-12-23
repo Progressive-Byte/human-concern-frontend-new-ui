@@ -23,17 +23,17 @@ import {
 } from "@/components/ui/table";
 
 function formatDate(value) {
-  if (!value) return "—";
+  if (!value) return "";
   try {
     return new Date(value).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
   } catch {
-    return "—";
+    return "";
   }
 }
 
 function shortId(id) {
   const v = String(id || "");
-  if (!v) return "—";
+  if (!v) return "";
   const tail = v.length > 8 ? v.slice(-8) : v;
   return `#${tail}`;
 }
@@ -44,6 +44,23 @@ function statusTone(status) {
   if (s === "failed") return "danger";
   if (s === "processing" || s === "requires_action") return "info";
   return "muted";
+}
+
+function statusLabelFor(status) {
+  const s = String(status || "").toLowerCase();
+  if (!s) return "";
+  const labels = {
+    succeeded: "Completed",
+    completed: "Completed",
+    failed: "Failed",
+    refunded: "Refunded",
+    processing: "Processing",
+    requires_action: "Needs action",
+    pending: "Pending",
+    skipped: "Skipped",
+    cancelled: "Cancelled",
+  };
+  return labels[s] || s.replace(/_/g, " ");
 }
 
 function RowChips({ row }) {
@@ -101,7 +118,7 @@ const SchedulePaymentHistoryTable = ({
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Payment History</CardTitle>
+        <CardTitle>Payment history</CardTitle>
         <CardDescription>
           Payments recorded for this recurring plan.
           {openEnded
@@ -110,7 +127,7 @@ const SchedulePaymentHistoryTable = ({
         </CardDescription>
       </CardHeader>
       <CardContent className="p-0">
-        <Table className="min-w-[720px]">
+        <Table className="min-w-[620px]">
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Transaction ID</TableHead>
@@ -134,25 +151,28 @@ const SchedulePaymentHistoryTable = ({
                 const amount = Number(t?.amount || t?.installmentAmount || 0);
                 const cur = String(t?.currency || currency || "USD");
                 const cause = String(t?.causeLabel || t?.primaryCauseLabel || "");
-                const status = String(t?.statusLabel || t?.status || "");
+                const rawStatus = String(t?.statusLabel || t?.status || "");
+                const statusText = statusLabelFor(rawStatus);
                 const busy = retryingId && String(retryingId) === id;
                 const showRetry = canRetry && t?.canRetry;
 
                 return (
                   <TableRow key={id || `${idx}-${date}`} className="group hover:bg-muted/50">
                     <TableCell className="h-14 px-3 py-0">
-                      <Badge variant="outline" className="font-mono text-xs">
-                        {shortId(id)}
-                      </Badge>
+                      {id ? (
+                        <Badge variant="outline" className="font-mono text-xs">
+                          {shortId(id)}
+                        </Badge>
+                      ) : null}
                     </TableCell>
                     <TableCell className="h-14 px-3 py-0 text-muted-foreground">{formatDate(date)}</TableCell>
                     <TableCell className="h-14 px-3 py-0 text-right font-semibold tabular-nums">
                       {formatCurrency(amount, cur)}
                     </TableCell>
-                    <TableCell className="h-14 px-3 py-0 whitespace-normal">{cause || null}</TableCell>
+                    <TableCell className="h-14 max-w-[220px] px-3 py-0 whitespace-normal">{cause || null}</TableCell>
                     <TableCell className="h-14 px-3 py-0">
                       <div className="flex flex-col items-start gap-1.5">
-                        {status ? <StatusBadge tone={statusTone(status)}>{status}</StatusBadge> : null}
+                        {statusText ? <StatusBadge tone={statusTone(rawStatus)}>{statusText}</StatusBadge> : null}
                         <RowChips row={t} />
                       </div>
                     </TableCell>

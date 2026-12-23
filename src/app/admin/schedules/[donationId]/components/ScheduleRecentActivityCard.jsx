@@ -6,7 +6,7 @@ import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function formatDateTime(value) {
-  if (!value) return "—";
+  if (!value) return "";
   try {
     return new Date(value).toLocaleString("en-US", {
       month: "short",
@@ -16,7 +16,7 @@ function formatDateTime(value) {
       minute: "2-digit",
     });
   } catch {
-    return "—";
+    return "";
   }
 }
 
@@ -34,7 +34,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Transaction Activity</CardTitle>
+        <CardTitle>Transaction activity</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -45,7 +45,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
           </div>
         ) : rows.length === 0 ? (
           <Empty className="border-0 py-6">
-            <EmptyDescription>No activity yet.</EmptyDescription>
+            <EmptyDescription>No recent activity for this plan.</EmptyDescription>
           </Empty>
         ) : (
           <div className="space-y-2">
@@ -53,6 +53,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
               const title = String(ev?.title || ev?.summary || ev?.description || ev?.message || "Activity");
               const detail = String(ev?.detail || "").trim();
               const at = ev?.at || ev?.timestamp || ev?.createdAt || null;
+              const dateText = formatDateTime(at);
               const Icon = iconFor(ev?.type || "");
               return (
                 <div key={`${idx}-${title}`} className="flex items-start gap-3 rounded-lg bg-muted/40 px-4 py-3">
@@ -60,9 +61,11 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
                     <Icon className="size-4" />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-foreground">{title}</div>
-                    {detail ? <div className="mt-0.5 truncate text-xs text-muted-foreground">{detail}</div> : null}
-                    <div className="mt-1 text-xs text-muted-foreground">{formatDateTime(at)}</div>
+                    <div className="truncate text-sm font-medium text-foreground" title={title}>{title}</div>
+                    {detail ? (
+                      <div className="mt-0.5 truncate text-xs text-muted-foreground" title={detail}>{detail}</div>
+                    ) : null}
+                    {dateText ? <div className="mt-1 text-xs text-muted-foreground">{dateText}</div> : null}
                   </div>
                 </div>
               );
