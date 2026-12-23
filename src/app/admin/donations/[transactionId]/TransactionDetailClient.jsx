@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ChevronLeft, Download } from "lucide-react";
-import { getAdminTransaction } from "@/services/admin";
+import { getAdminTransaction, openAdminTransactionReceipt } from "@/services/admin";
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { SourceBadge } from "@/components/common/SourceBadge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
 import { goBackOr } from "@/utils/navigation";
+import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import DonationStatusPill from "../components/DonationStatusPill";
 import DownloadExcelDialog from "./DownloadExcelDialog";
 import {
@@ -86,6 +87,8 @@ const TransactionDetailClient = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [excelOpen, setExcelOpen] = useState(false);
+  const [viewingReceipt, setViewingReceipt] = useState(false);
+  const toast = useToast();
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -104,6 +107,18 @@ const TransactionDetailClient = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  async function handleViewReceipt() {
+    if (viewingReceipt) return;
+    setViewingReceipt(true);
+    try {
+      await openAdminTransactionReceipt(transactionId);
+    } catch (e) {
+      toast.error(e?.message || "Could not open receipt");
+    } finally {
+      setViewingReceipt(false);
+    }
+  }
 
   const currency = detail?.transaction?.currency || "USD";
   const money = (v) => formatCurrency(v, currency);
@@ -168,6 +183,27 @@ const TransactionDetailClient = () => {
           donation?.openEnded ? " · Ongoing" : transaction.installmentCount ? ` of ${transaction.installmentCount}` : ""
         }`
       : "";
+
+  const paymentMethod = detail.paymentMethod || null;
+  const paymentMethodBrand = String(paymentMethod?.brand || "").trim();
+  const paymentMethodLabel = paymentMethod
+    ? [
+        paymentMethodBrand
+          ? paymentMethodBrand.charAt(0).toUpperCase() + paymentMethodBrand.slice(1)
+          : "",
+        paymentMethod.last4 ? `•••• ${paymentMethod.last4}` : "",
+      ]
+        .filter(Boolean)
+        .join(" ")
+    : "";
+  const paymentMethodExpiry =
+    paymentMethod?.expMonth && paymentMethod?.expYear
+      ? `${String(paymentMethod.expMonth).padStart(2, "0")}/${paymentMethod.expYear}`
+      : "";
+  const receipt = detail.receipt || {};
+  const receiptReference = String(transaction.providerTransactionId || transaction.id || "")
+    .replace(/[^A-Za-z0-9._-]/g, "-");
+  const receiptSubject = receiptReference ? `Your donation receipt (${receiptReference})` : "Your donation receipt";
 
   return (
     <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
@@ -349,8 +385,38 @@ const TransactionDetailClient = () => {
                   </MetaField>
                   <MetaField label="Type">{transactionTypeLabel(transaction.transactionType)}</MetaField>
                   <MetaField label="Payment mode">{paymentModeLabel(donation?.paymentMode)}</MetaField>
+                  {paymentMethodLabel ? (
+                    <MetaField label="Payment method">{paymentMethodLabel}</MetaField>
+                  ) : null}
+                  {paymentMethodExpiry ? <MetaField label="Expires">{paymentMethodExpiry}</MetaField> : null}
+                  {transaction.paidAt ? <MetaField label="Paid">{formatDateTime(transaction.paidAt)}</MetaField> : null}
                   {installmentLabel ? <MetaField label="Installment">{installmentLabel}</MetaField> : null}
                   {showDueDate ? <MetaField label="Due date">{formatDateTime(transaction.dueDate)}</MetaField> : null}
+                  {transaction.status === "succeeded" ? (
+                    <div className="sm:col-span-2">
+                      <MetaField label="Receipt email">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="min-w-0">
+                            <div className="break-words text-foreground">{receiptSubject}</div>
+                            <div className="mt-0.5 text-xs text-muted-foreground">
+                              {receipt.sentAt ? `Sent ${formatDateTime(receipt.sentAt)}` : "Not sent yet"}
+                              {receipt.sentTo ? ` · To ${receipt.sentTo}` : ""}
+                            </div>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-7 shrink-0 px-2.5 text-xs"
+                            onClick={handleViewReceipt}
+                            disabled={viewingReceipt}
+                          >
+                            {viewingReceipt ? "Opening…" : "View"}
+                          </Button>
+                        </div>
+                      </MetaField>
+                    </div>
+                  ) : null}
                   <MetaField label="Transaction ID">
                     <span className="break-all font-mono text-xs text-muted-foreground">{transaction.id}</span>
                   </MetaField>

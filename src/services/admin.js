@@ -562,6 +562,31 @@ export async function downloadAdminTransactionExport(transactionId, { fields = [
   setTimeout(() => URL.revokeObjectURL(objectUrl), 1000);
 }
 
+/** Opens the transaction's generated receipt PDF in a new tab. */
+export async function openAdminTransactionReceipt(transactionId) {
+  const token = getAdminCookie("adminToken");
+  const res = await fetch(
+    `${apiBase}admin/transactions/${encodeURIComponent(String(transactionId || "").trim())}/receipt`,
+    {
+      method: "GET",
+      credentials: "omit",
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    }
+  );
+  if (!res.ok) throw new Error("Could not open receipt");
+
+  const blob = await res.blob();
+  const objectUrl = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = objectUrl;
+  a.target = "_blank";
+  a.rel = "noopener";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+}
+
 export function sendTransactionReceipt({ donationId, transactionId } = {}) {
   const body = { donationId };
   if (transactionId) body.transactionId = transactionId;
