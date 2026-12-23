@@ -40,15 +40,22 @@ function readHidden(tableKey, columns) {
 }
 
 function useTableColumns(tableKey, columns) {
-  const [hidden, setHidden] = useState(() => readHidden(tableKey, columns));
+  const [hidden, setHidden] = useState(() => defaultHiddenFor(tableKey, columns));
+  const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
+    setHidden(readHidden(tableKey, columns));
+    setHydrated(true);
+  }, [tableKey, columns]);
+
+  useEffect(() => {
+    if (!hydrated) return;
     try {
       const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
       all[tableKey] = Array.from(hidden);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
     } catch {}
-  }, [hidden, tableKey]);
+  }, [hidden, tableKey, hydrated]);
 
   function toggle(key) {
     const column = columns.find((item) => item.key === key);

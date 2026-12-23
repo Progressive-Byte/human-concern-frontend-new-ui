@@ -160,14 +160,14 @@ const DonationsTable = ({
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Payment ID</TableHead>
             <TableHead className={tableHeadClass}>Donor</TableHead>
-            <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
-            <SortableHead label="Date" field="createdAt" sort={sort} order={order} onSort={onSort} />
             <TableHead className={tableHeadClass}>Campaign</TableHead>
             <TableHead className={tableHeadClass}>Source</TableHead>
             <TableHead className={tableHeadClass}>Cause</TableHead>
+            <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
             <TableHead className={tableHeadRightClass}>Covered fee</TableHead>
             <TableHead className={tableHeadRightClass}>Processing fee</TableHead>
             <TableHead className={tableHeadRightClass}>Net received</TableHead>
+            <SortableHead label="Date" field="createdAt" sort={sort} order={order} onSort={onSort} />
             <AdminTableActionHead />
           </TableRow>
         </TableHeader>
@@ -270,46 +270,6 @@ const DonationsTable = ({
                     </div>
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0 text-right">
-                    <Button
-                      variant="link"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        openDetail(d);
-                      }}
-                      title="View payment details"
-                      className="h-auto p-0 font-semibold tabular-nums"
-                    >
-                      {money(amount)}
-                    </Button>
-                  </TableCell>
-
-                  <TableCell className="h-16 px-4 py-0">
-                    <div className="flex items-center gap-1.5 text-muted-foreground">
-                      <span>{formatDate(createdAt)}</span>
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <span
-                              aria-label={`Status: ${status.label}`}
-                              tabIndex={0}
-                              className={`inline-flex size-5 items-center justify-center rounded-full ${status.tone} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
-                            >
-                              {StatusIcon ? (
-                                <StatusIcon className="size-3.5" />
-                              ) : (
-                                <span className="size-1.5 rounded-full bg-current" />
-                              )}
-                            </span>
-                          }
-                        />
-                        <TooltipContent side="top" sideOffset={6}>
-                          {status.label}
-                        </TooltipContent>
-                      </Tooltip>
-                    </div>
-                  </TableCell>
-
                   <TableCell className="h-16 max-w-[260px] px-4 py-0">
                     <div className="min-w-0">
                       <div className="truncate text-foreground" title={campaignName}>{campaignName}</div>
@@ -337,6 +297,20 @@ const DonationsTable = ({
                     )}
                   </TableCell>
 
+                  <TableCell className="h-16 px-4 py-0 text-right">
+                    <Button
+                      variant="link"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDetail(d);
+                      }}
+                      title="View payment details"
+                      className="h-auto p-0 font-semibold tabular-nums"
+                    >
+                      {money(amount)}
+                    </Button>
+                  </TableCell>
+
                   <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
                     {tip > 0 ? <span className="tabular-nums">{money(tip)}</span> : null}
                   </TableCell>
@@ -347,6 +321,32 @@ const DonationsTable = ({
                     {fees > 0 ? (
                       <span className="tabular-nums">{money(netAmount > 0 ? netAmount : amount - fees)}</span>
                     ) : null}
+                  </TableCell>
+
+                  <TableCell className="h-16 px-4 py-0">
+                    <div className="flex items-center gap-1.5 text-muted-foreground">
+                      <span>{formatDate(createdAt)}</span>
+                      <Tooltip>
+                        <TooltipTrigger
+                          render={
+                            <span
+                              aria-label={`Status: ${status.label}`}
+                              tabIndex={0}
+                              className={`inline-flex size-5 items-center justify-center rounded-full ${status.tone} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring`}
+                            >
+                              {StatusIcon ? (
+                                <StatusIcon className="size-3.5" />
+                              ) : (
+                                <span className="size-1.5 rounded-full bg-current" />
+                              )}
+                            </span>
+                          }
+                        />
+                        <TooltipContent side="top" sideOffset={6}>
+                          {status.label}
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
                   </TableCell>
 
                   <AdminTableActionCell height="h-16">
