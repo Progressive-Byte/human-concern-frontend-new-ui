@@ -137,7 +137,7 @@ const AdminScheduleDetailPage = () => {
   }
 
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <main className="min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       {error ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
@@ -152,18 +152,16 @@ const AdminScheduleDetailPage = () => {
         onBack={() => goBackOr(router, "/admin/schedules")}
       />
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="space-y-5 lg:col-span-2">
           <ScheduleDonorCard schedule={schedule} loading={loading} />
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            <ScheduleDetailsCard schedule={schedule} stats={stats} loading={loading} />
-            <ScheduleStatsCard stats={stats} loading={loading} />
-          </div>
+          <ScheduleDetailsCard schedule={schedule} stats={stats} loading={loading} />
           <ScheduleAllocatedCausesCard allocatedCauses={allocatedCauses} loading={loading} />
           <ScheduleRecentActivityCard items={recentActivity} loading={loading} />
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-5">
+          <ScheduleStatsCard stats={stats} loading={loading} />
           <ScheduleAdminActionsCard
             schedule={schedule}
             loading={loading}

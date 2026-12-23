@@ -1,7 +1,6 @@
 "use client";
 
-import { CalendarDays } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/utils/helpers";
 
 function formatDate(value) {
@@ -13,11 +12,11 @@ function formatDate(value) {
   }
 }
 
-function Row({ label, value }) {
+function Field({ label, children }) {
   return (
     <div>
-      <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="mt-1 text-sm font-semibold text-foreground">{value}</div>
+      <dt className="text-xs text-muted-foreground">{label}</dt>
+      <dd className="mt-1 text-sm font-medium text-foreground">{children}</dd>
     </div>
   );
 }
@@ -38,29 +37,27 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
       : installmentCount === null || installmentCount === undefined
         ? String(paymentsMade)
         : `${paymentsMade} / ${installmentCount}`;
+  const primaryCause = String(schedule?.primaryCauseLabel || "—");
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
-      <CardHeader className="px-5 py-4">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <CalendarDays className="size-4 text-muted-foreground" />
-          Recurring Details
-        </CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle>Recurring Details</CardTitle>
+        <CardDescription>Plan schedule, next payment, and progress.</CardDescription>
       </CardHeader>
-      <div className="border-t" />
-
-      <CardContent className="px-5 py-4">
-        <div className="grid grid-cols-2 gap-5">
-          <Row label="Frequency" value={loading ? "—" : frequency} />
-          <Row label="Next Donation Amount" value={loading ? "—" : amount} />
-          <Row label="Next Donation Date" value={loading ? "—" : nextDue} />
-          <Row label="Donated on This Plan" value={loading ? "—" : totalContributed} />
-          <Row label="Payments Made" value={loading ? "—" : paymentsMadeLabel} />
-          <Row label="Primary Cause" value={loading ? "—" : String(schedule?.primaryCauseLabel || "—")} />
-          <Row label="Created On" value={loading ? "—" : createdAt} />
-        </div>
+      <CardContent>
+        <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+          <Field label="Frequency">{loading ? "—" : frequency}</Field>
+          <Field label="Next Donation Amount">{loading ? "—" : amount}</Field>
+          <Field label="Next Donation Date">{loading ? "—" : nextDue}</Field>
+          <Field label="Donated on This Plan">{loading ? "—" : totalContributed}</Field>
+          <Field label="Payments Made">{loading ? "—" : paymentsMadeLabel}</Field>
+          <Field label="Primary Cause">{loading ? "—" : primaryCause}</Field>
+          <Field label="Created On">{loading ? "—" : createdAt}</Field>
+        </dl>
       </CardContent>
     </Card>
   );
 };
+
 export default ScheduleDetailsCard;

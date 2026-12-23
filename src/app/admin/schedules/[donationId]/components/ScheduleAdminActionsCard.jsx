@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useMemo } from "react";
-import { Settings } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { adminHasPermission } from "@/utils/adminPermissions";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -17,26 +16,21 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
   const donorKey = String(schedule?.donorDisplay?.key || "").trim();
 
   return (
-    <Card className="hc-animate-fade-up hc-hover-lift gap-0">
-      <CardHeader className="px-5 py-4">
-        <CardTitle className="flex items-center gap-2 text-sm font-semibold">
-          <Settings className="size-4 text-muted-foreground" />
-          Admin Actions
-        </CardTitle>
+    <Card>
+      <CardHeader>
+        <CardTitle>Admin Actions</CardTitle>
       </CardHeader>
-      <div className="border-t" />
-
-      <CardContent className="space-y-2 px-5 py-4">
+      <CardContent className="space-y-2">
         {donorKey ? (
           <Link
             href={`/admin/donors/${encodeURIComponent(donorKey)}`}
             className={buttonVariants({ className: "w-full" })}
           >
-            View Full Details
+            View full details
           </Link>
         ) : (
           <Button disabled className="w-full">
-            View Full Details
+            View full details
           </Button>
         )}
 
@@ -46,7 +40,7 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
           disabled={!donorKey || !canEmailDonor || loading}
           onClick={() => onEmailDonor?.()}
         >
-          Email Donor
+          Email donor
         </Button>
 
         <Button
@@ -55,7 +49,7 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
           disabled={!canCancel || loading || cancelLoading}
           onClick={onCancel}
         >
-          {cancelLoading ? "Cancelling..." : "Cancel Recurring"}
+          {cancelLoading ? "Cancelling..." : "Cancel recurring"}
         </Button>
 
         {canExportData ? (
@@ -63,11 +57,12 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
             href="/admin/data-export?tables=schedule_revisions,transactions,donations"
             className={buttonVariants({ variant: "outline", className: "w-full" })}
           >
-            Export Data
+            Export data
           </Link>
         ) : null}
       </CardContent>
     </Card>
   );
 };
+
 export default ScheduleAdminActionsCard;
