@@ -80,8 +80,7 @@ const DonorDetailHeader = ({ donor, stats, loading, onSendEmail, onBack }) => {
                 <AvatarFallback className="text-base font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
               </Avatar>
               <div className="min-w-0">
-                <div className="text-xs font-medium text-muted-foreground">Donor</div>
-                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h1>
                   <Badge variant={isRegistered ? "outline" : "secondary"}>
                     {isRegistered ? "Registered" : "Guest"}

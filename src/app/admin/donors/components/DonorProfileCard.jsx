@@ -1,6 +1,14 @@
+import { useState } from "react";
+import { Check, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 
 function formatLocation(address) {
   const line1 = String(address?.line1 || address?.streetName || "").trim();
@@ -40,18 +48,24 @@ function SkeletonCard() {
 }
 
 const DonorProfileCard = ({ donor, loading, onEdit }) => {
+  const [copied, setCopied] = useState(false);
   if (loading) return <SkeletonCard />;
 
-  const name =
-    String(donor?.name || "").trim() || String([donor?.firstName, donor?.lastName].filter(Boolean).join(" ")).trim() || "—";
-  const email = String(donor?.email || "").trim();
-  const phone = String(donor?.phone || "").trim();
   const org = String(donor?.organization || "").trim();
   const location = formatLocation(donor?.address);
   const donorId = String(donor?.key || donor?.donorKey || donor?.id || "").trim();
   const shortId = donorId.includes(":") ? donorId.split(":").slice(-1)[0] : donorId;
 
   const hasMarketingConsent = donor?.marketingConsent === true;
+
+  const copyDonorId = async () => {
+    if (!donorId) return;
+    try {
+      await navigator.clipboard.writeText(donorId);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    } catch {}
+  };
 
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
@@ -65,13 +79,36 @@ const DonorProfileCard = ({ donor, loading, onEdit }) => {
       </CardHeader>
 
       <CardContent className="space-y-0.5 px-5 pt-2 pb-5">
-        <ProfileRow label="Full Name" value={name} bold />
-        {email ? <ProfileRow label="Email Address" value={email} /> : null}
-        {phone ? <ProfileRow label="Phone Number" value={phone} /> : null}
         {org ? <ProfileRow label="Organization" value={org} /> : null}
         <ProfileRow label="Marketing Consent" value={hasMarketingConsent ? "Yes" : "No"} />
         {location ? <ProfileRow label="Address" value={location} /> : null}
-        {shortId ? <ProfileRow label="Donor ID" value={shortId} /> : null}
+        {donorId ? (
+          <div className="flex items-start justify-between gap-4 py-2.5">
+            <span className="shrink-0 text-sm text-muted-foreground">Donor ID</span>
+            <div className="flex min-w-0 items-center justify-end gap-1.5">
+              <TooltipProvider delay={100}>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="block max-w-[220px] truncate font-mono text-xs text-foreground">
+                        {shortId}
+                      </span>
+                    }
+                  />
+                  <TooltipContent>{donorId}</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <button
+                type="button"
+                onClick={copyDonorId}
+                aria-label="Copy donor ID"
+                className="inline-flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              >
+                {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+              </button>
+            </div>
+          </div>
+        ) : null}
       </CardContent>
     </Card>
   );

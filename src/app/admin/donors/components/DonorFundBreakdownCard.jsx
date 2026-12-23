@@ -88,7 +88,7 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
                     <BreakdownRow
                       key={`${row.fundCode || "unassigned"}-${row.currency || ""}-${idx}`}
                       title={row.fundCode ? `Fund ${row.fundCode}` : "Unassigned"}
-                      subtitle={causeNames || plural(row.donations || 0, "donation")}
+                      subtitle={causeNames || undefined}
                       amount={row.amount}
                       currency={row.currency}
                       meta={plural(row.payments || 0, "payment")}

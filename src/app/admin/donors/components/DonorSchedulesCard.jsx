@@ -4,12 +4,15 @@ import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import StatusBadge from "@/app/admin/components/StatusBadge";
-import AdminTabBar from "@/app/admin/components/AdminTabBar";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 
-const STATUS_FILTERS = [
-  { key: "active", label: "Active" },
-  { key: "all", label: "All" },
+const STATUS_OPTIONS = [
+  { value: "active", label: "Active" },
+  { value: "paused", label: "Paused" },
+  { value: "completed", label: "Completed" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "all", label: "All" },
 ];
 
 function scheduleTone(status) {
@@ -61,11 +64,12 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
       <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Recurring Payments</CardTitle>
         <CardAction className="flex flex-wrap items-center justify-end gap-2">
-          <AdminTabBar
-            ariaLabel="Schedule status"
+          <AdminSelect
             value={status}
             onChange={(next) => onStatusChange?.(next)}
-            items={STATUS_FILTERS.map((f) => ({ value: f.key, label: f.label }))}
+            options={STATUS_OPTIONS}
+            ariaLabel="Recurring payment status"
+            className="h-8 w-[135px]"
           />
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
             View All

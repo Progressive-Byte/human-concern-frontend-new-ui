@@ -50,7 +50,7 @@ const DonorActionsPanel = ({ donor, loading, onToggleStatus }) => {
         {canExportData ? (
           <Link href="/admin/data-export?tables=donors,guest_donors" className={buttonVariants({ variant: "secondary", className: "w-full justify-start gap-2" })}>
             <Download />
-            Export Data
+            Open donor data export
           </Link>
         ) : null}
       </CardContent>

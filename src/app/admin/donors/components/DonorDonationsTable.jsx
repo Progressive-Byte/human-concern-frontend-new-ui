@@ -8,6 +8,7 @@ import {
   AdminTableEmptyRow,
   AdminTableSkeletonRows,
   tableHeadClass,
+  tableHeadRightClass,
 } from "@/app/admin/components/AdminTableParts";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -64,16 +65,16 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
 
       <CardContent className="p-0">
       <div className="w-full overflow-x-auto">
-      <Table className="min-w-[980px]">
+      <Table className="min-w-[860px]">
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Date</TableHead>
-            <TableHead className={tableHeadClass}>Amount</TableHead>
+            <TableHead className={tableHeadRightClass}>Amount</TableHead>
             <TableHead className={tableHeadClass}>Type</TableHead>
             <TableHead className={tableHeadClass}>Campaign / Form</TableHead>
             <TableHead className={tableHeadClass}>Payment</TableHead>
             <TableHead className={tableHeadClass}>Status</TableHead>
-            <TableHead className={tableHeadClass}>Payment ID</TableHead>
+            <TableHead className={tableHeadClass}>Receipt ID</TableHead>
             <AdminTableActionHead width="w-[70px] min-w-[70px] max-w-[70px]" />
           </TableRow>
         </TableHeader>
@@ -94,7 +95,7 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
                 <Fragment key={id}>
                   <TableRow className="group hover:bg-muted/50">
                     <TableCell className="h-12 whitespace-nowrap px-4 py-0">{formatDate(r?.createdAt) || "—"}</TableCell>
-                    <TableCell className="h-12 whitespace-nowrap px-4 py-0 font-semibold">
+                    <TableCell className="h-12 whitespace-nowrap px-4 py-0 text-right font-semibold tabular-nums">
                       {formatCurrency(r?.totalAmount ?? r?.amount, String(r?.currency || "USD"))}
                     </TableCell>
                     <TableCell className="h-12 whitespace-nowrap px-4 py-0">

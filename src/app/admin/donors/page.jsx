@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -187,6 +187,18 @@ const AdminDonorsPage = () => {
   }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, refreshKey, urlReady]);
 
 
+  const returnQuery = useMemo(() => {
+    const sp = new URLSearchParams();
+    for (const key of URL_FILTER_KEYS) {
+      const value = String(filters[key] ?? "");
+      const defaultValue = String(DEFAULT_FILTERS[key] ?? "");
+      if (!value || value === defaultValue) continue;
+      sp.set(key, value);
+    }
+    const query = sp.toString();
+    return query ? `?${query}` : "";
+  }, [filters]);
+
   const hasActiveFilters = Boolean(
     filters.q ||
     filters.status ||
@@ -267,6 +279,7 @@ const AdminDonorsPage = () => {
         items={items}
         loading={loading}
         pagination={pagination}
+        returnQuery={returnQuery}
         sort={filters.sort}
         order={filters.order}
         hasActiveFilters={hasActiveFilters}
@@ -283,7 +296,7 @@ const AdminDonorsPage = () => {
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onViewDetails={(donor) => {
           if (!donor?.key) return;
-          router.push(`/admin/donors/${encodeURIComponent(donor.key)}`);
+          router.push(`/admin/donors/${encodeURIComponent(donor.key)}${returnQuery}`);
         }}
         onEditProfile={(donor) => {
           setProfileMode("edit");

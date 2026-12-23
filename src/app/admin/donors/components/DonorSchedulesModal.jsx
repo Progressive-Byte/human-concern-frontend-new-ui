@@ -121,7 +121,7 @@ const DonorSchedulesModal = ({ open, donorKey, onClose }) => {
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[920px]">
         <DialogHeader>
-          <DialogTitle>All Schedules</DialogTitle>
+          <DialogTitle>All Recurring Payments</DialogTitle>
           <DialogDescription>{key || "—"}</DialogDescription>
         </DialogHeader>
 
@@ -156,7 +156,7 @@ const DonorSchedulesModal = ({ open, donorKey, onClose }) => {
           </div>
         ) : rows.length === 0 ? (
           <Empty className="border-0 py-6">
-            <EmptyDescription>No schedules.</EmptyDescription>
+            <EmptyDescription>No recurring payments.</EmptyDescription>
           </Empty>
         ) : (
           <div className="w-full overflow-x-auto overflow-y-hidden">

@@ -154,7 +154,7 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[920px]">
         <DialogHeader>
-          <DialogTitle>All Transactions</DialogTitle>
+          <DialogTitle>Payment History</DialogTitle>
           <DialogDescription>{key || "—"}</DialogDescription>
         </DialogHeader>
 

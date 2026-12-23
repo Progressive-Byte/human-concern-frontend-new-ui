@@ -21,7 +21,7 @@ function plural(count, word) {
 
 function StatTile({ label, value, hint }) {
   return (
-    <div className="min-w-0 overflow-hidden rounded-lg bg-muted/50 px-4 py-3">
+    <div className="min-w-0 overflow-hidden rounded-lg bg-muted/50 px-3 py-2.5">
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="hc-kpi-value mt-1.5 font-semibold text-foreground">{value}</div>
       {hint ? <div className="mt-1.5 text-xs text-muted-foreground">{hint}</div> : null}
@@ -35,7 +35,7 @@ function SkeletonCard() {
       <div className="px-5 pt-2 pb-5">
         <Skeleton className="h-5 w-40 rounded-md" />
       </div>
-      <div className="hc-kpi-grid px-5 py-4">
+      <div className="grid grid-cols-2 gap-3 px-5 py-4">
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-[74px] rounded-lg" />
         ))}
@@ -86,9 +86,9 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
   }
   if (totalSchedules > 0) {
     tiles.push({
-      label: "Schedules",
+      label: "Active Schedules",
       value: activeSchedules,
-      hint: `${pausedSchedules} paused · ${cancelledSchedules} cancelled`,
+      hint: `${pausedSchedules} paused · ${cancelledSchedules} cancelled · ${completedSchedules} completed`,
     });
   }
 
@@ -106,7 +106,7 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
       ) : (
         <>
           <CardContent className="px-5 pt-2 pb-5">
-            <div className="hc-kpi-grid">
+            <div className="grid grid-cols-2 gap-3">
               {tiles.map((tile) => (
                 <StatTile key={tile.label} label={tile.label} value={tile.value} hint={tile.hint} />
               ))}

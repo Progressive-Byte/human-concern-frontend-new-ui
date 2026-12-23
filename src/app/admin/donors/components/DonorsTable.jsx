@@ -86,6 +86,7 @@ const DonorsTable = ({
   items,
   loading,
   pagination,
+  returnQuery = "",
   sort = "createdAt",
   order = "desc",
   hasActiveFilters = false,
@@ -169,7 +170,7 @@ const DonorsTable = ({
                               <TooltipTrigger
                                 render={
                                   <Link
-                                    href={`/admin/donors/${encodeURIComponent(item.key)}`}
+                                    href={`/admin/donors/${encodeURIComponent(item.key)}${returnQuery}`}
                                     className="block truncate font-medium text-foreground hover:underline"
                                   >
                                     {item?.name || "—"}

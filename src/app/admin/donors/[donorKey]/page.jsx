@@ -5,6 +5,8 @@ import { useParams, useRouter } from "next/navigation";
 import { goBackOr } from "@/utils/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Card } from "@/components/ui/card";
+import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
@@ -102,6 +104,21 @@ const AdminDonorDetailPage = () => {
   const router = useRouter();
   const params = useParams();
   const donorKey = useMemo(() => decodeDonorKey(params?.donorKey), [params]);
+
+  function goBackToDonors() {
+    let fallback = "/admin/donors";
+    if (typeof window !== "undefined") {
+      const current = new URLSearchParams(window.location.search);
+      const sp = new URLSearchParams();
+      ["q", "status", "type", "sort", "order", "page", "limit"].forEach((key) => {
+        const value = current.get(key);
+        if (value) sp.set(key, value);
+      });
+      const qs = sp.toString();
+      fallback = `/admin/donors${qs ? `?${qs}` : ""}`;
+    }
+    goBackOr(router, fallback);
+  }
 
   const [donorLoading, setDonorLoading] = useState(true);
   const [donorError, setDonorError] = useState("");
@@ -347,10 +364,6 @@ const AdminDonorDetailPage = () => {
     (schedulesLoading && schedules.data.length === 0);
   const showActivity =
     givingLoading || hasGivingHistory || activity.data.length > 0 || Boolean(sectionErrors.activity);
-  const anySectionError = Boolean(
-    sectionErrors.donations || sectionErrors.activity || sectionErrors.breakdown || schedulesError
-  );
-
   return (
     <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       {donorError ? (
@@ -365,24 +378,14 @@ const AdminDonorDetailPage = () => {
         </Alert>
       ) : null}
 
-      {anySectionError ? (
-        <Alert variant="destructive">
-          <AlertIcon size={16} />
-          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
-            <span>Some sections could not be loaded.</span>
-            <Button type="button" variant="outline" size="sm" onClick={retryAllSections}>
-              Retry failed sections
-            </Button>
-          </AlertDescription>
-        </Alert>
-      ) : null}
-
+      {donorError && !donor ? null : (
+        <>
       <DonorDetailHeader
         donor={donor}
         stats={stats}
         loading={donorLoading}
         onSendEmail={() => setEmailOpen(true)}
-        onBack={() => goBackOr(router, "/admin/donors")}
+        onBack={goBackToDonors}
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
@@ -413,9 +416,11 @@ const AdminDonorDetailPage = () => {
               ) : null}
             </>
           ) : (
-            <div className="rounded-xl bg-card px-5 py-8 text-center text-sm text-muted-foreground">
-              No giving history yet.
-            </div>
+            <Card className="ring-0">
+              <Empty className="border-0 py-10">
+                <EmptyDescription>No giving history yet.</EmptyDescription>
+              </Empty>
+            </Card>
           )}
         </div>
 
@@ -455,6 +460,8 @@ const AdminDonorDetailPage = () => {
           )}
         </div>
       ) : null}
+        </>
+      )}
 
       <ConfirmDialog
         open={confirmStatusOpen}
