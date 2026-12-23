@@ -14,7 +14,7 @@ import StatusPill from "../components/StatusPill";
 import CampaignUpsertModal from "../components/CampaignUpsertModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { useToast } from "../components/ToastProvider";
-import CampaignSummaryCards, { Stat } from "./components/CampaignSummaryCards";
+import CampaignSummaryCards from "./components/CampaignSummaryCards";
 import CampaignGoalChart from "./components/CampaignGoalChart";
 import CampaignBreakdownsSection from "./components/CampaignBreakdownsSection";
 import CampaignDonorsSection from "./components/CampaignDonorsSection";
@@ -23,11 +23,13 @@ import TrendChart from "@/app/admin/components/reports/TrendChart";
 import FundPerformanceSection from "@/app/admin/components/reports/FundPerformanceSection";
 import ThankYouAppealsClient from "@/app/admin/forms/thank-you-appeals/ThankYouAppealsClient";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
-import { ChevronLeft } from "lucide-react";
+import { ChevronLeft, Copy } from "lucide-react";
 
 const TABS = [
   { value: "overview", label: "Overview" },
@@ -54,6 +56,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
   const [data, setData] = useState(null);
   const [report, setReport] = useState(null);
   const [reportLoading, setReportLoading] = useState(true);
+  const [reportError, setReportError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -71,6 +74,27 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
   function refresh() {
     setRefreshKey((v) => v + 1);
+  }
+
+  function changeTab(next) {
+    setTab(next);
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    if (next === "overview") sp.delete("tab");
+    else sp.set("tab", next);
+    const qs = sp.toString();
+    router.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
+  }
+
+  async function copyCampaignId() {
+    const id = data?.id || campaignId;
+    if (!id) return;
+    try {
+      await navigator.clipboard.writeText(String(id));
+      toast.success("Campaign ID copied");
+    } catch {
+      toast.error("Copy not supported");
+    }
   }
 
   useEffect(() => {
@@ -104,13 +128,15 @@ const AdminCampaignDetailsPage = ({ params }) => {
     if (!campaignId) return;
     let alive = true;
     setReportLoading(true);
+    setReportError("");
     (async () => {
       try {
         const res = await getAdminCampaignReport(campaignId);
         if (!alive) return;
         setReport(res?.data || null);
-      } catch {
+      } catch (e) {
         if (!alive) return;
+        setReportError(e?.message || "Failed to load campaign report.");
         setReport(null);
       } finally {
         if (alive) setReportLoading(false);
@@ -153,22 +179,47 @@ const AdminCampaignDetailsPage = ({ params }) => {
   const title = data?.name || "Campaign";
   const subtitle = data?.slug ? `/${data.slug}` : "Campaign details";
 
+  if (loading && !data) {
+    return (
+      <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
+        <Skeleton className="h-8 w-28 rounded-lg" />
+        <Skeleton className="h-28 rounded-xl" />
+      </main>
+    );
+  }
+
+  if (error && !data) {
+    return (
+      <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </main>
+    );
+  }
+
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       <div>
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
+          size="sm"
           onClick={() => router.push("/admin/campaigns")}
-          className="gap-2"
+          className="-ml-2 gap-1 px-2"
         >
           <ChevronLeft />
-          Back
+          Campaigns
         </Button>
       </div>
 
-      <Card className="hc-animate-fade-up">
-        <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
+        <CardContent className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="truncate text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">{title}</h1>
@@ -176,9 +227,29 @@ const AdminCampaignDetailsPage = ({ params }) => {
             </div>
             <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
 
-            <p className="mt-2 text-xs text-muted-foreground">
-              Campaign ID: <span className="break-all font-medium text-foreground">{data?.id || campaignId}</span>
-            </p>
+            <div className="mt-2 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+              <span>Campaign ID</span>
+              <TooltipProvider delay={100}>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span className="max-w-[190px] truncate font-mono text-foreground">
+                        {data?.id || campaignId}
+                      </span>
+                    }
+                  />
+                  <TooltipContent>{data?.id || campaignId}</TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+              <button
+                type="button"
+                onClick={copyCampaignId}
+                aria-label="Copy campaign ID"
+                className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <Copy className="size-3.5" />
+              </button>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
@@ -203,87 +274,85 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
-      <Tabs value={tab} onValueChange={setTab} className="w-full">
+      {reportError ? (
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{reportError}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      <Tabs value={tab} onValueChange={changeTab} className="w-full">
         <AdminTabBar
           ariaLabel="Campaign sections"
           value={tab}
-          onChange={setTab}
+          onChange={changeTab}
           items={TABS}
         />
 
         <TabsContent value="overview" className="space-y-4 pt-2">
-          <CampaignSummaryCards
-            data={report}
-            loading={reportLoading}
-            extra={
-              report ? (
+          {reportError ? null : (
+            <>
+              <CampaignSummaryCards
+                data={report}
+                loading={reportLoading}
+                onManageForms={() => changeTab("forms")}
+              />
+
+              <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
+                <CampaignGoalChart data={report} loading={reportLoading} />
+                <TrendChart
+                  series={report?.trend || []}
+                  bucket="month"
+                  loading={reportLoading}
+                  currency={report?.currency || "USD"}
+                  flat
+                />
+              </div>
+
+              {report ? (
                 <>
-                  <Stat
-                    label="Start"
-                    value={report.campaign?.startAt ? new Date(report.campaign.startAt).toLocaleDateString() : "—"}
+                  <FundPerformanceSection
+                    data={{
+                      currency: report.currency,
+                      total: report.fundsTotal || 0,
+                      items: report.funds || [],
+                    }}
+                    loading={reportLoading}
+                    flat
                   />
-                  <Stat
-                    label="End"
-                    value={report.campaign?.endAt ? new Date(report.campaign.endAt).toLocaleDateString() : "Ongoing"}
+                  <CampaignBreakdownsSection
+                    data={report}
+                    loading={reportLoading}
+                    onManageForms={() => changeTab("forms")}
                   />
-                  <Stat
-                    label="Forms"
-                    value={Number(report.campaign?.formCount || 0)}
-                    sub={
-                      <Button
-                        type="button"
-                        variant="link"
-                        className="h-auto p-0 text-xs"
-                        onClick={() => setTab("forms")}
-                      >
-                        Manage
-                      </Button>
-                    }
-                  />
-                  <Stat
-                    label="Active subscriptions"
-                    value={Number(report.summary?.activeSubscriptions || 0)}
-                  />
+                  <CampaignDonorsSection data={report} loading={reportLoading} />
                 </>
-              ) : null
-            }
-          />
+              ) : null}
+            </>
+          )}
 
           {data?.description ? (
-            <Card className="gap-0 overflow-hidden p-0">
-              <CardHeader className="px-5 py-3.5">
+            <Card className="gap-0 overflow-hidden p-0 ring-0">
+              <CardHeader className="px-5 pt-4 pb-1">
                 <CardTitle className="text-base">Description</CardTitle>
               </CardHeader>
-              <div className="border-t" />
-              <CardContent className="px-5 py-4">
+              <CardContent className="px-5 pt-2 pb-5">
                 <p className="whitespace-pre-wrap text-sm text-muted-foreground">{data.description}</p>
               </CardContent>
             </Card>
-          ) : null}
-
-          <div className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-2">
-            <CampaignGoalChart data={report} loading={reportLoading} />
-            <TrendChart series={report?.trend || []} bucket="month" loading={reportLoading} />
-          </div>
-
-          {report ? (
-            <>
-              <FundPerformanceSection
-                data={{
-                  currency: report.currency,
-                  total: report.fundsTotal || 0,
-                  items: report.funds || [],
-                }}
-                loading={reportLoading}
-              />
-
-              <CampaignBreakdownsSection data={report} loading={reportLoading} />
-              <CampaignDonorsSection data={report} loading={reportLoading} />
-            </>
           ) : null}
         </TabsContent>
 

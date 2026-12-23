@@ -1,21 +1,17 @@
 "use client";
 
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { formatCurrency } from "@/utils/helpers";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const chartConfig = {
-  amount: { label: "Committed", color: "var(--chart-1)" },
+  amount: { label: "Amount", color: "var(--chart-1)" },
 };
 
-function formatCurrency(value) {
-  const n = Number(value) || 0;
-  return `$${n.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
-}
-
-const TrendChart = ({ series = [], bucket = "day", loading = false, title = "" }) => {
+const TrendChart = ({ series = [], bucket = "day", loading = false, title = "", currency = "USD", flat = false }) => {
   const data = (Array.isArray(series) ? series : []).map((p) => ({
     bucket: String(p?.bucket || ""),
     amount: Number(p?.amount || 0),
@@ -23,13 +19,16 @@ const TrendChart = ({ series = [], bucket = "day", loading = false, title = "" }
   }));
 
   const resolvedTitle = title || (bucket === "month" ? "Donation trend (monthly)" : bucket === "week" ? "Donation trend (weekly)" : "Donation trend (daily)");
+  const money = (value) => formatCurrency(Number(value) || 0, currency);
+  const total = data.reduce((sum, point) => sum + point.amount, 0);
+  const summaryLabel = `${resolvedTitle}: ${data.length} points, total ${money(total)}`;
 
   return (
-    <Card className="h-full gap-0 overflow-hidden p-0">
-      <CardHeader className="px-5 py-3.5">
+    <Card className={`h-full gap-0 overflow-hidden p-0 ${flat ? "ring-0" : ""}`}>
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">{resolvedTitle}</CardTitle>
       </CardHeader>
-      <div className="border-t" />
+      {flat ? null : <div className="border-t" />}
 
       <CardContent className="px-5 py-4">
         {loading ? (
@@ -39,6 +38,8 @@ const TrendChart = ({ series = [], bucket = "day", loading = false, title = "" }
             <EmptyTitle>No donations in this period</EmptyTitle>
           </Empty>
         ) : (
+          <>
+          <div role="img" aria-label={summaryLabel}>
           <ChartContainer config={chartConfig} className="h-[280px] w-full">
             <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
               <defs>
@@ -49,9 +50,9 @@ const TrendChart = ({ series = [], bucket = "day", loading = false, title = "" }
               </defs>
               <CartesianGrid vertical={false} strokeDasharray="4 4" />
               <XAxis dataKey="bucket" tickLine={false} axisLine={false} />
-              <YAxis tickLine={false} axisLine={false} tickFormatter={formatCurrency} />
+              <YAxis tickLine={false} axisLine={false} tickFormatter={money} />
               <ChartTooltip
-                content={<ChartTooltipContent formatter={(value) => formatCurrency(value)} />}
+                content={<ChartTooltipContent formatter={(value) => money(value)} />}
               />
               <Area
                 type="monotone"
@@ -62,6 +63,9 @@ const TrendChart = ({ series = [], bucket = "day", loading = false, title = "" }
               />
             </AreaChart>
           </ChartContainer>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">Total in period: {money(total)}</p>
+          </>
         )}
       </CardContent>
     </Card>

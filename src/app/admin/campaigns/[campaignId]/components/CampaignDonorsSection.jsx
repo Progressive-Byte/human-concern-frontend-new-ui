@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { formatCurrency } from "@/utils/helpers";
-import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
+import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -31,14 +31,13 @@ const CampaignDonorsSection = ({ data, loading }) => {
   const donors = Array.isArray(data?.donors) ? data.donors : [];
 
   return (
-    <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0">
-      <CardHeader className="px-5 py-3.5">
+    <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Donors</CardTitle>
         <CardDescription className="text-xs">
           Top donors for this campaign.
         </CardDescription>
       </CardHeader>
-      <div className="border-t" />
 
       {loading ? (
         <div className="space-y-3 px-5 py-4">
@@ -57,8 +56,8 @@ const CampaignDonorsSection = ({ data, loading }) => {
               <TableRow className="hover:bg-transparent">
                 <TableHead className={tableHeadClass}>Donor</TableHead>
                 <TableHead className={tableHeadClass}>Email</TableHead>
-                <TableHead className={tableHeadClass}>Donations</TableHead>
-                <TableHead className={tableHeadClass}>Committed</TableHead>
+                <TableHead className={tableHeadRightClass}>Donations</TableHead>
+                <TableHead className={tableHeadRightClass}>Total Given</TableHead>
                 <TableHead className={tableHeadClass}>Last donation</TableHead>
               </TableRow>
             </TableHeader>
@@ -78,8 +77,8 @@ const CampaignDonorsSection = ({ data, loading }) => {
                     )}
                   </TableCell>
                   <TableCell className="h-11 px-4 py-0 text-muted-foreground">{d.email || "—"}</TableCell>
-                  <TableCell className="h-11 px-4 py-0">{Number(d.donations || 0).toLocaleString()}</TableCell>
-                  <TableCell className="h-11 px-4 py-0 font-semibold">{formatCurrency(d.committed, currency)}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-right tabular-nums">{Number(d.donations || 0).toLocaleString()}</TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-right font-semibold tabular-nums">{formatCurrency(d.committed, currency)}</TableCell>
                   <TableCell className="h-11 px-4 py-0 text-muted-foreground">{formatDate(d.lastDonationAt)}</TableCell>
                 </TableRow>
               ))}

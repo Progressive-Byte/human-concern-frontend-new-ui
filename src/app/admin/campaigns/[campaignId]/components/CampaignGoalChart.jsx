@@ -36,28 +36,36 @@ const CampaignGoalChart = ({ data, loading }) => {
   const currency = data?.currency || "USD";
   const summary = data?.summary || {};
   const forms = Array.isArray(data?.forms) ? data.forms : [];
+  const currencies = Array.isArray(data?.currencies) ? data.currencies.filter(Boolean) : [];
+  const mixedCurrencies = currencies.length > 1;
 
-  const formsGoal = forms.reduce(
-    (sum, form) => sum + (Number(form?.goalAmount) > 0 ? Number(form.goalAmount) : 0),
-    0,
-  );
+  const formsGoal = mixedCurrencies
+    ? null
+    : forms.reduce(
+        (sum, form) => sum + (Number(form?.goalAmount) > 0 ? Number(form.goalAmount) : 0),
+        0,
+      );
 
   const rows = [
     { name: "Campaign goal", value: Number(summary.goal) > 0 ? Number(summary.goal) : 0 },
-    { name: "Forms goal", value: formsGoal },
+    ...(formsGoal === null ? [] : [{ name: "Forms goal", value: formsGoal }]),
     { name: "Raised", value: Number(summary.collected) || 0 },
   ];
   const hasData = rows.some((row) => row.value > 0);
+  const summaryLabel = rows
+    .map((row) => `${row.name}: ${formatCurrency(row.value, currency)}`)
+    .join(", ");
 
   return (
-    <Card className="hc-animate-fade-up h-full gap-0 overflow-hidden p-0">
-      <CardHeader className="px-5 py-3.5">
+    <Card className="hc-animate-fade-up h-full gap-0 overflow-hidden p-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Goals vs raised</CardTitle>
         <CardDescription className="text-xs">
-          The campaign target, the sum of its form targets, and the money received.
+          {mixedCurrencies
+            ? "Forms use multiple currencies, so form goals are not combined here."
+            : "The campaign target, the sum of its form targets, and the money received."}
         </CardDescription>
       </CardHeader>
-      <div className="border-t" />
 
       <CardContent className="px-5 py-4">
         {loading ? (
@@ -67,6 +75,8 @@ const CampaignGoalChart = ({ data, loading }) => {
             <EmptyTitle>No goal or payment data yet</EmptyTitle>
           </Empty>
         ) : (
+          <>
+          <div role="img" aria-label={summaryLabel}>
           <ChartContainer config={chartConfig} className="h-[280px] w-full">
             <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 10 }} barCategoryGap={40}>
               <CartesianGrid vertical={false} strokeDasharray="4 4" />
@@ -86,6 +96,9 @@ const CampaignGoalChart = ({ data, loading }) => {
               </Bar>
             </BarChart>
           </ChartContainer>
+          </div>
+          <p className="mt-2 text-xs text-muted-foreground">{summaryLabel}</p>
+          </>
         )}
       </CardContent>
     </Card>

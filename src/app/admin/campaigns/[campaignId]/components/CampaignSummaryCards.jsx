@@ -1,69 +1,142 @@
 "use client";
 
-import { formatCurrency } from "@/utils/helpers";
+import { formatCurrency, formatDate } from "@/utils/helpers";
+import ProgressBar from "@/app/admin/components/ProgressBar";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function Stat({ label, value, sub }) {
+function Metric({ label, value, hint, sub }) {
   return (
-    <Card className="min-w-0 gap-0 p-4">
-      <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{label}</div>
-      <div className="hc-kpi-value mt-2 font-semibold text-foreground" title={String(value)}>{value}</div>
-      {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
+    <div className="min-w-0">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-0.5 break-words text-sm font-semibold tabular-nums text-foreground">{value}</div>
+      {hint ? <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div> : null}
+      {sub ? <div className="mt-1">{sub}</div> : null}
+    </div>
+  );
+}
+
+function GroupCard({ title, children }) {
+  return (
+    <Card className="hc-animate-fade-up gap-0 p-4 ring-0">
+      <h3 className="text-sm font-semibold text-foreground">{title}</h3>
+      <div className="mt-3 space-y-3">{children}</div>
     </Card>
   );
 }
 
-const CampaignSummaryCards = ({ data, loading, extra = null }) => {
-  if (loading || !data) {
+const CampaignSummaryCards = ({ data, loading, onManageForms }) => {
+  if (loading) {
     return (
-      <section className="hc-kpi-grid">
-        {Array.from({ length: 8 }, (_, i) => (
-          <Skeleton key={i} className="h-[100px] rounded-xl" />
-        ))}
-      </section>
+      <div className="space-y-4">
+        <Skeleton className="h-[132px] rounded-xl" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <Skeleton className="h-[170px] rounded-xl" />
+          <Skeleton className="h-[170px] rounded-xl" />
+          <Skeleton className="h-[170px] rounded-xl" />
+        </div>
+      </div>
     );
   }
+  if (!data) return null;
 
   const s = data.summary || {};
+  const campaign = data.campaign || {};
   const currency = data.currency || "USD";
   const money = (v) => formatCurrency(Number(v || 0), currency);
+  const hasGoal = s.goal !== null && s.goal !== undefined;
+  const percent = Number(s.percentAchieved || 0);
+  const startLabel = campaign.startAt ? formatDate(campaign.startAt) : "Not set";
+  const endLabel = campaign.endAt ? formatDate(campaign.endAt) : "Ongoing";
 
   return (
-    <section className="hc-kpi-grid">
-      <Stat
-        label="Goal"
-        value={s.goal === null || s.goal === undefined ? "No target set" : money(s.goal)}
-        sub={s.goal === null || s.goal === undefined ? "Campaign goal is optional" : `${s.percentAchieved ?? 0}% achieved`}
-      />
-      <Stat label="Amount raised" value={money(s.collected)} sub="Payments received" />
-      <Stat
-        label="Committed"
-        value={money(s.committed)}
-        sub="Full value incl. recurring plans"
-      />
-      <Stat
-        label="Remaining"
-        value={s.remaining === null || s.remaining === undefined ? "—" : money(s.remaining)}
-        sub={s.goal === null ? "No target set" : "Goal minus raised"}
-      />
+    <div className="space-y-4">
+      <Card className="hc-animate-fade-up gap-0 p-5 ring-0">
+        <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
+          <div className="min-w-0 flex-1">
+            <p className="text-xs text-muted-foreground">Amount raised</p>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+              {money(s.collected)}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {hasGoal ? `of ${money(s.goal)} campaign goal · ${percent}% achieved` : "No campaign goal set"}
+            </p>
+            {hasGoal ? (
+              <div className="mt-3 max-w-md">
+                <ProgressBar value={percent} />
+              </div>
+            ) : null}
+          </div>
 
-      <Stat label="Donations" value={Number(s.donationCount || 0).toLocaleString()} sub="Paid invoices" />
-      <Stat
-        label="Donors"
-        value={Number(s.donorCount || 0).toLocaleString()}
-        sub={`${Number(s.newDonors || 0).toLocaleString()} new · ${Number(s.returningDonors || 0).toLocaleString()} returning`}
-      />
-      <Stat label="Average donation" value={money(s.averageGift)} sub="Committed ÷ donations" />
-      <Stat
-        label="One-time / Recurring"
-        value={`${money(s.oneTime?.amount)} / ${money(s.recurring?.amount)}`}
-        sub={`${Number(s.oneTime?.count || 0).toLocaleString()} one-time · ${Number(s.recurring?.count || 0).toLocaleString()} recurring`}
-      />
-      {extra}
-    </section>
+          <div className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-3 text-sm">
+            <Metric label="Campaign Goal" value={hasGoal ? money(s.goal) : "No goal set"} />
+            <Metric
+              label="Remaining"
+              value={
+                !hasGoal
+                  ? "No goal set"
+                  : Number(s.remaining) <= 0
+                    ? "Goal reached"
+                    : money(s.remaining)
+              }
+            />
+          </div>
+        </div>
+      </Card>
+
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <GroupCard title="Giving">
+          <Metric label="Total Scheduled" value={money(s.committed)} hint="Includes future recurring payments" />
+          <Metric
+            label="One-time"
+            value={money(s.oneTime?.amount)}
+            hint={`${Number(s.oneTime?.count || 0).toLocaleString()} one-time donations`}
+          />
+          <Metric
+            label="Recurring"
+            value={money(s.recurring?.amount)}
+            hint={`${Number(s.recurring?.count || 0).toLocaleString()} recurring donations`}
+          />
+          <Metric label="Average Donation" value={money(s.averageGift)} />
+        </GroupCard>
+
+        <GroupCard title="Audience">
+          <Metric label="Paid Donations" value={Number(s.donationCount || 0).toLocaleString()} />
+          <Metric
+            label="Donors"
+            value={Number(s.donorCount || 0).toLocaleString()}
+            hint={`${Number(s.newDonors || 0).toLocaleString()} new · ${Number(s.returningDonors || 0).toLocaleString()} returning`}
+          />
+          <Metric
+            label="Active Recurring Payments"
+            value={Number(s.activeSubscriptions || 0).toLocaleString()}
+          />
+        </GroupCard>
+
+        <GroupCard title="Campaign Details">
+          <Metric label="Start" value={startLabel} />
+          <Metric label="End" value={endLabel} />
+          <Metric
+            label="Forms"
+            value={Number(campaign.formCount || 0).toLocaleString()}
+            sub={
+              onManageForms ? (
+                <Button
+                  type="button"
+                  variant="link"
+                  className="h-auto p-0 text-xs"
+                  onClick={onManageForms}
+                >
+                  Manage forms
+                </Button>
+              ) : null
+            }
+          />
+        </GroupCard>
+      </div>
+    </div>
   );
 };
 
-export { Stat };
 export default CampaignSummaryCards;
