@@ -12,7 +12,7 @@ const DEFAULT_FILTERS = {
   page: "1",
   limit: "20",
   sort: "nextDueDate",
-  order: "asc",
+  order: "desc",
   q: "",
   status: "",
 };
@@ -226,7 +226,7 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
             ...prev,
             page: "1",
             sort: field,
-            order: prev.sort === field ? (prev.order === "asc" ? "desc" : "asc") : field === "nextDueDate" ? "asc" : "desc",
+            order: prev.sort === field ? (prev.order === "asc" ? "desc" : "asc") : "desc",
           }))
         }
         hasActiveFilters={hasActiveFilters}
