@@ -1,11 +1,13 @@
 "use client";
 
-import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
-
 import { useRouter } from "next/navigation";
+import { ChevronDown, ChevronUp, ChevronsUpDown, Copy } from "lucide-react";
 import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import {
   AdminTableActionCell,
   AdminTableActionHead,
@@ -24,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { formatCurrency } from "@/utils/helpers";
 import DonationRowActions from "./DonationRowActions";
 import DonationStatusPill from "./DonationStatusPill";
@@ -58,17 +61,49 @@ function causeNamesFor(row) {
   return Array.from(new Set(fallback.split(",").map((name) => name.trim()).filter(Boolean)));
 }
 
+function SortableHead({ label, field, align = "left", sort, order, onSort }) {
+  const active = sort === field;
+  const icon = active ? (order === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
+  const Icon = icon;
+  const ariaSort = active ? (order === "asc" ? "ascending" : "descending") : "none";
+
+  return (
+    <TableHead
+      aria-sort={ariaSort}
+      className={align === "right" ? "h-11 px-0 text-right" : "h-11 px-0"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort?.(field)}
+        className={`flex h-11 w-full items-center gap-1 px-4 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80 ${
+          align === "right" ? "justify-end" : "justify-start"
+        }`}
+      >
+        <span>{label}</span>
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-muted-foreground"}`} />
+      </button>
+    </TableHead>
+  );
+}
 
 const DonationsTable = ({
   items = [],
   loading = false,
   pagination = null,
   currency = "USD",
+  limit = "20",
+  onChangeLimit,
+  sort = "createdAt",
+  order = "desc",
+  onSort,
+  hasActiveFilters = false,
+  onClearFilters,
   onPrevPage,
   onNextPage,
   showingLabel,
 }) => {
   const router = useRouter();
+  const toast = useToast();
 
   // One page for a payment, so the row and its breakdown both open the same URL.
   const openDetail = (row) => {
@@ -76,11 +111,21 @@ const DonationsTable = ({
     if (id) router.push(`/admin/donations/${encodeURIComponent(id)}`);
   };
 
+  async function copyValue(value, label) {
+    try {
+      if (!value || !navigator?.clipboard?.writeText) throw new Error("Copy not supported");
+      await navigator.clipboard.writeText(String(value));
+      toast.success(`${label} copied`);
+    } catch {
+      toast.error("Copy not supported");
+    }
+  }
+
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
   const page = Number(pagination?.page || 1);
-  const limit = Number(pagination?.limit || 20);
-  const shown = Math.min(total || 0, page * limit);
+  const limitValue = Number(pagination?.limit || 20);
+  const shown = Math.min(total || 0, page * limitValue);
   const label =
     typeof showingLabel === "function"
       ? showingLabel(shown, total || shown)
@@ -88,20 +133,35 @@ const DonationsTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("donations")} min-w-[1200px]`}>
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <AdminSelect
+          value={String(limit || "20")}
+          onChange={(next) => onChangeLimit?.(next)}
+          options={[
+            { value: "10", label: "10 per page" },
+            { value: "20", label: "20 per page" },
+            { value: "50", label: "50 per page" },
+          ]}
+          ariaLabel="Per page"
+          className="h-8 w-[130px]"
+        />
+        <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} />
+      </div>
+
+      <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Payment ID</TableHead>
             <TableHead className={tableHeadClass}>Donor</TableHead>
+            <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
+            <SortableHead label="Status" field="status" sort={sort} order={order} onSort={onSort} />
+            <SortableHead label="Date" field="createdAt" sort={sort} order={order} onSort={onSort} />
             <TableHead className={tableHeadClass}>Campaign</TableHead>
             <TableHead className={tableHeadClass}>Source</TableHead>
             <TableHead className={tableHeadClass}>Cause</TableHead>
-            <TableHead className={tableHeadRightClass}>Amount</TableHead>
-            <TableHead className={tableHeadRightClass}>Tip</TableHead>
-            <TableHead className={tableHeadRightClass}>Fee</TableHead>
-            <TableHead className={tableHeadRightClass}>Net</TableHead>
-            <TableHead className={tableHeadClass}>Date</TableHead>
-            <TableHead className={tableHeadClass}>Status</TableHead>
+            <TableHead className={tableHeadRightClass}>Covered fee</TableHead>
+            <TableHead className={tableHeadRightClass}>Processing fee</TableHead>
+            <TableHead className={tableHeadRightClass}>Net received</TableHead>
             <AdminTableActionHead />
           </TableRow>
         </TableHeader>
@@ -113,7 +173,18 @@ const DonationsTable = ({
             <AdminTableEmptyRow
               colSpan={12}
               title="No transactions found"
-              description="No transactions match these filters."
+              description={
+                hasActiveFilters
+                  ? "No transactions match these filters."
+                  : "Transactions will appear here once donations are created."
+              }
+              action={
+                hasActiveFilters ? (
+                  <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                    Clear filters
+                  </Button>
+                ) : null
+              }
             />
           ) : (
             rows.map((d, idx) => {
@@ -125,7 +196,7 @@ const DonationsTable = ({
               const causeNames = causeNamesFor(d);
               const amount = Number(d?.amount || 0);
               const tip = Number(d?.tipAmount || 0);
-              // Processor fee/net are recorded when the payment settles; "—" until then.
+              // Processor fee/net are recorded when the payment settles; blank until then.
               const fees = Number(d?.fees || 0);
               const netAmount = Number(d?.netAmount || 0);
               const status = String(d?.statusLabel || d?.status || "—");
@@ -135,59 +206,99 @@ const DonationsTable = ({
               const money = (v) => formatCurrency(Number(v || 0), rowCurrency);
 
               return (
-                <TableRow key={id || `${idx}-${donorEmail}-${createdAt}`} className="group hover:bg-muted/50">
-                  <TableCell className="h-16 px-4 py-0">
-                    {d?.providerTransactionId ? (
-                      <div className="min-w-0">
-                        <div
-                          className="max-w-[180px] truncate font-mono text-xs font-semibold text-foreground"
-                          title={String(d.providerTransactionId)}
+                <TableRow
+                  key={id || `${idx}-${donorEmail}-${createdAt}`}
+                  onClick={() => openDetail(d)}
+                  className="group cursor-pointer hover:bg-muted/50"
+                >
+                  <TableCell className="h-16 max-w-[190px] px-4 py-0">
+                    <div className="flex min-w-0 items-center gap-1">
+                      <Button
+                        variant="link"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDetail(d);
+                        }}
+                        title={String(d?.providerTransactionId || id)}
+                        className="h-auto min-w-0 justify-start p-0 font-mono text-xs font-semibold"
+                      >
+                        <span className="block max-w-[150px] truncate">
+                          {d?.providerTransactionId || shortTransactionId(id)}
+                        </span>
+                      </Button>
+                      {d?.providerTransactionId ? (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          aria-label="Copy payment ID"
+                          className="shrink-0 text-muted-foreground"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            copyValue(d.providerTransactionId, "Payment ID");
+                          }}
                         >
-                          {String(d.providerTransactionId)}
-                        </div>
-                        <div className="text-xs text-muted-foreground" title={id}>
-                          {shortTransactionId(id)}
-                        </div>
-                      </div>
-                    ) : (
-                      <Badge variant="outline" className="font-semibold">
-                        {shortTransactionId(id)}
-                      </Badge>
-                    )}
+                          <Copy />
+                        </Button>
+                      ) : null}
+                    </div>
                   </TableCell>
 
                   <TableCell className="h-16 max-w-[220px] px-4 py-0">
                     <div className="min-w-0">
                       <Button
                         variant="link"
-                        onClick={() => openDetail(d)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDetail(d);
+                        }}
                         title={donorName}
                         className="h-auto max-w-full justify-start truncate p-0 font-medium"
                       >
                         {donorName}
                       </Button>
-                      <div className="truncate text-xs text-muted-foreground" title={donorEmail || ""}>{donorEmail || "—"}</div>
+                      <div className="truncate text-xs text-muted-foreground" title={donorEmail || ""}>
+                        {donorEmail || null}
+                      </div>
                     </div>
                   </TableCell>
+
+                  <TableCell className="h-16 px-4 py-0 text-right">
+                    <Button
+                      variant="link"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        openDetail(d);
+                      }}
+                      title="View payment details"
+                      className="h-auto p-0 font-semibold tabular-nums"
+                    >
+                      {money(amount)}
+                    </Button>
+                  </TableCell>
+
+                  <TableCell className="h-16 px-4 py-0">
+                    <DonationStatusPill status={status} />
+                  </TableCell>
+
+                  <TableCell className="h-16 px-4 py-0 text-muted-foreground">{formatDate(createdAt)}</TableCell>
 
                   <TableCell className="h-16 max-w-[260px] px-4 py-0">
                     <div className="min-w-0">
                       <div className="truncate text-foreground" title={campaignName}>{campaignName}</div>
                       <div className="truncate text-xs text-muted-foreground" title={formName}>
-                        {formName && formName !== "—" ? `From: ${formName}` : "—"}
+                        {formName && formName !== "—" ? `From: ${formName}` : null}
                       </div>
                       <AddOnList addons={d?.addons} currency={String(d?.currency || currency)} className="mt-1" max={2} />
                     </div>
                   </TableCell>
 
                   <TableCell className="h-16 px-4 py-0">
-                    <SourceBadge source={d?.source} />
+                    {d?.source ? <SourceBadge source={d.source} /> : null}
                   </TableCell>
 
                   <TableCell className="h-16 px-4 py-0">
-                    {causeNames.length === 0 ? (
-                      <span className="text-muted-foreground">—</span>
-                    ) : (
+                    {causeNames.length === 0 ? null : (
                       <div className="flex max-w-[220px] items-center gap-1.5" title={causeNames.join(", ")}>
                         <Badge variant="secondary" className="max-w-[180px]">
                           <span className="truncate">{causeNames[0]}</span>
@@ -199,28 +310,22 @@ const DonationsTable = ({
                     )}
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0 text-right">
-                    <Button
-                      variant="link"
-                      onClick={() => openDetail(d)}
-                      title="View payment details"
-                      className="h-auto p-0 font-semibold"
-                    >
-                      {money(amount)}
-                    </Button>
+                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                    {tip > 0 ? <span className="tabular-nums">{money(tip)}</span> : null}
+                  </TableCell>
+                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                    {fees > 0 ? <span className="tabular-nums">-{money(fees)}</span> : null}
+                  </TableCell>
+                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                    {fees > 0 ? (
+                      <span className="tabular-nums">{money(netAmount > 0 ? netAmount : amount - fees)}</span>
+                    ) : null}
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">{tip > 0 ? money(tip) : "—"}</TableCell>
-                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">{fees > 0 ? `-${money(fees)}` : "—"}</TableCell>
-                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
-                    {fees > 0 ? money(netAmount > 0 ? netAmount : amount - fees) : "—"}
-                  </TableCell>
-                  <TableCell className="h-16 px-4 py-0 text-muted-foreground">{formatDate(createdAt)}</TableCell>
-                  <TableCell className="h-16 px-4 py-0">
-                    <DonationStatusPill status={status} />
-                  </TableCell>
                   <AdminTableActionCell height="h-16">
-                    <DonationRowActions donation={d} />
+                    <div onClick={(e) => e.stopPropagation()}>
+                      <DonationRowActions donation={d} />
+                    </div>
                   </AdminTableActionCell>
                 </TableRow>
               );

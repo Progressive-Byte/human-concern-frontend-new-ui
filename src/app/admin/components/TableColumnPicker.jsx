@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 
-const STORAGE_KEY = "hc-admin-table-columns:v1";
+const STORAGE_KEY = "hc-admin-table-columns:v2";
 
 function sanitizeKey(key) {
   return String(key || "table").replace(/[^a-zA-Z0-9_-]/g, "-");
@@ -17,15 +17,25 @@ export function tableColumnClass(tableKey) {
   return `admin-cols-${sanitizeKey(tableKey)}`;
 }
 
+const DEFAULT_HIDDEN = {
+  donations: ["campaign", "source", "cause", "tip", "fee", "net"],
+};
+
+function defaultHiddenFor(tableKey, columns) {
+  const allowed = new Set(columns.filter((column) => !column.fixed).map((column) => column.key));
+  return new Set((DEFAULT_HIDDEN[tableKey] || []).filter((key) => allowed.has(key)));
+}
+
 function readHidden(tableKey, columns) {
-  if (typeof window === "undefined") return new Set();
+  if (typeof window === "undefined") return defaultHiddenFor(tableKey, columns);
   try {
     const all = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-    const stored = Array.isArray(all?.[tableKey]) ? all[tableKey] : [];
+    if (!Array.isArray(all?.[tableKey])) return defaultHiddenFor(tableKey, columns);
+    const stored = all[tableKey];
     const allowed = new Set(columns.filter((column) => !column.fixed).map((column) => column.key));
     return new Set(stored.filter((key) => allowed.has(key)));
   } catch {
-    return new Set();
+    return defaultHiddenFor(tableKey, columns);
   }
 }
 
@@ -52,7 +62,7 @@ function useTableColumns(tableKey, columns) {
   }
 
   function reset() {
-    setHidden(new Set());
+    setHidden(defaultHiddenFor(tableKey, columns));
   }
 
   return { hidden, toggle, reset };

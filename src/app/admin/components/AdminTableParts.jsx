@@ -22,13 +22,14 @@ export function AdminTableSkeletonRows({ colSpan, rows = 4, height = "h-11" }) {
   ));
 }
 
-export function AdminTableEmptyRow({ colSpan, title, description, height = "h-[240px]" }) {
+export function AdminTableEmptyRow({ colSpan, title, description, action = null, height = "h-[240px]" }) {
   return (
     <TableRow className="hover:bg-transparent">
       <TableCell colSpan={colSpan} className={`${height} px-4 py-0 text-center`}>
         <div className="flex flex-col items-center justify-center">
           <p className="text-base font-semibold text-foreground">{title}</p>
           {description ? <p className="mt-1 text-sm text-muted-foreground">{description}</p> : null}
+          {action ? <div className="mt-3">{action}</div> : null}
         </div>
       </TableCell>
     </TableRow>

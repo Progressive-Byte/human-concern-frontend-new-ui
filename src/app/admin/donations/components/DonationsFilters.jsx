@@ -1,16 +1,14 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { Search, X } from "lucide-react";
 import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import AdminSelect from "@/app/admin/components/AdminSelect";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
-import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 
 const DonationsFilters = ({
   q,
   status,
-  limit,
   datePreset,
   from,
   to,
@@ -19,14 +17,15 @@ const DonationsFilters = ({
   campaigns = [],
   forms = [],
   campaignsLoading = false,
+  hasActiveFilters = false,
   onChangeQ,
   onChangeStatus,
-  onChangeLimit,
   onChangeDatePreset,
   onChangeFrom,
   onChangeTo,
   onChangeCampaign,
   onChangeForm,
+  onClearFilters,
 }) => {
   const preset = String(datePreset || "all");
   const showCustom = preset === "custom";
@@ -34,12 +33,12 @@ const DonationsFilters = ({
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative w-full sm:w-[300px]">
+        <div className="relative w-full sm:w-[220px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={q}
             onChange={(e) => onChangeQ?.(e.target.value)}
-            placeholder="Search donor, campaign, form, ID..."
+            placeholder="Search donor, email, ID..."
             aria-label="Search transactions"
             className="h-8 pl-9"
           />
@@ -49,21 +48,21 @@ const DonationsFilters = ({
           value={status}
           onChange={(next) => onChangeStatus?.(next)}
           options={[
-            { value: "", label: "All Status" },
+            { value: "", label: "All statuses" },
             { value: "succeeded", label: "Succeeded" },
             { value: "failed", label: "Failed" },
             { value: "refunded", label: "Refunded" },
             { value: "processing", label: "Processing" },
           ]}
           ariaLabel="Status"
-          className="h-8 w-full sm:w-[150px]"
+          className="h-8 w-full sm:w-[130px]"
         />
 
         <AdminSelect
           value={preset}
           onChange={(next) => onChangeDatePreset?.(next)}
           options={[
-            { value: "all", label: "All Time" },
+            { value: "all", label: "All time" },
             { value: "today", label: "Today" },
             { value: "last7", label: "Last 7 days" },
             { value: "last30", label: "Last 30 days" },
@@ -71,40 +70,39 @@ const DonationsFilters = ({
             { value: "custom", label: "Custom" },
           ]}
           ariaLabel="Date"
-          className="h-8 w-full sm:w-[150px]"
+          className="h-8 w-full sm:w-[130px]"
         />
 
         <AdminSelect
           value={campaignId}
           onChange={(next) => onChangeCampaign?.(next)}
-          options={[{ value: "", label: "All Campaigns" }, ...campaigns]}
+          options={[{ value: "", label: "All campaigns" }, ...campaigns]}
           ariaLabel="Campaign"
           disabled={campaignsLoading}
-          className="h-8 w-full sm:w-[200px]"
+          className="h-8 w-full sm:w-[160px]"
         />
 
         <AdminSelect
           value={formId}
           onChange={(next) => onChangeForm?.(next)}
-          options={[{ value: "", label: "All Forms" }, ...forms]}
+          options={[{ value: "", label: "All forms" }, ...forms]}
           ariaLabel="Form"
           disabled={campaignsLoading}
-          className="h-8 w-full sm:w-[200px]"
+          className="h-8 w-full sm:w-[160px]"
         />
 
-        <AdminSelect
-          value={String(limit || "20")}
-          onChange={(next) => onChangeLimit?.(next)}
-          options={[
-            { value: "10", label: "10 / page" },
-            { value: "20", label: "20 / page" },
-            { value: "50", label: "50 / page" },
-          ]}
-          ariaLabel="Per page"
-          className="h-8 w-full sm:w-[130px]"
-        />
-
-        <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} />
+        {hasActiveFilters ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={onClearFilters}
+            className="h-8 gap-1.5 px-2.5 text-muted-foreground"
+          >
+            <X className="size-3.5" />
+            Clear filters
+          </Button>
+        ) : null}
       </div>
 
       {showCustom ? (

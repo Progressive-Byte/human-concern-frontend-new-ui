@@ -8,6 +8,22 @@ import DonationsHeader from "./components/DonationsHeader";
 import DonationsFilters from "./components/DonationsFilters";
 import DonationsTable from "./components/DonationsTable";
 
+const DEFAULT_FILTERS = {
+  page: "1",
+  limit: "20",
+  sort: "createdAt",
+  order: "desc",
+  q: "",
+  status: "",
+  campaignId: "",
+  formId: "",
+  datePreset: "all",
+  from: "",
+  to: "",
+};
+
+const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
+
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
 
@@ -182,19 +198,8 @@ function normalizeDonation(raw) {
 }
 
 const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
-  const [filters, setFilters] = useState({
-    page: "1",
-    limit: "20",
-    sort: "createdAt",
-    order: "desc",
-    q: "",
-    status: "",
-    campaignId: "",
-    formId: "",
-    datePreset: "all",
-    from: "",
-    to: "",
-  });
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [urlReady, setUrlReady] = useState(false);
 
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
@@ -213,6 +218,59 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
   function refresh() {
     setRefreshKey((v) => v + 1);
   }
+
+  const hasActiveFilters = Boolean(
+    filters.q ||
+      filters.status ||
+      filters.campaignId ||
+      filters.formId ||
+      filters.datePreset !== "all" ||
+      filters.from ||
+      filters.to
+  );
+
+  function clearFilters() {
+    setFilters((prev) => ({
+      ...prev,
+      page: "1",
+      q: "",
+      status: "",
+      campaignId: "",
+      formId: "",
+      datePreset: "all",
+      from: "",
+      to: "",
+    }));
+  }
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const next = { ...DEFAULT_FILTERS };
+    for (const key of URL_FILTER_KEYS) {
+      if (sp.has(key)) {
+        const raw = sp.get(key);
+        if (raw !== null) next[key] = raw;
+      }
+    }
+    setFilters(next);
+    setUrlReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of URL_FILTER_KEYS) {
+      const value = String(filters[key] ?? "");
+      const defaultValue = String(DEFAULT_FILTERS[key] ?? "");
+      if (!value || value === defaultValue) sp.delete(key);
+      else sp.set(key, value);
+    }
+    const query = sp.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [filters, urlReady]);
 
   useEffect(() => {
     let alive = true;
@@ -348,7 +406,6 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
       <DonationsFilters
         q={filters.q}
         status={filters.status}
-        limit={filters.limit}
         datePreset={filters.datePreset}
         from={filters.from}
         to={filters.to}
@@ -357,9 +414,10 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         campaigns={campaignOptions}
         forms={visibleForms}
         campaignsLoading={optionsLoading}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
-        onChangeLimit={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
         onChangeCampaign={(next) =>
           setFilters((prev) => {
             const campaignId = String(next || "");
@@ -392,9 +450,29 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         loading={loading}
         pagination={pagination}
         currency={currency}
+        limit={filters.limit}
+        onChangeLimit={(next) =>
+          setFilters((prev) => ({ ...prev, page: "1", limit: String(next || "20") }))
+        }
+        sort={filters.sort}
+        order={filters.order}
+        onSort={(field) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            sort: field,
+            order: prev.sort === field && prev.order === "desc" ? "asc" : "desc",
+          }))
+        }
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
-        showingLabel={(shown, total) => `Showing ${shown} of ${total} transactions`}
+        showingLabel={(shown, total) =>
+          totalPages > 1
+            ? `Showing ${shown} of ${total} transactions · Page ${currentPage} of ${totalPages}`
+            : `Showing ${shown} of ${total} transactions`
+        }
       />
     </Wrapper>
   );
