@@ -10,17 +10,8 @@ import { SourceBadge } from "@/components/common/SourceBadge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Empty, EmptyDescription } from "@/components/ui/empty";
-import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { formatCurrency } from "@/utils/helpers";
 import { goBackOr } from "@/utils/navigation";
 import DonationStatusPill from "../components/DonationStatusPill";
@@ -28,7 +19,6 @@ import DownloadExcelDialog from "./DownloadExcelDialog";
 import {
   computeAmounts,
   formatDateTime,
-  hasAttribution,
   linkParamRows,
   providerReferenceLabel,
   utmRows,
@@ -63,14 +53,6 @@ function MetaField({ label, children }) {
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-0.5 break-words text-sm text-foreground">{children}</div>
     </div>
-  );
-}
-
-function TableEmpty({ text }) {
-  return (
-    <Empty className="border-0 py-6">
-      <EmptyDescription>{text}</EmptyDescription>
-    </Empty>
   );
 }
 
@@ -125,6 +107,7 @@ const TransactionDetailClient = () => {
 
   const currency = detail?.transaction?.currency || "USD";
   const money = (v) => formatCurrency(v, currency);
+  const moneyWithCurrency = (v) => `${money(v)} ${currency}`;
 
   if (loading) {
     return (
@@ -159,10 +142,10 @@ const TransactionDetailClient = () => {
   const allocations = Array.isArray(causes?.allocations) ? causes.allocations : [];
   const giftAllocations = allocations.filter((a) => !(a && (a.isAddOn === true || a.addOnId)));
   const addons = Array.isArray(causes?.addons) ? causes.addons : [];
-  const showAttribution = hasAttribution(donation);
   const lastTouch = utmRows(donation?.utm);
   const firstTouch = utmRows(donation?.firstTouch);
   const linkParams = linkParamRows(donation?.linkParams);
+  const showAttribution = lastTouch.length > 0 || firstTouch.length > 0 || linkParams.length > 0;
   const providerRef = providerReferenceLabel(transaction.provider);
   // Donation ID is shown only on this admin breakdown page. For a one-time gift it just repeats the
   // transaction, so it is shown only when one gift spans several payments.
@@ -221,16 +204,25 @@ const TransactionDetailClient = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 gap-3 rounded-xl bg-muted/40 p-3 sm:grid-cols-3">
-              <MetaField label="Donor">{donor?.name || "—"}</MetaField>
-              <MetaField label="Date">{formatDateTime(transaction.createdAt)}</MetaField>
-              <MetaField label="Designation">
-                {designations.length
-                  ? designations
-                      .map((d) => (d.code ? `${d.name} (${d.code})` : d.name))
-                      .join(", ")
-                  : "None"}
-              </MetaField>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-1.5 text-sm">
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="text-muted-foreground">Donor</span>
+                <span className="truncate text-foreground">{donor?.name || "—"}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="text-muted-foreground">Date</span>
+                <span className="text-foreground">{formatDateTime(transaction.createdAt)}</span>
+              </div>
+              <div className="flex min-w-0 items-center gap-1.5">
+                <span className="shrink-0 text-muted-foreground">Designation</span>
+                <span className="break-words text-foreground">
+                  {designations.length
+                    ? designations
+                        .map((d) => (d.code ? `${d.name} (${d.code})` : d.name))
+                        .join(", ")
+                    : "None"}
+                </span>
+              </div>
             </div>
           </CardContent>
         </Card>
@@ -238,115 +230,138 @@ const TransactionDetailClient = () => {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
-          <SectionCard title="Amounts">
-            <div className="rounded-xl bg-muted/40 px-4 py-3">
-              <Row label="Base amount" value={money(amounts.baseAmount)} />
-              {amounts.addonsTotal > 0 ? <Row label="Add-ons" value={money(amounts.addonsTotal)} /> : null}
-              {amounts.tipAmount > 0 ? (
-                <Row
-                  label={`Platform support${donation?.platformTipPercent != null ? ` (${donation.platformTipPercent}%)` : ""}`}
-                  value={money(amounts.tipAmount)}
-                />
-              ) : null}
-              {amounts.fees > 0 ? <Row label="Processing fee" value={`-${money(amounts.fees)}`} /> : null}
-              {amounts.fees > 0 ? <Row label="Net amount" value={money(amounts.netAmount)} /> : null}
-              <div className="mt-2 flex items-center justify-between gap-6 rounded-lg bg-card px-3 py-2.5">
-                <span className="text-sm font-semibold text-foreground">Total charged</span>
-                <span className="text-lg font-semibold tabular-nums text-foreground">{money(amounts.total)}</span>
-              </div>
-            </div>
-          </SectionCard>
-
           <SectionCard title="Payment">
-            <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
-              <div className="sm:col-span-2">
-                <MetaField label={providerRef.label}>
-                  <div className="flex flex-col gap-1">
-                    <span className="break-all font-mono text-xs text-foreground/80">
-                      {transaction.providerTransactionId || "—"}
+            <div className="space-y-4">
+              <div className="rounded-xl bg-muted/40 px-4 py-3">
+                <div className="space-y-2 text-sm">
+                  <div className="flex items-center justify-between gap-6">
+                    <span className="text-muted-foreground">Subtotal</span>
+                    <span className="tabular-nums text-foreground">
+                      {moneyWithCurrency(amounts.baseAmount + amounts.addonsTotal)}
                     </span>
-                    <span className="text-xs text-muted-foreground">{providerRef.hint}</span>
                   </div>
-                </MetaField>
+                  {amounts.tipAmount > 0 ? (
+                    <div className="flex items-center justify-between gap-6">
+                      <span className="text-muted-foreground">Covered fee</span>
+                      <span className="tabular-nums text-foreground">
+                        {moneyWithCurrency(amounts.tipAmount)}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="flex items-center justify-between gap-6 pt-1">
+                    <span className="text-base font-semibold text-foreground">Total</span>
+                    <span className="text-base font-semibold tabular-nums text-foreground">
+                      {moneyWithCurrency(amounts.total)}
+                    </span>
+                  </div>
+                  {amounts.fees > 0 ? (
+                    <div className="flex items-center justify-between gap-6">
+                      <span className="text-muted-foreground">Processing fee</span>
+                      <span className="tabular-nums text-foreground">
+                        {`−${moneyWithCurrency(amounts.fees)}`}
+                      </span>
+                    </div>
+                  ) : null}
+                  <div className="mt-1 flex items-center justify-between gap-6 rounded-lg bg-card px-3 py-2">
+                    <span className="font-semibold text-foreground">Net amount</span>
+                    <span className="font-semibold tabular-nums text-foreground">
+                      {moneyWithCurrency(amounts.netAmount)}
+                    </span>
+                  </div>
+                </div>
               </div>
-              <MetaField label="Provider">
-                <span className="capitalize">{transaction.provider || "—"}</span>
-              </MetaField>
-              <MetaField label="Type">{transactionTypeLabel(transaction.transactionType)}</MetaField>
-              <MetaField label="Payment mode">{paymentModeLabel(donation?.paymentMode)}</MetaField>
-              <MetaField label="Status">
-                <span className="capitalize">{transaction.status || "—"}</span>
-              </MetaField>
-              <MetaField label="Created">{formatDateTime(transaction.createdAt)}</MetaField>
-              {installmentLabel ? <MetaField label="Installment">{installmentLabel}</MetaField> : null}
-              {showDueDate ? <MetaField label="Due date">{formatDateTime(transaction.dueDate)}</MetaField> : null}
-              <MetaField label="Transaction ID">
-                <span className="break-all font-mono text-xs text-muted-foreground">{transaction.id}</span>
-              </MetaField>
-              {showDonationId ? (
-                <MetaField label="Donation ID">
-                  <span className="break-all font-mono text-xs text-muted-foreground">{donation.id}</span>
-                </MetaField>
-              ) : null}
+
+              <div>
+                <div className="mb-2 text-xs font-medium text-muted-foreground">Causes &amp; add-ons</div>
+                {giftAllocations.length || addons.length ? (
+                  <div className="space-y-1 rounded-xl bg-muted/40 p-2">
+                    {giftAllocations.map((a, i) => (
+                      <div
+                        key={`${a?.causeId || "alloc"}-${i}`}
+                        className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          {a?.fundCode ? (
+                            <Badge variant="secondary" className="shrink-0 font-mono text-[11px] font-normal">
+                              {a.fundCode}
+                            </Badge>
+                          ) : null}
+                          <span className="truncate text-foreground">{a?.label || "—"}</span>
+                        </div>
+                        <span className="shrink-0 tabular-nums text-foreground">
+                          {moneyWithCurrency(Number(a?.amount || 0))}
+                        </span>
+                      </div>
+                    ))}
+                    {!giftAllocations.length ? (
+                      <div className="px-2.5 py-1.5 text-sm text-muted-foreground">
+                        No causes recorded on this payment.
+                      </div>
+                    ) : null}
+                    {addons.map((a, i) => (
+                      <div
+                        key={`${a?.addOnId || "addon"}-${i}`}
+                        className="flex items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-sm"
+                      >
+                        <div className="flex min-w-0 items-center gap-2">
+                          <Badge variant="outline" className="shrink-0 text-[11px] font-normal">
+                            Add-on
+                          </Badge>
+                          <span className="truncate text-foreground">{a?.name || "Add-on"}</span>
+                        </div>
+                        <span className="shrink-0 tabular-nums text-foreground">
+                          {moneyWithCurrency(Number(a?.amount || 0))}
+                        </span>
+                      </div>
+                    ))}
+                    {!addons.length ? (
+                      <div className="px-2.5 py-1.5 text-sm text-muted-foreground">
+                        {transaction.installmentIndex && transaction.installmentIndex > 1
+                          ? "Add-ons were charged with the first payment."
+                          : "No add-ons on this payment."}
+                      </div>
+                    ) : null}
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-muted/40 px-3 py-2.5 text-sm text-muted-foreground">
+                    {transaction.installmentIndex && transaction.installmentIndex > 1
+                      ? "No causes recorded on this payment. Add-ons were charged with the first payment."
+                      : "No causes or add-ons recorded on this payment."}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <div className="mb-2 text-xs font-medium text-muted-foreground">Payment details</div>
+                <div className="grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
+                  <div className="sm:col-span-2">
+                    <MetaField label={providerRef.label}>
+                      <div className="flex flex-col gap-1">
+                        <span className="break-all font-mono text-xs text-foreground/80">
+                          {transaction.providerTransactionId || "—"}
+                        </span>
+                        <span className="text-xs text-muted-foreground">{providerRef.hint}</span>
+                      </div>
+                    </MetaField>
+                  </div>
+                  <MetaField label="Provider">
+                    <span className="capitalize">{transaction.provider || "—"}</span>
+                  </MetaField>
+                  <MetaField label="Type">{transactionTypeLabel(transaction.transactionType)}</MetaField>
+                  <MetaField label="Payment mode">{paymentModeLabel(donation?.paymentMode)}</MetaField>
+                  {installmentLabel ? <MetaField label="Installment">{installmentLabel}</MetaField> : null}
+                  {showDueDate ? <MetaField label="Due date">{formatDateTime(transaction.dueDate)}</MetaField> : null}
+                  <MetaField label="Transaction ID">
+                    <span className="break-all font-mono text-xs text-muted-foreground">{transaction.id}</span>
+                  </MetaField>
+                  {showDonationId ? (
+                    <MetaField label="Donation ID">
+                      <span className="break-all font-mono text-xs text-muted-foreground">{donation.id}</span>
+                    </MetaField>
+                  ) : null}
+                </div>
+              </div>
             </div>
-          </SectionCard>
-
-          <SectionCard title="Cause allocations">
-            {giftAllocations.length ? (
-              <Table>
-                <TableHeader className="[&_tr]:border-b-0">
-                  <TableRow className="border-0 hover:bg-transparent">
-                    <TableHead className={tableHeadClass}>Cause code</TableHead>
-                    <TableHead className={tableHeadClass}>Cause</TableHead>
-                    <TableHead className={tableHeadRightClass}>Amount</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {giftAllocations.map((a, i) => (
-                    <TableRow key={`${a?.causeId || "alloc"}-${i}`} className="border-0 hover:bg-muted/40">
-                      <TableCell className="h-11 px-4 py-0 font-medium">{a?.fundCode || "—"}</TableCell>
-                      <TableCell className="h-11 whitespace-normal px-4 py-0">{a?.label || "—"}</TableCell>
-                      <TableCell className="h-11 px-4 py-0 text-right tabular-nums">
-                        {money(Number(a?.amount || 0))}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ) : (
-              <TableEmpty text="No fund allocations recorded on this payment." />
-            )}
-          </SectionCard>
-
-          <SectionCard title="Add-ons">
-            {addons.length ? (
-              <Table>
-                <TableHeader className="[&_tr]:border-b-0">
-                  <TableRow className="border-0 hover:bg-transparent">
-                    <TableHead className={tableHeadClass}>Add-on</TableHead>
-                    <TableHead className={tableHeadRightClass}>Amount</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {addons.map((a, i) => (
-                    <TableRow key={`${a?.addOnId || "addon"}-${i}`} className="border-0 hover:bg-muted/40">
-                      <TableCell className="h-11 whitespace-normal px-4 py-0">{a?.name || "Add-on"}</TableCell>
-                      <TableCell className="h-11 px-4 py-0 text-right tabular-nums">
-                        {money(Number(a?.amount || 0))}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            ) : (
-              <TableEmpty
-                text={
-                  transaction.installmentIndex && transaction.installmentIndex > 1
-                    ? "Add-ons were charged with the first payment."
-                    : "No add-ons on this payment."
-                }
-              />
-            )}
           </SectionCard>
         </div>
 
@@ -413,7 +428,7 @@ const TransactionDetailClient = () => {
             <SectionCard title="Attribution">
               {lastTouch.length ? (
                 <div className="mb-4">
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Last touch</div>
+                  <div className="text-xs font-medium text-muted-foreground">Last touch</div>
                   <div className="mt-1.5">
                     {lastTouch.map((r) => (
                       <Row key={r.key} label={r.label} value={r.value} />
@@ -424,7 +439,7 @@ const TransactionDetailClient = () => {
 
               {firstTouch.length ? (
                 <div className="mb-4">
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">First touch</div>
+                  <div className="text-xs font-medium text-muted-foreground">First touch</div>
                   <div className="mt-1.5">
                     {firstTouch.map((r) => (
                       <Row key={r.key} label={r.label} value={r.value} />
@@ -435,7 +450,7 @@ const TransactionDetailClient = () => {
 
               {linkParams.length ? (
                 <div>
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Link parameters</div>
+                  <div className="text-xs font-medium text-muted-foreground">Link parameters</div>
                   <div className="mt-1.5">
                     {linkParams.map((r) => (
                       <Row key={r.key} label={r.label} value={r.value} />
@@ -444,11 +459,7 @@ const TransactionDetailClient = () => {
                 </div>
               ) : null}
             </SectionCard>
-          ) : (
-            <SectionCard title="Attribution">
-              <TableEmpty text="No attribution data recorded for this payment." />
-            </SectionCard>
-          )}
+          ) : null}
         </div>
       </div>
 
