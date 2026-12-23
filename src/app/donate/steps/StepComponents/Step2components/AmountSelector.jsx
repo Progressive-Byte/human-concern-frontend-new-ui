@@ -130,17 +130,18 @@ const AmountSelector = ({
   const totalsMin = toConverted(minDonation ?? 0);
   const totalsMax = maxDonation != null ? toConverted(maxDonation) : null;
 
-  // The campaign min/max applies to the whole schedule ($10 × 5 = $50 vs a $50 minimum),
-  // so in per-payment mode the input bounds are the totals divided by the payment count.
-  const convertedMin = perPaymentEntry ? totalsMin / occ : totalsMin;
-  const convertedMax = totalsMax != null ? (perPaymentEntry ? totalsMax / occ : totalsMax) : undefined;
+  // Campaign min/max check only the first payment's base amount. In per-payment mode the
+  // input is that amount directly; in divide mode the input is the total, so the first
+  // payment is total ÷ occurrences.
+  const convertedMin = perPaymentEntry ? totalsMin : totalsMin * occ;
+  const convertedMax = totalsMax != null ? (perPaymentEntry ? totalsMax : totalsMax * occ) : undefined;
 
-  const minAmountError = perPaymentEntry
-    ? `Total must be at least ${sym}${formatDisplay(totalsMin)} (${occ} × ${sym}${formatDisplay(convertedMin)})`
+  const minAmountError = isRecurring
+    ? `First payment must be at least ${sym}${formatDisplay(totalsMin)}`
     : `Minimum donation amount is ${sym}${formatDisplay(totalsMin)}`;
   const maxAmountError = totalsMax != null
-    ? (perPaymentEntry
-        ? `Total must not exceed ${sym}${formatDisplay(totalsMax)}`
+    ? (isRecurring
+        ? `First payment must not exceed ${sym}${formatDisplay(totalsMax)}`
         : `Maximum donation amount is ${sym}${formatDisplay(totalsMax)}`)
     : "";
 
