@@ -163,7 +163,7 @@ const SchedulesTable = ({
                   onClick={() => openDetail(id)}
                   className="group cursor-pointer hover:bg-muted/50"
                 >
-                  <TableCell className="h-14 max-w-[200px] px-3 py-0">
+                  <TableCell className="h-14 max-w-[170px] px-3 py-0">
                     <div className="min-w-0">
                       {id ? (
                         <Link
@@ -186,7 +186,7 @@ const SchedulesTable = ({
                     </div>
                   </TableCell>
 
-                  <TableCell className="h-14 max-w-[180px] px-3 py-0">
+                  <TableCell className="h-14 max-w-[150px] px-3 py-0">
                     {formName ? (
                       <div className="truncate text-foreground" title={formName}>{formName}</div>
                     ) : null}
