@@ -77,8 +77,9 @@ export const TABLE_COLUMN_CONFIGS = {
     { key: "tip", label: "Covered fee", index: 7 },
     { key: "fee", label: "Processing fee", index: 8 },
     { key: "net", label: "Net received", index: 9 },
-    { key: "date", label: "Date", index: 10 },
-    { key: "actions", label: "Actions", index: 11, fixed: true },
+    { key: "status", label: "Status", index: 10 },
+    { key: "date", label: "Date", index: 11 },
+    { key: "actions", label: "Actions", index: 12, fixed: true },
   ],
   schedules: [
     { key: "donor", label: "Donor", index: 1, fixed: true },
