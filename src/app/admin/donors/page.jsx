@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
-  getAdminDonorSchedules,
   getAdminDonors,
   updateAdminDonorStatus,
 } from "@/services/admin";
@@ -56,42 +56,50 @@ function normalizePagination(res) {
   return { page, limit, total, totalPages };
 }
 
+const DEFAULT_FILTERS = {
+  page: "1",
+  limit: "20",
+  sort: "createdAt",
+  order: "desc",
+  q: "",
+  status: "",
+  type: "",
+};
+
+const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
+
 function normalizeDonor(raw) {
   const key = String(raw?.key || raw?.donorKey || raw?.id || raw?._id || "");
   const name = String(raw?.name || raw?.fullName || raw?.email || "");
   const email = raw?.email || "";
   const phone = raw?.phone || "";
-  const type = String(raw?.type || "");
+  const donorType = String(raw?.donorType || raw?.type || "").toLowerCase();
   const status = String(raw?.status || "");
   const totalDonated = typeof raw?.totalDonated === "number" ? raw.totalDonated : Number(raw?.totalDonated || 0);
   const donationCount = Number(raw?.donationCount || 0);
   const lastDonationAt = raw?.lastDonationAt || raw?.updatedAt || null;
   const createdAt = raw?.createdAt || null;
+  const activeSchedules = Number(raw?.activeSchedules || 0);
+  const isRecurring = Boolean(raw?.isRecurring) || activeSchedules > 0;
 
-  return { key, name, email, phone, type, status, totalDonated, donationCount, lastDonationAt, createdAt };
+  return {
+    key, name, email, phone, donorType, type: donorType, status,
+    totalDonated, donationCount, lastDonationAt, createdAt, isRecurring, activeSchedules,
+  };
 }
 
 const AdminDonorsPage = () => {
   const toast = useToast();
   const router = useRouter();
 
-  const [filters, setFilters] = useState({
-    page: "1",
-    limit: "20",
-    sort: "createdAt",
-    order: "desc",
-    q: "",
-    status: "",
-    type: "",
-  });
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [urlReady, setUrlReady] = useState(false);
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
-  const [recurringByKey, setRecurringByKey] = useState({});
-  const recurringRef = useRef({});
   const [refreshKey, setRefreshKey] = useState(0);
 
   const [confirmStatusOpen, setConfirmStatusOpen] = useState(false);
@@ -109,10 +117,35 @@ const AdminDonorsPage = () => {
   }
 
   useEffect(() => {
-    recurringRef.current = recurringByKey;
-  }, [recurringByKey]);
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const next = { ...DEFAULT_FILTERS };
+    for (const key of URL_FILTER_KEYS) {
+      if (!sp.has(key)) continue;
+      const raw = sp.get(key);
+      if (raw !== null) next[key] = raw;
+    }
+    setFilters(next);
+    setUrlReady(true);
+  }, []);
 
   useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of URL_FILTER_KEYS) {
+      const value = String(filters[key] ?? "");
+      const defaultValue = String(DEFAULT_FILTERS[key] ?? "");
+      if (!value || value === defaultValue) sp.delete(key);
+      else sp.set(key, value);
+    }
+    const query = sp.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [filters, urlReady]);
+
+  useEffect(() => {
+    if (!urlReady) return;
     let alive = true;
 
     async function load() {
@@ -151,59 +184,20 @@ const AdminDonorsPage = () => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, refreshKey]);
+  }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, refreshKey, urlReady]);
 
-  useEffect(() => {
-    let alive = true;
 
-    async function loadRecurring() {
-      const keys = (Array.isArray(items) ? items : []).map((d) => String(d?.key || "")).filter(Boolean);
-      if (keys.length === 0) return;
+  const hasActiveFilters = Boolean(
+    filters.q ||
+    filters.status ||
+    filters.type ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.order !== DEFAULT_FILTERS.order
+  );
 
-      const existing = recurringRef.current || {};
-      const missing = keys.filter((k) => existing[k] === undefined);
-      if (missing.length === 0) return;
-
-      setRecurringByKey((prev) => {
-        const next = { ...prev };
-        for (const k of missing) next[k] = { loading: true, isRecurring: false };
-        return next;
-      });
-
-      const queue = [...missing];
-      const workerCount = Math.min(5, queue.length);
-
-      async function worker() {
-        while (queue.length > 0) {
-          const donorKey = queue.shift();
-          if (!donorKey) continue;
-          try {
-            const res = await getAdminDonorSchedules(donorKey);
-            const data = Array.isArray(res?.data) ? res.data : Array.isArray(res?.data?.data) ? res.data.data : [];
-            const activeSchedules = Number(
-              res?.summary?.activeSchedules ??
-                res?.data?.summary?.activeSchedules ??
-                res?.data?.data?.summary?.activeSchedules ??
-                0
-            );
-            const isRecurring = activeSchedules > 0 || (Array.isArray(data) && data.length > 0);
-            if (!alive) return;
-            setRecurringByKey((prev) => ({ ...prev, [donorKey]: { loading: false, isRecurring } }));
-          } catch (e) {
-            if (!alive) return;
-            setRecurringByKey((prev) => ({ ...prev, [donorKey]: { loading: false, isRecurring: false } }));
-          }
-        }
-      }
-
-      await Promise.all(Array.from({ length: workerCount }, () => worker()));
-    }
-
-    loadRecurring();
-    return () => {
-      alive = false;
-    };
-  }, [items]);
+  function clearFilters() {
+    setFilters((prev) => ({ ...DEFAULT_FILTERS, limit: prev.limit }));
+  }
 
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
@@ -211,7 +205,7 @@ const AdminDonorsPage = () => {
   async function confirmToggleStatus() {
     const donor = confirmDonor;
     if (!donor?.key) return;
-    if (String(donor?.type || "").toLowerCase() !== "user") {
+    if (String(donor?.donorType || donor?.type || "").toLowerCase() !== "user") {
       toast.info("Status change applies to registered users only.");
       setConfirmStatusOpen(false);
       setConfirmDonor(null);
@@ -249,22 +243,42 @@ const AdminDonorsPage = () => {
       {error ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
       <DonorsFilters
         q={filters.q}
         status={filters.status}
+        type={filters.type}
+        hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        onChangeType={(next) => setFilters((prev) => ({ ...prev, page: "1", type: next }))}
+        onClearFilters={clearFilters}
       />
 
       <DonorsTable
         items={items}
         loading={loading}
         pagination={pagination}
-        recurringByKey={recurringByKey}
+        sort={filters.sort}
+        order={filters.order}
+        hasActiveFilters={hasActiveFilters}
+        onSort={(field) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            sort: field,
+            order: prev.sort === field ? (prev.order === "asc" ? "desc" : "asc") : "desc",
+          }))
+        }
+        onClearFilters={clearFilters}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onViewDetails={(donor) => {
@@ -288,10 +302,10 @@ const AdminDonorsPage = () => {
 
       <ConfirmDialog
         open={confirmStatusOpen}
-        title="Confirm status change"
+        title={String(confirmDonor?.status || "").toLowerCase() === "active" ? "Suspend donor?" : "Activate donor?"}
         description={
           confirmDonor
-            ? `Change status for ${String(confirmDonor?.name || confirmDonor?.email || "this donor")}?`
+            ? `${String(confirmDonor?.status || "").toLowerCase() === "active" ? "Suspend" : "Activate"} ${String(confirmDonor?.name || confirmDonor?.email || "this donor")}?`
             : "Change donor status?"
         }
         confirmText={String(confirmDonor?.status || "").toLowerCase() === "active" ? "Suspend" : "Activate"}

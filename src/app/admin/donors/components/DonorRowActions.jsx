@@ -10,20 +10,27 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const DonorRowActions = ({ donor, onViewDetails, onEditProfile, onToggleStatus, onSendEmail }) => {
+  const isRegistered = String(donor?.donorType || donor?.type || "").toLowerCase() === "user";
+  const label = donor?.name || donor?.email || "donor";
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Row actions"
+        aria-label={`Actions for ${label}`}
         className={buttonVariants({ variant: "ghost", size: "icon" })}
       >
         <MoreHorizontal />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-[200px]">
+      <DropdownMenuContent align="end" className="w-[230px]">
         <DropdownMenuItem onClick={() => onViewDetails?.(donor)}>View details</DropdownMenuItem>
         <DropdownMenuItem onClick={() => onEditProfile?.(donor)}>Edit profile</DropdownMenuItem>
-        <DropdownMenuItem onClick={() => onToggleStatus?.(donor)}>
-          {String(donor?.status).toLowerCase() === "active" ? "Suspend account" : "Activate account"}
-        </DropdownMenuItem>
+        {isRegistered ? (
+          <DropdownMenuItem onClick={() => onToggleStatus?.(donor)}>
+            {String(donor?.status).toLowerCase() === "active" ? "Suspend donor" : "Activate donor"}
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem disabled>Status change for registered donors only</DropdownMenuItem>
+        )}
         <DropdownMenuItem onClick={() => onSendEmail?.(donor)}>Send email</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

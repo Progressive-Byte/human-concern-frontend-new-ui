@@ -1,6 +1,8 @@
-import Link from "next/link";
-import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+"use client";
 
+import Link from "next/link";
+import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import {
@@ -9,8 +11,11 @@ import {
   AdminTableEmptyRow,
   AdminTableSkeletonRows,
   tableHeadClass,
+  tableHeadRightClass,
 } from "@/app/admin/components/AdminTableParts";
 import StatusBadge from "@/app/admin/components/StatusBadge";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -19,6 +24,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import DonorRowActions from "./DonorRowActions";
 import DonorStatusPill from "./DonorStatusPill";
 import { formatCurrency } from "@/utils/helpers";
@@ -42,17 +53,44 @@ function initialsFrom(value) {
   return out || "—";
 }
 
-function RecurringPill({ value, loading }) {
-  if (loading) return <span className="text-muted-foreground">—</span>;
-  return value ? <StatusBadge tone="success">Yes</StatusBadge> : <span className="text-muted-foreground">—</span>;
+function SortableHead({ label, field, align = "left", sort, order, onSort }) {
+  const active = sort === field;
+  const Icon = active ? (order === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
+  const ariaSort = active ? (order === "asc" ? "ascending" : "descending") : "none";
+
+  return (
+    <TableHead
+      aria-sort={ariaSort}
+      className={align === "right" ? "h-11 px-0 text-right" : "h-11 px-0"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort?.(field)}
+        className={`flex h-11 w-full items-center gap-1 px-4 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80 ${
+          align === "right" ? "justify-end" : "justify-start"
+        }`}
+      >
+        <span>{label}</span>
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-muted-foreground"}`} />
+      </button>
+    </TableHead>
+  );
 }
 
+function RecurringPill({ value }) {
+  if (value) return <StatusBadge tone="success">Yes</StatusBadge>;
+  return <span className="text-muted-foreground">No</span>;
+}
 
 const DonorsTable = ({
   items,
   loading,
   pagination,
-  recurringByKey,
+  sort = "createdAt",
+  order = "desc",
+  hasActiveFilters = false,
+  onSort,
+  onClearFilters,
   onPrevPage,
   onNextPage,
   onViewDetails,
@@ -61,106 +99,162 @@ const DonorsTable = ({
   onSendEmail,
 }) => {
   const rows = Array.isArray(items) ? items : [];
+  const total = Number(pagination?.total || rows.length || 0);
 
   return (
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("donors")} min-w-[1120px]`}>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className={tableHeadClass}>Donor</TableHead>
-            <TableHead className={tableHeadClass}>Status</TableHead>
-            <TableHead className={tableHeadClass}>Total Donated</TableHead>
-            <TableHead className={tableHeadClass}>Donations</TableHead>
-            <TableHead className={tableHeadClass}>Last Donation</TableHead>
-            <TableHead className={tableHeadClass}>Recurring</TableHead>
-            <AdminTableActionHead />
-          </TableRow>
-        </TableHeader>
+      <TooltipProvider delay={100}>
+        <Table className={`${tableColumnClass("donors")} min-w-[1120px]`}>
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className={tableHeadClass}>Donor</TableHead>
+              <TableHead className={tableHeadClass}>Type</TableHead>
+              <TableHead className={tableHeadClass}>Status</TableHead>
+              <SortableHead
+                label="Total Donated (USD)"
+                field="totalDonated"
+                align="right"
+                sort={sort}
+                order={order}
+                onSort={onSort}
+              />
+              <TableHead className={tableHeadRightClass}>Donations</TableHead>
+              <SortableHead
+                label="Last Donation"
+                field="lastDonationAt"
+                sort={sort}
+                order={order}
+                onSort={onSort}
+              />
+              <TableHead className={tableHeadClass}>Recurring</TableHead>
+              <AdminTableActionHead />
+            </TableRow>
+          </TableHeader>
 
-        <TableBody>
-          {loading ? (
-            <AdminTableSkeletonRows colSpan={7} height="h-14" />
-          ) : rows.length === 0 ? (
-            <AdminTableEmptyRow
-              colSpan={7}
-              title="No donors found"
-              description="No donors match these filters."
-            />
-          ) : (
-            rows.map((item) => (
-              <TableRow key={item?.key || item?.email || item?.name} className="group hover:bg-muted/50">
-                <TableCell className="h-14 px-4 py-0">
-                  <div className="flex min-w-0 items-center gap-3">
-                    <Avatar className="size-9">
-                      <AvatarFallback className="text-xs font-semibold text-foreground">
-                        {initialsFrom(item?.name || item?.email)}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="min-w-0">
-                      {item?.key ? (
-                        <Link
-                          href={`/admin/donors/${encodeURIComponent(item.key)}`}
-                          className="block truncate font-medium text-foreground hover:underline"
-                          title={item?.name || ""}
-                        >
-                          {item?.name || "—"}
-                        </Link>
-                      ) : (
-                        <div className="truncate font-medium text-foreground" title={item?.name || ""}>
-                          {item?.name || "—"}
+          <TableBody>
+            {loading ? (
+              <AdminTableSkeletonRows colSpan={8} height="h-14" />
+            ) : rows.length === 0 ? (
+              <AdminTableEmptyRow
+                colSpan={8}
+                title="No donors found"
+                description={
+                  hasActiveFilters
+                    ? "No donors match these filters."
+                    : "No donors yet."
+                }
+                action={
+                  hasActiveFilters ? (
+                    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                      Clear filters
+                    </Button>
+                  ) : null
+                }
+              />
+            ) : (
+              rows.map((item) => {
+                const isRegistered = String(item?.donorType || item?.type || "").toLowerCase() === "user";
+                return (
+                  <TableRow key={item?.key || item?.email || item?.name} className="group hover:bg-muted/50">
+                    <TableCell className="h-14 px-4 py-0">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <Avatar className="size-9">
+                          <AvatarFallback className="text-xs font-semibold text-foreground">
+                            {initialsFrom(item?.name || item?.email)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="min-w-0">
+                          {item?.key ? (
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <Link
+                                    href={`/admin/donors/${encodeURIComponent(item.key)}`}
+                                    className="block truncate font-medium text-foreground hover:underline"
+                                  >
+                                    {item?.name || "—"}
+                                  </Link>
+                                }
+                              />
+                              <TooltipContent>{item?.name || "—"}</TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <div className="truncate font-medium text-foreground">
+                              {item?.name || "—"}
+                            </div>
+                          )}
+                          <div className="truncate text-xs text-muted-foreground">
+                            <Tooltip>
+                              <TooltipTrigger
+                                render={
+                                  <span className="block truncate">
+                                    {item?.email || item?.phone || "—"}
+                                  </span>
+                                }
+                              />
+                              <TooltipContent>{item?.email || item?.phone || "—"}</TooltipContent>
+                            </Tooltip>
+                          </div>
                         </div>
-                      )}
-                      <div className="truncate text-xs text-muted-foreground" title={item?.email || item?.phone || ""}>
-                        {item?.email || item?.phone || "—"}
                       </div>
-                    </div>
-                  </div>
-                </TableCell>
+                    </TableCell>
 
-                <TableCell className="h-14 px-4 py-0">
-                  <DonorStatusPill status={item?.status} />
-                </TableCell>
+                    <TableCell className="h-14 px-4 py-0">
+                      <Badge variant={isRegistered ? "outline" : "secondary"}>
+                        {isRegistered ? "Registered" : "Guest"}
+                      </Badge>
+                    </TableCell>
 
-                <TableCell className="h-14 px-4 py-0 text-foreground">
-                  {formatCurrency(Number(item?.totalDonated || 0))}
-                </TableCell>
+                    <TableCell className="h-14 px-4 py-0">
+                      {isRegistered ? (
+                        <DonorStatusPill status={item?.status} />
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
 
-                <TableCell className="h-14 px-4 py-0 text-foreground">{item?.donationCount ?? "—"}</TableCell>
+                    <TableCell className="h-14 px-4 py-0 text-right tabular-nums text-foreground">
+                      {formatCurrency(Number(item?.totalDonated || 0))}
+                    </TableCell>
 
-                <TableCell className="h-14 px-4 py-0 text-muted-foreground">{formatDate(item?.lastDonationAt)}</TableCell>
+                    <TableCell className="h-14 px-4 py-0 text-right tabular-nums text-foreground">
+                      {item?.donationCount ?? "—"}
+                    </TableCell>
 
-                <TableCell className="h-14 px-4 py-0">
-                  <RecurringPill
-                    value={Boolean(recurringByKey?.[item?.key]?.isRecurring)}
-                    loading={Boolean(recurringByKey?.[item?.key]?.loading)}
-                  />
-                </TableCell>
+                    <TableCell className="h-14 px-4 py-0 text-muted-foreground">{formatDate(item?.lastDonationAt)}</TableCell>
 
-                <AdminTableActionCell height="h-14">
-                  <DonorRowActions
-                    donor={item}
-                    onViewDetails={onViewDetails}
-                    onEditProfile={onEditProfile}
-                    onToggleStatus={onToggleStatus}
-                    onSendEmail={onSendEmail}
-                  />
-                </AdminTableActionCell>
-              </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+                    <TableCell className="h-14 px-4 py-0">
+                      <RecurringPill value={Boolean(item?.isRecurring || Number(item?.activeSchedules || 0) > 0)} />
+                    </TableCell>
 
-      {pagination ? (
+                    <AdminTableActionCell height="h-14">
+                      <DonorRowActions
+                        donor={item}
+                        onViewDetails={onViewDetails}
+                        onEditProfile={onEditProfile}
+                        onToggleStatus={onToggleStatus}
+                        onSendEmail={onSendEmail}
+                      />
+                    </AdminTableActionCell>
+                  </TableRow>
+                );
+              })
+            )}
+          </TableBody>
+        </Table>
+      </TooltipProvider>
+
+      {pagination && total > 0 ? (
         <AdminTablePagination
           page={pagination.page}
           totalPages={pagination.totalPages}
           onPrev={onPrevPage}
           onNext={onNextPage}
+          disabled={loading}
           summary={
             <>
               Showing <span className="font-medium text-foreground">{Number(rows.length || 0)}</span> of{" "}
-              <span className="font-medium text-foreground">{Number(pagination?.total || 0)}</span> donors
+              <span className="font-medium text-foreground">{total}</span> donors
             </>
           }
         />
