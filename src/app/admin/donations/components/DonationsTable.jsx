@@ -73,7 +73,7 @@ function SortableHead({ label, field, align = "left", sort, order, onSort }) {
       <button
         type="button"
         onClick={() => onSort?.(field)}
-        className={`flex h-11 w-full items-center gap-1 px-4 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80 ${
+        className={`flex h-11 w-full items-center gap-1 px-3 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80 ${
           align === "right" ? "justify-end" : "justify-start"
         }`}
       >
@@ -153,15 +153,15 @@ const DonationsTable = ({
       <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className={tableHeadClass}>Payment ID</TableHead>
-            <TableHead className={tableHeadClass}>Donor</TableHead>
-            <TableHead className={tableHeadClass}>Campaign</TableHead>
-            <TableHead className={tableHeadClass}>Source</TableHead>
-            <TableHead className={tableHeadClass}>Cause</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Donor</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Payment ID</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Campaign</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Source</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Cause</TableHead>
             <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
-            <TableHead className={tableHeadRightClass}>Covered fee</TableHead>
-            <TableHead className={tableHeadRightClass}>Processing fee</TableHead>
-            <TableHead className={tableHeadRightClass}>Net received</TableHead>
+            <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">Covered fee</TableHead>
+            <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">Processing fee</TableHead>
+            <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">Net received</TableHead>
             <SortableHead label="Status" field="status" sort={sort} order={order} onSort={onSort} />
             <SortableHead label="Date" field="createdAt" sort={sort} order={order} onSort={onSort} />
             <AdminTableActionHead />
@@ -213,7 +213,26 @@ const DonationsTable = ({
                   onClick={() => openDetail(d)}
                   className="group cursor-pointer hover:bg-muted/50"
                 >
-                  <TableCell className="h-16 max-w-[190px] px-4 py-0">
+                  <TableCell className="h-16 max-w-[150px] px-3 py-0">
+                    <div className="min-w-0">
+                      <Button
+                        variant="link"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          openDetail(d);
+                        }}
+                        title={donorName}
+                        className="h-auto max-w-full justify-start truncate p-0 font-medium"
+                      >
+                        {donorName}
+                      </Button>
+                      <div className="truncate text-xs text-muted-foreground" title={donorEmail || ""}>
+                        {donorEmail || null}
+                      </div>
+                    </div>
+                  </TableCell>
+
+                  <TableCell className="h-16 max-w-[170px] px-3 py-0">
                     <div className="flex min-w-0 items-center gap-1">
                       <Button
                         variant="link"
@@ -246,26 +265,7 @@ const DonationsTable = ({
                     </div>
                   </TableCell>
 
-                  <TableCell className="h-16 max-w-[220px] px-4 py-0">
-                    <div className="min-w-0">
-                      <Button
-                        variant="link"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          openDetail(d);
-                        }}
-                        title={donorName}
-                        className="h-auto max-w-full justify-start truncate p-0 font-medium"
-                      >
-                        {donorName}
-                      </Button>
-                      <div className="truncate text-xs text-muted-foreground" title={donorEmail || ""}>
-                        {donorEmail || null}
-                      </div>
-                    </div>
-                  </TableCell>
-
-                  <TableCell className="h-16 max-w-[260px] px-4 py-0">
+                  <TableCell className="h-16 max-w-[170px] px-3 py-0">
                     <div className="min-w-0">
                       <div className="truncate text-foreground" title={campaignName}>{campaignName}</div>
                       <div className="truncate text-xs text-muted-foreground" title={formName}>
@@ -275,14 +275,14 @@ const DonationsTable = ({
                     </div>
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0">
+                  <TableCell className="h-16 px-3 py-0">
                     {d?.source ? <SourceBadge source={d.source} /> : null}
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0">
+                  <TableCell className="h-16 px-3 py-0">
                     {causeNames.length === 0 ? null : (
-                      <div className="flex max-w-[220px] items-center gap-1.5" title={causeNames.join(", ")}>
-                        <Badge variant="secondary" className="max-w-[180px]">
+                      <div className="flex max-w-[130px] items-center gap-1.5" title={causeNames.join(", ")}>
+                        <Badge variant="secondary" className="max-w-[105px]">
                           <span className="truncate">{causeNames[0]}</span>
                         </Badge>
                         {causeNames.length > 1 ? (
@@ -292,7 +292,7 @@ const DonationsTable = ({
                     )}
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0 text-right">
+                  <TableCell className="h-16 px-3 py-0 text-right">
                     <Button
                       variant="link"
                       onClick={(e) => {
@@ -306,23 +306,23 @@ const DonationsTable = ({
                     </Button>
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                  <TableCell className="h-16 px-3 py-0 text-right text-muted-foreground">
                     {tip > 0 ? <span className="tabular-nums">{money(tip)}</span> : null}
                   </TableCell>
-                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                  <TableCell className="h-16 px-3 py-0 text-right text-muted-foreground">
                     {fees > 0 ? <span className="tabular-nums">-{money(fees)}</span> : null}
                   </TableCell>
-                  <TableCell className="h-16 px-4 py-0 text-right text-muted-foreground">
+                  <TableCell className="h-16 px-3 py-0 text-right text-muted-foreground">
                     {fees > 0 ? (
                       <span className="tabular-nums">{money(netAmount > 0 ? netAmount : amount - fees)}</span>
                     ) : null}
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0">
+                  <TableCell className="h-16 px-3 py-0">
                     <DonationStatusPill status={status} />
                   </TableCell>
 
-                  <TableCell className="h-16 px-4 py-0 text-muted-foreground">{formatDate(createdAt)}</TableCell>
+                  <TableCell className="h-16 px-3 py-0 text-muted-foreground">{formatDate(createdAt)}</TableCell>
 
                   <AdminTableActionCell height="h-16">
                     <div onClick={(e) => e.stopPropagation()}>

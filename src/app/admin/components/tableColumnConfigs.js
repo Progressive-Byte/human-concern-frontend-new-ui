@@ -68,8 +68,8 @@ export const TABLE_COLUMN_CONFIGS = {
     { key: "actions", label: "Actions", index: 7, fixed: true },
   ],
   donations: [
-    { key: "paymentId", label: "Payment ID", index: 1, fixed: true },
-    { key: "donor", label: "Donor", index: 2 },
+    { key: "donor", label: "Donor", index: 1, fixed: true },
+    { key: "paymentId", label: "Payment ID", index: 2 },
     { key: "campaign", label: "Campaign", index: 3 },
     { key: "source", label: "Source", index: 4 },
     { key: "cause", label: "Cause", index: 5 },
