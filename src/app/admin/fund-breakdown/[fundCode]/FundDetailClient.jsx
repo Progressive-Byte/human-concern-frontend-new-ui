@@ -463,7 +463,7 @@ const FundDetailClient = () => {
           </Empty>
         ) : (
           <div
-            className={`relative w-full overflow-x-auto overflow-y-hidden rounded-xl bg-muted/20 ${
+            className={`relative w-full overflow-x-auto overflow-y-hidden ${
               loading ? "pointer-events-none opacity-50" : ""
             }`}
           >
