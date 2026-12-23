@@ -18,6 +18,7 @@ const DonationsFilters = ({
   forms = [],
   campaignsLoading = false,
   hasActiveFilters = false,
+  viewControls = null,
   onChangeQ,
   onChangeStatus,
   onChangeDatePreset,
@@ -32,7 +33,8 @@ const DonationsFilters = ({
 
   return (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-2">
         <div className="relative w-full sm:w-[220px]">
           <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -103,6 +105,8 @@ const DonationsFilters = ({
             Clear filters
           </Button>
         ) : null}
+        </div>
+        {viewControls ? <div className="flex items-center gap-2">{viewControls}</div> : null}
       </div>
 
       {showCustom ? (

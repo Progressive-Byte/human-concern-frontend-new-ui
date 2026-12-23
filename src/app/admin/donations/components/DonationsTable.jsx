@@ -4,10 +4,8 @@ import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Copy } from "lucide-react";
 import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
-import AdminSelect from "@/app/admin/components/AdminSelect";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
-import TableColumnPicker, { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
-import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import {
   AdminTableActionCell,
   AdminTableActionHead,
@@ -91,8 +89,6 @@ const DonationsTable = ({
   loading = false,
   pagination = null,
   currency = "USD",
-  limit = "20",
-  onChangeLimit,
   sort = "createdAt",
   order = "desc",
   onSort,
@@ -133,21 +129,6 @@ const DonationsTable = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-end gap-2">
-        <AdminSelect
-          value={String(limit || "20")}
-          onChange={(next) => onChangeLimit?.(next)}
-          options={[
-            { value: "10", label: "10 per page" },
-            { value: "20", label: "20 per page" },
-            { value: "50", label: "50 per page" },
-          ]}
-          ariaLabel="Per page"
-          className="h-8 w-[130px]"
-        />
-        <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} />
-      </div>
-
       <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

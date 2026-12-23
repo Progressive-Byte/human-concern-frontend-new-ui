@@ -4,6 +4,9 @@ import { useEffect, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getAdminTransactions, getAdminCampaigns, getAdminForms } from "@/services/admin";
+import AdminSelect from "@/app/admin/components/AdminSelect";
+import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
+import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import DonationsHeader from "./components/DonationsHeader";
 import DonationsFilters from "./components/DonationsFilters";
 import DonationsTable from "./components/DonationsTable";
@@ -416,6 +419,24 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         campaignsLoading={optionsLoading}
         hasActiveFilters={hasActiveFilters}
         onClearFilters={clearFilters}
+        viewControls={
+          <>
+            <AdminSelect
+              value={String(filters.limit || "20")}
+              onChange={(next) =>
+                setFilters((prev) => ({ ...prev, page: "1", limit: String(next || "20") }))
+              }
+              options={[
+                { value: "10", label: "10 per page" },
+                { value: "20", label: "20 per page" },
+                { value: "50", label: "50 per page" },
+              ]}
+              ariaLabel="Per page"
+              className="h-8 w-[130px]"
+            />
+            <TableColumnPicker tableKey="donations" columns={getTableColumns("donations")} />
+          </>
+        }
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         onChangeCampaign={(next) =>
@@ -450,10 +471,6 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         loading={loading}
         pagination={pagination}
         currency={currency}
-        limit={filters.limit}
-        onChangeLimit={(next) =>
-          setFilters((prev) => ({ ...prev, page: "1", limit: String(next || "20") }))
-        }
         sort={filters.sort}
         order={filters.order}
         onSort={(field) =>
