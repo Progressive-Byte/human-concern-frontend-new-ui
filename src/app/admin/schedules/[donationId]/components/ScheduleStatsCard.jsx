@@ -19,7 +19,7 @@ function StatTile({ label, value, loading, className = "" }) {
 
 const ScheduleStatsCard = ({ stats, loading = false, currency = "USD" }) => {
   const s = stats && typeof stats === "object" ? stats : {};
-  const successRate = `${Number(s?.successRate ?? 0)}%`;
+  const successRate = `${Math.round(Number(s?.successRate ?? 0) * 100)}%`;
   const averagePayment = formatCurrency(Number(s?.avgAmount ?? 0), currency);
   const failedPayments = Number(s?.failedPayments ?? 0);
   const missedPayments = Number(s?.missedPayments ?? 0);

@@ -128,13 +128,12 @@ const SchedulePaymentHistoryTable = ({
       </CardHeader>
       <CardContent className="p-0">
         <div className="max-h-[420px] overflow-auto hc-mini-scroll">
-        <Table className="min-w-[620px]">
+        <Table className="min-w-[520px]">
           <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-card">
             <TableRow className="hover:bg-transparent">
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Transaction ID</TableHead>
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Date</TableHead>
               <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">Amount</TableHead>
-              <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Cause</TableHead>
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Status</TableHead>
               <AdminTableActionHead width="w-[96px] min-w-[96px] max-w-[96px]" />
             </TableRow>
@@ -142,16 +141,15 @@ const SchedulePaymentHistoryTable = ({
 
           <TableBody>
             {loading ? (
-              <AdminTableSkeletonRows colSpan={6} height="h-14" />
+              <AdminTableSkeletonRows colSpan={5} height="h-14" />
             ) : rows.length === 0 ? (
-              <AdminTableEmptyRow colSpan={6} title="No payments" description="No payments have been recorded yet." />
+              <AdminTableEmptyRow colSpan={5} title="No payments" description="No payments have been recorded yet." />
             ) : (
               rows.map((t, idx) => {
                 const id = String(t?.id || t?.transactionId || "");
                 const date = t?.createdAt || t?.at || t?.dueDate || null;
                 const amount = Number(t?.amount || t?.installmentAmount || 0);
                 const cur = String(t?.currency || currency || "USD");
-                const cause = String(t?.causeLabel || t?.primaryCauseLabel || "");
                 const rawStatus = String(t?.statusLabel || t?.status || "");
                 const statusText = statusLabelFor(rawStatus);
                 const busy = retryingId && String(retryingId) === id;
@@ -170,7 +168,6 @@ const SchedulePaymentHistoryTable = ({
                     <TableCell className="h-14 px-3 py-0 text-right font-semibold tabular-nums">
                       {formatCurrency(amount, cur)}
                     </TableCell>
-                    <TableCell className="h-14 max-w-[220px] px-3 py-0 whitespace-normal">{cause || null}</TableCell>
                     <TableCell className="h-14 px-3 py-0">
                       <div className="flex flex-col items-start gap-1.5">
                         {statusText ? <StatusBadge tone={statusTone(rawStatus)}>{statusText}</StatusBadge> : null}

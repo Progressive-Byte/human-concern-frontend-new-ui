@@ -30,7 +30,10 @@ const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
   const status = String(schedule?.scheduleStatus || schedule?.status || "");
   const currency = String(schedule?.currency || "USD");
   const frequency = String(schedule?.frequencyLabel || "Not set");
-  const nextAmount = formatCurrency(Number(schedule?.nextDonationAmount ?? 0), currency);
+  const nextAmount =
+    schedule?.nextDonationAmount === null || schedule?.nextDonationAmount === undefined
+      ? "Not set"
+      : formatCurrency(Number(schedule.nextDonationAmount), currency);
   const nextDate = formatDate(schedule?.nextDueDate ?? schedule?.nextDonationDate ?? null);
 
   return (

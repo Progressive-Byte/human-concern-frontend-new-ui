@@ -33,6 +33,9 @@ function valueOrUnset(value) {
 
 const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
   const currency = String(schedule?.currency || "USD");
+  const openEnded = schedule?.openEnded === true;
+  const recurringValue = schedule?.recurringAmount ?? schedule?.nextDonationAmount ?? null;
+  const recurringAmount = recurringValue === null ? "" : formatCurrency(Number(recurringValue), currency);
   const planTotal = formatCurrency(Number(schedule?.totalDonationAmount ?? 0), currency);
   const createdAt = formatDate(schedule?.createdAt);
   const recurringId = String(schedule?.donationId || "");
@@ -43,7 +46,7 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
   const paymentsMadeLabel =
     paymentsMade === null || paymentsMade === undefined
       ? ""
-      : installmentCount === null || installmentCount === undefined
+      : openEnded || installmentCount === null || installmentCount === undefined
         ? String(paymentsMade)
         : `${paymentsMade} / ${installmentCount}`;
   const primaryCause = String(schedule?.primaryCauseLabel || "");
@@ -56,8 +59,8 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          <Field label="Total amount" loading={loading}>
-            {planTotal}
+          <Field label={openEnded ? "Recurring amount" : "Total amount"} loading={loading}>
+            {valueOrUnset(openEnded ? recurringAmount : planTotal)}
           </Field>
           <Field label="Total donated" loading={loading}>
             {valueOrUnset(totalContributed)}
