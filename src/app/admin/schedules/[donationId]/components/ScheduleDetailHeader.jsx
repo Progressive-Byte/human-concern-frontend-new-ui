@@ -26,10 +26,9 @@ function SummaryItem({ label, value }) {
 }
 
 const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
-  const formName = String(schedule?.formName || schedule?.campaignName || "Recurring plan");
+  const formName = String(schedule?.formName || schedule?.campaignName || "Recurring payment");
   const status = String(schedule?.scheduleStatus || schedule?.status || "");
   const currency = String(schedule?.currency || "USD");
-  const donorName = String(schedule?.donorDisplay?.label || schedule?.donorDisplay?.name || "Unknown donor");
   const frequency = String(schedule?.frequencyLabel || "Not set");
   const nextAmount = formatCurrency(Number(schedule?.nextDonationAmount ?? 0), currency);
   const nextDate = formatDate(schedule?.nextDueDate ?? schedule?.nextDonationDate ?? null);
@@ -58,7 +57,7 @@ const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1">
               <CardTitle className="truncate text-xl">{formName}</CardTitle>
-              <CardDescription>Recurring plan</CardDescription>
+              <CardDescription>Recurring payment</CardDescription>
             </div>
             <div className="shrink-0">
               {status ? <ScheduleStatusPill status={status} /> : null}
@@ -66,7 +65,6 @@ const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
           </CardHeader>
           <CardContent>
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-              <SummaryItem label="Donor" value={donorName} />
               <SummaryItem label="Frequency" value={frequency} />
               <SummaryItem label="Next payment" value={nextAmount} />
               <SummaryItem label="Next due date" value={nextDate} />

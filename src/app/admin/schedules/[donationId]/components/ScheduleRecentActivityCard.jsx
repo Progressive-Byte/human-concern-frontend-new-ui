@@ -45,7 +45,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
           </div>
         ) : rows.length === 0 ? (
           <Empty className="border-0 py-6">
-            <EmptyDescription>No recent activity for this plan.</EmptyDescription>
+            <EmptyDescription>No recent activity for this recurring payment.</EmptyDescription>
           </Empty>
         ) : (
           <div className="space-y-2">

@@ -27,7 +27,7 @@ import {
 
 function SectionCard({ title, children }) {
   return (
-    <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
+    <Card className="hc-animate-fade-up gap-0 py-0">
       <CardHeader className="px-5 pt-4 pb-1">
         <h2 className="text-sm font-semibold">{title}</h2>
       </CardHeader>
@@ -245,7 +245,7 @@ const TransactionDetailClient = () => {
           </button>
         </div>
 
-        <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
+        <Card className="hc-animate-fade-up gap-0 py-0">
           <CardContent className="space-y-3 px-5 py-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
               <div className="space-y-1">

@@ -33,10 +33,7 @@ function valueOrUnset(value) {
 
 const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
   const currency = String(schedule?.currency || "USD");
-  const frequency = String(schedule?.frequencyLabel || "");
-  const nextAmount = formatCurrency(Number(schedule?.nextDonationAmount ?? 0), currency);
   const planTotal = formatCurrency(Number(schedule?.totalDonationAmount ?? 0), currency);
-  const nextDue = formatDate(schedule?.nextDueDate ?? schedule?.nextDonationDate ?? schedule?.nextDonation ?? null);
   const createdAt = formatDate(schedule?.createdAt);
   const recurringId = String(schedule?.donationId || "");
   const s = stats && typeof stats === "object" ? stats : null;
@@ -54,22 +51,13 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Plan Details</CardTitle>
-        <CardDescription>Plan schedule, next payment, and progress.</CardDescription>
+        <CardTitle>Recurring Details</CardTitle>
+        <CardDescription>Total, progress, and reference.</CardDescription>
       </CardHeader>
       <CardContent>
         <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-          <Field label="Frequency" loading={loading}>
-            {valueOrUnset(frequency)}
-          </Field>
-          <Field label="Next payment" loading={loading}>
-            {nextAmount}
-          </Field>
-          <Field label="Plan total" loading={loading}>
+          <Field label="Total amount" loading={loading}>
             {planTotal}
-          </Field>
-          <Field label="Next due date" loading={loading}>
-            {valueOrUnset(nextDue)}
           </Field>
           <Field label="Total donated" loading={loading}>
             {valueOrUnset(totalContributed)}
@@ -83,7 +71,7 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
           <Field label="Created on" loading={loading}>
             {valueOrUnset(createdAt)}
           </Field>
-          <Field label="Plan ID" loading={loading}>
+          <Field label="Recurring ID" loading={loading}>
             {recurringId ? (
               <span className="break-all font-mono text-xs text-muted-foreground">{recurringId}</span>
             ) : (

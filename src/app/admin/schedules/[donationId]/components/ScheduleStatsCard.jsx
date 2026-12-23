@@ -30,7 +30,7 @@ const ScheduleStatsCard = ({ stats, loading = false, currency = "USD" }) => {
     <Card>
       <CardHeader>
         <CardTitle>Statistics</CardTitle>
-        <CardDescription>{"Totals across this plan's recorded payments."}</CardDescription>
+        <CardDescription>{"Totals for this recurring payment."}</CardDescription>
       </CardHeader>
       <CardContent>
         <div className="grid grid-cols-2 gap-3">

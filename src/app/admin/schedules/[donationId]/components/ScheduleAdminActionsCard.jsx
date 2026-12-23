@@ -22,7 +22,7 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
       ? "You do not have permission to email donors."
       : "";
   const cancelReason = !canCancel
-    ? "Only active plans can be cancelled."
+    ? "Only active recurring payments can be cancelled."
     : "";
 
   return (
@@ -32,19 +32,6 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
       </CardHeader>
       <CardContent className="space-y-3">
         <div className="space-y-2">
-          {donorKey ? (
-            <Link
-              href={`/admin/donors/${encodeURIComponent(donorKey)}`}
-              className={buttonVariants({ className: "w-full" })}
-            >
-              View full details
-            </Link>
-          ) : (
-            <Button disabled className="w-full">
-              View full details
-            </Button>
-          )}
-
           <Button
             variant="outline"
             className="w-full"
@@ -61,7 +48,7 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
             disabled={cancelDisabled}
             onClick={onCancel}
           >
-            {cancelLoading ? "Cancelling..." : "Cancel plan"}
+            {cancelLoading ? "Cancelling..." : "Cancel recurring"}
           </Button>
           {cancelReason ? <p className="text-xs text-muted-foreground">{cancelReason}</p> : null}
         </div>

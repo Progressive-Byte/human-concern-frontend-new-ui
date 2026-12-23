@@ -89,7 +89,7 @@ const AdminScheduleDetailPage = () => {
         setPayload(unwrapObject(res));
       } catch (e) {
         if (!alive) return;
-        setError(e?.message || "Failed to load recurring plan details.");
+        setError(e?.message || "Failed to load recurring payment details.");
         setPayload(null);
       } finally {
         if (!alive) return;
@@ -114,7 +114,7 @@ const AdminScheduleDetailPage = () => {
     setCancelLoading(true);
     try {
       await cancelAdminSchedule(donationId);
-      toast.success("Plan cancelled");
+      toast.success("Recurring payment cancelled");
       refresh();
     } catch (e) {
       toast.error(e?.message || "Cancel failed");
@@ -189,9 +189,9 @@ const AdminScheduleDetailPage = () => {
 
       <ConfirmDialog
         open={cancelConfirmOpen}
-        title="Cancel this recurring plan?"
+        title="Cancel this recurring payment?"
         description="Future payments will stop. This cannot be undone."
-        confirmText="Cancel plan"
+        confirmText="Cancel recurring"
         loading={cancelLoading}
         onClose={() => setCancelConfirmOpen(false)}
         onConfirm={handleCancel}

@@ -103,7 +103,7 @@ const SchedulesTable = ({
               onSort={onSort}
             />
             <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">
-              Plan Total
+              Total Amount
             </TableHead>
             <SortableHead
               label="Next Due Date"
@@ -133,7 +133,7 @@ const SchedulesTable = ({
               description={
                 hasActiveFilters
                   ? "No recurring payments match these filters."
-                  : "Recurring payments will appear here once donors start a plan."
+                  : "Recurring payments will appear here once donors start a recurring payment."
               }
               action={
                 hasActiveFilters ? (

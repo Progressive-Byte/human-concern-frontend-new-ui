@@ -25,7 +25,7 @@ const ScheduleAllocatedCausesCard = ({ allocatedCauses, loading = false, currenc
           </div>
         ) : causes.length === 0 ? (
           <Empty className="border-0 py-6">
-            <EmptyDescription>No causes allocated to this plan.</EmptyDescription>
+            <EmptyDescription>No causes allocated to this recurring payment.</EmptyDescription>
           </Empty>
         ) : (
           <div className="space-y-2">

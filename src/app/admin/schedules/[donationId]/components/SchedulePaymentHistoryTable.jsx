@@ -120,9 +120,9 @@ const SchedulePaymentHistoryTable = ({
       <CardHeader>
         <CardTitle>Payment history</CardTitle>
         <CardDescription>
-          Payments recorded for this recurring plan.
+          Payments recorded for this recurring payment.
           {openEnded
-            ? " This is an open-ended plan: it keeps charging every period until cancelled, so only completed payments and the next scheduled one are shown."
+            ? " This is an open-ended recurring payment: it keeps charging every period until cancelled, so only completed payments and the next scheduled one are shown."
             : ""}
         </CardDescription>
       </CardHeader>
