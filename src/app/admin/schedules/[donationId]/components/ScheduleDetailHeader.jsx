@@ -2,6 +2,7 @@
 
 import { ChevronLeft } from "lucide-react";
 import { formatCurrency } from "@/utils/helpers";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -27,6 +28,7 @@ function SummaryItem({ label, value }) {
 
 const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
   const formName = String(schedule?.formName || schedule?.campaignName || "Recurring payment");
+  const openEnded = schedule?.openEnded === true;
   const status = String(schedule?.scheduleStatus || schedule?.status || "");
   const currency = String(schedule?.currency || "USD");
   const frequency = String(schedule?.frequencyLabel || "Not set");
@@ -60,9 +62,10 @@ const ScheduleDetailHeader = ({ schedule, loading = false, onBack }) => {
           <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1">
               <CardTitle className="truncate text-xl">{formName}</CardTitle>
-              <CardDescription>Recurring payment</CardDescription>
+              <CardDescription>{openEnded ? "Open-ended recurring payment" : "Recurring payment"}</CardDescription>
             </div>
-            <div className="shrink-0">
+            <div className="flex shrink-0 flex-wrap items-center gap-2">
+              {openEnded ? <Badge variant="outline">Open-ended</Badge> : null}
               {status ? <ScheduleStatusPill status={status} /> : null}
             </div>
           </CardHeader>
