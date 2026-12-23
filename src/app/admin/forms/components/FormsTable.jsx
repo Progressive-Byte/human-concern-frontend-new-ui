@@ -14,6 +14,13 @@ import {
   tableHeadRightClass,
 } from "@/app/admin/components/AdminTableParts";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import {
   Table,
   TableBody,
@@ -24,6 +31,7 @@ import {
 } from "@/components/ui/table";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import StatusPill from "./StatusPill";
+import StatusBadge from "@/app/admin/components/StatusBadge";
 import FormRowActions from "./FormRowActions";
 
 function formatDateTime(value) {
@@ -78,7 +86,7 @@ function computeCompletionPercent(item) {
 }
 
 
-const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevPage, onNextPage, onRefresh }) => {
+const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActiveFilters = false, onClearFilters, onCreate, onPrevPage, onNextPage, onRefresh }) => {
   const rows = Array.isArray(items) ? items : [];
   const router = useRouter();
   const page = Number(pagination?.page || 1);
@@ -104,19 +112,20 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
   }
 
   return (
+    <TooltipProvider delay={100}>
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("forms")} min-w-[1250px]`}>
+      <Table className={`${tableColumnClass("forms")} min-w-[900px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Form</TableHead>
             <TableHead className={tableHeadClass}>Status</TableHead>
             <TableHead className={tableHeadClass}>Type</TableHead>
-            <TableHead className={tableHeadRightClass}>Goal</TableHead>
+            <TableHead className={tableHeadRightClass}>Form Goal</TableHead>
             <TableHead className={tableHeadRightClass}>Raised</TableHead>
-            <TableHead className={tableHeadClass}>Complete</TableHead>
-            <TableHead className={tableHeadClass}>Cause Code</TableHead>
+            <TableHead className={tableHeadClass}>Completion</TableHead>
+            <TableHead className={tableHeadClass}>Fund Code</TableHead>
             <TableHead className={tableHeadClass}>Designation</TableHead>
-            <TableHead className={tableHeadClass}>Published</TableHead>
+            <TableHead className={tableHeadClass}>Published On</TableHead>
             <AdminTableActionHead height="h-16" />
           </TableRow>
         </TableHeader>
@@ -125,7 +134,29 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
           {loading ? (
             <AdminTableSkeletonRows colSpan={10} height="h-16" />
           ) : rows.length === 0 ? (
-            <AdminTableEmptyRow colSpan={10} title="No forms found" description="No forms match these filters." />
+            <AdminTableEmptyRow
+              colSpan={10}
+              title={hasActiveFilters ? "No forms found" : "No forms yet"}
+              description={
+                hasActiveFilters
+                  ? "No forms match these filters."
+                  : "Create a simple or complex form for this campaign."
+              }
+              action={
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  {hasActiveFilters && onClearFilters ? (
+                    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                      Clear filters
+                    </Button>
+                  ) : null}
+                  {onCreate ? (
+                    <Button type="button" size="sm" onClick={onCreate}>
+                      New form
+                    </Button>
+                  ) : null}
+                </div>
+              }
+            />
           ) : (
             rows.map((item) => {
               const id = item?.id || item?.formId || item?._id;
@@ -141,14 +172,20 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
               return (
                 <TableRow key={id || safeDisplayName(item)} className="group hover:bg-muted/50">
                   <TableCell className="h-16 max-w-[300px] px-4 py-0">
-                    <button
-                      type="button"
-                      onClick={() => openForm(item)}
-                      title="Open this form"
-                      className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
-                    >
-                      {safeDisplayName(item)}
-                    </button>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            onClick={() => openForm(item)}
+                            className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+                          >
+                            {safeDisplayName(item)}
+                          </button>
+                        }
+                      />
+                      <TooltipContent>{safeDisplayName(item)}</TooltipContent>
+                    </Tooltip>
                     <div className="truncate text-xs text-muted-foreground">
                       {formKind === "simple"
                         ? "Amounts and purposes"
@@ -160,14 +197,17 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
                     <div className="flex flex-col items-start gap-1.5">
                       <StatusPill status={status} />
                       {status === "published" && item?.hasSimpleDraft ? (
-                        <Badge
-                          variant="outline"
-                          title="The published version is live. A newer draft is saved but not published."
-                          className="border-amber-200 bg-amber-50 text-amber-700"
-                        >
-                          <span className="mr-1 h-1.5 w-1.5 rounded-full bg-amber-500" />
-                          Unpublished changes
-                        </Badge>
+                        <Tooltip>
+                          <TooltipTrigger
+                            render={
+                              <StatusBadge tone="warning" className="cursor-help">
+                                <span className="mr-1 inline-block size-1.5 rounded-full bg-current" />
+                                Unpublished changes
+                              </StatusBadge>
+                            }
+                          />
+                          <TooltipContent>The published version is live. A newer draft is saved but not published.</TooltipContent>
+                        </Tooltip>
                       ) : null}
                     </div>
                   </TableCell>
@@ -197,7 +237,12 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
 
                   <TableCell className="h-16 px-4 py-0">{String(fundCode)}</TableCell>
                   <TableCell className="h-16 max-w-[180px] px-4 py-0">
-                    <div className="truncate" title={String(designation)}>{String(designation)}</div>
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={<div className="truncate">{String(designation)}</div>}
+                      />
+                      <TooltipContent>{String(designation)}</TooltipContent>
+                    </Tooltip>
                   </TableCell>
                   <TableCell className="h-16 px-4 py-0">{formatDateTime(publishedAt)}</TableCell>
 
@@ -211,7 +256,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
         </TableBody>
       </Table>
 
-      {pagination ? (
+      {pagination && total > 0 ? (
         <AdminTablePagination
           page={page}
           totalPages={totalPages}
@@ -226,6 +271,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", onPrevP
         />
       ) : null}
     </div>
+    </TooltipProvider>
   );
 };
 

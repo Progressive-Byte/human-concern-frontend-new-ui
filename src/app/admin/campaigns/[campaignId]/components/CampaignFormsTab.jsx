@@ -8,6 +8,7 @@ import FormsTable from "@/app/admin/forms/components/FormsTable";
 import ComplexFormQuickStartModal from "@/app/admin/forms/components/ComplexFormQuickStartModal";
 import SimpleFormQuickStartModal from "@/app/admin/forms/components/SimpleFormQuickStartModal";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { buttonVariants } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -35,16 +36,26 @@ function parsePagination(res) {
   return res?.meta?.pagination || res?.meta?.data?.pagination || res?.pagination || null;
 }
 
+function parseStatusCounts(res) {
+  return res?.meta?.statusCounts || res?.data?.meta?.statusCounts || null;
+}
+
+const DEFAULT_FILTERS = {
+  page: "1",
+  limit: "10",
+  sort: "createdAt",
+  order: "desc",
+  q: "",
+  status: "",
+  formKind: "",
+};
+
+const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
+
 const CampaignFormsTab = ({ campaignId }) => {
-  const [filters, setFilters] = useState({
-    page: "1",
-    limit: "10",
-    sort: "createdAt",
-    order: "desc",
-    q: "",
-    status: "",
-    formKind: "",
-  });
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [urlReady, setUrlReady] = useState(false);
+  const [statusCounts, setStatusCounts] = useState(null);
 
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
@@ -57,7 +68,35 @@ const CampaignFormsTab = ({ campaignId }) => {
   const [simpleQuickStartOpen, setSimpleQuickStartOpen] = useState(false);
 
   useEffect(() => {
-    if (!campaignId) return;
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const next = { ...DEFAULT_FILTERS };
+    for (const key of URL_FILTER_KEYS) {
+      if (!sp.has(key)) continue;
+      const raw = sp.get(key);
+      if (raw !== null) next[key] = raw;
+    }
+    setFilters(next);
+    setUrlReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of URL_FILTER_KEYS) {
+      const value = String(filters[key] ?? "");
+      const defaultValue = String(DEFAULT_FILTERS[key] ?? "");
+      if (!value || value === defaultValue) sp.delete(key);
+      else sp.set(key, value);
+    }
+    const query = sp.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [filters, urlReady]);
+
+  useEffect(() => {
+    if (!urlReady || !campaignId) return;
     let alive = true;
 
     async function load() {
@@ -77,6 +116,7 @@ const CampaignFormsTab = ({ campaignId }) => {
         if (!alive) return;
         setItems(parseItems(res));
         setPagination(parsePagination(res));
+        setStatusCounts(parseStatusCounts(res));
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load forms.");
@@ -101,10 +141,23 @@ const CampaignFormsTab = ({ campaignId }) => {
     filters.formKind,
     debouncedQ,
     refreshKey,
+    urlReady,
   ]);
 
   function setPage(next) {
     setFilters((prev) => ({ ...prev, page: String(next) }));
+  }
+
+  const hasActiveFilters = Boolean(
+    filters.q ||
+    filters.status ||
+    filters.formKind ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.order !== DEFAULT_FILTERS.order
+  );
+
+  function clearFilters() {
+    setFilters((prev) => ({ ...DEFAULT_FILTERS, limit: prev.limit }));
   }
 
   function openCreate(kind) {
@@ -118,8 +171,8 @@ const CampaignFormsTab = ({ campaignId }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start gap-3">
-        <div className="min-w-0 flex-1">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
           <FormsFilters
             q={filters.q}
             status={filters.status}
@@ -134,28 +187,50 @@ const CampaignFormsTab = ({ campaignId }) => {
             onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
             onChangeSort={(next) => setFilters((prev) => ({ ...prev, page: "1", sort: next }))}
             onChangeOrder={(next) => setFilters((prev) => ({ ...prev, page: "1", order: next }))}
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={clearFilters}
           />
         </div>
 
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            disabled={!campaignId}
-            className={buttonVariants({ className: "gap-2" })}
-          >
-            <Plus />
-            New form
-            <ChevronDown className="size-4" />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => openCreate("complex")}>Complex form</DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openCreate("simple")}>Simple form</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        <div className="flex flex-col items-end gap-1">
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              disabled={!campaignId}
+              className={buttonVariants({ className: "gap-2" })}
+            >
+              <Plus />
+              New form
+              <ChevronDown className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-[260px]">
+              <DropdownMenuItem onClick={() => openCreate("complex")} className="flex flex-col items-start gap-0.5">
+                <span>Complex form</span>
+                <span className="text-xs text-muted-foreground">Full form: objectives, add-ons, media</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => openCreate("simple")} className="flex flex-col items-start gap-0.5">
+                <span>Simple form</span>
+                <span className="text-xs text-muted-foreground">Amounts and purposes only</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
+
+      {statusCounts ? (
+        <p className="text-xs text-muted-foreground">
+          {statusCounts.total} forms · {statusCounts.published} published · {statusCounts.draft} drafts
+          {statusCounts.archived ? ` · ${statusCounts.archived} archived` : ""}
+        </p>
+      ) : null}
 
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => setRefreshKey((key) => key + 1)}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
@@ -164,6 +239,9 @@ const CampaignFormsTab = ({ campaignId }) => {
         loading={loading}
         pagination={pagination}
         campaignIdFilter={campaignId}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
+        onCreate={() => openCreate("complex")}
         onRefresh={() => setRefreshKey((key) => key + 1)}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}

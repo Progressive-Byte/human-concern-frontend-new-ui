@@ -22,6 +22,7 @@ const DEFAULT_HIDDEN = {
   schedules: ["source", "cause", "totalAmount"],
   "fund-breakdown": ["donations", "forms", "campaigns"],
   campaigns: ["formGoal"],
+  forms: ["causeCode", "designation", "published"],
 };
 
 function defaultHiddenFor(tableKey, columns) {
