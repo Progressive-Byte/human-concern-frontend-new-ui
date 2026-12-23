@@ -1,4 +1,6 @@
+import { useState } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
@@ -53,10 +55,14 @@ function MetaItem({ label, value }) {
   );
 }
 
+const PREVIEW_LIMIT = 3;
+
 const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "active", onStatusChange, onViewAll }) => {
+  const [expandedId, setExpandedId] = useState("");
   if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(schedules?.data) ? schedules.data : [];
+  const preview = rows.slice(0, PREVIEW_LIMIT);
   const summary = schedules?.summary || null;
 
   return (
@@ -103,67 +109,104 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
           <EmptyDescription>{refreshing ? "Loading recurring payments…" : "No recurring payments found."}</EmptyDescription>
         </Empty>
       ) : (
-        <div className={`space-y-3 px-5 pt-3 pb-5 ${refreshing ? "pointer-events-none opacity-50" : ""}`}>
-          {rows.map((sch, idx) => {
-            const title = String(sch?.fundLabel || sch?.campaignName || "Recurring donation");
-            const baseAmount = Number(sch?.baseAmount || 0);
-            const nextAmount = sch?.nextAmount ?? sch?.installmentAmount;
-            const currency = String(sch?.currency || "USD");
-            const designation = sch?.designationCode ? `Designation ${sch.designationCode}` : "";
-            const fund = sch?.fundCode ? `Fund ${sch.fundCode}` : "";
-            const fundMeta = [fund, designation].filter(Boolean).join(" · ");
-            const payment = [sch?.paymentMethod, sch?.paymentMask].filter(Boolean).join(" ").trim();
-            const term = [sch?.startDate ? formatDate(sch.startDate) : "", sch?.endDate ? formatDate(sch.endDate) : ""]
-              .filter(Boolean)
-              .join(" → ");
+        <div className={`px-5 pt-3 pb-5 ${refreshing ? "pointer-events-none opacity-50" : ""}`}>
+          {rows.length > PREVIEW_LIMIT ? (
+            <p className="mb-3 text-xs text-muted-foreground">
+              Showing latest {preview.length} of {rows.length} recurring payments
+            </p>
+          ) : null}
+          <div className="space-y-3">
+            {preview.map((sch, idx) => {
+              const title = String(sch?.fundLabel || sch?.campaignName || "Recurring donation");
+              const baseAmount = Number(sch?.baseAmount || 0);
+              const nextAmount = sch?.nextAmount ?? sch?.installmentAmount;
+              const currency = String(sch?.currency || "USD");
+              const designation = sch?.designationCode ? `Designation ${sch.designationCode}` : "";
+              const fund = sch?.fundCode ? `Fund ${sch.fundCode}` : "";
+              const fundMeta = [fund, designation].filter(Boolean).join(" · ");
+              const payment = [sch?.paymentMethod, sch?.paymentMask].filter(Boolean).join(" ").trim();
+              const term = [sch?.startDate ? formatDate(sch.startDate) : "", sch?.endDate ? formatDate(sch.endDate) : ""]
+                .filter(Boolean)
+                .join(" → ");
 
-            const detailId = String(sch?.scheduleId || sch?.donationId || "");
-            const href = detailId ? `/admin/schedules/${encodeURIComponent(detailId)}` : null;
-            const Wrapper = href ? Link : "div";
-            const wrapperProps = href ? { href } : {};
+              const detailId = String(sch?.scheduleId || sch?.donationId || "");
+              const href = detailId ? `/admin/schedules/${encodeURIComponent(detailId)}` : null;
+              const rowId = detailId || `${title}-${idx}`;
+              const isExpanded = expandedId === rowId;
 
-            return (
-              <Wrapper
-                key={detailId || `${title}-${idx}`}
-                {...wrapperProps}
-                className="block rounded-lg bg-muted/50 px-4 py-3 transition-colors hover:bg-muted"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="truncate text-sm font-semibold text-foreground">{title}</div>
-                    <div className="mt-1 text-xs text-muted-foreground">
-                      {formatCurrency(baseAmount, currency)} · {sch?.frequencyLabel || "Custom"}
+              return (
+                <div
+                  key={rowId}
+                  className="rounded-lg bg-muted/50 px-4 py-3"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      {href ? (
+                        <Link
+                          href={href}
+                          className="block truncate text-sm font-semibold text-foreground hover:underline"
+                        >
+                          {title}
+                        </Link>
+                      ) : (
+                        <div className="truncate text-sm font-semibold text-foreground">{title}</div>
+                      )}
+                      <div className="mt-1 text-xs text-muted-foreground">
+                        {formatCurrency(baseAmount, currency)} · {sch?.frequencyLabel || "Custom"}
+                      </div>
+                    </div>
+                    <div className="shrink-0">
+                      <ScheduleStatusPill status={sch?.scheduleStatus} />
                     </div>
                   </div>
-                  <div className="shrink-0">
-                    <ScheduleStatusPill status={sch?.scheduleStatus} />
+
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                    <MetaItem
+                      label="Next charge"
+                      value={
+                        sch?.nextDueDate
+                          ? `${formatDate(sch.nextDueDate)}${typeof nextAmount === "number" ? ` · ${formatCurrency(nextAmount, currency)}` : ""}`
+                          : "—"
+                      }
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? "" : rowId)}
+                      aria-expanded={isExpanded}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-foreground transition-colors hover:text-foreground/80"
+                    >
+                      {isExpanded ? "Hide details" : "More details"}
+                      <ChevronDown className={`size-3.5 transition-transform ${isExpanded ? "rotate-180" : ""}`} />
+                    </button>
                   </div>
-                </div>
 
-                <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
-                  <MetaItem
-                    label="Next charge"
-                    value={
-                      sch?.nextDueDate
-                        ? `${formatDate(sch.nextDueDate)}${typeof nextAmount === "number" ? ` · ${formatCurrency(nextAmount, currency)}` : ""}`
-                        : "—"
-                    }
-                  />
-                  <MetaItem label="Campaign" value={sch?.campaignName} />
-                  <MetaItem label="Form" value={sch?.formName} />
-                  <MetaItem label="Fund" value={fundMeta} />
-                  <MetaItem label="Payment" value={payment || (sch?.paymentMethod ? "" : "Card on file")} />
-                  <MetaItem label="Term" value={term} />
-                  <MetaItem
-                    label="Installments"
-                    value={sch?.installmentCount ? `${sch.paidCount || 0}/${sch.installmentCount} paid` : null}
-                  />
+                  {isExpanded ? (
+                    <div className="mt-3 grid grid-cols-1 gap-x-5 gap-y-2 sm:grid-cols-2">
+                      <MetaItem label="Campaign" value={sch?.campaignName} />
+                      <MetaItem label="Form" value={sch?.formName} />
+                      <MetaItem label="Fund" value={fundMeta} />
+                      <MetaItem label="Payment" value={payment || (sch?.paymentMethod ? "" : "Card on file")} />
+                      <MetaItem label="Term" value={term} />
+                      <MetaItem
+                        label="Installments"
+                        value={sch?.installmentCount ? `${sch.paidCount || 0}/${sch.installmentCount} paid` : null}
+                      />
+                      {href ? (
+                        <div className="sm:col-span-2">
+                          <Link
+                            href={href}
+                            className="inline-flex text-xs font-semibold text-foreground underline-offset-2 hover:underline"
+                          >
+                            Open recurring payment →
+                          </Link>
+                        </div>
+                      ) : null}
+                    </div>
+                  ) : null}
                 </div>
-
-                {href ? <div className="mt-2 text-right text-xs font-semibold text-foreground">View details →</div> : null}
-              </Wrapper>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </Card>

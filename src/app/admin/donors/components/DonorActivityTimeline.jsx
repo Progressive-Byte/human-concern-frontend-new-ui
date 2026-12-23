@@ -28,19 +28,26 @@ function SkeletonCard() {
   );
 }
 
+const PREVIEW_LIMIT = 5;
+
 const DonorActivityTimeline = ({ activity, loading, onViewAll }) => {
   if (loading) return <SkeletonCard />;
 
   const rows = Array.isArray(activity?.data) ? activity.data : [];
+  const total = Number(activity?.pagination?.total || rows.length);
+  const preview = rows.slice(0, PREVIEW_LIMIT);
+  const hasMore = total > PREVIEW_LIMIT || rows.length > PREVIEW_LIMIT;
 
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
       <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Activity Timeline</CardTitle>
         <CardAction>
-          <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
-            View All
-          </Button>
+          {hasMore ? (
+            <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
+              View all ({total})
+            </Button>
+          ) : null}
         </CardAction>
       </CardHeader>
 
@@ -50,8 +57,13 @@ const DonorActivityTimeline = ({ activity, loading, onViewAll }) => {
         </Empty>
       ) : (
         <CardContent className="px-5 pt-2 pb-5">
+          {hasMore ? (
+            <p className="mb-3 text-xs text-muted-foreground">
+              Latest {preview.length} of {total} events
+            </p>
+          ) : null}
           <div className="space-y-4">
-            {rows.map((ev, idx) => {
+            {preview.map((ev, idx) => {
               const summary = String(ev?.summary || ev?.description || ev?.message || "Activity");
               const ts = ev?.at || ev?.timestamp || ev?.createdAt || ev?.time || null;
               const meta = ev?.meta && typeof ev.meta === "object" ? ev.meta : null;
