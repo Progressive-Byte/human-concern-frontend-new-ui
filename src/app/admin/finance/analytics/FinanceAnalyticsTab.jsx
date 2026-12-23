@@ -149,7 +149,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
 
       <AnalyticsKpiCards summary={data?.summary} loading={loading} />
 
-      <div className="rounded-xl bg-card p-1 ring-0 xl:hidden">
+      <div className="sticky top-2 z-20 rounded-xl bg-card p-1 ring-0 xl:hidden">
         <AnalyticsSectionNav />
       </div>
 
@@ -172,7 +172,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           <section id="analytics-designations" className="scroll-mt-24 space-y-3">
             <SectionHeading
               title="Funds & campaigns"
-              description="Donations by fund, designation and campaign."
+              description="Donations by fund and campaign."
             />
             <DesignationsSection
               designations={data?.designations}
@@ -185,7 +185,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           <section id="analytics-devices" className="scroll-mt-24 space-y-3">
             <SectionHeading
               title="Devices"
-              description="Donations by device type captured from checkout. Older donations show Unknown."
+              description="Donations by device type from checkout."
             />
             <DevicesSection data={data?.devices} loading={loading} currency={currency} />
           </section>
@@ -193,7 +193,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           <section id="analytics-recurring" className="scroll-mt-24 space-y-3">
             <SectionHeading
               title="Recurring Plans"
-              description="Active recurring plans, amounts due this month and plan frequency."
+              description="Active plans right now and plan activity in the selected period."
             />
             <RecurringPlansSection
               data={data?.recurring}
@@ -205,7 +205,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           <section id="analytics-day-time" className="scroll-mt-24 space-y-3">
             <SectionHeading
               title="Day and Time"
-              description="Paid donations by day and hour (UTC). Darker cell means more amount raised."
+              description="Paid donations by day and hour (UTC). Darker cells mean more raised."
             />
             <DayTimeHeatmap data={data?.dayTime} loading={loading} currency={currency} />
           </section>
@@ -214,7 +214,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
             <section id="analytics-source" className="min-w-0 scroll-mt-24 space-y-3">
               <SectionHeading
                 title="Source"
-                description="First touch is the first UTM this browser ever saw; last touch is the UTM on the donation itself."
+                description="Where the donor first came from and where they came from on this donation."
               />
               <SourceSection data={data?.source} loading={loading} currency={currency} />
             </section>

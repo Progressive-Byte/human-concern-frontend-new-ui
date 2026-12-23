@@ -2,13 +2,14 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import ShareList from "./ShareList";
+import { pluralize } from "./pluralize";
 
 const PaymentMethodsSection = ({ data, loading, currency = "USD" }) => {
   const items = Array.isArray(data?.items) ? data.items : [];
   const rows = items.map((row) => ({
     key: row.label,
     label: row.label,
-    sub: `${Number(row.count || 0).toLocaleString()} donations`,
+    sub: pluralize(row.count, "donation"),
     amount: row.amount,
     percent: row.percentOfTotal,
   }));

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pluralize } from "./pluralize";
 
 const TABS = [
   { key: "lastTouch", label: "Last touch" },
@@ -74,12 +75,13 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
                       <div className="truncate text-sm font-medium text-foreground">
                         {row.source || "Direct"}
                       </div>
+                      {[row.medium, row.campaign].filter(Boolean).length ? (
+                        <div className="mt-0.5 text-xs text-muted-foreground">
+                          {[row.medium, row.campaign].filter(Boolean).join(" · ")}
+                        </div>
+                      ) : null}
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {row.medium || "—"} · {row.campaign || "—"}
-                      </div>
-                      <div className="mt-0.5 text-xs text-muted-foreground">
-                        {Number(row.donations || 0).toLocaleString()} donations ·{" "}
-                        {Number(row.donors || 0).toLocaleString()} donors
+                        {pluralize(row.donations, "donation")} · {pluralize(row.donors, "donor")}
                       </div>
                     </div>
                     <div className="shrink-0 text-right">

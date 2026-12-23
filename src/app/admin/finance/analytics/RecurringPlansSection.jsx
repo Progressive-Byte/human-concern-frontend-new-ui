@@ -4,6 +4,7 @@ import { formatCurrency } from "@/utils/helpers";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import ShareList from "./ShareList";
+import { pluralize } from "./pluralize";
 
 const STATUSES = [
   { key: "active", label: "Active" },
@@ -51,7 +52,7 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
   const frequencyRows = frequency.map((row) => ({
     key: row.key,
     label: row.label,
-    sub: `${Number(row.activeCount || 0).toLocaleString()} active of ${Number(row.count || 0).toLocaleString()} plans`,
+    sub: `${Number(row.activeCount || 0).toLocaleString()} active of ${pluralize(row.count, "plan")}`,
     amount: row.amount,
     percent: frequencyTotalAmount > 0
       ? Math.round((Number(row.amount || 0) / frequencyTotalAmount) * 1000) / 10
@@ -60,32 +61,27 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-3">
         <StatTile
-          label="Active Plans"
+          label="Active Plans Right Now"
           value={Number(data?.currentActive || 0).toLocaleString()}
           sub="Currently running"
         />
         <StatTile
-          label="Due This Month"
-          value={money(data?.mrr)}
-          sub={`${Number(data?.mrrPayments || 0).toLocaleString()} payments due this month`}
-        />
-        <StatTile
-          label="Plans This Period"
+          label="Plans Active This Period"
           value={Number(data?.plansInRange || 0).toLocaleString()}
-          sub={`${Number(data?.openEnded || 0).toLocaleString()} with no end date`}
+          sub={`${pluralize(data?.openEnded, "plan")} with no end date`}
         />
         <StatTile
           label="Recurring Donations"
           value={money(recurring.amount)}
-          sub={`${Number(recurring.count || 0).toLocaleString()} recurring donations`}
+          sub={pluralize(recurring.count, "recurring donation")}
         />
       </div>
 
       <div className="grid grid-cols-1 gap-2 p-2 lg:grid-cols-2">
         <div className="rounded-lg bg-muted/40 p-5">
-          <div className="text-sm font-medium text-foreground">Plan status (this period)</div>
+          <div className="text-sm font-medium text-foreground">Plan status (selected period)</div>
           <div className="mt-3 space-y-2">
             {STATUSES.map(({ key, label }) => (
               <div key={key} className="flex items-center justify-between gap-3 text-sm">

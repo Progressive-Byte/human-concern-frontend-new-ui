@@ -5,6 +5,22 @@ import { formatCurrency } from "@/utils/helpers";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pluralize } from "./pluralize";
+
+
+function formatBucketLabel(value, bucket) {
+  if (!value) return "";
+  if (bucket === "month") {
+    const d = new Date(`${value}-01`);
+    if (!Number.isNaN(d.getTime())) {
+      return d.toLocaleDateString("en-US", { month: "short", year: "2-digit" });
+    }
+    return String(value);
+  }
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return String(value);
+  return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
 
 const trendConfig = { amount: { label: "Total Raised", color: "var(--chart-1)" } };
 const zakatConfig = { amount: { label: "Zakat Raised", color: "var(--chart-2)" } };
@@ -24,16 +40,16 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
       <Card className="gap-0 overflow-hidden py-0 ring-0">
         <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 py-4">
           <div className="space-y-1">
-            <CardTitle>Total Raised</CardTitle>
+            <CardTitle>Donation trend</CardTitle>
             <CardDescription>
               {bucket === "month" ? "Monthly" : bucket === "week" ? "Weekly" : "Daily"} committed donations
             </CardDescription>
           </div>
           <div className="text-right">
-            <div className="text-2xl font-semibold tracking-tight text-foreground">
+            <div className="text-xs text-muted-foreground">Committed in range</div>
+            <div className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
               {money(totalRaised)}
             </div>
-            <div className="mt-1 text-xs text-muted-foreground">Committed in range</div>
           </div>
         </CardHeader>
         <CardContent className="px-5 pb-5 pt-0">
@@ -53,7 +69,13 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                   </linearGradient>
                 </defs>
                 <CartesianGrid vertical={false} strokeDasharray="4 4" />
-                <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={{ fontSize: 11 }} />
+                <XAxis
+                  dataKey="bucket"
+                  tickLine={false}
+                  axisLine={false}
+                  tick={{ fontSize: 11 }}
+                  tickFormatter={(value) => formatBucketLabel(value, bucket)}
+                />
                 <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} />
                 <ChartTooltip
                   content={<ChartTooltipContent formatter={(value) => money(value)} />}
@@ -99,7 +121,13 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                     </linearGradient>
                   </defs>
                   <CartesianGrid vertical={false} strokeDasharray="4 4" />
-                  <XAxis dataKey="bucket" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
+                  <XAxis
+                    dataKey="bucket"
+                    tickLine={false}
+                    axisLine={false}
+                    tick={{ fontSize: 11 }}
+                    tickFormatter={(value) => formatBucketLabel(value, bucket)}
+                  />
                   <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} />
                   <ChartTooltip
                     content={<ChartTooltipContent formatter={(value) => money(value)} />}
@@ -124,7 +152,7 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               <CardDescription>Paid donations grouped by amount</CardDescription>
             </div>
             <div className="text-right text-sm text-muted-foreground">
-              {Number(amountDonations || 0).toLocaleString()} donations
+              {pluralize(amountDonations, "donation")}
             </div>
           </CardHeader>
           <CardContent className="px-5 pb-5 pt-0">

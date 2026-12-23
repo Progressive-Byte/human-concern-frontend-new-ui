@@ -2,13 +2,14 @@
 
 import { Card, CardContent } from "@/components/ui/card";
 import ShareList from "./ShareList";
+import { pluralize } from "./pluralize";
 
 const GeoSection = ({ data, loading, currency = "USD" }) => {
   const items = Array.isArray(data?.items) ? data.items : [];
   const rows = items.map((row) => ({
     key: row.country,
     label: row.country,
-    sub: `${Number(row.count || 0).toLocaleString()} donations · ${Number(row.donors || 0).toLocaleString()} donors`,
+    sub: `${pluralize(row.count, "donation")} · ${pluralize(row.donors, "donor")}`,
     amount: row.amount,
     percent: row.percentOfTotal,
   }));

@@ -3,6 +3,7 @@
 import { formatCurrency } from "@/utils/helpers";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pluralize } from "./pluralize";
 
 function Metric({ label, value, sub }) {
   return (
@@ -56,9 +57,13 @@ const AnalyticsKpiCards = ({ summary, loading }) => {
         <Metric
           label="Weekly Average"
           value={money(summary?.weeklyAverage)}
-          sub="Committed per week in range"
+          sub="Committed per week"
         />
-        <Metric label="MRR" value={money(kpis.mrr)} sub="Due this month" />
+        <Metric
+          label="Recurring Due This Month"
+          value={money(kpis.mrr)}
+          sub={`${pluralize(Number(kpis.mrrPayments || 0), "payment")} due`}
+        />
       </div>
       <div className="mx-2 mb-2 grid grid-cols-2 gap-3 rounded-lg bg-muted/40 px-5 py-3 sm:grid-cols-4">
         <SmallStat label="Donations" value={Number(kpis.donationCount || 0).toLocaleString()} />

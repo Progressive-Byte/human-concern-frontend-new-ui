@@ -169,7 +169,7 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
       <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] p-0">
         <div className="flex flex-col md:flex-row">
           <div className="w-full p-2 md:w-44">
-            <div className="px-2 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+            <div className="px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Date range
             </div>
             <div className="flex flex-col gap-0.5">

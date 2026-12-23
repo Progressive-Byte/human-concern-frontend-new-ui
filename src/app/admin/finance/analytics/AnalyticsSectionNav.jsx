@@ -17,21 +17,50 @@ const AnalyticsSectionNav = ({ className = "" }) => {
   const [activeId, setActiveId] = useState(ANALYTICS_SECTIONS[0].id);
 
   useEffect(() => {
-    if (typeof IntersectionObserver === "undefined") return undefined;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (visible[0]?.target?.id) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-15% 0px -65% 0px", threshold: 0 }
-    );
-    ANALYTICS_SECTIONS.forEach((section) => {
-      const el = document.getElementById(section.id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
+    const sections = ANALYTICS_SECTIONS.map((section) => document.getElementById(section.id)).filter(Boolean);
+    if (!sections.length) return undefined;
+
+    const container = sections[0].closest(".overflow-y-auto");
+    const target = container || window;
+    const threshold = 160;
+
+    const update = () => {
+      if (container) {
+        const maxScroll = container.scrollHeight - container.clientHeight;
+        if (maxScroll > 0 && container.scrollTop >= maxScroll - 4) {
+          setActiveId(sections[sections.length - 1].id);
+          return;
+        }
+        const containerTop = container.getBoundingClientRect().top;
+        let current = sections[0].id;
+        for (const el of sections) {
+          const top = el.getBoundingClientRect().top - containerTop;
+          if (top <= threshold) current = el.id;
+        }
+        setActiveId(current);
+        return;
+      }
+      let current = sections[0].id;
+      for (const el of sections) {
+        if (el.getBoundingClientRect().top <= threshold) current = el.id;
+      }
+      setActiveId(current);
+    };
+
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+
+    update();
+    target.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      target.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   function scrollToSection(id) {
@@ -44,7 +73,7 @@ const AnalyticsSectionNav = ({ className = "" }) => {
 
   return (
     <nav aria-label="Analytics sections" className={className}>
-      <div className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
         Sections
       </div>
       <ul className="hc-mini-scroll flex gap-1 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">

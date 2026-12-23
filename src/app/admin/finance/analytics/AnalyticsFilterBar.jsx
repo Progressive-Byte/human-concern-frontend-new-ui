@@ -113,7 +113,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
         <AnalyticsDateRangePicker filters={filters} onChange={onChange} />
 
         <FilterSelectPill
-          label="Aggregation"
+          label="Group by"
           value={filters.bucket || ""}
           options={GROUP_BY}
           onChange={set("bucket")}
@@ -171,7 +171,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset }) => {
             <SlidersHorizontal className="size-3.5" />
             More
             {advancedActive.length ? (
-              <span className="ml-0.5 rounded-full bg-primary px-1.5 text-[10px] font-semibold text-primary-foreground">
+              <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
                 {advancedActive.length}
               </span>
             ) : null}

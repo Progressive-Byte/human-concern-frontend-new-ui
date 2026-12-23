@@ -4,6 +4,7 @@ import { Fragment } from "react";
 import { formatCurrency } from "@/utils/helpers";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pluralize } from "./pluralize";
 import {
   Tooltip,
   TooltipContent,
@@ -24,7 +25,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
       {!loading && items.length ? (
-        <div className="flex items-center justify-end gap-2 px-5 pt-4 text-[11px] text-muted-foreground">
+        <div className="flex items-center justify-end gap-2 px-5 pt-4 text-xs text-muted-foreground">
           Low
           <span
             className="h-2.5 w-14 rounded-full"
@@ -47,17 +48,17 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
         ) : (
           <div className="hc-mini-scroll overflow-x-auto p-5">
             <TooltipProvider delay={100}>
-              <div className="min-w-[760px]">
-                <div className="grid grid-cols-[44px_repeat(24,minmax(18px,1fr))] gap-1">
+              <div className="min-w-[560px] md:min-w-0">
+                <div className="grid grid-cols-[40px_repeat(24,minmax(0,1fr))] gap-1">
                   <span />
                   {HOURS.map((hour) => (
-                    <span key={hour} className="text-center text-[10px] text-muted-foreground">
+                    <span key={hour} className="text-center text-xs text-muted-foreground">
                       {hour}
                     </span>
                   ))}
                   {DAYS.map((day) => (
                     <Fragment key={day}>
-                      <span className="flex items-center text-[11px] font-medium text-muted-foreground">
+                      <span className="flex items-center text-xs font-medium text-muted-foreground">
                         {day}
                       </span>
                       {HOURS.map((hour) => {
@@ -70,13 +71,14 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
                           <Tooltip key={`${day}-${hour}`}>
                             <TooltipTrigger
                               render={
-                                <div
+                                <button
+                                  type="button"
                                   aria-label={
                                     amount > 0
-                                      ? `${day} ${time}, ${money(amount)}, ${count} donations`
+                                      ? `${day} ${time}, ${money(amount)}, ${pluralize(count, "donation")}`
                                       : `${day} ${time}, no donations`
                                   }
-                                  className="h-6 rounded bg-muted transition-transform duration-150 hover:scale-110 hover:ring-2 hover:ring-foreground/40"
+                                  className="h-6 w-full rounded bg-muted p-0 transition-transform duration-150 hover:scale-110 focus-visible:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
                                   style={
                                     amount > 0
                                       ? {
@@ -94,7 +96,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
                                 </div>
                                 <div className="text-background/80">
                                   {amount > 0
-                                    ? `${money(amount)} · ${count} donations`
+                                    ? `${money(amount)} · ${pluralize(count, "donation")}`
                                     : "No donations"}
                                 </div>
                               </div>

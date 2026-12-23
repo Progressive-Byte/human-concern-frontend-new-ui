@@ -4,6 +4,7 @@ import { formatCurrency } from "@/utils/helpers";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
+import { pluralize } from "./pluralize";
 
 function FundsCard({ data, loading, currency }) {
   const money = (value) => formatCurrency(Number(value || 0), currency);
@@ -34,16 +35,16 @@ function FundsCard({ data, loading, currency }) {
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {fund.fundCode ? (
-                      <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
+                      <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-muted-foreground">
                         {fund.fundCode}
                       </span>
                     ) : null}
-                    <span className="truncate text-sm font-medium text-foreground">
+                    <span className="truncate text-sm font-medium text-foreground" title={fund.fundName}>
                       {fund.fundName}
                     </span>
                   </div>
                   <div className="mt-1 text-xs text-muted-foreground">
-                    {Number(fund.donationCount || 0).toLocaleString()} donations ·{" "}
+                    {pluralize(fund.donationCount, "donation")} ·{" "}
                     {money(fund.oneTimeAmount)} one-time · {money(fund.recurringAmount)} recurring
                   </div>
                 </div>
@@ -108,11 +109,11 @@ function DesignationsCard({ data, loading, currency }) {
               <div key={d.designation} className="rounded-lg bg-muted/40 px-5 py-3.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-foreground">
+                    <div className="truncate text-sm font-medium text-foreground" title={d.designation}>
                       {d.designation}
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground">
-                      {Number(d.donationCount || 0).toLocaleString()} donations
+                      {pluralize(d.donationCount, "donation")}
                     </div>
                   </div>
                   <div className="shrink-0 text-right">
@@ -140,11 +141,12 @@ function DesignationsCard({ data, loading, currency }) {
 
 function CampaignsCard({ data, loading, currency }) {
   const money = (value) => formatCurrency(Number(value || 0), currency);
-  const goals = Array.isArray(data?.goalItems)
+  const rawGoals = Array.isArray(data?.goalItems)
     ? data.goalItems
     : Array.isArray(data?.items)
       ? data.items.filter((c) => c.committed > 0 || c.donations > 0)
       : [];
+  const goals = rawGoals.filter((c) => Number(c.goal || 0) > 0);
   const counts = data?.campaigns || {};
   const topAmount = Array.isArray(data?.topByAmount) ? data.topByAmount : [];
   const topVolume = Array.isArray(data?.topByVolume) ? data.topByVolume : [];
@@ -179,7 +181,7 @@ function CampaignsCard({ data, loading, currency }) {
           ) : (
             topAmount.map((c, i) => (
               <div key={c.campaignId || i} className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-5 py-3">
-                <div className="min-w-0 truncate text-sm text-foreground">
+                <div className="min-w-0 truncate text-sm text-foreground" title={c.campaignName}>
                   <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                   {c.campaignName}
                 </div>
@@ -205,12 +207,12 @@ function CampaignsCard({ data, loading, currency }) {
           ) : (
             topVolume.map((c, i) => (
               <div key={c.campaignId || i} className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-5 py-3">
-                <div className="min-w-0 truncate text-sm text-foreground">
+                <div className="min-w-0 truncate text-sm text-foreground" title={c.campaignName}>
                   <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                   {c.campaignName}
                 </div>
                 <div className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
-                  {Number(c.donations || 0).toLocaleString()} donations
+                  {pluralize(c.donations, "donation")}
                 </div>
               </div>
             ))
@@ -221,11 +223,11 @@ function CampaignsCard({ data, loading, currency }) {
       <Card className="gap-0 overflow-hidden py-0 ring-0 lg:col-span-2">
         <CardHeader className="px-5 py-4">
           <CardTitle>Goal vs raised</CardTitle>
-          <CardDescription>All-time progress for campaigns with a target or donations</CardDescription>
+          <CardDescription>All-time progress for campaigns with a fundraising target</CardDescription>
         </CardHeader>
         {goals.length === 0 ? (
           <div className="px-5 py-10 text-center text-sm text-muted-foreground">
-            No campaigns with a goal or donations yet.
+            No campaigns with a target yet.
           </div>
         ) : (
           <CardContent className="hc-mini-scroll max-h-[360px] space-y-2 overflow-y-auto p-2">
@@ -237,12 +239,12 @@ function CampaignsCard({ data, loading, currency }) {
                 <div key={c.campaignId || i} className="rounded-lg bg-muted/40 px-5 py-3.5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-foreground">
+                      <div className="truncate text-sm font-medium text-foreground" title={c.campaignName}>
                         {c.campaignName}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {Number(c.lifetimeDonations ?? c.donations ?? 0).toLocaleString()} donations ·{" "}
-                        {Number(c.lifetimeDonors ?? c.donors ?? 0).toLocaleString()} donors
+                        {pluralize(c.lifetimeDonations ?? c.donations, "donation")} ·{" "}
+                        {pluralize(c.lifetimeDonors ?? c.donors, "donor")}
                       </div>
                     </div>
                     <div className="shrink-0 text-right">
@@ -250,7 +252,7 @@ function CampaignsCard({ data, loading, currency }) {
                         {money(c.lifetimeCommitted ?? c.committed)}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">
-                        {c.goal > 0 ? `Goal ${money(c.goal)}` : "No target"}
+                        Goal {money(c.goal)}
                       </div>
                     </div>
                   </div>
