@@ -10,7 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 function ActionSkeleton() {
   return (
-    <Card className="hc-animate-fade-up gap-0 p-5">
+    <Card className="hc-animate-fade-up gap-0 p-5 ring-0">
       <Skeleton className="h-5 w-40 rounded-md" />
       <div className="mt-4 flex flex-col gap-3">
         <Skeleton className="h-8 rounded-lg" />
@@ -29,7 +29,7 @@ const DonorActionsPanel = ({ donor, loading, onToggleStatus }) => {
   const isRegistered = String(donor?.donorType || donor?.type || "").toLowerCase() === "user";
 
   return (
-    <Card className="hc-animate-fade-up gap-0 p-5">
+    <Card className="hc-animate-fade-up gap-0 p-5 ring-0">
       <CardHeader className="p-0">
         <CardTitle className="text-base">Admin Actions</CardTitle>
       </CardHeader>

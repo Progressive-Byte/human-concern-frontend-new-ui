@@ -25,11 +25,10 @@ function ProfileRow({ label, value, bold = false }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up gap-0">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-44 rounded-md" />
       </div>
-      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
         <Skeleton className="h-4 w-full rounded-md" />
         <Skeleton className="h-4 w-4/5 rounded-md" />
@@ -55,8 +54,8 @@ const DonorProfileCard = ({ donor, loading, onEdit }) => {
   const hasMarketingConsent = donor?.marketingConsent === true;
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Personal Information</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onEdit} disabled={!onEdit}>
@@ -64,9 +63,8 @@ const DonorProfileCard = ({ donor, loading, onEdit }) => {
           </Button>
         </CardAction>
       </CardHeader>
-      <div className="border-t" />
 
-      <CardContent className="divide-y px-5 py-2">
+      <CardContent className="space-y-0.5 px-5 pt-2 pb-5">
         <ProfileRow label="Full Name" value={name} bold />
         {email ? <ProfileRow label="Email Address" value={email} /> : null}
         {phone ? <ProfileRow label="Phone Number" value={phone} /> : null}

@@ -29,12 +29,11 @@ function ScheduleStatusPill({ status }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up gap-0">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-52 rounded-md" />
       </div>
-      <div className="border-t" />
-      <div className="space-y-3 px-5 py-4">
+      <div className="space-y-3 px-5 pt-3 pb-5">
         <Skeleton className="h-16 rounded-lg" />
         <Skeleton className="h-16 rounded-lg" />
       </div>
@@ -58,8 +57,8 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
   const summary = schedules?.summary || null;
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Recurring Payments</CardTitle>
         <CardAction className="flex flex-wrap items-center justify-end gap-2">
           <AdminTabBar
@@ -73,10 +72,9 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
           </Button>
         </CardAction>
       </CardHeader>
-      <div className="border-t" />
 
       {summary ? (
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-3 text-xs text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-1 px-5 pt-2 text-xs text-muted-foreground">
           <span>
             Active: <span className="font-medium text-foreground">{summary.activeSchedules ?? 0}</span>
           </span>
@@ -101,7 +99,7 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
           <EmptyDescription>{refreshing ? "Loading recurring payments…" : "No recurring payments found."}</EmptyDescription>
         </Empty>
       ) : (
-        <div className={`space-y-3 px-5 py-4 ${refreshing ? "pointer-events-none opacity-50" : ""}`}>
+        <div className={`space-y-3 px-5 pt-3 pb-5 ${refreshing ? "pointer-events-none opacity-50" : ""}`}>
           {rows.map((sch, idx) => {
             const title = String(sch?.fundLabel || sch?.campaignName || "Recurring donation");
             const baseAmount = Number(sch?.baseAmount || 0);

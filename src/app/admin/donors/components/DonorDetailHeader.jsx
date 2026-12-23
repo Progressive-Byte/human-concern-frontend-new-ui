@@ -1,6 +1,6 @@
 "use client";
 
-import { Calendar, ChevronLeft, Mail } from "lucide-react";
+import { ChevronLeft, Mail } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,8 @@ function initialsFrom(value) {
 
 function HeaderSkeleton() {
   return (
-    <Card className="hc-animate-fade-up">
-      <CardContent className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+    <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
+      <CardContent className="space-y-3 px-5 py-4">
         <div className="flex items-center gap-4">
           <Skeleton className="size-16 rounded-full" />
           <div className="min-w-0">
@@ -39,9 +39,9 @@ function HeaderSkeleton() {
 const DonorDetailHeader = ({ donor, stats, loading, onSendEmail, onBack }) => {
   const backButton = onBack ? (
     <div>
-      <Button variant="outline" onClick={onBack} className="shrink-0 gap-1">
+      <Button variant="ghost" size="sm" onClick={onBack} className="-ml-2 shrink-0 gap-1 px-2">
         <ChevronLeft />
-        Back to Donors
+        Donors
       </Button>
     </div>
   ) : null;
@@ -72,50 +72,47 @@ const DonorDetailHeader = ({ donor, stats, loading, onSendEmail, onBack }) => {
   return (
     <div className="space-y-4">
       {backButton}
-      <Card className="hc-animate-fade-up">
-        <CardContent className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex min-w-0 items-center gap-4">
-            <Avatar className="size-16 shrink-0">
-              <AvatarFallback className="text-xl font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
-            </Avatar>
-
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h2>
-                <Badge variant={isRegistered ? "outline" : "secondary"}>
-                  {isRegistered ? "Registered" : "Guest"}
-                </Badge>
-                {isRegistered ? <DonorStatusPill status={donor?.status} /> : null}
-              </div>
-
-              <div className="mt-2 flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                <span className="inline-flex min-w-0 items-center gap-1.5">
-                  <Mail className="size-4 shrink-0" />
-                  <span className="truncate">{contact}</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Calendar className="size-4 shrink-0" />
-                  <span>
-                    Donor since <span className="font-medium text-foreground">{formatDate(createdAt)}</span>
-                  </span>
-                </span>
+      <Card className="hc-animate-fade-up gap-0 py-0 ring-0">
+        <CardContent className="space-y-3 px-5 py-4">
+          <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <div className="flex min-w-0 items-start gap-3">
+              <Avatar className="size-12 shrink-0">
+                <AvatarFallback className="text-base font-semibold text-foreground">{initialsFrom(name)}</AvatarFallback>
+              </Avatar>
+              <div className="min-w-0">
+                <div className="text-xs font-medium text-muted-foreground">Donor</div>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2">
+                  <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h1>
+                  <Badge variant={isRegistered ? "outline" : "secondary"}>
+                    {isRegistered ? "Registered" : "Guest"}
+                  </Badge>
+                  {isRegistered ? <DonorStatusPill status={donor?.status} /> : null}
+                </div>
               </div>
             </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-5 lg:justify-end">
-            <div>
-              <p className="text-xs text-muted-foreground">Lifetime Donated (USD)</p>
-              <p className="mt-1 text-2xl font-semibold tabular-nums text-foreground">{formatCurrency(lifetime, "USD")}</p>
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">Last Donation</p>
-              <p className="mt-1 text-sm font-medium text-foreground">{formatDate(lastDonationAt)}</p>
-            </div>
-            <Button variant="outline" onClick={() => onSendEmail?.()} className="gap-2">
+            <Button variant="outline" onClick={() => onSendEmail?.()} className="shrink-0 gap-2">
               <Mail className="size-4" />
               Send Email
             </Button>
+          </div>
+
+          <div className="flex flex-wrap items-end gap-x-8 gap-y-3 text-sm">
+            <div>
+              <div className="text-xs text-muted-foreground">Lifetime Donated (USD)</div>
+              <div className="mt-0.5 text-2xl font-semibold tabular-nums text-foreground">{formatCurrency(lifetime, "USD")}</div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Last Donation</div>
+              <div className="mt-0.5 font-medium text-foreground">{formatDate(lastDonationAt)}</div>
+            </div>
+            <div>
+              <div className="text-xs text-muted-foreground">Donor since</div>
+              <div className="mt-0.5 font-medium text-foreground">{formatDate(createdAt)}</div>
+            </div>
+            <div className="flex min-w-0 items-center gap-1.5">
+              <Mail className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 truncate text-muted-foreground">{contact}</span>
+            </div>
           </div>
         </CardContent>
       </Card>

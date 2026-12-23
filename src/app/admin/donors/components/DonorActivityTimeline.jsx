@@ -15,11 +15,10 @@ function formatDateTime(value) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up gap-0">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-44 rounded-md" />
       </div>
-      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
         <Skeleton className="h-12 rounded-lg" />
         <Skeleton className="h-12 rounded-lg" />
@@ -35,8 +34,8 @@ const DonorActivityTimeline = ({ activity, loading, onViewAll }) => {
   const rows = Array.isArray(activity?.data) ? activity.data : [];
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Activity Timeline</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
@@ -44,14 +43,13 @@ const DonorActivityTimeline = ({ activity, loading, onViewAll }) => {
           </Button>
         </CardAction>
       </CardHeader>
-      <div className="border-t" />
 
       {rows.length === 0 ? (
         <Empty className="border-0 py-10">
           <EmptyDescription>No activity yet.</EmptyDescription>
         </Empty>
       ) : (
-        <CardContent className="px-5 py-4">
+        <CardContent className="px-5 pt-2 pb-5">
           <div className="space-y-4">
             {rows.map((ev, idx) => {
               const summary = String(ev?.summary || ev?.description || ev?.message || "Activity");

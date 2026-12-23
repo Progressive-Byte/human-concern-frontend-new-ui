@@ -52,8 +52,8 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
   };
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Payment History</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
@@ -61,7 +61,6 @@ const DonorReceiptsTable = ({ donations, loading, onViewAll }) => {
           </Button>
         </CardAction>
       </CardHeader>
-      <div className="border-t" />
 
       <CardContent className="p-0">
       <div className="w-full overflow-x-auto">

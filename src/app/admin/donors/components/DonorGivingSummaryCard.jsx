@@ -31,11 +31,10 @@ function StatTile({ label, value, hint }) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <div className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <div className="px-5 pt-2 pb-5">
         <Skeleton className="h-5 w-40 rounded-md" />
       </div>
-      <div className="border-t" />
       <div className="hc-kpi-grid px-5 py-4">
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-[74px] rounded-lg" />
@@ -94,12 +93,11 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
   }
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Giving Summary</CardTitle>
         <CardAction className="text-sm text-muted-foreground">All amounts in USD</CardAction>
       </CardHeader>
-      <div className="border-t" />
 
       {tiles.length === 0 ? (
         <Empty className="border-0 py-8">
@@ -107,7 +105,7 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
         </Empty>
       ) : (
         <>
-          <CardContent className="px-5 py-4">
+          <CardContent className="px-5 pt-2 pb-5">
             <div className="hc-kpi-grid">
               {tiles.map((tile) => (
                 <StatTile key={tile.label} label={tile.label} value={tile.value} hint={tile.hint} />
@@ -116,8 +114,7 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
           </CardContent>
           {firstDonationAt || lastDonationAt ? (
             <>
-              <div className="border-t" />
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 text-sm text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 pb-5 pt-1 text-sm text-muted-foreground">
                 {firstDonationAt ? (
                   <span>
                     First donation: <span className="font-medium text-foreground">{formatDate(firstDonationAt)}</span>

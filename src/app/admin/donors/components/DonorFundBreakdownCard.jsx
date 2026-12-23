@@ -14,11 +14,10 @@ function plural(count, word) {
 
 function SkeletonCard() {
   return (
-    <Card className="hc-animate-fade-up gap-0">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
       <div className="px-5 py-4">
         <Skeleton className="h-5 w-40 rounded-md" />
       </div>
-      <div className="border-t" />
       <div className="space-y-3 px-5 py-4">
         <Skeleton className="h-12 rounded-lg" />
         <Skeleton className="h-12 rounded-lg" />
@@ -66,13 +65,12 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
         : "No form totals yet.";
 
   return (
-    <Card className="hc-animate-fade-up gap-0">
-      <CardHeader className="px-5 py-4">
+    <Card className="hc-animate-fade-up gap-0 ring-0">
+      <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Giving Breakdown</CardTitle>
         <CardAction className="text-sm font-medium text-muted-foreground">{formatCurrency(total, "USD")}</CardAction>
       </CardHeader>
-      <div className="border-t" />
-      <div className="px-5 pt-3">
+      <div className="px-5 pt-2">
         <AdminTabBar ariaLabel="Giving breakdown" value={tab} onChange={setTab} items={TABS} />
       </div>
 
@@ -81,7 +79,7 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
           <EmptyDescription>{emptyText}</EmptyDescription>
         </Empty>
       ) : (
-        <CardContent className="px-5 py-4">
+        <CardContent className="px-5 pt-2 pb-5">
           <div className="space-y-3">
             {tab === "funds"
               ? funds.map((row, idx) => {

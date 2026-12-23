@@ -352,7 +352,7 @@ const AdminDonorDetailPage = () => {
   );
 
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       {donorError ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
@@ -385,79 +385,76 @@ const AdminDonorDetailPage = () => {
         onBack={() => goBackOr(router, "/admin/donors")}
       />
 
-      <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={donorLoading} />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className="space-y-5 lg:col-span-2">
+          <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Giving History</h2>
+          {givingLoading || hasGivingHistory ? (
+            <>
+              {sectionErrors.breakdown ? (
+                <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
+              ) : (
+                <DonorFundBreakdownCard
+                  breakdown={breakdown}
+                  loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
+                />
+              )}
 
-        {givingLoading || hasGivingHistory ? (
-          <>
-            {schedulesError ? (
-              <SectionError message={schedulesError} onRetry={() => retrySection("schedules")} />
-            ) : (
-              <DonorSchedulesCard
-                schedules={schedules}
-                loading={donorLoading || (schedulesLoading && schedules.data.length === 0)}
-                refreshing={schedulesLoading && schedules.data.length > 0}
-                status={schedulesStatus}
-                onStatusChange={setSchedulesStatus}
-                onViewAll={() => setSchedulesOpen(true)}
-              />
-            )}
-
-            {sectionErrors.donations ? (
-              <SectionError message={sectionErrors.donations} onRetry={() => retrySection("donations")} />
-            ) : (
-              <DonorDonationsTable
-                donations={donations}
-                loading={donorLoading || (sectionLoading.donations && donations.data.length === 0)}
-                onViewAll={() => setTxOpen(true)}
-              />
-            )}
-
-            {sectionErrors.breakdown ? (
-              <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
-            ) : (
-              <DonorFundBreakdownCard
-                breakdown={breakdown}
-                loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
-              />
-            )}
-          </>
-        ) : (
-          <div className="rounded-xl bg-muted/30 px-5 py-8 text-center text-sm text-muted-foreground">
-            No giving history yet.
-          </div>
-        )}
-      </section>
-
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Donor Details</h2>
-        <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
-          </div>
-          <div className="lg:col-span-4">
-            <DonorActionsPanel
-              donor={donor}
-              loading={donorLoading}
-              onToggleStatus={() => setConfirmStatusOpen(true)}
-            />
-          </div>
+              {showActivity ? (
+                sectionErrors.activity ? (
+                  <SectionError message={sectionErrors.activity} onRetry={() => retrySection("activity")} />
+                ) : (
+                  <DonorActivityTimeline
+                    activity={activity}
+                    loading={donorLoading || (sectionLoading.activity && activity.data.length === 0)}
+                    onViewAll={() => setActivityOpen(true)}
+                  />
+                )
+              ) : null}
+            </>
+          ) : (
+            <div className="rounded-xl bg-card px-5 py-8 text-center text-sm text-muted-foreground">
+              No giving history yet.
+            </div>
+          )}
         </div>
 
-        {showActivity ? (
-          sectionErrors.activity ? (
-            <SectionError message={sectionErrors.activity} onRetry={() => retrySection("activity")} />
+        <div className="space-y-5">
+          <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={donorLoading} />
+          <DonorActionsPanel
+            donor={donor}
+            loading={donorLoading}
+            onToggleStatus={() => setConfirmStatusOpen(true)}
+          />
+        </div>
+      </div>
+
+      {givingLoading || hasGivingHistory ? (
+        <div className="space-y-5">
+          {schedulesError ? (
+            <SectionError message={schedulesError} onRetry={() => retrySection("schedules")} />
           ) : (
-            <DonorActivityTimeline
-              activity={activity}
-              loading={donorLoading || (sectionLoading.activity && activity.data.length === 0)}
-              onViewAll={() => setActivityOpen(true)}
+            <DonorSchedulesCard
+              schedules={schedules}
+              loading={donorLoading || (schedulesLoading && schedules.data.length === 0)}
+              refreshing={schedulesLoading && schedules.data.length > 0}
+              status={schedulesStatus}
+              onStatusChange={setSchedulesStatus}
+              onViewAll={() => setSchedulesOpen(true)}
             />
-          )
-        ) : null}
-      </section>
+          )}
+
+          {sectionErrors.donations ? (
+            <SectionError message={sectionErrors.donations} onRetry={() => retrySection("donations")} />
+          ) : (
+            <DonorDonationsTable
+              donations={donations}
+              loading={donorLoading || (sectionLoading.donations && donations.data.length === 0)}
+              onViewAll={() => setTxOpen(true)}
+            />
+          )}
+        </div>
+      ) : null}
 
       <ConfirmDialog
         open={confirmStatusOpen}
