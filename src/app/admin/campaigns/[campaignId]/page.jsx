@@ -26,7 +26,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { ChevronLeft, Copy } from "lucide-react";
@@ -308,6 +308,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
               <CampaignSummaryCards
                 data={report}
                 loading={reportLoading}
+                description={data?.description || ""}
                 onManageForms={() => changeTab("forms")}
               />
 
@@ -344,16 +345,6 @@ const AdminCampaignDetailsPage = ({ params }) => {
             </>
           )}
 
-          {data?.description ? (
-            <Card className="gap-0 overflow-hidden p-0 ring-0">
-              <CardHeader className="px-5 pt-4 pb-1">
-                <CardTitle className="text-base">Description</CardTitle>
-              </CardHeader>
-              <CardContent className="px-5 pt-2 pb-5">
-                <p className="whitespace-pre-wrap text-sm text-muted-foreground">{data.description}</p>
-              </CardContent>
-            </Card>
-          ) : null}
         </TabsContent>
 
         <TabsContent value="forms" className="pt-2">

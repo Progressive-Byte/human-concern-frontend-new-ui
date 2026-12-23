@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowRight } from "lucide-react";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,7 @@ function GroupCard({ title, children }) {
   );
 }
 
-const CampaignSummaryCards = ({ data, loading, onManageForms }) => {
+const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }) => {
   if (loading) {
     return (
       <div className="space-y-4">
@@ -49,6 +50,7 @@ const CampaignSummaryCards = ({ data, loading, onManageForms }) => {
   const percent = Number(s.percentAchieved || 0);
   const startLabel = campaign.startAt ? formatDate(campaign.startAt) : "Not set";
   const endLabel = campaign.endAt ? formatDate(campaign.endAt) : "Ongoing";
+  const campaignDescription = String(description || campaign.description || "").trim();
 
   return (
     <div className="space-y-4">
@@ -124,15 +126,23 @@ const CampaignSummaryCards = ({ data, loading, onManageForms }) => {
               onManageForms ? (
                 <Button
                   type="button"
-                  variant="link"
-                  className="h-auto p-0 text-xs"
+                  variant="secondary"
+                  size="sm"
+                  className="mt-1 h-7 gap-1 px-2 text-xs"
                   onClick={onManageForms}
                 >
                   Manage forms
+                  <ArrowRight className="size-3" />
                 </Button>
               ) : null
             }
           />
+          {campaignDescription ? (
+            <div>
+              <div className="text-xs text-muted-foreground">Description</div>
+              <p className="mt-1 whitespace-pre-wrap text-sm text-muted-foreground">{campaignDescription}</p>
+            </div>
+          ) : null}
         </GroupCard>
       </div>
     </div>
