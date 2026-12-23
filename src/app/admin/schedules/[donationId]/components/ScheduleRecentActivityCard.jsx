@@ -37,6 +37,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
         <CardTitle>Transaction activity</CardTitle>
       </CardHeader>
       <CardContent>
+        <div className="max-h-[320px] overflow-y-auto pr-1 hc-mini-scroll">
         {loading ? (
           <div className="space-y-3">
             <Skeleton className="h-16 rounded-lg" />
@@ -49,7 +50,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
           </Empty>
         ) : (
           <div className="space-y-2">
-            {rows.slice(0, 12).map((ev, idx) => {
+            {rows.map((ev, idx) => {
               const title = String(ev?.title || ev?.summary || ev?.description || ev?.message || "Activity");
               const detail = String(ev?.detail || "").trim();
               const at = ev?.at || ev?.timestamp || ev?.createdAt || null;
@@ -72,6 +73,7 @@ const ScheduleRecentActivityCard = ({ items = [], loading = false }) => {
             })}
           </div>
         )}
+        </div>
       </CardContent>
     </Card>
   );

@@ -127,8 +127,9 @@ const SchedulePaymentHistoryTable = ({
         </CardDescription>
       </CardHeader>
       <CardContent className="p-0">
+        <div className="max-h-[420px] overflow-auto hc-mini-scroll">
         <Table className="min-w-[620px]">
-          <TableHeader>
+          <TableHeader className="[&_th]:sticky [&_th]:top-0 [&_th]:z-10 [&_th]:bg-card">
             <TableRow className="hover:bg-transparent">
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Transaction ID</TableHead>
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Date</TableHead>
@@ -189,6 +190,7 @@ const SchedulePaymentHistoryTable = ({
             )}
           </TableBody>
         </Table>
+        </div>
       </CardContent>
 
       <ConfirmDialog
