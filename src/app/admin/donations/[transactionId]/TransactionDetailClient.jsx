@@ -200,7 +200,7 @@ const TransactionDetailClient = () => {
     paymentMethod?.expMonth && paymentMethod?.expYear
       ? `${String(paymentMethod.expMonth).padStart(2, "0")}/${paymentMethod.expYear}`
       : "";
-  const receipt = detail.receipt || {};
+  const receipt = detail.receipt || null;
   const receiptReference = String(transaction.providerTransactionId || transaction.id || "")
     .replace(/[^A-Za-z0-9._-]/g, "-");
   const receiptSubject = receiptReference ? `Your donation receipt (${receiptReference})` : "Your donation receipt";
@@ -398,10 +398,13 @@ const TransactionDetailClient = () => {
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="min-w-0">
                             <div className="break-words text-foreground">{receiptSubject}</div>
-                            <div className="mt-0.5 text-xs text-muted-foreground">
-                              {receipt.sentAt ? `Sent ${formatDateTime(receipt.sentAt)}` : "Not sent yet"}
-                              {receipt.sentTo ? ` · To ${receipt.sentTo}` : ""}
-                            </div>
+                            {receipt ? (
+                              <div className="mt-0.5 text-xs text-muted-foreground">
+                                {receipt.sentAt
+                                  ? `Sent ${formatDateTime(receipt.sentAt)}${receipt.sentTo ? ` · To ${receipt.sentTo}` : ""}`
+                                  : "No receipt email sent yet"}
+                              </div>
+                            ) : null}
                           </div>
                           <Button
                             type="button"
