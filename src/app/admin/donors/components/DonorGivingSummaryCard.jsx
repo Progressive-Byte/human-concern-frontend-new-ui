@@ -1,7 +1,7 @@
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { formatCurrency, formatDate } from "@/utils/helpers";
+import { formatCurrency } from "@/utils/helpers";
 
 function toNumber(value, fallback = 0) {
   const n = Number(value);
@@ -32,7 +32,7 @@ function StatTile({ label, value, hint }) {
 function SkeletonCard() {
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
-      <div className="px-5 pt-2 pb-5">
+      <div className="px-5 pt-4 pb-1">
         <Skeleton className="h-5 w-40 rounded-md" />
       </div>
       <div className="grid grid-cols-2 gap-3 px-5 py-4">
@@ -47,8 +47,6 @@ function SkeletonCard() {
 const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => {
   if (loading) return <SkeletonCard />;
 
-  const lifetime = toNumber(pick(stats?.lifetimeAmountUsd, stats?.totalDonated, donor?.totalDonated));
-  const paidReceipts = toNumber(pick(stats?.paidReceiptCount, stats?.donationCount, donor?.donationCount));
   const oneTimeTotal = toNumber(stats?.oneTimeTotalUsd);
   const oneTimeCount = toNumber(stats?.oneTimeCount);
   const recurringCollected = toNumber(stats?.recurringCollectedUsd);
@@ -57,8 +55,6 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
   const largest = toNumber(stats?.largestDonationUsd);
   const refundTotal = toNumber(stats?.refundTotalUsd);
   const refundCount = toNumber(stats?.refundCount);
-  const firstDonationAt = pick(stats?.firstDonationAt, donor?.firstDonationAt);
-  const lastDonationAt = pick(stats?.lastDonationAt, donor?.lastDonationAt);
 
   const activeSchedules = toNumber(pick(stats?.activeSchedules, schedulesSummary?.activeSchedules));
   const pausedSchedules = toNumber(pick(stats?.pausedSchedules, schedulesSummary?.pausedSchedules));
@@ -67,9 +63,6 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
   const totalSchedules = activeSchedules + pausedSchedules + cancelledSchedules + completedSchedules;
 
   const tiles = [];
-  if (lifetime > 0 || paidReceipts > 0) {
-    tiles.push({ label: "Lifetime Donated", value: formatCurrency(lifetime), hint: plural(paidReceipts, "paid payment") });
-  }
   if (oneTimeCount > 0 || oneTimeTotal > 0) {
     tiles.push({ label: "One-time Total", value: formatCurrency(oneTimeTotal), hint: plural(oneTimeCount, "payment") });
   }
@@ -101,7 +94,7 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
 
       {tiles.length === 0 ? (
         <Empty className="border-0 py-8">
-          <EmptyDescription>No giving activity yet.</EmptyDescription>
+          <EmptyDescription>No additional giving details yet.</EmptyDescription>
         </Empty>
       ) : (
         <>
@@ -112,22 +105,6 @@ const DonorGivingSummaryCard = ({ donor, stats, schedulesSummary, loading }) => 
               ))}
             </div>
           </CardContent>
-          {firstDonationAt || lastDonationAt ? (
-            <>
-                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-5 pb-5 pt-1 text-sm text-muted-foreground">
-                {firstDonationAt ? (
-                  <span>
-                    First donation: <span className="font-medium text-foreground">{formatDate(firstDonationAt)}</span>
-                  </span>
-                ) : null}
-                {lastDonationAt ? (
-                  <span>
-                    Last donation: <span className="font-medium text-foreground">{formatDate(lastDonationAt)}</span>
-                  </span>
-                ) : null}
-              </div>
-            </>
-          ) : null}
         </>
       )}
     </Card>

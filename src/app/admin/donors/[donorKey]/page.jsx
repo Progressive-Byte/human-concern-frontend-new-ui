@@ -390,8 +390,6 @@ const AdminDonorDetailPage = () => {
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
-          <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
-
           {givingLoading || hasGivingHistory ? (
             <>
               {sectionErrors.breakdown ? (
@@ -426,6 +424,7 @@ const AdminDonorDetailPage = () => {
 
         <div className="space-y-5">
           <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={donorLoading} />
+          <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
           <DonorActionsPanel
             donor={donor}
             loading={donorLoading}

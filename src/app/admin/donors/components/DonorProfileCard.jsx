@@ -70,7 +70,7 @@ const DonorProfileCard = ({ donor, loading, onEdit }) => {
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
       <CardHeader className="px-5 pt-4 pb-1">
-        <CardTitle className="text-base">Personal Information</CardTitle>
+        <CardTitle className="text-base">Donor Details</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onEdit} disabled={!onEdit}>
             Edit
