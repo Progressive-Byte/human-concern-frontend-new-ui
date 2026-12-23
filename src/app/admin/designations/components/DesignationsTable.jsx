@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Switch } from "@/components/ui/switch";
 import {
   Table,
   TableBody,
@@ -64,10 +66,22 @@ const DesignationsTable = ({
   onPrevPage,
   onNextPage,
   onEdit,
+  onToggleEnabled,
   onArchive,
   onRestore,
 }) => {
   const rows = Array.isArray(items) ? items : [];
+  const [togglingId, setTogglingId] = useState(null);
+
+  async function handleToggle(item, next) {
+    if (!item?.id || togglingId) return;
+    setTogglingId(item.id);
+    try {
+      await onToggleEnabled?.(item.id, next);
+    } finally {
+      setTogglingId(null);
+    }
+  }
   const page = Number(pagination?.page || 1);
   const limit = Number(pagination?.limit || 50);
   const total = Number(pagination?.total || 0);
@@ -85,6 +99,12 @@ const DesignationsTable = ({
                 <SortableHead label="Designation Code" field="code" sort={sort} order={order} onSort={onSort} />
                 <SortableHead label="Designation Name" field="name" sort={sort} order={order} onSort={onSort} />
                 <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
+                <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">
+                  <Tooltip>
+                    <TooltipTrigger render={<span tabIndex={0} className="cursor-help">Enabled</span>} />
+                    <TooltipContent>Enabled designations are available in forms. Designations used by active forms cannot be disabled.</TooltipContent>
+                  </Tooltip>
+                </TableHead>
                 <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
                 <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
                   <span className="sr-only">Actions</span>
@@ -96,14 +116,14 @@ const DesignationsTable = ({
               {loading ? (
                 [0, 1, 2, 3].map((row) => (
                   <TableRow key={row} className="hover:bg-transparent">
-                    <TableCell colSpan={5} className="h-11 px-4 py-2">
+                    <TableCell colSpan={6} className="h-11 px-4 py-2">
                       <Skeleton className="h-6 w-full rounded-md" />
                     </TableCell>
                   </TableRow>
                 ))
               ) : rows.length === 0 ? (
                 <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={5} className="h-[240px] px-4 py-0 text-center">
+                  <TableCell colSpan={6} className="h-[240px] px-4 py-0 text-center">
                     <div className="flex flex-col items-center justify-center">
                       <p className="text-base font-semibold text-foreground">
                         {hasActiveFilters ? "No designations found" : "No designations yet"}
@@ -154,6 +174,31 @@ const DesignationsTable = ({
 
                     <TableCell className="h-11 px-4 py-0">
                       <DesignationStatusPill status={item?.status} />
+                    </TableCell>
+
+                    <TableCell className="h-11 px-4 py-0">
+                      {(() => {
+                        const archived = String(item?.status || "").toLowerCase() === "archived";
+                        const toggling = togglingId === item?.id;
+                        const control = (
+                          <Switch
+                            checked={Boolean(item?.enabled)}
+                            disabled={archived || toggling}
+                            onCheckedChange={(next) => handleToggle(item, next)}
+                            aria-label={
+                              archived
+                                ? `${item?.name || "Designation"} is archived and must be restored before enabling`
+                                : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "designation"}`
+                            }
+                          />
+                        );
+                        return archived ? (
+                          <Tooltip>
+                            <TooltipTrigger render={<span className="inline-flex">{control}</span>} />
+                            <TooltipContent>Restore the designation before enabling it.</TooltipContent>
+                          </Tooltip>
+                        ) : control;
+                      })()}
                     </TableCell>
 
                     <TableCell className="h-11 px-4 py-0 text-muted-foreground">

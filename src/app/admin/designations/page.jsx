@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { archiveAdminDesignation, getAdminDesignations, restoreAdminDesignation } from "@/services/admin";
+import { archiveAdminDesignation, getAdminDesignations, restoreAdminDesignation, updateAdminDesignation } from "@/services/admin";
 import DesignationsHeader from "./components/DesignationsHeader";
 import DesignationsFilters from "./components/DesignationsFilters";
 import DesignationsTable from "./components/DesignationsTable";
@@ -36,9 +36,10 @@ function normalizeDesignation(raw) {
   const code = String(raw?.code ?? "");
   const name = String(raw?.name || "");
   const status = String(raw?.status || "");
+  const enabled = Boolean(raw?.enabled ?? true);
   const createdAt = String(raw?.createdAt || "");
 
-  return { id, code, name, status, createdAt };
+  return { id, code, name, status, enabled, createdAt };
 }
 
 const DEFAULT_FILTERS = {
@@ -152,6 +153,19 @@ const AdminDesignationsPage = () => {
     };
   }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey, urlReady]);
 
+  async function handleToggleEnabled(designationId, nextEnabled) {
+    const prevItems = items;
+    setItems((prev) => prev.map((d) => (d.id === designationId ? { ...d, enabled: nextEnabled } : d)));
+
+    try {
+      await updateAdminDesignation(designationId, { enabled: Boolean(nextEnabled) });
+      toast.success(nextEnabled ? "Enabled" : "Disabled");
+    } catch (e) {
+      setItems(prevItems);
+      toast.error(e?.message || "Failed to update.");
+    }
+  }
+
   async function handleArchive(designation) {
     const id = designation?.id;
     if (!id) return;
@@ -245,6 +259,7 @@ const AdminDesignationsPage = () => {
         onPrevPage={() => setPage(Math.max(1, currentPage - 1))}
         onNextPage={() => setPage(Math.min(totalPages, currentPage + 1))}
         onEdit={openEdit}
+        onToggleEnabled={handleToggleEnabled}
         onArchive={handleArchive}
         onRestore={handleRestore}
       />

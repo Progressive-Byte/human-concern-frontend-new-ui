@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { archiveAdminCategory, getAdminCategories, restoreAdminCategory } from "@/services/admin";
+import { archiveAdminCategory, getAdminCategories, restoreAdminCategory, updateAdminCategory } from "@/services/admin";
 import CategoriesHeader from "./components/CategoriesHeader";
 import CategoriesFilters from "./components/CategoriesFilters";
 import CategoriesTable from "./components/CategoriesTable";
@@ -36,10 +36,11 @@ function normalizeCategory(raw) {
   const key = String(raw?.key || "");
   const name = String(raw?.name || "");
   const status = String(raw?.status || "");
+  const enabled = Boolean(raw?.enabled ?? true);
   const createdAt = String(raw?.createdAt || "");
   const updatedAt = String(raw?.updatedAt || "");
 
-  return { id, key, name, status, createdAt, updatedAt };
+  return { id, key, name, status, enabled, createdAt, updatedAt };
 }
 
 const DEFAULT_FILTERS = {
@@ -153,6 +154,19 @@ const AdminCategoriesPage = () => {
     };
   }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey, urlReady]);
 
+  async function handleToggleEnabled(categoryId, nextEnabled) {
+    const prevItems = items;
+    setItems((prev) => prev.map((c) => (c.id === categoryId ? { ...c, enabled: nextEnabled } : c)));
+
+    try {
+      await updateAdminCategory(categoryId, { enabled: Boolean(nextEnabled) });
+      toast.success(nextEnabled ? "Enabled" : "Disabled");
+    } catch (e) {
+      setItems(prevItems);
+      toast.error(e?.message || "Failed to update.");
+    }
+  }
+
   async function handleArchive(category) {
     const id = category?.id;
     if (!id) return;
@@ -254,6 +268,7 @@ const AdminCategoriesPage = () => {
         onPrevPage={() => setPage(Math.max(1, currentPage - 1))}
         onNextPage={() => setPage(Math.min(totalPages, currentPage + 1))}
         onEdit={openEdit}
+        onToggleEnabled={handleToggleEnabled}
         onArchive={handleArchive}
         onRestore={handleRestore}
       />
