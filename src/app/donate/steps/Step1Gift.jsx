@@ -399,6 +399,7 @@ const Step1Gift = ({ campaignSlug }) => {
       step={1}
       onNext={validateAndNext}
       nextLabel="Continue"
+      nextError={amountLimitError}
     >
       <div className="flex flex-col gap-6">
 
@@ -461,9 +462,6 @@ const Step1Gift = ({ campaignSlug }) => {
               ) : null
             }
           />
-          {amountLimitError && (
-            <p className="mt-2 text-[12px] font-medium text-red-600" role="alert">{amountLimitError}</p>
-          )}
         </div>
 
         {allowRecurring && (

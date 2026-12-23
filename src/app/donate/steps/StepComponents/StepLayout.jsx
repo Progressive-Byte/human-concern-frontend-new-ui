@@ -27,6 +27,7 @@ const StepLayout = ({
   /* While a slow request runs: spins on the button, blocks a second press, explains the wait. */
   busy = false,
   busyHint = "",
+  nextError = "",
 }) => {
   const router = useRouter();
   const { data } = useDonation();
@@ -79,6 +80,15 @@ const StepLayout = ({
           className="text-center text-[11.5px] leading-snug text-[#737373]"
         >
           {busyHint}
+        </p>
+      ) : null}
+      {nextError ? (
+        <p
+          role="alert"
+          aria-live="assertive"
+          className="text-center sm:text-right text-[12px] font-medium leading-snug text-red-600"
+        >
+          {nextError}
         </p>
       ) : null}
       <div className="flex flex-wrap items-center justify-between gap-3">
