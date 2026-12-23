@@ -4,16 +4,15 @@ import StatusBadge from "@/app/admin/components/StatusBadge";
 
 function toneFor(status) {
   if (status === "active") return "success";
-  if (status === "paused") return "warning";
   if (status === "completed") return "info";
-  if (status === "failed") return "danger";
+  if (status === "cancelled") return "danger";
   return "muted";
 }
 
 const ScheduleStatusPill = ({ status }) => {
   const key = String(status || "").toLowerCase();
-  const label = key || "—";
-  return <StatusBadge tone={toneFor(key)} className="capitalize">{label}</StatusBadge>;
+  if (!key) return null;
+  return <StatusBadge tone={toneFor(key)} className="capitalize">{key}</StatusBadge>;
 };
 
 export default ScheduleStatusPill;

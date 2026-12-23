@@ -16,7 +16,7 @@ const ScheduleRowActions = ({ donationId }) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Row actions" className={buttonVariants({ variant: "ghost", size: "icon" })}>
+      <DropdownMenuTrigger aria-label="Recurring payment actions" className={buttonVariants({ variant: "ghost", size: "icon" })}>
         <MoreHorizontal />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">
@@ -26,7 +26,7 @@ const ScheduleRowActions = ({ donationId }) => {
             if (id) router.push(`/admin/schedules/${id}`);
           }}
         >
-          View Details
+          View details
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
