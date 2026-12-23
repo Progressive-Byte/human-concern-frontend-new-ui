@@ -11,7 +11,7 @@ import SchedulesTable from "./components/SchedulesTable";
 const DEFAULT_FILTERS = {
   page: "1",
   limit: "20",
-  sort: "nextDueDate",
+  sort: "createdAt",
   order: "desc",
   q: "",
   status: "",

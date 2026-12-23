@@ -64,7 +64,7 @@ const SchedulesTable = ({
   loading = false,
   pagination = null,
   currency = "USD",
-  sort = "nextDueDate",
+  sort = "createdAt",
   order = "desc",
   onSort,
   hasActiveFilters = false,
