@@ -22,7 +22,7 @@ function buildMenu(status) {
 }
 
 function getConfirmCopy(action) {
-  if (action === "archive") return { title: "Archive category?", description: "Archived categories are removed from active use.", confirmText: "Archive" };
+  if (action === "archive") return { title: "Archive category?", description: "Archived categories are removed from active use. Categories used by active forms cannot be archived.", confirmText: "Archive" };
   if (action === "restore") return { title: "Restore category?", description: "This will restore the category from archived state.", confirmText: "Restore" };
   return { title: "Confirm action", description: "", confirmText: "Confirm" };
 }

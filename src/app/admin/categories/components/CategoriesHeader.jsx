@@ -12,7 +12,7 @@ const CategoriesHeader = ({ onCreate }) => {
   return (
     <div className="hc-animate-fade-up flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Fundraising Campaign Categories.</h1>
+        <h1 className="text-2xl font-semibold tracking-tight text-foreground">Categories</h1>
         <p className="mt-1 text-sm text-muted-foreground">Create and manage donation categories</p>
       </div>
 

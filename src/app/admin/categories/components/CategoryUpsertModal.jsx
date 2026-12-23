@@ -5,7 +5,6 @@ import { createAdminCategory, updateAdminCategory } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
@@ -25,9 +24,8 @@ const CategoryUpsertModal = ({ open, mode, category, onClose, onSuccess }) => {
   const [error, setError] = useState("");
 
   const [name, setName] = useState("");
-  const [archived, setArchived] = useState(false);
 
-  const title = useMemo(() => (isEdit ? "Edit Category" : "Create New Category"), [isEdit]);
+  const title = useMemo(() => (isEdit ? "Edit Category" : "Create Category"), [isEdit]);
   const primaryLabel = useMemo(() => (isEdit ? "Save Changes" : "Create Category"), [isEdit]);
 
   useEffect(() => {
@@ -37,12 +35,10 @@ const CategoryUpsertModal = ({ open, mode, category, onClose, onSuccess }) => {
 
     if (!isEdit) {
       setName("");
-      setArchived(false);
       return;
     }
 
     setName(String(category?.name || ""));
-    setArchived(String(category?.status || "").toLowerCase() === "archived");
   }, [open, isEdit, category]);
 
   async function handleSubmit(e) {
@@ -63,11 +59,7 @@ const CategoryUpsertModal = ({ open, mode, category, onClose, onSuccess }) => {
       if (isEdit) {
         const id = String(category?.id || "");
         if (!id) throw new Error("Missing category id.");
-        const updatePayload = {
-          ...payload,
-          status: archived ? "archived" : "active",
-        };
-        await updateAdminCategory(id, updatePayload);
+        await updateAdminCategory(id, payload);
         toast.success("Category updated");
       } else {
         await createAdminCategory(payload);
@@ -90,7 +82,11 @@ const CategoryUpsertModal = ({ open, mode, category, onClose, onSuccess }) => {
       <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[560px]">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
-          <DialogDescription>Add a category used for grouping donations and forms.</DialogDescription>
+          <DialogDescription>
+            {isEdit
+              ? "Update this category's name."
+              : "Add a category used for grouping donations and forms."}
+          </DialogDescription>
         </DialogHeader>
 
         {error ? (
@@ -101,7 +97,7 @@ const CategoryUpsertModal = ({ open, mode, category, onClose, onSuccess }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="category-name">Category Name</Label>
+            <Label htmlFor="category-name">Category name</Label>
             <Input
               id="category-name"
               value={name}
@@ -109,13 +105,6 @@ const CategoryUpsertModal = ({ open, mode, category, onClose, onSuccess }) => {
               placeholder="e.g. Ramadan"
             />
           </div>
-
-          {isEdit ? (
-            <div className="flex items-center gap-2">
-              <Checkbox id="category-archived" checked={archived} onCheckedChange={setArchived} />
-              <Label htmlFor="category-archived" className="font-medium">Archived</Label>
-            </div>
-          ) : null}
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={onClose} disabled={loading}>

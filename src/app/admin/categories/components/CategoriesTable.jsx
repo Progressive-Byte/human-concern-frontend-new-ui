@@ -1,6 +1,7 @@
-import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+"use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -11,8 +12,42 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import CategoryRowActions from "./CategoryRowActions";
 import CategoryStatusPill from "./CategoryStatusPill";
+
+function formatDate(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+}
+
+function SortableHead({ label, field, sort, order, onSort }) {
+  const active = sort === field;
+  const Icon = active ? (order === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
+
+  return (
+    <TableHead
+      aria-sort={active ? (order === "asc" ? "ascending" : "descending") : "none"}
+      className="h-11 px-0 text-xs font-semibold text-foreground"
+    >
+      <button
+        type="button"
+        onClick={() => onSort?.(field)}
+        className="flex h-11 w-full items-center gap-1 px-4 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80"
+      >
+        <span>{label}</span>
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-muted-foreground"}`} />
+      </button>
+    </TableHead>
+  );
+}
 
 function PaginationBar({ pagination, onPrev, onNext }) {
   if (!pagination) return null;
@@ -63,69 +98,118 @@ function PaginationBar({ pagination, onPrev, onNext }) {
         </div>
       </div>
 
-      <span className="text-sm text-muted-foreground">{limit} per page</span>
+      <span className="text-sm text-muted-foreground">Page size: {limit}</span>
     </div>
   );
 }
 
-
-const CategoriesTable = ({ items, loading, pagination, onPrevPage, onNextPage, onEdit, onArchive, onRestore }) => {
+const CategoriesTable = ({
+  items,
+  loading,
+  pagination,
+  sort = "createdAt",
+  order = "desc",
+  hasActiveFilters = false,
+  onSort,
+  onClearFilters,
+  onCreate,
+  onPrevPage,
+  onNextPage,
+  onEdit,
+  onArchive,
+  onRestore,
+}) => {
   const rows = Array.isArray(items) ? items : [];
 
   return (
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("categories")} min-w-[560px]`}>
-        <TableHeader>
-          <TableRow className="hover:bg-transparent">
-            <TableHead className="h-11 w-[420px] max-w-[420px] px-4 text-xs font-semibold text-foreground">
-              Category
-            </TableHead>
-            <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
-            <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
-              <span className="sr-only">Actions</span>
-            </TableHead>
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-          {loading ? (
-            [0, 1, 2, 3].map((row) => (
-              <TableRow key={row} className="hover:bg-transparent">
-                <TableCell colSpan={3} className="h-11 px-4 py-2">
-                  <Skeleton className="h-6 w-full rounded-md" />
-                </TableCell>
-              </TableRow>
-            ))
-          ) : rows.length === 0 ? (
+      <TooltipProvider delay={100}>
+        <Table className={`${tableColumnClass("categories")} min-w-[720px]`}>
+          <TableHeader>
             <TableRow className="hover:bg-transparent">
-              <TableCell colSpan={3} className="h-[240px] px-4 py-0 text-center">
-                <div className="flex flex-col items-center justify-center">
-                  <p className="text-base font-semibold text-foreground">No categories found</p>
-                  <p className="mt-1 text-sm text-muted-foreground">No categories match these filters.</p>
-                </div>
-              </TableCell>
+              <SortableHead label="Category" field="name" sort={sort} order={order} onSort={onSort} />
+              <SortableHead label="Key" field="key" sort={sort} order={order} onSort={onSort} />
+              <SortableHead label="Status" field="status" sort={sort} order={order} onSort={onSort} />
+              <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
+              <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
+                <span className="sr-only">Actions</span>
+              </TableHead>
             </TableRow>
-          ) : (
-            rows.map((item) => (
-              <TableRow key={item?.id || item?.name} className="group hover:bg-muted/50">
-                <TableCell className="h-11 w-[420px] max-w-[420px] px-4 py-0">
-                  <div className="truncate font-medium text-foreground" title={item?.name || ""}>
-                    {item?.name || "—"}
+          </TableHeader>
+
+          <TableBody>
+            {loading ? (
+              [0, 1, 2, 3].map((row) => (
+                <TableRow key={row} className="hover:bg-transparent">
+                  <TableCell colSpan={5} className="h-11 px-4 py-2">
+                    <Skeleton className="h-6 w-full rounded-md" />
+                  </TableCell>
+                </TableRow>
+              ))
+            ) : rows.length === 0 ? (
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={5} className="h-[240px] px-4 py-0 text-center">
+                  <div className="flex flex-col items-center justify-center">
+                    <p className="text-base font-semibold text-foreground">
+                      {hasActiveFilters ? "No categories found" : "No categories yet"}
+                    </p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {hasActiveFilters
+                        ? "No categories match these filters."
+                        : "Create your first campaign category to get started."}
+                    </p>
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                      {hasActiveFilters ? (
+                        <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                          Clear filters
+                        </Button>
+                      ) : null}
+                      {onCreate ? (
+                        <Button type="button" size="sm" onClick={onCreate}>
+                          Create Category
+                        </Button>
+                      ) : null}
+                    </div>
                   </div>
                 </TableCell>
-
-                <TableCell className="h-11 px-4 py-0">
-                  <CategoryStatusPill status={item?.status} />
-                </TableCell>
-
-                <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
-                  <CategoryRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
-                </TableCell>
               </TableRow>
-            ))
-          )}
-        </TableBody>
-      </Table>
+            ) : (
+              rows.map((item) => (
+                <TableRow key={item?.id || item?.name} className="group hover:bg-muted/50">
+                  <TableCell className="h-11 max-w-[360px] px-4 py-0">
+                    <Tooltip>
+                      <TooltipTrigger
+                        render={
+                          <button
+                            type="button"
+                            onClick={() => onEdit?.(item)}
+                            className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+                          >
+                            {item?.name || "—"}
+                          </button>
+                        }
+                      />
+                      <TooltipContent>{item?.name || "—"}</TooltipContent>
+                    </Tooltip>
+                  </TableCell>
+                  <TableCell className="h-11 px-4 py-0 font-mono text-xs text-muted-foreground">
+                    {item?.key || "—"}
+                  </TableCell>
+                  <TableCell className="h-11 px-4 py-0">
+                    <CategoryStatusPill status={item?.status} />
+                  </TableCell>
+                  <TableCell className="h-11 px-4 py-0 text-muted-foreground">
+                    {formatDate(item?.createdAt)}
+                  </TableCell>
+                  <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
+                    <CategoryRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
+                  </TableCell>
+                </TableRow>
+              ))
+            )}
+          </TableBody>
+        </Table>
+      </TooltipProvider>
 
       <PaginationBar pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} />
     </div>

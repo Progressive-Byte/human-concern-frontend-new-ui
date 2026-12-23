@@ -1,23 +1,64 @@
 "use client";
 
+import { Search, X } from "lucide-react";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
-
-import AdminSearchStatusFilter from "@/app/admin/components/AdminSearchStatusFilter";
+import FilterSelectPill from "@/app/admin/finance/analytics/FilterSelectPill";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const STATUS_OPTIONS = [
+  { value: "", label: "All statuses" },
   { value: "active", label: "Active" },
   { value: "archived", label: "Archived" },
 ];
 
-const CategoriesFilters = (props) => (
-  <AdminSearchStatusFilter
-    {...props}
-    options={STATUS_OPTIONS}
-    placeholder="Search categories..."
-    ariaLabel="Search categories"
-      trailing={<TableColumnPicker tableKey="categories" columns={getTableColumns("categories")} />}
-  />
+const CategoriesFilters = ({
+  q,
+  status,
+  onChangeQ,
+  onChangeStatus,
+  hasActiveFilters = false,
+  onClearFilters,
+}) => (
+  <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+    <div className="flex flex-wrap items-center gap-2">
+      <div className="relative w-full sm:w-[280px]">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(event) => onChangeQ?.(event.target.value)}
+          placeholder="Search categories..."
+          aria-label="Search categories"
+          className="h-8 pl-9"
+        />
+      </div>
+
+      <FilterSelectPill
+        label="Status"
+        value={status}
+        onChange={(next) => onChangeStatus?.(next)}
+        options={STATUS_OPTIONS}
+      />
+
+      {hasActiveFilters ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onClearFilters}
+          className="h-8 gap-1.5 px-2.5 text-muted-foreground"
+        >
+          <X className="size-3.5" />
+          Clear filters
+        </Button>
+      ) : null}
+    </div>
+
+    <div className="flex shrink-0 items-center gap-2">
+      <TableColumnPicker tableKey="categories" columns={getTableColumns("categories")} />
+    </div>
+  </div>
 );
 
 export default CategoriesFilters;
