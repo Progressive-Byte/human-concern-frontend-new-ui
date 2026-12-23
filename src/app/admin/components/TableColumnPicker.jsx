@@ -7,7 +7,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 
-const STORAGE_KEY = "hc-admin-table-columns:v7";
+const STORAGE_KEY = "hc-admin-table-columns:v8";
 
 function sanitizeKey(key) {
   return String(key || "table").replace(/[^a-zA-Z0-9_-]/g, "-");
@@ -21,8 +21,8 @@ const DEFAULT_HIDDEN = {
   donations: ["paymentId", "source", "cause", "tip", "fee", "net"],
   schedules: ["source", "cause", "totalAmount"],
   "fund-breakdown": ["donations", "forms", "campaigns"],
-  campaigns: ["formGoal"],
   forms: ["causeCode", "designation", "published"],
+  campaigns: ["goal", "formGoal", "published"],
 };
 
 function defaultHiddenFor(tableKey, columns) {

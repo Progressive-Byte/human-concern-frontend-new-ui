@@ -17,7 +17,7 @@ export const TABLE_COLUMN_CONFIGS = {
     { key: "goal", label: "Campaign Goal", index: 3 },
     { key: "formGoal", label: "Forms Goal", index: 4 },
     { key: "raised", label: "Raised", index: 5 },
-    { key: "progress", label: "Progress", index: 6 },
+    { key: "progress", label: "Goal Progress", index: 6 },
     { key: "donors", label: "Unique Donors", index: 7 },
     { key: "created", label: "Created On", index: 8 },
     { key: "published", label: "Published On", index: 9 },
