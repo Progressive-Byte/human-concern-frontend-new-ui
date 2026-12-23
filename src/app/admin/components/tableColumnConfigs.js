@@ -126,11 +126,11 @@ export const TABLE_COLUMN_CONFIGS = {
     { key: "actions", label: "Actions", index: 8, fixed: true },
   ],
   "fund-breakdown": [
-    { key: "causeCode", label: "Cause Code", index: 1, fixed: true },
+    { key: "causeCode", label: "Fund Code", index: 1, fixed: true },
     { key: "amount", label: "Amount", index: 2 },
     { key: "payments", label: "Payments", index: 3 },
     { key: "donations", label: "Donations", index: 4 },
-    { key: "donors", label: "Donors", index: 5 },
+    { key: "donors", label: "Unique Donors", index: 5 },
     { key: "forms", label: "Forms", index: 6 },
     { key: "campaigns", label: "Campaigns", index: 7 },
     { key: "lastPayment", label: "Last Payment", index: 8 },

@@ -24,6 +24,16 @@ const DEFAULT_FILTERS = {
   to: "",
 };
 
+const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
+const LIST_FILTER_KEYS = new Set(["campaignIds", "formIds"]);
+
+function parseListParam(value) {
+  return String(value || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
 function useDebouncedValue(value, delayMs) {
   const [debounced, setDebounced] = useState(value);
 
@@ -96,7 +106,8 @@ function normalizeFundRow(raw) {
 
 const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
   const router = useRouter();
-  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
+  const [urlReady, setUrlReady] = useState(false);
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
   const [loading, setLoading] = useState(true);
@@ -147,6 +158,43 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
   }, []);
 
   useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const next = { ...DEFAULT_FILTERS };
+    for (const key of URL_FILTER_KEYS) {
+      if (!sp.has(key)) continue;
+      const raw = sp.get(key);
+      if (raw === null) continue;
+      next[key] = LIST_FILTER_KEYS.has(key) ? parseListParam(raw) : raw;
+    }
+    setFilters(next);
+    setUrlReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!urlReady || typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const key of URL_FILTER_KEYS) {
+      const value = filters[key];
+      const defaultValue = DEFAULT_FILTERS[key];
+      const isList = LIST_FILTER_KEYS.has(key);
+      const isDefault = isList
+        ? Array.isArray(value) && value.length === 0
+        : String(value ?? "") === String(defaultValue ?? "");
+      if (isDefault) {
+        sp.delete(key);
+      } else {
+        sp.set(key, isList ? value.join(",") : String(value));
+      }
+    }
+    const query = sp.toString();
+    const next = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    const current = `${window.location.pathname}${window.location.search}`;
+    if (next !== current) window.history.replaceState(null, "", next);
+  }, [filters, urlReady]);
+
+  useEffect(() => {
+    if (!urlReady) return;
     let alive = true;
 
     async function load() {
@@ -198,6 +246,7 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
     debouncedQ,
     refreshKey,
     refreshSignal,
+    urlReady,
   ]);
 
   const formOptions = useMemo(() => {
@@ -234,6 +283,21 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
     setRefreshKey((value) => value + 1);
   }
 
+  const hasActiveFilters = Boolean(
+    filters.q ||
+    filters.from ||
+    filters.to ||
+    filters.currency ||
+    filters.campaignIds.length ||
+    filters.formIds.length ||
+    filters.sort !== DEFAULT_FILTERS.sort ||
+    filters.order !== DEFAULT_FILTERS.order
+  );
+
+  function clearFilters() {
+    setFilters((prev) => ({ ...DEFAULT_FILTERS, limit: prev.limit }));
+  }
+
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
 
@@ -266,11 +330,8 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
         forms={formOptions}
         formIds={filters.formIds}
         onChangeFormIds={(next) => setFilters((prev) => ({ ...prev, page: "1", formIds: next }))}
-        sort={filters.sort}
-        order={filters.order}
-        onChangeSort={(nextSort, nextOrder) =>
-          setFilters((prev) => ({ ...prev, page: "1", sort: nextSort, order: nextOrder }))
-        }
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
       />
 
       <FundBreakdownTable
@@ -278,6 +339,18 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
         loading={loading}
         pagination={pagination}
         formatAmount={formatAmount}
+        sort={filters.sort}
+        order={filters.order}
+        onSort={(field) =>
+          setFilters((prev) => ({
+            ...prev,
+            page: "1",
+            sort: field,
+            order: prev.sort === field ? (prev.order === "asc" ? "desc" : "asc") : "desc",
+          }))
+        }
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onOpen={openFund}

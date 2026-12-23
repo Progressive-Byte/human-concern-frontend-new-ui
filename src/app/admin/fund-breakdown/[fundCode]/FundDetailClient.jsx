@@ -155,7 +155,7 @@ const FundDetailClient = () => {
           {currency ? <Badge variant="outline">{currency}</Badge> : null}
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          Payments received for this cause code
+          Payments received for this fund code
           {from || to ? ` · ${from || "start"} → ${to || "today"}` : ""}
         </p>
       </div>
@@ -179,7 +179,7 @@ const FundDetailClient = () => {
           <KpiCard label="Amount" value={amountParts} icon={<DollarSign className="size-5" />} iconPosition="left" />
           <KpiCard label="Payments" value={Number(summary?.payments || 0)} icon={<CreditCard className="size-5" />} iconPosition="left" />
           <KpiCard label="Donations" value={Number(summary?.donationCount || 0)} icon={<Tag className="size-5" />} iconPosition="left" />
-          <KpiCard label="Donors" value={Number(summary?.uniqueDonors || 0)} icon={<Users className="size-5" />} iconPosition="left" />
+          <KpiCard label="Unique Donors" value={Number(summary?.uniqueDonors || 0)} icon={<Users className="size-5" />} iconPosition="left" />
           <KpiCard label="Last payment" value={formatDay(summary?.lastPaymentAt)} icon={<Clock className="size-5" />} iconPosition="left" />
         </section>
       )}

@@ -20,6 +20,7 @@ export function tableColumnClass(tableKey) {
 const DEFAULT_HIDDEN = {
   donations: ["paymentId", "source", "cause", "tip", "fee", "net"],
   schedules: ["source", "cause", "totalAmount"],
+  "fund-breakdown": ["donations", "forms", "campaigns"],
 };
 
 function defaultHiddenFor(tableKey, columns) {

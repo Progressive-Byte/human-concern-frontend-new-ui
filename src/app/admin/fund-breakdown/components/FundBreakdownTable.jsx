@@ -1,15 +1,15 @@
 "use client";
 
-import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
-
+import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableEmptyRow,
   AdminTableSkeletonRows,
-  tableHeadClass,
   tableHeadRightClass,
 } from "@/app/admin/components/AdminTableParts";
+import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Table,
   TableBody,
@@ -28,12 +28,40 @@ function formatDay(value) {
   }
 }
 
+function SortableHead({ label, field, align = "left", sort, order, onSort }) {
+  const active = sort === field;
+  const Icon = active ? (order === "asc" ? ChevronUp : ChevronDown) : ChevronsUpDown;
+  const ariaSort = active ? (order === "asc" ? "ascending" : "descending") : "none";
+
+  return (
+    <TableHead
+      aria-sort={ariaSort}
+      className={align === "right" ? "h-11 px-0 text-right" : "h-11 px-0"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort?.(field)}
+        className={`flex h-11 w-full items-center gap-1 px-4 text-xs font-semibold text-foreground transition-colors hover:text-foreground/80 ${
+          align === "right" ? "justify-end" : "justify-start"
+        }`}
+      >
+        <span>{label}</span>
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-muted-foreground"}`} />
+      </button>
+    </TableHead>
+  );
+}
 
 const FundBreakdownTable = ({
   items = [],
   loading = false,
   pagination = null,
   formatAmount,
+  sort = "amount",
+  order = "desc",
+  onSort,
+  hasActiveFilters = false,
+  onClearFilters,
   onPrevPage,
   onNextPage,
   onOpen,
@@ -47,17 +75,21 @@ const FundBreakdownTable = ({
 
   return (
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("fund-breakdown")} min-w-[1000px]`}>
+      <p className="text-xs text-muted-foreground">
+        Payments count successful payment records. Donations count donation records. Unique donors count distinct donors.
+      </p>
+
+      <Table className={`${tableColumnClass("fund-breakdown")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
-            <TableHead className={tableHeadClass}>Cause Code</TableHead>
-            <TableHead className={tableHeadRightClass}>Amount</TableHead>
-            <TableHead className={tableHeadRightClass}>Payments</TableHead>
+            <SortableHead label="Fund Code" field="fundCode" sort={sort} order={order} onSort={onSort} />
+            <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
+            <SortableHead label="Payments" field="payments" align="right" sort={sort} order={order} onSort={onSort} />
             <TableHead className={tableHeadRightClass}>Donations</TableHead>
-            <TableHead className={tableHeadRightClass}>Donors</TableHead>
+            <TableHead className={tableHeadRightClass}>Unique Donors</TableHead>
             <TableHead className={tableHeadRightClass}>Forms</TableHead>
             <TableHead className={tableHeadRightClass}>Campaigns</TableHead>
-            <TableHead className={tableHeadClass}>Last Payment</TableHead>
+            <SortableHead label="Last Payment" field="lastPaymentAt" sort={sort} order={order} onSort={onSort} />
           </TableRow>
         </TableHeader>
 
@@ -65,7 +97,18 @@ const FundBreakdownTable = ({
           {loading ? (
             <AdminTableSkeletonRows colSpan={8} height="h-14" />
           ) : rows.length === 0 ? (
-            <AdminTableEmptyRow colSpan={8} title="No funds found" description="No funds match these filters." />
+            <AdminTableEmptyRow
+              colSpan={8}
+              title="No funds found"
+              description="No funds match these filters."
+              action={
+                hasActiveFilters ? (
+                  <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+                    Clear filters
+                  </Button>
+                ) : null
+              }
+            />
           ) : (
             rows.map((row, idx) => (
               <TableRow
@@ -79,13 +122,14 @@ const FundBreakdownTable = ({
                 }}
                 role={onOpen ? "button" : undefined}
                 tabIndex={onOpen ? 0 : undefined}
-                className={`group transition-colors hover:bg-muted/60 ${onOpen ? "cursor-pointer" : ""}`}
+                aria-label={onOpen ? `Open fund ${row?.fundCode || "Unassigned"}` : undefined}
+                className={`group transition-colors hover:bg-muted/60 focus-visible:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring ${onOpen ? "cursor-pointer" : ""}`}
               >
                 <TableCell className="h-14 px-4 py-0">
                   <div className="flex flex-col gap-1">
                     <Badge
                       variant="secondary"
-                      className={`w-fit underline-offset-2 ${onOpen ? "group-hover:underline" : ""}`}
+                      className={`w-fit underline-offset-2 ${onOpen ? "group-hover:underline group-focus-visible:underline" : ""}`}
                     >
                       {row?.fundCode || "Unassigned"}
                     </Badge>
