@@ -90,6 +90,9 @@ const SchedulesTable = ({
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Donor</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Form</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Source</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Cause</TableHead>
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Frequency</TableHead>
             <SortableHead
               label="Next Payment"
@@ -99,6 +102,9 @@ const SchedulesTable = ({
               order={order}
               onSort={onSort}
             />
+            <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">
+              Plan Total
+            </TableHead>
             <SortableHead
               label="Next Due Date"
               field="nextDueDate"
@@ -113,12 +119,6 @@ const SchedulesTable = ({
               order={order}
               onSort={onSort}
             />
-            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Form</TableHead>
-            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Source</TableHead>
-            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Cause</TableHead>
-            <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">
-              Plan Total
-            </TableHead>
             <AdminTableActionHead />
           </TableRow>
         </TableHeader>
@@ -186,20 +186,6 @@ const SchedulesTable = ({
                     </div>
                   </TableCell>
 
-                  <TableCell className="h-14 px-3 py-0">{freq || null}</TableCell>
-
-                  <TableCell className="h-14 px-3 py-0 text-right font-semibold tabular-nums">
-                    {formatCurrency(nextDonationAmount, rowCurrency)}
-                  </TableCell>
-
-                  <TableCell className="h-14 px-3 py-0 text-muted-foreground">
-                    {nextDate ? formatDate(nextDate) : null}
-                  </TableCell>
-
-                  <TableCell className="h-14 px-3 py-0">
-                    {status ? <ScheduleStatusPill status={status} /> : null}
-                  </TableCell>
-
                   <TableCell className="h-14 max-w-[180px] px-3 py-0">
                     {formName ? (
                       <div className="truncate text-foreground" title={formName}>{formName}</div>
@@ -218,8 +204,22 @@ const SchedulesTable = ({
                     ) : null}
                   </TableCell>
 
+                  <TableCell className="h-14 px-3 py-0">{freq || null}</TableCell>
+
+                  <TableCell className="h-14 px-3 py-0 text-right font-semibold tabular-nums">
+                    {formatCurrency(nextDonationAmount, rowCurrency)}
+                  </TableCell>
+
                   <TableCell className="h-14 px-3 py-0 text-right font-medium tabular-nums text-muted-foreground">
                     {formatCurrency(totalAmount, rowCurrency)}
+                  </TableCell>
+
+                  <TableCell className="h-14 px-3 py-0 text-muted-foreground">
+                    {nextDate ? formatDate(nextDate) : null}
+                  </TableCell>
+
+                  <TableCell className="h-14 px-3 py-0">
+                    {status ? <ScheduleStatusPill status={status} /> : null}
                   </TableCell>
 
                   <AdminTableActionCell height="h-14">
