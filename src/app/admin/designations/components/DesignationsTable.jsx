@@ -53,6 +53,93 @@ function SortableHead({ label, field, sort, order, onSort }) {
   );
 }
 
+function DesignationsEmptyState({ hasActiveFilters, onClearFilters, onCreate }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-10 text-center">
+      <p className="text-base font-semibold text-foreground">
+        {hasActiveFilters ? "No designations found" : "No designations yet"}
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {hasActiveFilters
+          ? "No designations match these filters."
+          : "Create your first designation to get started."}
+      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        {hasActiveFilters ? (
+          <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+            Clear filters
+          </Button>
+        ) : null}
+        {onCreate ? (
+          <Button type="button" size="sm" onClick={onCreate}>
+            Create Designation
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function DesignationMobileCard({
+  item,
+  togglingId,
+  onEdit,
+  onArchive,
+  onRestore,
+  handleToggle,
+}) {
+  const archived = String(item?.status || "").toLowerCase() === "archived";
+  const toggling = togglingId === item?.id;
+
+  return (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={() => onEdit?.(item)}
+            className="block w-full break-words text-left text-sm font-semibold text-foreground underline decoration-muted-foreground/40 underline-offset-2"
+          >
+            {item?.name || "—"}
+          </button>
+          <div className="mt-1.5 flex flex-wrap items-center gap-2">
+            <Badge variant="secondary" className="font-mono">{item?.code || "—"}</Badge>
+            <DesignationStatusPill status={item?.status} />
+          </div>
+        </div>
+        <DesignationRowActions
+          item={item}
+          onEdit={onEdit}
+          onArchive={onArchive}
+          onRestore={onRestore}
+          triggerClassName="size-9"
+        />
+      </div>
+
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-xs text-muted-foreground">Created {formatDate(item?.createdAt)}</div>
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-muted-foreground">Enabled</span>
+          <Switch
+            checked={Boolean(item?.enabled)}
+            disabled={archived || toggling}
+            onCheckedChange={(next) => handleToggle(item, next)}
+            aria-label={
+              archived
+                ? `${item?.name || "Designation"} is archived and must be restored before enabling`
+                : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "designation"}`
+            }
+          />
+        </div>
+      </div>
+
+      {archived ? (
+        <p className="text-xs text-muted-foreground">Restore this designation before enabling it.</p>
+      ) : null}
+    </div>
+  );
+}
+
 const DesignationsTable = ({
   items,
   loading,
@@ -74,6 +161,11 @@ const DesignationsTable = ({
 }) => {
   const rows = Array.isArray(items) ? items : [];
   const [togglingId, setTogglingId] = useState(null);
+  const page = Number(pagination?.page || 1);
+  const limit = Number(pagination?.limit || 15);
+  const total = Number(pagination?.total || 0);
+  const totalPages = Number(pagination?.totalPages || 1);
+  const showEmpty = !loading && rows.length === 0;
 
   async function handleToggle(item, next) {
     if (!item?.id || togglingId) return;
@@ -84,139 +176,153 @@ const DesignationsTable = ({
       setTogglingId(null);
     }
   }
-  const page = Number(pagination?.page || 1);
-  const limit = Number(pagination?.limit || 15);
-  const total = Number(pagination?.total || 0);
-  const totalPages = Number(pagination?.totalPages || 1);
 
   return (
     <div className="space-y-4">
-      <div className="overflow-hidden rounded-xl bg-card/40 p-1">
-        <TooltipProvider delay={100}>
-          <Table className={`${tableColumnClass("designations")} min-w-[760px]`}>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <SortableHead label="Designation Code" field="code" sort={sort} order={order} onSort={onSort} />
-                <SortableHead label="Designation Name" field="name" sort={sort} order={order} onSort={onSort} />
-                <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
-                <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">
-                  <Tooltip>
-                    <TooltipTrigger render={<span tabIndex={0} className="cursor-help">Enabled</span>} />
-                    <TooltipContent>Enabled designations are available in forms. Designations used by active forms cannot be disabled.</TooltipContent>
-                  </Tooltip>
-                </TableHead>
-                <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
-                <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-
-            <TableBody>
-              {loading ? (
-                [0, 1, 2, 3].map((row) => (
-                  <TableRow key={row} className="hover:bg-transparent">
-                    <TableCell colSpan={6} className="h-11 px-4 py-2">
-                      <Skeleton className="h-6 w-full rounded-md" />
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : rows.length === 0 ? (
-                <TableRow className="hover:bg-transparent">
-                  <TableCell colSpan={6} className="h-[240px] px-4 py-0 text-center">
-                    <div className="flex flex-col items-center justify-center">
-                      <p className="text-base font-semibold text-foreground">
-                        {hasActiveFilters ? "No designations found" : "No designations yet"}
-                      </p>
-                      <p className="mt-1 text-sm text-muted-foreground">
-                        {hasActiveFilters
-                          ? "No designations match these filters."
-                          : "Create your first designation to get started."}
-                      </p>
-                      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-                        {hasActiveFilters ? (
-                          <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
-                            Clear filters
-                          </Button>
-                        ) : null}
-                        {onCreate ? (
-                          <Button type="button" size="sm" onClick={onCreate}>
-                            Create Designation
-                          </Button>
-                        ) : null}
-                      </div>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ) : (
-                rows.map((item) => (
-                  <TableRow key={item?.id || item?.code} className="group hover:bg-muted/50">
-                    <TableCell className="h-11 px-4 py-0">
-                      <Badge variant="secondary" className="font-mono">{item?.code || "—"}</Badge>
-                    </TableCell>
-
-                    <TableCell className="h-11 max-w-[360px] px-4 py-0">
-                      <Tooltip>
-                        <TooltipTrigger
-                          render={
-                            <button
-                              type="button"
-                              onClick={() => onEdit?.(item)}
-                              className="block max-w-full truncate text-left font-medium text-foreground group-hover:underline"
-                            >
-                              {item?.name || "—"}
-                            </button>
-                          }
-                        />
-                        <TooltipContent>{item?.name || "—"}</TooltipContent>
-                      </Tooltip>
-                    </TableCell>
-
-                    <TableCell className="h-11 px-4 py-0">
-                      <DesignationStatusPill status={item?.status} />
-                    </TableCell>
-
-                    <TableCell className="h-11 px-4 py-0">
-                      {(() => {
-                        const archived = String(item?.status || "").toLowerCase() === "archived";
-                        const toggling = togglingId === item?.id;
-                        const control = (
-                          <Switch
-                            checked={Boolean(item?.enabled)}
-                            disabled={archived || toggling}
-                            onCheckedChange={(next) => handleToggle(item, next)}
-                            aria-label={
-                              archived
-                                ? `${item?.name || "Designation"} is archived and must be restored before enabling`
-                                : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "designation"}`
-                            }
-                          />
-                        );
-                        return archived ? (
-                          <Tooltip>
-                            <TooltipTrigger render={<span className="inline-flex">{control}</span>} />
-                            <TooltipContent>Restore the designation before enabling it.</TooltipContent>
-                          </Tooltip>
-                        ) : control;
-                      })()}
-                    </TableCell>
-
-                    <TableCell className="h-11 px-4 py-0 text-muted-foreground">
-                      {formatDate(item?.createdAt)}
-                    </TableCell>
-
-                    <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
-                      <DesignationRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </TooltipProvider>
+      <div className="space-y-3 sm:hidden">
+        {loading ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className="space-y-3 p-4">
+                <Skeleton className="h-5 w-2/3 rounded-md" />
+                <Skeleton className="h-4 w-1/2 rounded-md" />
+                <Skeleton className="h-4 w-full rounded-md" />
+              </div>
+            ))}
+          </div>
+        ) : !showEmpty ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {rows.map((item) => (
+              <DesignationMobileCard
+                key={item?.id || item?.code}
+                item={item}
+                togglingId={togglingId}
+                onEdit={onEdit}
+                onArchive={onArchive}
+                onRestore={onRestore}
+                handleToggle={handleToggle}
+              />
+            ))}
+          </div>
+        ) : null}
       </div>
 
-      {pagination && total > 0 ? (
+      <div className="hidden sm:block">
+        {!showEmpty ? (
+          <div className="overflow-hidden rounded-xl bg-card/40 p-1">
+            <TooltipProvider delay={100}>
+              <Table
+                containerClassName="hc-table-scroll"
+                className={`${tableColumnClass("designations")} min-w-[640px]`}
+              >
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    <SortableHead label="Designation Code" field="code" sort={sort} order={order} onSort={onSort} />
+                    <SortableHead label="Designation Name" field="name" sort={sort} order={order} onSort={onSort} />
+                    <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Status</TableHead>
+                    <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">
+                      <Tooltip>
+                        <TooltipTrigger render={<span tabIndex={0} className="cursor-help">Enabled</span>} />
+                        <TooltipContent>Enabled designations are available in forms. Designations used by active forms cannot be disabled.</TooltipContent>
+                      </Tooltip>
+                    </TableHead>
+                    <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
+                    <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-foreground/10 before:to-transparent text-right">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+
+                <TableBody>
+                  {loading ? (
+                    [0, 1, 2, 3].map((row) => (
+                      <TableRow key={row} className="hover:bg-transparent">
+                        <TableCell colSpan={6} className="h-11 px-4 py-2">
+                          <Skeleton className="h-6 w-full rounded-md" />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    rows.map((item) => (
+                      <TableRow key={item?.id || item?.code} className="group hover:bg-muted/50">
+                        <TableCell className="h-11 px-4 py-0">
+                          <Badge variant="secondary" className="font-mono">{item?.code || "—"}</Badge>
+                        </TableCell>
+
+                        <TableCell className="h-11 max-w-[360px] px-4 py-0">
+                          <Tooltip>
+                            <TooltipTrigger
+                              render={
+                                <button
+                                  type="button"
+                                  onClick={() => onEdit?.(item)}
+                                  className="block max-w-full truncate text-left font-medium text-foreground group-hover:underline"
+                                >
+                                  {item?.name || "—"}
+                                </button>
+                              }
+                            />
+                            <TooltipContent>{item?.name || "—"}</TooltipContent>
+                          </Tooltip>
+                        </TableCell>
+
+                        <TableCell className="h-11 px-4 py-0">
+                          <DesignationStatusPill status={item?.status} />
+                        </TableCell>
+
+                        <TableCell className="h-11 px-4 py-0">
+                          {(() => {
+                            const archived = String(item?.status || "").toLowerCase() === "archived";
+                            const toggling = togglingId === item?.id;
+                            const control = (
+                              <Switch
+                                checked={Boolean(item?.enabled)}
+                                disabled={archived || toggling}
+                                onCheckedChange={(next) => handleToggle(item, next)}
+                                aria-label={
+                                  archived
+                                    ? `${item?.name || "Designation"} is archived and must be restored before enabling`
+                                    : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "designation"}`
+                                }
+                              />
+                            );
+                            return archived ? (
+                              <Tooltip>
+                                <TooltipTrigger render={<span className="inline-flex">{control}</span>} />
+                                <TooltipContent>Restore the designation before enabling it.</TooltipContent>
+                              </Tooltip>
+                            ) : control;
+                          })()}
+                        </TableCell>
+
+                        <TableCell className="h-11 px-4 py-0 text-muted-foreground">
+                          {formatDate(item?.createdAt)}
+                        </TableCell>
+
+                        <TableCell className="relative sticky right-0 z-10 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-foreground/10 before:to-transparent py-0 text-right group-hover:bg-muted">
+                          <DesignationRowActions item={item} onEdit={onEdit} onArchive={onArchive} onRestore={onRestore} />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  )}
+                </TableBody>
+              </Table>
+            </TooltipProvider>
+          </div>
+        ) : null}
+      </div>
+
+      {showEmpty ? (
+        <div className="rounded-xl bg-card p-2">
+          <DesignationsEmptyState
+            hasActiveFilters={hasActiveFilters}
+            onClearFilters={onClearFilters}
+            onCreate={onCreate}
+          />
+        </div>
+      ) : null}
+
+      {total > 0 ? (
         <AdminTablePagination
           page={page}
           totalPages={totalPages}

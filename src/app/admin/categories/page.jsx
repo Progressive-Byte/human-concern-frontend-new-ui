@@ -215,7 +215,7 @@ const AdminCategoriesPage = () => {
   const totalPages = total ? Math.max(1, Math.ceil(total / Math.max(1, limit))) : 1;
 
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <main className="min-w-0 space-y-4 p-4 md:space-y-6 md:p-6">
       <CategoriesHeader onCreate={openCreate} />
 
       <FundraisingTabs />
@@ -238,6 +238,11 @@ const AdminCategoriesPage = () => {
         hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        sort={filters.sort}
+        order={filters.order}
+        onSortChange={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         onClearFilters={clearFilters}
       />
 
