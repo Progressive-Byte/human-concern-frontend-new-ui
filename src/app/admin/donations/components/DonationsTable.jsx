@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Copy } from "lucide-react";
-import { AddOnList } from "@/components/common/AddOnList";
 import { SourceBadge } from "@/components/common/SourceBadge";
 import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
@@ -271,7 +270,6 @@ const DonationsTable = ({
                       <div className="truncate text-xs text-muted-foreground" title={formName}>
                         {formName && formName !== "—" ? `From: ${formName}` : null}
                       </div>
-                      <AddOnList addons={d?.addons} currency={String(d?.currency || currency)} className="mt-1" max={2} />
                     </div>
                   </TableCell>
 

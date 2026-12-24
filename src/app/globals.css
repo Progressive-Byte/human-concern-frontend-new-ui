@@ -319,6 +319,11 @@
     background-color: var(--background);
   }
 
+  /* Hovered rows keep the full row active, including the sticky action cell. */
+  .hc-table-actions tbody tr:hover td.sticky {
+    background-color: color-mix(in oklab, var(--muted) 50%, var(--background));
+  }
+
   .hc-table-actions.is-overflowing:not(.is-at-end) th.sticky,
   .hc-table-actions.is-overflowing:not(.is-at-end) td.sticky {
     border-left-color: var(--border);
