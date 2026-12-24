@@ -413,6 +413,8 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         to={filters.to}
         campaignId={filters.campaignId}
         formId={filters.formId}
+        sort={filters.sort}
+        order={filters.order}
         campaigns={campaignOptions}
         forms={visibleForms}
         campaignsLoading={optionsLoading}
@@ -433,6 +435,9 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
           })
         }
         onChangeForm={(next) => setFilters((prev) => ({ ...prev, page: "1", formId: String(next || "") }))}
+        onChangeSort={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         onChangeDatePreset={(next) => {
           const key = String(next || "all");
           if (key === "custom") {

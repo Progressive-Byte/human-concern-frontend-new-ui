@@ -15,6 +15,8 @@ import {
 } from "@/app/admin/components/AdminTableParts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -83,6 +85,104 @@ function SortableHead({ label, field, align = "left", sort, order, onSort }) {
   );
 }
 
+function DonationMobileCard({ d, currency = "USD", onOpen, onCopy }) {
+  const id = String(d?.id || "");
+  const donorName = String(d?.donor?.name || "—");
+  const donorEmail = String(d?.donor?.email || "");
+  const campaignName = String(d?.campaignName || "").trim();
+  const formName = String(d?.formName || "").trim();
+  const causeNames = causeNamesFor(d);
+  const amount = Number(d?.amount || 0);
+  const tip = Number(d?.tipAmount || 0);
+  const fees = Number(d?.fees || 0);
+  const netAmount = Number(d?.netAmount || 0);
+  const status = String(d?.statusLabel || d?.status || "—");
+  const createdAt = d?.createdAt;
+  const rowCurrency = String(d?.currency || currency || "USD");
+  const money = (v) => formatCurrency(Number(v || 0), rowCurrency);
+  const paymentId = d?.providerTransactionId || shortTransactionId(id);
+
+  return (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => onOpen?.(d)}
+            className="block break-words text-left font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-2"
+          >
+            {donorName}
+          </button>
+          {donorEmail ? (
+            <div className="mt-0.5 break-words text-xs text-muted-foreground">{donorEmail}</div>
+          ) : null}
+        </div>
+        <DonationRowActions donation={d} />
+      </div>
+
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <div className="text-xs text-muted-foreground">Amount</div>
+          <div className="mt-0.5 text-base font-semibold tabular-nums text-foreground">
+            {money(amount)}
+          </div>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <DonationStatusPill status={status} />
+          <div className="text-xs text-muted-foreground">{formatDate(createdAt)}</div>
+        </div>
+      </div>
+
+      {campaignName && campaignName !== "—" ? (
+        <div className="break-words text-sm font-medium text-foreground">{campaignName}</div>
+      ) : null}
+      {formName && formName !== "—" ? (
+        <div className="break-words text-xs text-muted-foreground">From: {formName}</div>
+      ) : null}
+
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+        <span className="max-w-full break-all font-mono text-foreground">{paymentId}</span>
+        {d?.providerTransactionId ? (
+          <button
+            type="button"
+            onClick={() => onCopy?.(d.providerTransactionId, "Payment ID")}
+            className="inline-flex h-8 shrink-0 items-center gap-1 rounded px-1.5 font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+          >
+            <Copy className="size-3.5" aria-hidden="true" />
+            Copy
+          </button>
+        ) : null}
+        {d?.source ? <SourceBadge source={d.source} /> : null}
+        {causeNames.length ? (
+          <Badge variant="secondary" className="max-w-full">
+            <span className="break-words">{causeNames[0]}</span>
+          </Badge>
+        ) : null}
+        {causeNames.length > 1 ? (
+          <Badge variant="outline" className="shrink-0">+{causeNames.length - 1}</Badge>
+        ) : null}
+      </div>
+
+      {tip > 0 || fees > 0 ? (
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {tip > 0 ? (
+            <span>Covered fee: <span className="text-foreground">{money(tip)}</span></span>
+          ) : null}
+          {fees > 0 ? (
+            <>
+              <span>Processing fee: <span className="text-foreground">-{money(fees)}</span></span>
+              <span>
+                Net received:{" "}
+                <span className="text-foreground">{money(netAmount > 0 ? netAmount : amount - fees)}</span>
+              </span>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 const DonationsTable = ({
   items = [],
   loading = false,
@@ -123,6 +223,12 @@ const DonationsTable = ({
   const page = Number(pagination?.page || 1);
   const limitValue = Number(pagination?.limit || 20);
 
+  const emptyAction = hasActiveFilters ? (
+    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+      Clear filters
+    </Button>
+  ) : null;
+
   return (
     <div className="space-y-4">
       {summaryByCurrency.length ? (
@@ -145,7 +251,47 @@ const DonationsTable = ({
         </div>
       ) : null}
 
-      <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
+      <div className="space-y-3 sm:hidden">
+        {loading ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className="space-y-3 p-4">
+                <Skeleton className="h-5 w-2/3 rounded-md" />
+                <Skeleton className="h-4 w-1/3 rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-4 w-full rounded-md" />
+              </div>
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <Empty className="border border-dashed bg-card px-5 py-10">
+            <EmptyHeader>
+              <EmptyTitle>No transactions found</EmptyTitle>
+              <EmptyDescription>
+                {hasActiveFilters
+                  ? "No transactions match these filters."
+                  : "Transactions will appear here once donations are created."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {emptyAction}
+          </Empty>
+        ) : (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {rows.map((d, idx) => (
+              <DonationMobileCard
+                key={String(d?.id || `${idx}-${d?.donor?.email || ""}-${d?.createdAt || ""}`)}
+                d={d}
+                currency={currency}
+                onOpen={openDetail}
+                onCopy={copyValue}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hidden sm:block">
+      <Table containerClassName="hc-table-scroll" className={`${tableColumnClass("donations")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Donor</TableHead>
@@ -175,13 +321,7 @@ const DonationsTable = ({
                   ? "No transactions match these filters."
                   : "Transactions will appear here once donations are created."
               }
-              action={
-                hasActiveFilters ? (
-                  <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
-                    Clear filters
-                  </Button>
-                ) : null
-              }
+              action={emptyAction}
             />
           ) : (
             rows.map((d, idx) => {
@@ -329,6 +469,7 @@ const DonationsTable = ({
           )}
         </TableBody>
       </Table>
+      </div>
 
       <AdminTablePagination
         page={page}
