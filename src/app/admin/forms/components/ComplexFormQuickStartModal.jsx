@@ -416,7 +416,7 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                   </div>
                 ) : null}
 
-                <div className="max-h-48 overflow-auto">
+                <div className="sm:max-h-48 sm:overflow-auto">
                   {categoriesLoading ? (
                     <div className="px-3 py-3 text-sm text-muted-foreground">Loading categories...</div>
                   ) : categoriesError ? (
@@ -507,7 +507,7 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                     />
                   </div>
                 </div>
-                <div className="max-h-44 overflow-auto">
+                <div className="sm:max-h-44 sm:overflow-auto">
                   {designationsLoading ? (
                     <div className="px-3 py-3 text-sm text-muted-foreground">Loading designations...</div>
                   ) : designationsError ? (

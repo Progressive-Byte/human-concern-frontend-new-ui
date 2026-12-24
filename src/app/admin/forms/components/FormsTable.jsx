@@ -15,6 +15,8 @@ import {
 } from "@/app/admin/components/AdminTableParts";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Tooltip,
   TooltipContent,
@@ -85,6 +87,90 @@ function computeCompletionPercent(item) {
   return Math.round((filled / total) * 100);
 }
 
+function FormMobileCard({ item, onOpen, onRefresh, campaignIdFilter }) {
+  const displayName = safeDisplayName(item);
+  const formKind = getFormKind(item);
+  const status = item?.status || "draft";
+  const currency = item?.currency || "USD";
+  const goal = Number(item?.goalAmount || 0);
+  const raised = Number(item?.raisedAmount || 0);
+  const completion = computeCompletionPercent(item);
+  const goalPercent = goal > 0 ? Math.min(100, Math.round((raised / goal) * 100)) : 0;
+  const fundCode = item?.basics?.internal?.fundCode || item?.internal?.fundCode || "";
+  const designation = item?.basics?.internal?.designation || item?.internal?.designation || "";
+  const publishedAt = item?.publishedAt;
+
+  const metaParts = [];
+  if (fundCode) metaParts.push(`Fund ${fundCode}`);
+  if (designation) metaParts.push(`Designation ${designation}`);
+  if (publishedAt) metaParts.push(`Published ${formatDateTime(publishedAt)}`);
+
+  return (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <button
+            type="button"
+            onClick={() => onOpen?.(item)}
+            className="block break-words text-left font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-2"
+          >
+            {displayName}
+          </button>
+        </div>
+        <FormRowActions item={item} onRefresh={onRefresh} campaignIdFilter={campaignIdFilter} />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <StatusPill status={status} />
+        <Badge variant="secondary">{formKind === "simple" ? "Simple" : "Complex"}</Badge>
+        {status === "published" && item?.hasSimpleDraft ? (
+          <StatusBadge tone="warning">
+            <span className="mr-1 inline-block size-1.5 rounded-full bg-current" />
+            Unpublished changes
+          </StatusBadge>
+        ) : null}
+      </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <div className="text-xs text-muted-foreground">Raised</div>
+          <div className="mt-0.5 text-base font-semibold tabular-nums text-foreground">
+            {formatCurrency(raised, currency)}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-xs text-muted-foreground">Goal</div>
+          <div className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+            {goal > 0 ? formatCurrency(goal, currency) : "No target"}
+          </div>
+        </div>
+      </div>
+
+      {goal > 0 ? (
+        <div>
+          <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+            <span>Raised vs goal</span>
+            <span className="tabular-nums">{goalPercent}%</span>
+          </div>
+          <ProgressBar value={goalPercent} className="mt-1" />
+        </div>
+      ) : null}
+
+      <div>
+        <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span>Completion</span>
+          <span className="tabular-nums">{completion}%</span>
+        </div>
+        <ProgressBar value={completion} className="mt-1" />
+      </div>
+
+      {metaParts.length ? (
+        <div className="text-xs text-muted-foreground">{metaParts.join(" · ")}</div>
+      ) : null}
+    </div>
+  );
+}
+
 
 const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActiveFilters = false, onClearFilters, onCreate, onPrevPage, onNextPage, onPageChange, onPageSizeChange, onRefresh }) => {
   const rows = Array.isArray(items) ? items : [];
@@ -110,10 +196,65 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActi
     );
   }
 
+  const emptyAction = (
+    <div className="flex flex-wrap items-center justify-center gap-2">
+      {hasActiveFilters && onClearFilters ? (
+        <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+          Clear filters
+        </Button>
+      ) : null}
+      {onCreate ? (
+        <Button type="button" size="sm" onClick={onCreate}>
+          New form
+        </Button>
+      ) : null}
+    </div>
+  );
+
   return (
     <TooltipProvider delay={100}>
     <div className="space-y-4">
-      <Table className={`${tableColumnClass("forms")} min-w-[900px]`}>
+      <div className="space-y-3 sm:hidden">
+        {loading ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className="space-y-3 p-4">
+                <Skeleton className="h-5 w-2/3 rounded-md" />
+                <Skeleton className="h-4 w-1/3 rounded-md" />
+                <Skeleton className="h-10 w-full rounded-md" />
+                <Skeleton className="h-4 w-full rounded-md" />
+              </div>
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <Empty className="border border-dashed bg-card px-5 py-10">
+            <EmptyHeader>
+              <EmptyTitle>{hasActiveFilters ? "No forms found" : "No forms yet"}</EmptyTitle>
+              <EmptyDescription>
+                {hasActiveFilters
+                  ? "No forms match these filters."
+                  : "Create a simple or complex form for this campaign."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {emptyAction}
+          </Empty>
+        ) : (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {rows.map((item) => (
+              <FormMobileCard
+                key={item?.id || item?.formId || item?._id || safeDisplayName(item)}
+                item={item}
+                onOpen={openForm}
+                onRefresh={onRefresh}
+                campaignIdFilter={campaignIdFilter}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hidden sm:block">
+        <Table containerClassName="hc-table-scroll" className={`${tableColumnClass("forms")} min-w-[900px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className={tableHeadClass}>Form</TableHead>
@@ -141,20 +282,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActi
                   ? "No forms match these filters."
                   : "Create a simple or complex form for this campaign."
               }
-              action={
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  {hasActiveFilters && onClearFilters ? (
-                    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
-                      Clear filters
-                    </Button>
-                  ) : null}
-                  {onCreate ? (
-                    <Button type="button" size="sm" onClick={onCreate}>
-                      New form
-                    </Button>
-                  ) : null}
-                </div>
-              }
+              action={emptyAction}
             />
           ) : (
             rows.map((item) => {
@@ -254,6 +382,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActi
           )}
         </TableBody>
       </Table>
+      </div>
 
       {pagination && total > 0 ? (
         <AdminTablePagination

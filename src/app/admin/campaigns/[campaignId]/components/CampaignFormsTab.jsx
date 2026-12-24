@@ -163,6 +163,32 @@ const CampaignFormsTab = ({ campaignId }) => {
     setQuickStartOpen(true);
   }
 
+  const newFormMenu = (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        disabled={!campaignId}
+        className={buttonVariants({
+          size: "sm",
+          className: "h-8 w-full justify-center gap-1.5 px-3 text-xs sm:w-auto sm:text-[0.8rem]",
+        })}
+      >
+        <Plus />
+        New form
+        <ChevronDown className="size-4" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-[260px]">
+        <DropdownMenuItem onClick={() => openCreate("complex")} className="flex flex-col items-start gap-0.5">
+          <span>Complex form</span>
+          <span className="text-xs text-muted-foreground">Full form: objectives, add-ons, media</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => openCreate("simple")} className="flex flex-col items-start gap-0.5">
+          <span>Simple form</span>
+          <span className="text-xs text-muted-foreground">Amounts and purposes only</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+
   return (
     <div className="space-y-4">
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
@@ -176,6 +202,7 @@ const CampaignFormsTab = ({ campaignId }) => {
             campaigns={[]}
             showCampaignFilter={false}
             showColumnPicker
+            mobileTrailing={<div className="w-full">{newFormMenu}</div>}
             onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
             onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
             onChangeFormKind={(next) => setFilters((prev) => ({ ...prev, page: "1", formKind: next }))}
@@ -186,27 +213,8 @@ const CampaignFormsTab = ({ campaignId }) => {
           />
         </div>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <DropdownMenu>
-            <DropdownMenuTrigger
-              disabled={!campaignId}
-              className={buttonVariants({ size: "sm", className: "h-8 gap-1.5 px-3" })}
-            >
-              <Plus />
-              New form
-              <ChevronDown className="size-4" />
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-[260px]">
-              <DropdownMenuItem onClick={() => openCreate("complex")} className="flex flex-col items-start gap-0.5">
-                <span>Complex form</span>
-                <span className="text-xs text-muted-foreground">Full form: objectives, add-ons, media</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => openCreate("simple")} className="flex flex-col items-start gap-0.5">
-                <span>Simple form</span>
-                <span className="text-xs text-muted-foreground">Amounts and purposes only</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+        <div className="hidden shrink-0 items-center gap-2 sm:flex">
+          {newFormMenu}
         </div>
       </div>
 
