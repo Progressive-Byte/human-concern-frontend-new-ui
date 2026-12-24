@@ -5,11 +5,11 @@ export const tableHeadClass = "h-11 px-4 text-xs font-semibold text-foreground";
 export const tableHeadRightClass = "h-11 px-4 text-right text-xs font-semibold text-foreground";
 
 export function stickyHeadClass(height = "h-11", width = "w-10 min-w-[40px] max-w-[40px]") {
-  return `relative sticky right-0 z-20 ${height} ${width} border-l border-border bg-background px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent`;
+  return `relative sticky right-0 z-20 ${height} ${width} border-l border-border px-1 text-right before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent`;
 }
 
 export function stickyCellClass(height = "h-11", width = "w-10 min-w-[40px] max-w-[40px]") {
-  return `relative sticky right-0 z-10 ${height} ${width} border-l border-border bg-background px-1 py-0 text-right group-hover:bg-muted before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent`;
+  return `relative sticky right-0 z-10 ${height} ${width} border-l border-border px-1 py-0 text-right group-hover:bg-muted before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent`;
 }
 
 export function AdminTableSkeletonRows({ colSpan, rows = 4, height = "h-11" }) {

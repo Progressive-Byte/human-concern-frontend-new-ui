@@ -155,7 +155,7 @@ const CampaignsTable = ({
                 <TableHead className="h-11 px-4 text-right text-xs font-semibold text-foreground">Unique Donors</TableHead>
                 <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
                 <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Published On</TableHead>
-                <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
+                <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
                   <span className="sr-only">Actions</span>
                 </TableHead>
               </TableRow>
@@ -323,7 +323,7 @@ const CampaignsTable = ({
                         </Tooltip>
                       </TableCell>
 
-                      <TableCell className="relative sticky right-0 z-10 h-14 w-10 min-w-[40px] max-w-[40px] border-l border-border bg-background px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
+                      <TableCell className="relative sticky right-0 z-10 h-14 w-10 min-w-[40px] max-w-[40px] border-l border-border px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
                         <CampaignRowActions item={item} onEdit={onEdit} onRefresh={onRefresh} />
                       </TableCell>
                     </TableRow>

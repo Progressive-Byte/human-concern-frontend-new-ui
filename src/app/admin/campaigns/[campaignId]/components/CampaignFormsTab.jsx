@@ -36,10 +36,6 @@ function parsePagination(res) {
   return res?.meta?.pagination || res?.meta?.data?.pagination || res?.pagination || null;
 }
 
-function parseStatusCounts(res) {
-  return res?.meta?.statusCounts || res?.data?.meta?.statusCounts || null;
-}
-
 const DEFAULT_FILTERS = {
   page: "1",
   limit: "10",
@@ -55,7 +51,6 @@ const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
 const CampaignFormsTab = ({ campaignId }) => {
   const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
   const [urlReady, setUrlReady] = useState(false);
-  const [statusCounts, setStatusCounts] = useState(null);
 
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
@@ -116,7 +111,6 @@ const CampaignFormsTab = ({ campaignId }) => {
         if (!alive) return;
         setItems(parseItems(res));
         setPagination(parsePagination(res));
-        setStatusCounts(parseStatusCounts(res));
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load forms.");
@@ -171,8 +165,8 @@ const CampaignFormsTab = ({ campaignId }) => {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+        <div className="min-w-0 flex-1">
           <FormsFilters
             q={filters.q}
             status={filters.status}
@@ -192,11 +186,11 @@ const CampaignFormsTab = ({ campaignId }) => {
           />
         </div>
 
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger
               disabled={!campaignId}
-              className={buttonVariants({ className: "gap-2" })}
+              className={buttonVariants({ size: "sm", className: "h-8 gap-1.5 px-3" })}
             >
               <Plus />
               New form
@@ -215,13 +209,6 @@ const CampaignFormsTab = ({ campaignId }) => {
           </DropdownMenu>
         </div>
       </div>
-
-      {statusCounts ? (
-        <p className="text-xs text-muted-foreground">
-          {statusCounts.total} forms · {statusCounts.published} published · {statusCounts.draft} drafts
-          {statusCounts.archived ? ` · ${statusCounts.archived} archived` : ""}
-        </p>
-      ) : null}
 
       {error ? (
         <Alert variant="destructive">

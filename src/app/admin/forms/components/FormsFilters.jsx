@@ -97,6 +97,17 @@ const FormsFilters = ({
           />
         ) : null}
 
+      <AdminSelect
+        value={sortValue}
+        onChange={handleSortChange}
+        options={SORT_OPTIONS}
+        ariaLabel="Sort forms"
+        className="h-8 w-[150px]"
+      />
+      {showColumnPicker ? (
+        <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} />
+      ) : null}
+
       {hasActiveFilters && onClearFilters ? (
         <Button
           type="button"
@@ -108,17 +119,6 @@ const FormsFilters = ({
           <X className="size-3.5" />
           Clear filters
         </Button>
-      ) : null}
-
-      <AdminSelect
-        value={sortValue}
-        onChange={handleSortChange}
-        options={SORT_OPTIONS}
-        ariaLabel="Sort forms"
-        className="h-8 w-[150px]"
-      />
-      {showColumnPicker ? (
-        <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} />
       ) : null}
     </div>
   );

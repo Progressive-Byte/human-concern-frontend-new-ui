@@ -303,8 +303,9 @@
   /* Sticky action columns only show their left edge while the table can still scroll right. */
   th.sticky,
   td.sticky {
+    background-color: transparent;
     border-left-color: transparent;
-    transition: border-color 150ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
 
   th.sticky::before,
@@ -313,10 +314,16 @@
     transition: opacity 150ms ease;
   }
 
+  .hc-table-actions.is-overflowing th.sticky,
+  .hc-table-actions.is-overflowing td.sticky {
+    background-color: var(--background);
+  }
+
   .hc-table-actions.is-overflowing:not(.is-at-end) th.sticky,
   .hc-table-actions.is-overflowing:not(.is-at-end) td.sticky {
     border-left-color: var(--border);
   }
+
 
   .hc-table-actions.is-overflowing:not(.is-at-end) th.sticky::before,
   .hc-table-actions.is-overflowing:not(.is-at-end) td.sticky::before {
