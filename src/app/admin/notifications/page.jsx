@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import AdminHeaderActions from "@/app/admin/components/AdminHeaderActions";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { relativeTime } from "@/components/common/NotificationBell";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { AlertIcon } from "@/components/common/SvgIcon";
@@ -159,27 +160,19 @@ const AdminNotificationsPage = () => {
           </ul>
         )}
 
-        {totalPages > 1 ? (
-          <div className="flex items-center justify-between gap-3 border-t border-[#F3F4F6] px-5 py-4">
-            <div className="text-[13px] text-[#6B7280]">{`Showing page ${page} of ${totalPages}`}</div>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => load(page - 1)}
-                disabled={page <= 1}
-                className="cursor-pointer rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] transition-colors duration-200 hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Previous
-              </button>
-              <button
-                type="button"
-                onClick={() => load(page + 1)}
-                disabled={page >= totalPages}
-                className="cursor-pointer rounded-lg border border-[#E5E7EB] bg-white px-3 py-2 text-[13px] text-[#111827] transition-colors duration-200 hover:bg-[#F9FAFB] disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                Next
-              </button>
-            </div>
+        {total > 0 ? (
+          <div className="border-t border-[#F3F4F6] px-5 py-4">
+            <AdminTablePagination
+              page={page}
+              totalPages={totalPages}
+              onPrev={() => load(Math.max(1, page - 1))}
+              onNext={() => load(Math.min(totalPages, page + 1))}
+              onPageChange={(next) => load(next)}
+              disabled={loading}
+              summary={
+                <PaginationSummary page={page} limit={PAGE_SIZE} total={total} label="notifications" />
+              }
+            />
           </div>
         ) : null}
       </section>
