@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { ChevronDown } from "lucide-react";
 import { createAdminAddOn, updateAdminAddOn, getAdminCauses, getAdminDesignations } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import PricingBuilder from "./PricingBuilder";
@@ -28,36 +29,35 @@ function EmojiPickerField({ value, onChange }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background text-lg">
-        {value || "🎁"}
-      </div>
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline", size: "sm", className: "h-9 shrink-0" })}>
-          Pick
-        </PopoverTrigger>
-        <PopoverContent align="end" sideOffset={4} className="w-auto p-0">
-          <EmojiPicker
-            width={360}
-            height={420}
-            theme="light"
-            lazyLoadEmojis
-            searchPlaceholder="Search emoji..."
-            onEmojiClick={(emojiData) => {
-              onChange?.(emojiData?.emoji || "");
-              setOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
-      <Input
-        value={value}
-        onChange={(e) => onChange?.(e.target.value)}
-        placeholder="e.g. 🎁"
-        aria-label="Emoji value"
-        className="h-9 min-w-0 flex-1"
-      />
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        aria-label="Choose icon"
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "h-9 w-full justify-between gap-2 px-3 font-normal",
+        })}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="text-lg leading-none">{value || "🎁"}</span>
+          <span className="truncate text-sm text-muted-foreground">Choose icon</span>
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+      </PopoverTrigger>
+      <PopoverContent align="end" sideOffset={4} className="w-auto overflow-hidden rounded-xl p-0">
+        <EmojiPicker
+          width={360}
+          height={420}
+          theme="light"
+          lazyLoadEmojis
+          searchPlaceholder="Search emoji..."
+          onEmojiClick={(emojiData) => {
+            onChange?.(emojiData?.emoji || "");
+            setOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }
 

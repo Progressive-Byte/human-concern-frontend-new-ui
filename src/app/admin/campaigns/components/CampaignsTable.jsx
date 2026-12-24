@@ -211,7 +211,7 @@ const CampaignsTable = ({
                             render={
                               <Link
                                 href={`/admin/campaigns/${item?.id}`}
-                                className="block truncate text-sm font-medium text-foreground hover:underline"
+                                className="block truncate text-sm font-medium text-foreground group-hover:underline"
                               >
                                 {item?.name || "—"}
                               </Link>

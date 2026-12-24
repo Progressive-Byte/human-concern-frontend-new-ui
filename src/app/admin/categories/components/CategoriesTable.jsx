@@ -203,7 +203,7 @@ const CategoriesTable = ({
                           <button
                             type="button"
                             onClick={() => onEdit?.(item)}
-                            className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+                            className="block max-w-full truncate text-left font-medium text-foreground group-hover:underline"
                           >
                             {item?.name || "—"}
                           </button>

@@ -171,7 +171,7 @@ const DonorsTable = ({
                                 render={
                                   <Link
                                     href={`/admin/donors/${encodeURIComponent(item.key)}${returnQuery}`}
-                                    className="block truncate font-medium text-foreground hover:underline"
+                                    className="block truncate font-medium text-foreground group-hover:underline"
                                   >
                                     {item?.name || "—"}
                                   </Link>

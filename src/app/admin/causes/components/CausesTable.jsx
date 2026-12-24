@@ -182,7 +182,7 @@ const CausesTable = ({
                                 <button
                                   type="button"
                                   onClick={() => onEdit?.(item)}
-                                  className="min-w-0 truncate text-left font-medium text-foreground hover:underline"
+                                  className="min-w-0 truncate text-left font-medium text-foreground group-hover:underline"
                                 >
                                   {item?.name || "—"}
                                 </button>

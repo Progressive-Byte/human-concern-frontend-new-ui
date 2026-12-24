@@ -240,7 +240,7 @@ const DonationsTable = ({
                           openDetail(d);
                         }}
                         title={String(d?.providerTransactionId || id)}
-                        className="h-auto min-w-0 justify-start p-0 font-mono text-xs font-semibold"
+                        className="h-auto min-w-0 justify-start p-0 font-mono text-xs font-semibold group-hover:underline underline-offset-2"
                       >
                         <span className="block max-w-[150px] truncate">
                           {d?.providerTransactionId || shortTransactionId(id)}

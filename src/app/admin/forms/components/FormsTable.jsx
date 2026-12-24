@@ -178,7 +178,7 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActi
                           <button
                             type="button"
                             onClick={() => openForm(item)}
-                            className="block max-w-full truncate text-left font-medium text-foreground hover:underline"
+                            className="block max-w-full truncate text-left font-medium text-foreground group-hover:underline"
                           >
                             {safeDisplayName(item)}
                           </button>
