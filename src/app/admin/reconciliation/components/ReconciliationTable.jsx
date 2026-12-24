@@ -88,6 +88,7 @@ const ReconciliationTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onRerun,
   onDownload,
 }) => {
@@ -230,6 +231,7 @@ const ReconciliationTable = ({
         onPrev={onPrevPage}
         onNext={onNextPage}
         onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
         disabled={loading}
       />
     </div>

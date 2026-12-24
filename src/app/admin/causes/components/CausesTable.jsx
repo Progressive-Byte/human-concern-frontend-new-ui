@@ -66,6 +66,7 @@ const CausesTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onEdit,
   onToggleEnabled,
   onArchive,
@@ -255,6 +256,8 @@ const CausesTable = ({
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="causes" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

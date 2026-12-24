@@ -59,6 +59,7 @@ const AdminTablePagination = ({
   summary = null,
   pageSize = null,
   onPageSizeChange = null,
+  pageSizeOptions = [10, 20, 50],
   className = "",
 }) => {
   const currentPage = Number(page || 1);
@@ -90,11 +91,10 @@ const AdminTablePagination = ({
           <AdminSelect
             value={String(pageSize)}
             onChange={(next) => onPageSizeChange(Number(next || pageSize))}
-            options={[
-              { value: "10", label: "10 per page" },
-              { value: "20", label: "20 per page" },
-              { value: "50", label: "50 per page" },
-            ]}
+            options={pageSizeOptions.map((size) => ({
+              value: String(size),
+              label: `${size} per page`,
+            }))}
             ariaLabel="Rows per page"
             className="h-8 w-[130px]"
           />

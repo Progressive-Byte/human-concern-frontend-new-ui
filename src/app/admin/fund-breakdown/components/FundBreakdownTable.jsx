@@ -65,6 +65,7 @@ const FundBreakdownTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onOpen,
 }) => {
   const rows = Array.isArray(items) ? items : [];
@@ -173,6 +174,8 @@ const FundBreakdownTable = ({
         onPageChange={onPageChange}
         disabled={loading}
         summary={<PaginationSummary page={page} limit={limit} total={total} label="funds" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
       />
     </div>
   );

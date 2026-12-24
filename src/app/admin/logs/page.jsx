@@ -131,14 +131,12 @@ const AdminLogsPage = () => {
         fromDate={filters.fromDate}
         toDate={filters.toDate}
         sort={filters.sort}
-        limit={filters.limit}
         onChangeQ={(next) => setFilters((p) => ({ ...p, page: "1", q: next }))}
         onChangeActionPrefix={(next) => setFilters((p) => ({ ...p, page: "1", actionPrefix: next }))}
         onChangeActorEmail={(next) => setFilters((p) => ({ ...p, page: "1", actorEmail: next }))}
         onChangeFromDate={(next) => setFilters((p) => ({ ...p, page: "1", fromDate: next }))}
         onChangeToDate={(next) => setFilters((p) => ({ ...p, page: "1", toDate: next }))}
         onChangeSort={(next) => setFilters((p) => ({ ...p, page: "1", sort: next }))}
-        onChangeLimit={(next) => setFilters((p) => ({ ...p, page: "1", limit: next }))}
         onClear={clearFilters}
       />
 
@@ -149,6 +147,7 @@ const AdminLogsPage = () => {
         onPrev={() => setFilters((p) => ({ ...p, page: String(Math.max(1, Number(pagination?.page || 1) - 1)) }))}
         onNext={() => setFilters((p) => ({ ...p, page: String(Number(pagination?.page || 1) + 1) }))}
         onPageChange={(next) => setFilters((p) => ({ ...p, page: String(next) }))}
+        onPageSizeChange={(next) => setFilters((p) => ({ ...p, page: "1", limit: String(next) }))}
       />
     </main>
   );

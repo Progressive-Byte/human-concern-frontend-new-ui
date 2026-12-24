@@ -74,6 +74,7 @@ const AddOnsTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onEdit,
   onToggleEnabled,
   onArchive,
@@ -275,6 +276,8 @@ const AddOnsTable = ({
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="add-ons" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

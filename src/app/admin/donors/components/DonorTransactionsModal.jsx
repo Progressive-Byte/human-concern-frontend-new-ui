@@ -182,19 +182,6 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
               className="h-8 w-[150px]"
             />
 
-            <AdminSelect
-              value={String(limit)}
-              onChange={(next) => {
-                setPage(1);
-                setLimit(Number(next || 20));
-              }}
-              options={[
-                { value: "10", label: "10 / page" },
-                { value: "20", label: "20 / page" },
-                { value: "50", label: "50 / page" },
-              ]}
-              className="h-8 w-[130px]"
-            />
           </div>
 
           {summary ? (
@@ -268,6 +255,11 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
           onPrev={() => setPage((p) => Math.max(1, p - 1))}
           onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
           onPageChange={setPage}
+          onPageSizeChange={(next) => {
+            setPage(1);
+            setLimit(Number(next || 20));
+          }}
+          pageSize={limit}
           disabled={loading}
           summary={
             <PaginationSummary

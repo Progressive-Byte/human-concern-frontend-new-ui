@@ -97,6 +97,7 @@ const DonationsTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
 }) => {
   const router = useRouter();
   const toast = useToast();
@@ -339,6 +340,8 @@ const DonationsTable = ({
         onPageChange={onPageChange}
         disabled={loading}
         summary={<PaginationSummary page={page} limit={limitValue} total={total} label="transactions" />}
+        pageSize={limitValue}
+        onPageSizeChange={onPageSizeChange}
       />
     </div>
   );

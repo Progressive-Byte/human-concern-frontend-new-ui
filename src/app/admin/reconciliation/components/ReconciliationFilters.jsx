@@ -24,12 +24,10 @@ function toggleInArray(arr, value) {
 const ReconciliationFilters = ({
   provider,
   statuses,
-  limit,
   dateFrom,
   dateTo,
   onChangeProvider,
   onChangeStatuses,
-  onChangeLimit,
   onChangeDateFrom,
   onChangeDateTo,
 }) => {
@@ -88,18 +86,6 @@ const ReconciliationFilters = ({
         />
       </div>
 
-      <AdminSelect
-        value={String(limit || "20")}
-        onChange={(next) => onChangeLimit?.(next)}
-        options={[
-          { value: "10", label: "10 / page" },
-          { value: "20", label: "20 / page" },
-          { value: "50", label: "50 / page" },
-          { value: "100", label: "100 / page" },
-        ]}
-        ariaLabel="Rows per page"
-        className="h-8 w-full sm:w-[130px]"
-      />
     </div>
   );
 };

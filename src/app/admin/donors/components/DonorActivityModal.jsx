@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { getAdminDonorActivity } from "@/services/admin";
-import AdminSelect from "@/app/admin/components/AdminSelect";
 import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
@@ -127,22 +126,6 @@ const DonorActivityModal = ({ open, donorKey, onClose }) => {
           </Alert>
         ) : null}
 
-        <div className="flex items-center justify-between gap-3">
-          <AdminSelect
-            value={String(limit)}
-            onChange={(next) => {
-              setPage(1);
-              setLimit(Number(next || 20));
-            }}
-            options={[
-              { value: "10", label: "10 / page" },
-              { value: "20", label: "20 / page" },
-              { value: "50", label: "50 / page" },
-            ]}
-            className="h-8 w-[130px]"
-          />
-        </div>
-
         <div className="space-y-3">
           {loading ? (
             <>
@@ -189,6 +172,11 @@ const DonorActivityModal = ({ open, donorKey, onClose }) => {
           onPrev={() => setPage((p) => Math.max(1, p - 1))}
           onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
           onPageChange={setPage}
+          onPageSizeChange={(next) => {
+            setPage(1);
+            setLimit(Number(next || 20));
+          }}
+          pageSize={limit}
           disabled={loading}
           summary={
             <PaginationSummary

@@ -238,6 +238,7 @@ const UsersTab = () => {
         onPrevPage={() => setPage(Math.max(1, currentPage - 1))}
         onNextPage={() => setPage(Math.min(totalPages, currentPage + 1))}
         onPageChange={setPage}
+        onPageSizeChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: String(next) }))}
         onEdit={openEdit}
         onResetPassword={openReset}
         onSetStatus={handleSetStatus}

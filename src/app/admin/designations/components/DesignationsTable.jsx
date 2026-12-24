@@ -66,6 +66,7 @@ const DesignationsTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onEdit,
   onToggleEnabled,
   onArchive,
@@ -226,6 +227,8 @@ const DesignationsTable = ({
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="designations" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

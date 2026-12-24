@@ -30,7 +30,7 @@ function formatDateTime(value) {
 }
 
 
-const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPageChange, onEdit, onResetPassword, onSetStatus }) => {
+const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPageChange, onPageSizeChange, onEdit, onResetPassword, onSetStatus }) => {
   const rows = Array.isArray(items) ? items : [];
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
@@ -114,6 +114,8 @@ const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPage
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="users" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

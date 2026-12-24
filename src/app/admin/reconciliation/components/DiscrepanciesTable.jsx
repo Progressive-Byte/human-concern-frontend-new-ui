@@ -201,6 +201,7 @@ const DiscrepanciesTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onOpenResolve,
   onRefresh,
 }) => {
@@ -400,6 +401,7 @@ const DiscrepanciesTable = ({
         onPrev={onPrevPage}
         onNext={onNextPage}
         onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
         disabled={loading}
       />
     </div>

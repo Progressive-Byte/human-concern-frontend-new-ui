@@ -72,6 +72,7 @@ const SchedulesTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
 }) => {
   const router = useRouter();
   const rows = Array.isArray(items) ? items : [];
@@ -244,6 +245,8 @@ const SchedulesTable = ({
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="recurring payments" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

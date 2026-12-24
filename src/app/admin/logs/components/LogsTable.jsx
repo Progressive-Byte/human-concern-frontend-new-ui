@@ -30,7 +30,7 @@ function formatDateTime(value) {
 }
 
 
-const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNext, onPageChange }) => {
+const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNext, onPageChange, onPageSizeChange }) => {
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
   const total = Number(pagination?.total || 0);
@@ -93,6 +93,8 @@ const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNe
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="logs" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

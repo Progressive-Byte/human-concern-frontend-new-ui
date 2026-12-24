@@ -95,6 +95,7 @@ const DonorsTable = ({
   onPrevPage,
   onNextPage,
   onPageChange,
+  onPageSizeChange,
   onViewDetails,
   onEditProfile,
   onToggleStatus,
@@ -262,6 +263,8 @@ const DonorsTable = ({
               label="donors"
             />
           }
+          pageSize={Number(pagination.limit || 20)}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>

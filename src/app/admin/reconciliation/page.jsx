@@ -231,12 +231,10 @@ function ReportsPageClient() {
       <ReconciliationFilters
         provider={filters.provider}
         statuses={filters.statuses}
-        limit={filters.limit}
         dateFrom={filters.dateFrom}
         dateTo={filters.dateTo}
         onChangeProvider={(next) => setFilters((prev) => ({ ...prev, page: "1", provider: next }))}
         onChangeStatuses={(next) => setFilters((prev) => ({ ...prev, page: "1", statuses: next }))}
-        onChangeLimit={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
         onChangeDateFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", dateFrom: next }))}
         onChangeDateTo={(next) => setFilters((prev) => ({ ...prev, page: "1", dateTo: next }))}
       />
@@ -248,6 +246,7 @@ function ReportsPageClient() {
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
+        onPageSizeChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: String(next) }))}
         onRerun={() => refresh()}
         onDownload={() => undefined}
       />

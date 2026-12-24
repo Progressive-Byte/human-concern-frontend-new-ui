@@ -5,7 +5,6 @@ import { useParams } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { ToastProvider } from "@/app/admin/campaigns/components/ToastProvider";
-import AdminSelect from "@/app/admin/components/AdminSelect";
 import {
   getReconciliationReportDetail } from "@/services/adminReconciliation";
 import ReconciliationDetailHeader from "../components/ReconciliationDetailHeader";
@@ -189,18 +188,6 @@ function DetailPageClient({ paramsFromServer }) {
           </div>
         </div>
 
-        <AdminSelect
-          value={String(filters.limit || "20")}
-          onChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: next }))}
-          options={[
-            { value: "10", label: "10 / page" },
-            { value: "20", label: "20 / page" },
-            { value: "50", label: "50 / page" },
-            { value: "100", label: "100 / page" },
-          ]}
-          ariaLabel="Rows per page"
-          className="h-8 w-full sm:w-[130px]"
-        />
       </div>
 
       <DiscrepanciesTable
@@ -212,6 +199,7 @@ function DetailPageClient({ paramsFromServer }) {
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
+        onPageSizeChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: String(next) }))}
         onOpenResolve={handleOpenResolve}
         onRefresh={refresh}
       />

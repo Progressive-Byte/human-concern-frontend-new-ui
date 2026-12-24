@@ -16,14 +16,12 @@ const LogsFilters = ({
   fromDate,
   toDate,
   sort,
-  limit,
   onChangeQ,
   onChangeActionPrefix,
   onChangeActorEmail,
   onChangeFromDate,
   onChangeToDate,
   onChangeSort,
-  onChangeLimit,
   onClear,
 }) => {
   return (
@@ -94,21 +92,6 @@ const LogsFilters = ({
             options={[
               { value: "-createdAt", label: "Newest" },
               { value: "createdAt", label: "Oldest" },
-            ]}
-            className="h-8 w-full"
-          />
-        </Field>
-
-        <Field className="w-full sm:w-[100px]">
-          <FieldLabel htmlFor="log-limit">Limit</FieldLabel>
-          <AdminSelect
-            id="log-limit"
-            value={String(limit || "20")}
-            onChange={(next) => onChangeLimit?.(next)}
-            options={[
-              { value: "20", label: "20" },
-              { value: "50", label: "50" },
-              { value: "100", label: "100" },
             ]}
             className="h-8 w-full"
           />

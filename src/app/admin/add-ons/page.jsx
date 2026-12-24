@@ -275,6 +275,7 @@ const AdminAddOnsPage = () => {
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
         onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
+        onPageSizeChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: String(next) }))}
         onEdit={openEdit}
         onToggleEnabled={handleToggleEnabled}
         onArchive={handleArchive}

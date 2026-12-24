@@ -86,7 +86,7 @@ function computeCompletionPercent(item) {
 }
 
 
-const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActiveFilters = false, onClearFilters, onCreate, onPrevPage, onNextPage, onPageChange, onRefresh }) => {
+const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActiveFilters = false, onClearFilters, onCreate, onPrevPage, onNextPage, onPageChange, onPageSizeChange, onRefresh }) => {
   const rows = Array.isArray(items) ? items : [];
   const router = useRouter();
   const page = Number(pagination?.page || 1);
@@ -264,6 +264,8 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActi
           onPageChange={onPageChange}
           disabled={loading}
           summary={<PaginationSummary page={page} limit={limit} total={total} label="forms" />}
+          pageSize={limit}
+          onPageSizeChange={onPageSizeChange}
         />
       ) : null}
     </div>
