@@ -321,6 +321,11 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
         onChangeFrom={(next) => setFilters((prev) => ({ ...prev, page: "1", from: next }))}
         to={filters.to}
         onChangeTo={(next) => setFilters((prev) => ({ ...prev, page: "1", to: next }))}
+        sort={filters.sort}
+        order={filters.order}
+        onChangeSort={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         currency={filters.currency}
         currencies={currencyOptions}
         onChangeCurrency={(next) => setFilters((prev) => ({ ...prev, page: "1", currency: next }))}
