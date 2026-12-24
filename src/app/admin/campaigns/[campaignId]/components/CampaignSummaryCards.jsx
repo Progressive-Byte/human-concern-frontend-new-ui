@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 
-function Metric({ label, value, hint, sub }) {
+function Metric({ label, value, hint, sub, className = "" }) {
   return (
-    <div className="min-w-0">
+    <div className={`min-w-0 ${className}`.trim()}>
       <div className="text-xs text-muted-foreground">{label}</div>
       <div className="mt-0.5 break-words text-sm font-semibold tabular-nums text-foreground">{value}</div>
       {hint ? <div className="mt-0.5 text-xs text-muted-foreground">{hint}</div> : null}
@@ -71,8 +71,12 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
             ) : null}
           </div>
 
-          <div className="grid shrink-0 grid-cols-2 gap-x-6 gap-y-3 text-sm">
-            <Metric label="Campaign Goal" value={hasGoal ? money(s.goal) : "No goal set"} />
+          <div className="grid shrink-0 grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+            <Metric
+              label="Campaign Goal"
+              value={hasGoal ? money(s.goal) : "No goal set"}
+              className="hidden sm:block"
+            />
             <Metric
               label="Remaining"
               value={
@@ -128,7 +132,7 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
                   type="button"
                   variant="secondary"
                   size="sm"
-                  className="mt-1 h-7 gap-1 px-2 text-xs"
+                  className="mt-1 h-8 gap-1 px-2.5 text-xs"
                   onClick={onManageForms}
                 >
                   Manage forms

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { formatCurrency } from "@/utils/helpers";
 import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,8 +51,40 @@ const CampaignDonorsSection = ({ data, loading }) => {
         </Empty>
       ) : (
         <CardContent className="p-0">
-        <div className="w-full overflow-x-auto overflow-y-hidden">
-          <Table className="min-w-[680px]">
+          <div className="divide-y divide-border sm:hidden">
+            {donors.map((d) => (
+              <div key={d.donorKey} className="space-y-2 px-5 py-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    {d.donorKey ? (
+                      <Link
+                        href={`/admin/donors/${encodeURIComponent(d.donorKey)}`}
+                        className="inline-flex items-start gap-1 break-words font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-2"
+                      >
+                        <span>{d.name || "—"}</span>
+                        <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                      </Link>
+                    ) : (
+                      <span className="font-medium text-foreground">{d.name || "—"}</span>
+                    )}
+                    {d.email ? (
+                      <div className="mt-0.5 break-words text-xs text-muted-foreground">{d.email}</div>
+                    ) : null}
+                  </div>
+                  <div className="shrink-0 text-right font-semibold tabular-nums text-foreground">
+                    {formatCurrency(d.committed, currency)}
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                  <span>Donations: <strong className="font-medium text-foreground">{Number(d.donations || 0).toLocaleString()}</strong></span>
+                  <span>Last donation: <strong className="font-medium text-foreground">{formatDate(d.lastDonationAt)}</strong></span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden sm:block">
+            <Table containerClassName="hc-table-scroll" className="min-w-[600px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className={tableHeadClass}>Donor</TableHead>
@@ -84,7 +117,7 @@ const CampaignDonorsSection = ({ data, loading }) => {
               ))}
             </TableBody>
           </Table>
-        </div>
+          </div>
         </CardContent>
       )}
     </Card>

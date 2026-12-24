@@ -69,19 +69,19 @@ const CampaignGoalChart = ({ data, loading }) => {
 
       <CardContent className="px-5 py-4">
         {loading ? (
-          <Skeleton className="h-[280px] rounded-xl" />
+          <Skeleton className="h-[220px] rounded-xl sm:h-[280px]" />
         ) : !hasData ? (
-          <Empty className="h-[280px]">
+          <Empty className="h-[220px] sm:h-[280px]">
             <EmptyTitle>No goal or payment data yet</EmptyTitle>
           </Empty>
         ) : (
           <>
           <div role="img" aria-label={summaryLabel}>
-          <ChartContainer config={chartConfig} className="h-[280px] w-full">
-            <BarChart data={rows} margin={{ top: 10, right: 10, left: 0, bottom: 10 }} barCategoryGap={40}>
+          <ChartContainer config={chartConfig} className="h-[220px] w-full sm:h-[280px]">
+            <BarChart data={rows} margin={{ top: 8, right: 8, left: 0, bottom: 8 }} barCategoryGap={32}>
               <CartesianGrid vertical={false} strokeDasharray="4 4" />
-              <XAxis dataKey="name" tickLine={false} axisLine={false} />
-              <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => compactMoney(value, currency)} />
+              <XAxis dataKey="name" tickLine={false} axisLine={false} interval={0} tick={{ fontSize: 10 }} />
+              <YAxis tickLine={false} axisLine={false} tickFormatter={(value) => compactMoney(value, currency)} tick={{ fontSize: 10 }} width={52} />
               <ChartTooltip
                 content={
                   <ChartTooltipContent
@@ -89,7 +89,7 @@ const CampaignGoalChart = ({ data, loading }) => {
                   />
                 }
               />
-              <Bar dataKey="value" name="Amount" radius={[6, 6, 0, 0]} barSize={56}>
+              <Bar dataKey="value" name="Amount" radius={[6, 6, 0, 0]} barSize={44}>
                 {rows.map((row, index) => (
                   <Cell key={row.name} fill={COLORS[index]} />
                 ))}

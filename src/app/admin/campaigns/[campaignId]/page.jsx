@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, use as usePromise } from "react";
+import { useEffect, useMemo, useRef, useState, use as usePromise } from "react";
 import { useRouter } from "next/navigation";
 import {
   archiveAdminCampaign,
@@ -63,6 +63,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
   const [confirmAction, setConfirmAction] = useState("");
   const [actionLoading, setActionLoading] = useState(false);
   const [tab, setTab] = useState("overview");
+  const tabsRef = useRef(null);
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
@@ -78,12 +79,20 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
   function changeTab(next) {
     setTab(next);
-    if (typeof window === "undefined") return;
-    const sp = new URLSearchParams(window.location.search);
-    if (next === "overview") sp.delete("tab");
-    else sp.set("tab", next);
-    const qs = sp.toString();
-    router.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (next === "overview") sp.delete("tab");
+      else sp.set("tab", next);
+      const qs = sp.toString();
+      router.replace(`${window.location.pathname}${qs ? `?${qs}` : ""}`, { scroll: false });
+      requestAnimationFrame(() => {
+        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        tabsRef.current?.scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "nearest",
+        });
+      });
+    }
   }
 
   async function copyCampaignId() {
@@ -222,7 +231,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
         <CardContent className="flex flex-col gap-4 px-5 py-4 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="truncate text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">{title}</h1>
+              <h1 className="break-words text-2xl font-semibold leading-tight tracking-tight text-foreground sm:text-3xl">{title}</h1>
               <StatusPill status={status} />
             </div>
             <p className="mt-1.5 text-sm text-muted-foreground">{subtitle}</p>
@@ -245,26 +254,26 @@ const AdminCampaignDetailsPage = ({ params }) => {
                 type="button"
                 onClick={copyCampaignId}
                 aria-label="Copy campaign ID"
-                className="inline-flex size-5 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground"
+                className="inline-flex h-9 w-9 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground sm:h-5 sm:w-5"
               >
                 <Copy className="size-3.5" />
               </button>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="outline" onClick={() => setEditOpen(true)}>
+          <div className="flex w-full flex-wrap items-center gap-2 md:w-auto md:gap-3">
+            <Button type="button" variant="outline" onClick={() => setEditOpen(true)} className="max-sm:flex-1">
               Edit
             </Button>
 
             {primaryAction ? (
-              <Button type="button" onClick={() => setConfirmAction(primaryAction)}>
+              <Button type="button" onClick={() => setConfirmAction(primaryAction)} className="max-sm:flex-1">
                 {primaryAction === "publish" ? "Publish" : primaryAction === "unpublish" ? "Unpublish" : "Restore"}
               </Button>
             ) : null}
 
             {String(status || "").toLowerCase() !== "archived" ? (
-              <Button type="button" variant="outline" onClick={() => setConfirmAction("archive")}>
+              <Button type="button" variant="outline" onClick={() => setConfirmAction("archive")} className="max-sm:flex-1">
                 Archive
               </Button>
             ) : null}
@@ -295,12 +304,14 @@ const AdminCampaignDetailsPage = ({ params }) => {
       ) : null}
 
       <Tabs value={tab} onValueChange={changeTab} className="w-full">
-        <AdminTabBar
-          ariaLabel="Campaign sections"
-          value={tab}
-          onChange={changeTab}
-          items={TABS}
-        />
+        <div ref={tabsRef}>
+          <AdminTabBar
+            ariaLabel="Campaign sections"
+            value={tab}
+            onChange={changeTab}
+            items={TABS}
+          />
+        </div>
 
         <TabsContent value="overview" className="space-y-4 pt-2">
           {reportError ? null : (

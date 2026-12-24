@@ -11,6 +11,20 @@ const chartConfig = {
   amount: { label: "Amount", color: "var(--chart-1)" },
 };
 
+function compactMoney(value, currency) {
+  const amount = Number(value) || 0;
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(amount);
+  } catch {
+    return `$${Math.round(amount).toLocaleString()}`;
+  }
+}
+
 const TrendChart = ({ series = [], bucket = "day", loading = false, title = "", currency = "USD", flat = false }) => {
   const data = (Array.isArray(series) ? series : []).map((p) => ({
     bucket: String(p?.bucket || ""),
@@ -32,16 +46,16 @@ const TrendChart = ({ series = [], bucket = "day", loading = false, title = "", 
 
       <CardContent className="px-5 py-4">
         {loading ? (
-          <Skeleton className="h-[280px] w-full rounded-xl" />
+          <Skeleton className="h-[220px] w-full rounded-xl sm:h-[280px]" />
         ) : data.length === 0 ? (
-          <Empty className="h-[280px]">
+          <Empty className="h-[220px] sm:h-[280px]">
             <EmptyTitle>No donations in this period</EmptyTitle>
           </Empty>
         ) : (
           <>
           <div role="img" aria-label={summaryLabel}>
-          <ChartContainer config={chartConfig} className="h-[280px] w-full">
-            <AreaChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
+          <ChartContainer config={chartConfig} className="h-[220px] w-full sm:h-[280px]">
+            <AreaChart data={data} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
               <defs>
                 <linearGradient id="reportTrend" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.35} />
@@ -49,8 +63,21 @@ const TrendChart = ({ series = [], bucket = "day", loading = false, title = "", 
                 </linearGradient>
               </defs>
               <CartesianGrid vertical={false} strokeDasharray="4 4" />
-              <XAxis dataKey="bucket" tickLine={false} axisLine={false} />
-              <YAxis tickLine={false} axisLine={false} tickFormatter={money} />
+              <XAxis
+                dataKey="bucket"
+                tickLine={false}
+                axisLine={false}
+                interval="preserveStartEnd"
+                minTickGap={16}
+                tick={{ fontSize: 10 }}
+              />
+              <YAxis
+                tickLine={false}
+                axisLine={false}
+                tickFormatter={(value) => compactMoney(value, currency)}
+                tick={{ fontSize: 10 }}
+                width={52}
+              />
               <ChartTooltip
                 content={<ChartTooltipContent formatter={(value) => money(value)} />}
               />
