@@ -16,7 +16,14 @@ const ScheduleRowActions = ({ donationId }) => {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger aria-label="Recurring payment actions" className={buttonVariants({ variant: "ghost", size: "icon" })}>
+      <DropdownMenuTrigger
+        aria-label="Recurring payment actions"
+        className={buttonVariants({
+          variant: "ghost",
+          size: "icon",
+          className: "size-9 text-muted-foreground sm:size-8",
+        })}
+      >
         <MoreHorizontal />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-44">

@@ -208,9 +208,14 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
       <SchedulesFilters
         q={filters.q}
         status={filters.status}
+        sort={filters.sort}
+        order={filters.order}
         hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        onChangeSort={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         onClearFilters={clearFilters}
       />
 
