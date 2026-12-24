@@ -1,13 +1,14 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Search, X } from "lucide-react";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
-import AdminSearchStatusFilter from "@/app/admin/components/AdminSearchStatusFilter";
 import FilterSelectPill from "@/app/admin/finance/analytics/FilterSelectPill";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 const STATUS_OPTIONS = [
+  { value: "", label: "All statuses" },
   { value: "active", label: "Active" },
   { value: "inactive", label: "Suspended" },
 ];
@@ -30,21 +31,31 @@ const DonorsFilters = ({
 }) => (
   <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
     <div className="flex flex-wrap items-center gap-2">
-      <AdminSearchStatusFilter
-        q={q}
-        status={status}
-        onChangeQ={onChangeQ}
-        onChangeStatus={onChangeStatus}
+      <div className="relative w-full sm:w-[280px]">
+        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Input
+          value={q}
+          onChange={(event) => onChangeQ?.(event.target.value)}
+          placeholder="Search by name or email..."
+          aria-label="Search donors"
+          className="h-8 pl-9"
+        />
+      </div>
+
+      <FilterSelectPill
+        label="Status"
+        value={status}
+        onChange={(next) => onChangeStatus?.(next)}
         options={STATUS_OPTIONS}
-        placeholder="Search by name or email..."
-        ariaLabel="Search donors"
       />
+
       <FilterSelectPill
         label="Type"
         value={type || ""}
         onChange={(next) => onChangeType?.(next)}
         options={TYPE_OPTIONS}
       />
+
       {hasActiveFilters ? (
         <Button
           type="button"
