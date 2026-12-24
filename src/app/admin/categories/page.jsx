@@ -194,7 +194,6 @@ const AdminCategoriesPage = () => {
   }
 
   const pagination = meta?.pagination || meta?.meta?.pagination || null;
-  const statusCounts = meta?.statusCounts || null;
   const hasActiveFilters = Boolean(
     filters.q ||
     filters.status ||
@@ -220,12 +219,6 @@ const AdminCategoriesPage = () => {
       <CategoriesHeader onCreate={openCreate} />
 
       <FundraisingTabs />
-
-      {statusCounts ? (
-        <p className="text-xs text-muted-foreground">
-          All categories: {statusCounts.total} · {statusCounts.active} active · {statusCounts.archived} archived
-        </p>
-      ) : null}
 
       {error ? (
         <Alert variant="destructive">
