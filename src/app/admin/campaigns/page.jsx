@@ -24,7 +24,7 @@ function useDebouncedValue(value, delayMs) {
 
 const DEFAULT_FILTERS = {
   page: "1",
-  limit: "10",
+  limit: "15",
   sort: "createdAt",
   order: "desc",
   q: "",

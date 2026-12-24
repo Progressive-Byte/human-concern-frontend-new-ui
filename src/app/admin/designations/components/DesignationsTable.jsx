@@ -85,7 +85,7 @@ const DesignationsTable = ({
     }
   }
   const page = Number(pagination?.page || 1);
-  const limit = Number(pagination?.limit || 50);
+  const limit = Number(pagination?.limit || 15);
   const total = Number(pagination?.total || 0);
   const totalPages = Number(pagination?.totalPages || 1);
 

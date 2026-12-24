@@ -11,7 +11,7 @@ const CampaignsPagination = ({
   disabled = false,
 }) => {
   const page = Number(pagination?.page || 1);
-  const limit = Number(pagination?.limit || 10);
+  const limit = Number(pagination?.limit || 15);
   const total = Number(pagination?.total || 0);
   const pages = Number(pagination?.pages || Math.max(1, Math.ceil(total / limit)));
   const hasPrev = typeof pagination?.hasPrev === "boolean" ? pagination.hasPrev : page > 1;

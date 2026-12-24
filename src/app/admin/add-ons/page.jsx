@@ -32,7 +32,7 @@ function normalizePagination(res) {
   if (!p) return null;
 
   const page = Number(p.page || 1);
-  const limit = Number(p.limit || 20);
+  const limit = Number(p.limit || 15);
   const total = Number(p.total || 0);
   const totalPages = Math.max(1, Math.ceil(total / Math.max(1, limit)));
 
@@ -57,7 +57,7 @@ function normalizeAddOn(raw) {
 
 const DEFAULT_FILTERS = {
   page: "1",
-  limit: "20",
+  limit: "15",
   sort: "createdAt",
   order: "desc",
   q: "",

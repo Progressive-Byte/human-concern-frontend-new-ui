@@ -45,7 +45,7 @@ function normalizeCategory(raw) {
 
 const DEFAULT_FILTERS = {
   page: "1",
-  limit: "10",
+  limit: "15",
   sort: "createdAt",
   order: "desc",
   q: "",
@@ -210,7 +210,7 @@ const AdminCategoriesPage = () => {
   }
 
   const currentPage = Number(pagination?.page || filters.page || 1);
-  const limit = Number(pagination?.limit || filters.limit || 10);
+  const limit = Number(pagination?.limit || filters.limit || 15);
   const total = Number(pagination?.total || 0);
   const totalPages = total ? Math.max(1, Math.ceil(total / Math.max(1, limit))) : 1;
 

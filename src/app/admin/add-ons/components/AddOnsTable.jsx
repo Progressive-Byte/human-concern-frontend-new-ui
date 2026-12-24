@@ -83,7 +83,7 @@ const AddOnsTable = ({
   const rows = Array.isArray(items) ? items : [];
   const [togglingId, setTogglingId] = useState(null);
   const page = Number(pagination?.page || 1);
-  const limit = Number(pagination?.limit || 20);
+  const limit = Number(pagination?.limit || 15);
   const total = Number(pagination?.total || 0);
   const totalPages = Number(pagination?.totalPages || 1);
 

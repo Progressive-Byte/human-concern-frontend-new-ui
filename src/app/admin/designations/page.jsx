@@ -44,7 +44,7 @@ function normalizeDesignation(raw) {
 
 const DEFAULT_FILTERS = {
   page: "1",
-  limit: "50",
+  limit: "15",
   sort: "createdAt",
   order: "desc",
   q: "",
@@ -194,7 +194,7 @@ const AdminDesignationsPage = () => {
 
   const pagination = meta?.pagination || null;
   const currentPage = Number(pagination?.page || filters.page || 1);
-  const limit = Number(pagination?.limit || filters.limit || 50);
+  const limit = Number(pagination?.limit || filters.limit || 15);
   const total = Number(pagination?.total || 0);
   const totalPages = Number(pagination?.totalPages || Math.max(1, Math.ceil(total / Math.max(1, limit))));
   const hasActiveFilters = Boolean(

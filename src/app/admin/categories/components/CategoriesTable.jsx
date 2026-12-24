@@ -214,12 +214,12 @@ const CategoriesTable = ({
         summary={
           <PaginationSummary
             page={Number(pagination?.page || 1)}
-            limit={Number(pagination?.limit || 10)}
+            limit={Number(pagination?.limit || 15)}
             total={Number(pagination?.total || 0)}
             label="categories"
           />
         }
-        pageSize={Number(pagination?.limit || 10)}
+        pageSize={Number(pagination?.limit || 15)}
         onPageSizeChange={onPageSizeChange}
       />
     </div>
