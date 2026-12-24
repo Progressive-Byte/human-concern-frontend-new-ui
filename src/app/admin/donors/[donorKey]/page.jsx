@@ -9,11 +9,8 @@ import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
-  getAdminDonorActivity,
   getAdminDonorBreakdown,
   getAdminDonorByKey,
-  getAdminDonorDonations,
-  getAdminDonorSchedules,
   updateAdminDonorStatus,
 } from "@/services/admin";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
@@ -23,10 +20,7 @@ import DonorDetailHeader from "../components/DonorDetailHeader";
 import DonorGivingSummaryCard from "../components/DonorGivingSummaryCard";
 import DonorActionsPanel from "../components/DonorActionsPanel";
 import DonorProfileCard from "../components/DonorProfileCard";
-import DonorSchedulesCard from "../components/DonorSchedulesCard";
-import DonorDonationsTable from "../components/DonorDonationsTable";
 import DonorFundBreakdownCard from "../components/DonorFundBreakdownCard";
-import DonorActivityTimeline from "../components/DonorActivityTimeline";
 import EditDonorProfileModal from "../components/EditDonorProfileModal";
 import DonorRecurringPaymentsPanel from "../components/DonorRecurringPaymentsPanel";
 import DonorPaymentHistoryPanel from "../components/DonorPaymentHistoryPanel";
@@ -50,47 +44,9 @@ function decodeDonorKey(param) {
   }
 }
 
-function unwrapArray(res) {
-  if (Array.isArray(res?.data)) return res.data;
-  if (Array.isArray(res?.data?.data)) return res.data.data;
-  if (Array.isArray(res?.data?.items)) return res.data.items;
-  if (Array.isArray(res?.items)) return res.items;
-  return [];
-}
-
 function unwrapObject(res) {
   if (res?.data && typeof res.data === "object" && !Array.isArray(res.data)) return res.data;
   return res || null;
-}
-
-function unwrapSummary(res) {
-  return res?.summary || res?.data?.summary || res?.data?.data?.summary || null;
-}
-
-function normalizePagination(p) {
-  if (!p || typeof p !== "object") return null;
-  const page = Number(p?.page ?? p?.currentPage ?? 1);
-  const limit = Number(p?.limit ?? p?.pageSize ?? 20);
-  const total = Number(p?.total ?? p?.totalItems ?? 0);
-  const totalPages = Number(p?.totalPages ?? p?.pages ?? (Number.isFinite(limit) && limit > 0 ? Math.ceil(total / limit) : 1));
-  return {
-    ...p,
-    page: Number.isFinite(page) && page > 0 ? page : 1,
-    limit: Number.isFinite(limit) && limit > 0 ? limit : 20,
-    total: Number.isFinite(total) && total >= 0 ? total : 0,
-    totalPages: Number.isFinite(totalPages) && totalPages > 0 ? totalPages : 1,
-  };
-}
-
-function unwrapPagination(res) {
-  const raw =
-    res?.pagination ||
-    res?.data?.pagination ||
-    res?.data?.data?.pagination ||
-    res?.meta?.pagination ||
-    res?.data?.meta?.pagination ||
-    null;
-  return normalizePagination(raw);
 }
 
 function SectionError({ message, onRetry }) {
@@ -133,23 +89,13 @@ const AdminDonorDetailPage = () => {
   const [donor, setDonor] = useState(null);
   const [stats, setStats] = useState(null);
 
-  const [donations, setDonations] = useState({ data: [], pagination: null, summary: null });
-  const [activity, setActivity] = useState({ data: [], pagination: null });
   const [breakdown, setBreakdown] = useState(null);
-  const [sectionLoading, setSectionLoading] = useState({ donations: true, activity: true, breakdown: true });
+  const [sectionLoading, setSectionLoading] = useState({ breakdown: true });
   const [sectionErrors, setSectionErrors] = useState({});
-
-  const [schedulesStatus, setSchedulesStatus] = useState("active");
-  const [schedules, setSchedules] = useState({ data: [], summary: null, pagination: null });
-  const [schedulesLoading, setSchedulesLoading] = useState(true);
-  const [schedulesError, setSchedulesError] = useState("");
 
   const [retryToken, setRetryToken] = useState({
     core: 0,
-    donations: 0,
-    activity: 0,
     breakdown: 0,
-    schedules: 0,
   });
 
   const [confirmStatusOpen, setConfirmStatusOpen] = useState(false);
@@ -199,16 +145,6 @@ const AdminDonorDetailPage = () => {
     setRetryToken((prev) => ({ ...prev, [name]: (prev[name] || 0) + 1 }));
   }
 
-  function retryAllSections() {
-    setRetryToken((prev) => ({
-      core: prev.core + (donorError ? 1 : 0),
-      donations: prev.donations + (sectionErrors.donations ? 1 : 0),
-      activity: prev.activity + (sectionErrors.activity ? 1 : 0),
-      breakdown: prev.breakdown + (sectionErrors.breakdown ? 1 : 0),
-      schedules: prev.schedules + (schedulesError ? 1 : 0),
-    }));
-  }
-
   useEffect(() => {
     let alive = true;
     if (!donorKey) return;
@@ -250,62 +186,6 @@ const AdminDonorDetailPage = () => {
     let alive = true;
     if (!donorKey) return;
 
-    async function loadDonations() {
-      setSectionLoading((prev) => ({ ...prev, donations: true }));
-      setSectionErrors((prev) => ({ ...prev, donations: "" }));
-      try {
-        const res = await getAdminDonorDonations(donorKey, { page: "1", limit: "10", sort: "createdAt", order: "desc" });
-        if (!alive) return;
-        setDonations({
-          data: unwrapArray(res),
-          pagination: unwrapPagination(res),
-          summary: unwrapSummary(res),
-        });
-      } catch (e) {
-        if (!alive) return;
-        setSectionErrors((prev) => ({ ...prev, donations: e?.message || "Failed to load payments." }));
-        setDonations({ data: [], pagination: null, summary: null });
-      } finally {
-        if (alive) setSectionLoading((prev) => ({ ...prev, donations: false }));
-      }
-    }
-
-    loadDonations();
-    return () => {
-      alive = false;
-    };
-  }, [donorKey, retryToken.donations]);
-
-  useEffect(() => {
-    let alive = true;
-    if (!donorKey) return;
-
-    async function loadActivity() {
-      setSectionLoading((prev) => ({ ...prev, activity: true }));
-      setSectionErrors((prev) => ({ ...prev, activity: "" }));
-      try {
-        const res = await getAdminDonorActivity(donorKey);
-        if (!alive) return;
-        setActivity({ data: unwrapArray(res), pagination: unwrapPagination(res) });
-      } catch (e) {
-        if (!alive) return;
-        setSectionErrors((prev) => ({ ...prev, activity: e?.message || "Failed to load activity." }));
-        setActivity({ data: [], pagination: null });
-      } finally {
-        if (alive) setSectionLoading((prev) => ({ ...prev, activity: false }));
-      }
-    }
-
-    loadActivity();
-    return () => {
-      alive = false;
-    };
-  }, [donorKey, retryToken.activity]);
-
-  useEffect(() => {
-    let alive = true;
-    if (!donorKey) return;
-
     async function loadBreakdown() {
       setSectionLoading((prev) => ({ ...prev, breakdown: true }));
       setSectionErrors((prev) => ({ ...prev, breakdown: "" }));
@@ -337,35 +217,6 @@ const AdminDonorDetailPage = () => {
       alive = false;
     };
   }, [donorKey, retryToken.breakdown]);
-
-  useEffect(() => {
-    let alive = true;
-    if (!donorKey) return;
-
-    async function loadSchedules() {
-      setSchedulesLoading(true);
-      setSchedulesError("");
-      try {
-        const res = await getAdminDonorSchedules(donorKey, { status: schedulesStatus });
-        if (!alive) return;
-        setSchedules({
-          data: unwrapArray(res),
-          summary: unwrapSummary(res),
-          pagination: unwrapPagination(res),
-        });
-      } catch (e) {
-        if (!alive) return;
-        setSchedulesError(e?.message || "Failed to load recurring payments.");
-      } finally {
-        if (alive) setSchedulesLoading(false);
-      }
-    }
-
-    loadSchedules();
-    return () => {
-      alive = false;
-    };
-  }, [donorKey, schedulesStatus, retryToken.schedules]);
 
   async function confirmToggleStatus() {
     if (!donorKey) return;
@@ -401,16 +252,8 @@ const AdminDonorDetailPage = () => {
     lifetime > 0 ||
     paidCount > 0 ||
     scheduleCount > 0 ||
-    donations.data.length > 0 ||
-    schedules.data.length > 0 ||
     (Array.isArray(breakdown?.funds) && breakdown.funds.length > 0);
-  const givingLoading =
-    donorLoading ||
-    (sectionLoading.donations && donations.data.length === 0) ||
-    (sectionLoading.breakdown && !breakdown) ||
-    (schedulesLoading && schedules.data.length === 0);
-  const showActivity =
-    givingLoading || hasGivingHistory || activity.data.length > 0 || Boolean(sectionErrors.activity);
+  const givingLoading = donorLoading || (sectionLoading.breakdown && !breakdown);
   return (
     <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       {donorError ? (
@@ -443,54 +286,17 @@ const AdminDonorDetailPage = () => {
       />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
+        <div className={`space-y-5 ${tab === "overview" ? "lg:col-span-2" : "lg:col-span-3"}`}>
           <div className={tab === "overview" ? "space-y-5" : "hidden"}>
             {givingLoading || hasGivingHistory ? (
-              <>
-                {sectionErrors.breakdown ? (
-                  <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
-                ) : (
-                  <DonorFundBreakdownCard
-                    breakdown={breakdown}
-                    loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
-                  />
-                )}
-
-                {showActivity ? (
-                  sectionErrors.activity ? (
-                    <SectionError message={sectionErrors.activity} onRetry={() => retrySection("activity")} />
-                  ) : (
-                    <DonorActivityTimeline
-                      activity={activity}
-                      loading={donorLoading || (sectionLoading.activity && activity.data.length === 0)}
-                      onViewAll={() => changeTab("activity")}
-                    />
-                  )
-                ) : null}
-
-                {schedulesError ? (
-                  <SectionError message={schedulesError} onRetry={() => retrySection("schedules")} />
-                ) : (
-                  <DonorSchedulesCard
-                    schedules={schedules}
-                    loading={donorLoading || (schedulesLoading && schedules.data.length === 0)}
-                    refreshing={schedulesLoading && schedules.data.length > 0}
-                    status={schedulesStatus}
-                    onStatusChange={setSchedulesStatus}
-                    onViewAll={() => changeTab("recurring")}
-                  />
-                )}
-
-                {sectionErrors.donations ? (
-                  <SectionError message={sectionErrors.donations} onRetry={() => retrySection("donations")} />
-                ) : (
-                  <DonorDonationsTable
-                    donations={donations}
-                    loading={donorLoading || (sectionLoading.donations && donations.data.length === 0)}
-                    onViewAll={() => changeTab("payments")}
-                  />
-                )}
-              </>
+              sectionErrors.breakdown ? (
+                <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
+              ) : (
+                <DonorFundBreakdownCard
+                  breakdown={breakdown}
+                  loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
+                />
+              )
             ) : (
               <Card className="ring-0">
                 <Empty className="border-0 py-10">
@@ -519,15 +325,17 @@ const AdminDonorDetailPage = () => {
           ) : null}
         </div>
 
-        <div className="space-y-5">
-          <DonorGivingSummaryCard donor={donor} stats={stats} schedulesSummary={schedules?.summary} loading={donorLoading} />
-          <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
-          <DonorActionsPanel
-            donor={donor}
-            loading={donorLoading}
-            onToggleStatus={() => setConfirmStatusOpen(true)}
-          />
-        </div>
+        {tab === "overview" ? (
+          <div className="space-y-5">
+            <DonorGivingSummaryCard donor={donor} stats={stats} loading={donorLoading} />
+            <DonorProfileCard donor={donor} loading={donorLoading} onEdit={() => setEditOpen(true)} />
+            <DonorActionsPanel
+              donor={donor}
+              loading={donorLoading}
+              onToggleStatus={() => setConfirmStatusOpen(true)}
+            />
+          </div>
+        ) : null}
       </div>
         </>
       )}

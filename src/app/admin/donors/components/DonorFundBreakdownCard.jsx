@@ -1,7 +1,5 @@
 "use client";
 
-import { useState } from "react";
-import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -26,12 +24,6 @@ function SkeletonCard() {
   );
 }
 
-const TABS = [
-  { value: "funds", label: "Funds" },
-  { value: "campaigns", label: "Campaigns" },
-  { value: "forms", label: "Forms" },
-];
-
 function BreakdownRow({ title, subtitle, amount, currency, meta }) {
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3">
@@ -48,21 +40,13 @@ function BreakdownRow({ title, subtitle, amount, currency, meta }) {
 }
 
 const DonorFundBreakdownCard = ({ breakdown, loading }) => {
-  const [tab, setTab] = useState("funds");
   if (loading) return <SkeletonCard />;
 
   const funds = Array.isArray(breakdown?.funds) ? breakdown.funds : [];
   const campaigns = Array.isArray(breakdown?.campaigns) ? breakdown.campaigns : [];
   const forms = Array.isArray(breakdown?.forms) ? breakdown.forms : [];
   const total = Number(breakdown?.summary?.totalAmountUsd || 0);
-
-  const rows = tab === "funds" ? funds : tab === "campaigns" ? campaigns : forms;
-  const emptyText =
-    tab === "funds"
-      ? "No fund totals yet."
-      : tab === "campaigns"
-        ? "No campaign totals yet."
-        : "No form totals yet.";
+  const hasAny = funds.length > 0 || campaigns.length > 0 || forms.length > 0;
 
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
@@ -70,19 +54,18 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
         <CardTitle className="text-base">Giving Breakdown</CardTitle>
         <CardAction className="text-sm font-medium text-muted-foreground">{formatCurrency(total, "USD")}</CardAction>
       </CardHeader>
-      <div className="px-5 pt-2">
-        <AdminTabBar ariaLabel="Giving breakdown" value={tab} onChange={setTab} items={TABS} />
-      </div>
 
-      {rows.length === 0 ? (
+      {!hasAny ? (
         <Empty className="border-0 py-8">
-          <EmptyDescription>{emptyText}</EmptyDescription>
+          <EmptyDescription>No giving breakdown yet.</EmptyDescription>
         </Empty>
       ) : (
-        <CardContent className="px-5 pt-2 pb-5">
-          <div className="space-y-3">
-            {tab === "funds"
-              ? funds.map((row, idx) => {
+        <CardContent className="space-y-5 px-5 pt-3 pb-5">
+          {funds.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-xs font-medium text-muted-foreground">Funds</h3>
+              <div className="space-y-2">
+                {funds.map((row, idx) => {
                   const causeNames = Array.isArray(row.labels) ? row.labels.filter(Boolean).join(", ") : "";
                   return (
                     <BreakdownRow
@@ -94,17 +77,44 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
                       meta={plural(row.payments || 0, "payment")}
                     />
                   );
-                })
-              : rows.map((row, idx) => (
+                })}
+              </div>
+            </section>
+          ) : null}
+
+          {campaigns.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-xs font-medium text-muted-foreground">Campaigns</h3>
+              <div className="space-y-2">
+                {campaigns.map((row, idx) => (
                   <BreakdownRow
-                    key={`${row.id || row.name || "row"}-${idx}`}
+                    key={`${row.id || row.name || "campaign"}-${idx}`}
                     title={row.name || "Unassigned"}
                     subtitle={`${plural(row.donationCount || 0, "donation")} · ${plural(row.payments || 0, "payment")}`}
                     amount={row.amount}
                     currency={row.currency}
                   />
                 ))}
-          </div>
+              </div>
+            </section>
+          ) : null}
+
+          {forms.length > 0 ? (
+            <section className="space-y-2">
+              <h3 className="text-xs font-medium text-muted-foreground">Forms</h3>
+              <div className="space-y-2">
+                {forms.map((row, idx) => (
+                  <BreakdownRow
+                    key={`${row.id || row.name || "form"}-${idx}`}
+                    title={row.name || "Unassigned"}
+                    subtitle={`${plural(row.donationCount || 0, "donation")} · ${plural(row.payments || 0, "payment")}`}
+                    amount={row.amount}
+                    currency={row.currency}
+                  />
+                ))}
+              </div>
+            </section>
+          ) : null}
         </CardContent>
       )}
     </Card>
