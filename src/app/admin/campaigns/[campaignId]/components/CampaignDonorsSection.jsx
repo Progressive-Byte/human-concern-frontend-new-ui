@@ -33,11 +33,11 @@ const CampaignDonorsSection = ({ data, loading }) => {
 
   return (
     <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0 ring-0">
-      <CardHeader className="px-5 pt-4 pb-1">
-        <CardTitle className="text-base">Donors</CardTitle>
-        <CardDescription className="text-xs">
-          Top donors for this campaign.
-        </CardDescription>
+      <CardHeader className="flex flex-row items-start justify-between gap-3 px-5 pt-4 pb-1">
+        <div className="space-y-1">
+          <CardTitle className="text-base">Donors</CardTitle>
+          <CardDescription className="text-xs">Top donors for this campaign.</CardDescription>
+        </div>
       </CardHeader>
 
       {loading ? (
@@ -68,16 +68,17 @@ const CampaignDonorsSection = ({ data, loading }) => {
                       <span className="font-medium text-foreground">{d.name || "—"}</span>
                     )}
                     {d.email ? (
-                      <div className="mt-0.5 break-words text-xs text-muted-foreground">{d.email}</div>
+                      <div className="mt-0.5 truncate text-xs text-muted-foreground" title={d.email}>{d.email}</div>
                     ) : null}
                   </div>
                   <div className="shrink-0 text-right font-semibold tabular-nums text-foreground">
                     {formatCurrency(d.committed, currency)}
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                  <span>Donations: <strong className="font-medium text-foreground">{Number(d.donations || 0).toLocaleString()}</strong></span>
-                  <span>Last donation: <strong className="font-medium text-foreground">{formatDate(d.lastDonationAt)}</strong></span>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                  <span>{Number(d.donations || 0).toLocaleString()} donations</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Last {formatDate(d.lastDonationAt)}</span>
                 </div>
               </div>
             ))}
