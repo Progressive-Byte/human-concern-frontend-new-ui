@@ -4,10 +4,10 @@ import { useState } from "react";
 import { Check, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import FilterSelectPill from "./FilterSelectPill";
+import FilterMultiSelectPill from "./FilterMultiSelectPill";
 import AnalyticsDateRangePicker from "./AnalyticsDateRangePicker";
 
 const toList = (value) =>
@@ -56,9 +56,6 @@ const TOUCH_OPTIONS = [
 
 const DRAFT_KEYS = [
   "source",
-  "campaignId",
-  "fundCode",
-  "designationId",
   "device",
   "donationType",
   "medium",
@@ -114,67 +111,6 @@ function AdvancedField({ label, children, className = "" }) {
     <div className={`space-y-1.5 ${className}`.trim()}>
       <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
       {children}
-    </div>
-  );
-}
-
-function MultiChecklist({ label, values, options, onChange, allLabel }) {
-  const [query, setQuery] = useState("");
-  const selected = Array.isArray(values) ? values.map(String) : [];
-  const needle = query.trim().toLowerCase();
-  const filtered = needle
-    ? options.filter((option) => String(option.label || "").toLowerCase().includes(needle))
-    : options;
-
-  function toggle(value) {
-    const key = String(value);
-    onChange(selected.includes(key) ? selected.filter((item) => item !== key) : [...selected, key]);
-  }
-
-  return (
-    <div className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <Label className="text-xs font-medium text-muted-foreground">{label}</Label>
-        <span className="text-xs text-muted-foreground">
-          {selected.length > 0 ? `${selected.length} selected` : allLabel}
-        </span>
-      </div>
-      <Input
-        value={query}
-        onChange={(event) => setQuery(event.target.value)}
-        placeholder={`Search ${label.toLowerCase()}...`}
-        aria-label={`Search ${label}`}
-        className="h-7 text-xs"
-      />
-      <div className="hc-mini-scroll max-h-28 space-y-0.5 overflow-y-auto rounded-lg bg-muted/30 p-1">
-        {filtered.length === 0 ? (
-          <div className="px-2 py-3 text-center text-xs text-muted-foreground">No matches</div>
-        ) : (
-          filtered.map((option) => {
-            const key = String(option.value);
-            const checked = selected.includes(key);
-            return (
-              <button
-                key={key}
-                type="button"
-                role="checkbox"
-                aria-checked={checked}
-                onClick={() => toggle(key)}
-                className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs text-foreground transition-colors hover:bg-muted"
-              >
-                <span
-                  className={`flex size-4 shrink-0 items-center justify-center rounded border transition-colors ${
-                    checked ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
-                  }`}
-                >
-                  {checked ? <Check className="size-3" /> : null}
-                </span>
-                <span className="truncate">{option.label}</span>
-              </button>
-            );
-          })
-        )}
-      </div>
     </div>
   );
 }
@@ -266,6 +202,30 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
           alwaysShowValue
         />
 
+        <FilterMultiSelectPill
+          label="Campaign"
+          values={toList(filters.campaignId)}
+          options={campaignOptions}
+          allOptionLabel="All campaigns"
+          onChange={(next) => set("campaignId")(toCsv(next))}
+        />
+
+        <FilterMultiSelectPill
+          label="Fund"
+          values={toList(filters.fundCode)}
+          options={fundOptions}
+          allOptionLabel="All funds"
+          onChange={(next) => set("fundCode")(toCsv(next))}
+        />
+
+        <FilterMultiSelectPill
+          label="Designation"
+          values={toList(filters.designationId)}
+          options={designationOptions}
+          allOptionLabel="All designations"
+          onChange={(next) => set("designationId")(toCsv(next))}
+        />
+
         <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger
             className={buttonVariants({
@@ -344,30 +304,6 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
                   })}
                 </div>
               </div>
-
-              <MultiChecklist
-                label="Campaign"
-                values={toList(draft.campaignId)}
-                options={campaignOptions}
-                allLabel="All campaigns"
-                onChange={(list) => setDraftKey("campaignId", toCsv(list))}
-              />
-
-              <MultiChecklist
-                label="Fund"
-                values={toList(draft.fundCode)}
-                options={fundOptions}
-                allLabel="All funds"
-                onChange={(list) => setDraftKey("fundCode", toCsv(list))}
-              />
-
-              <MultiChecklist
-                label="Designation"
-                values={toList(draft.designationId)}
-                options={designationOptions}
-                allLabel="All designations"
-                onChange={(list) => setDraftKey("designationId", toCsv(list))}
-              />
 
               <div className="grid grid-cols-2 gap-3">
                 <AdvancedField label="Medium">
