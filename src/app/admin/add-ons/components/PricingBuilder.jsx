@@ -11,6 +11,19 @@ function InputRow({ input, index, onChange, onRemove }) {
 
   return (
     <div className="rounded-lg bg-background p-3">
+      <div className="mb-2 flex items-center justify-between gap-2 sm:hidden">
+        <span className="text-xs font-medium text-muted-foreground">Input {index + 1}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          onClick={onRemove}
+          aria-label={`Remove input ${index + 1}`}
+          className="size-8 text-muted-foreground hover:text-destructive"
+        >
+          <Trash2 className="size-4" />
+        </Button>
+      </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
         <div className="space-y-1.5">
           <Label htmlFor={keyId} className="text-xs">Key</Label>
@@ -40,7 +53,7 @@ function InputRow({ input, index, onChange, onRemove }) {
           size="icon"
           onClick={onRemove}
           aria-label={`Remove input ${index + 1}`}
-          className="size-9 text-muted-foreground hover:text-destructive"
+          className="hidden size-9 text-muted-foreground hover:text-destructive sm:inline-flex"
         >
           <Trash2 className="size-4" />
         </Button>

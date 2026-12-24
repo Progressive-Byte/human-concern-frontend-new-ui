@@ -24,31 +24,50 @@ const EmojiPicker = dynamic(() => import("emoji-picker-react").then((m) => m.def
 
 function EmojiPickerField({ value, onChange }) {
   const [open, setOpen] = useState(false);
+  const [pickerSize, setPickerSize] = useState({ width: 320, height: 360 });
+
+  useEffect(() => {
+    function updateSize() {
+      if (typeof window === "undefined") return;
+      const width = Math.max(240, Math.min(360, window.innerWidth - 48));
+      const height = Math.max(260, Math.min(420, window.innerHeight - 220));
+      setPickerSize({ width, height });
+    }
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
+  }, []);
 
   return (
-    <div className="flex items-center gap-2">
-      <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-lg">
-        {value || "❤️"}
-      </div>
+    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+      <div className="flex items-center gap-2">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-lg">
+          {value || "❤️"}
+        </div>
 
-      <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline" })}>
-          Choose
-        </PopoverTrigger>
-        <PopoverContent align="start" sideOffset={4} className="w-auto p-0">
-          <EmojiPicker
-            width={360}
-            height={420}
-            theme="light"
-            lazyLoadEmojis
-            searchPlaceholder="Search emoji..."
-            onEmojiClick={(emojiData) => {
-              onChange?.(emojiData?.emoji || "");
-              setOpen(false);
-            }}
-          />
-        </PopoverContent>
-      </Popover>
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline" })}>
+            Choose
+          </PopoverTrigger>
+          <PopoverContent
+            align="start"
+            sideOffset={4}
+            className="w-auto max-w-[calc(100vw-2rem)] overflow-hidden p-0"
+          >
+            <EmojiPicker
+              width={pickerSize.width}
+              height={pickerSize.height}
+              theme="light"
+              lazyLoadEmojis
+              searchPlaceholder="Search emoji..."
+              onEmojiClick={(emojiData) => {
+                onChange?.(emojiData?.emoji || "");
+                setOpen(false);
+              }}
+            />
+          </PopoverContent>
+        </Popover>
+      </div>
 
       <Input
         value={value}

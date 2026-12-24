@@ -229,7 +229,7 @@ const AdminAddOnsPage = () => {
   }
 
   return (
-    <main className="min-w-0 space-y-6 p-4 md:p-6">
+    <main className="min-w-0 space-y-4 p-4 md:space-y-6 md:p-6">
       <AddOnsHeader onCreate={openCreate} />
 
       <FundraisingTabs />
@@ -252,6 +252,11 @@ const AdminAddOnsPage = () => {
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         hasActiveFilters={hasActiveFilters}
+        sort={filters.sort}
+        order={filters.order}
+        onSortChange={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         onClearFilters={clearFilters}
       />
 

@@ -27,6 +27,19 @@ const EmojiPicker = dynamic(() => import("emoji-picker-react").then((m) => m.def
 
 function EmojiPickerField({ value, onChange }) {
   const [open, setOpen] = useState(false);
+  const [pickerSize, setPickerSize] = useState({ width: 320, height: 360 });
+
+  useEffect(() => {
+    function updateSize() {
+      if (typeof window === "undefined") return;
+      const width = Math.max(240, Math.min(360, window.innerWidth - 48));
+      const height = Math.max(260, Math.min(420, window.innerHeight - 260));
+      setPickerSize({ width, height });
+    }
+    updateSize();
+    window.addEventListener("resize", updateSize);
+    return () => window.removeEventListener("resize", updateSize);
+  }, []);
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
@@ -44,10 +57,14 @@ function EmojiPickerField({ value, onChange }) {
         </span>
         <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="end" sideOffset={4} className="w-auto overflow-hidden rounded-xl p-0">
+      <PopoverContent
+        align="end"
+        sideOffset={4}
+        className="w-auto max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl p-0"
+      >
         <EmojiPicker
-          width={360}
-          height={420}
+          width={pickerSize.width}
+          height={pickerSize.height}
           theme="light"
           lazyLoadEmojis
           searchPlaceholder="Search emoji..."
@@ -302,7 +319,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[720px]">
-        <DialogHeader className="border-b px-6 py-5">
+        <DialogHeader className="border-b px-4 py-4 sm:px-6 sm:py-5">
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {isEdit
@@ -312,7 +329,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
         </DialogHeader>
 
         {error ? (
-          <div className="px-6 pt-4">
+          <div className="px-4 pt-4 sm:px-6">
             <Alert variant="destructive">
               <AlertDescription>{error}</AlertDescription>
             </Alert>
@@ -320,7 +337,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
         ) : null}
 
         {optionsError ? (
-          <div className="px-6 pt-4">
+          <div className="px-4 pt-4 sm:px-6">
             <Alert variant="destructive">
               <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
                 <span>{optionsError}</span>
@@ -333,7 +350,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
         ) : null}
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="space-y-5 overflow-y-auto px-6 py-5">
+          <div className="space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
               <div className="space-y-1.5">
                 <Label htmlFor="addon-name">Add-on name</Label>
@@ -456,7 +473,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
             />
           </div>
 
-          <DialogFooter className="mx-0 mb-0 border-t bg-background px-6 py-4">
+          <DialogFooter className="mx-0 mb-0 border-t bg-background px-4 py-3 sm:px-6 sm:py-4">
             <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
               Cancel
             </Button>

@@ -27,7 +27,7 @@ function getConfirmCopy(action) {
   return { title: "Confirm action", description: "", confirmText: "Confirm" };
 }
 
-const CauseRowActions = ({ item, onEdit, onArchive, onRestore }) => {
+const CauseRowActions = ({ item, onEdit, onArchive, onRestore, triggerClassName = "size-7" }) => {
   const [confirmAction, setConfirmAction] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -57,7 +57,7 @@ const CauseRowActions = ({ item, onEdit, onArchive, onRestore }) => {
           className={buttonVariants({
             variant: "ghost",
             size: "icon-sm",
-            className: "size-7 text-muted-foreground",
+            className: `${triggerClassName} text-muted-foreground`,
           })}
         >
           <MoreHorizontal className="size-4" />
