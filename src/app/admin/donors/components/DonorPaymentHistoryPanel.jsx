@@ -187,7 +187,30 @@ const DonorPaymentHistoryPanel = ({ donorKey, onParamsChange }) => {
               {loading ? (
                 <AdminTableSkeletonRows colSpan={5} height="h-12" />
               ) : rows.length === 0 ? (
-                <AdminTableEmptyRow colSpan={5} title="No payments found" description="No payments recorded for this donor yet." />
+                <AdminTableEmptyRow
+                  colSpan={5}
+                  title={status ? "No payments match this filter" : "No payments found"}
+                  description={
+                    status
+                      ? "Try another status or clear the filter."
+                      : "No payments recorded for this donor yet."
+                  }
+                  action={
+                    status ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          setPage(1);
+                          setStatus("");
+                        }}
+                      >
+                        Clear filter
+                      </Button>
+                    ) : null
+                  }
+                />
               ) : (
                 rows.map((r, idx) => {
                   const id = String(r?.id || idx);

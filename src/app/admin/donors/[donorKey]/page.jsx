@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -27,12 +27,11 @@ import DonorPaymentHistoryPanel from "../components/DonorPaymentHistoryPanel";
 import DonorActivityPanel from "../components/DonorActivityPanel";
 
 const TAB_VALUES = ["overview", "recurring", "payments", "activity"];
-const TAB_ITEMS = [
-  { value: "overview", label: "Overview" },
-  { value: "recurring", label: "Recurring Payments" },
-  { value: "payments", label: "Payment History" },
-  { value: "activity", label: "Activity" },
-];
+const TAB_PANEL_PARAMS = {
+  recurring: ["recurringStatus", "recurringPage", "recurringLimit"],
+  payments: ["paymentStatus", "paymentPage", "paymentLimit"],
+  activity: ["activityPage", "activityLimit"],
+};
 
 function decodeDonorKey(param) {
   const v = Array.isArray(param) ? param[0] : param;
@@ -104,19 +103,33 @@ const AdminDonorDetailPage = () => {
   const [editOpen, setEditOpen] = useState(false);
   const [tab, setTab] = useState("overview");
   const [visitedTabs, setVisitedTabs] = useState({ overview: true });
+  const tabBarWrapRef = useRef(null);
+
+  const scrollToTabs = useCallback(() => {
+    if (typeof window === "undefined") return;
+    requestAnimationFrame(() => {
+      const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      tabBarWrapRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "auto" : "smooth",
+        block: "nearest",
+      });
+    });
+  }, []);
 
   useEffect(() => {
     if (typeof window === "undefined") return undefined;
-    const syncFromUrl = () => {
+    const syncFromUrl = (shouldScroll = false) => {
       const raw = new URLSearchParams(window.location.search).get("tab");
       const next = TAB_VALUES.includes(raw) ? raw : "overview";
       setTab(next);
       setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
+      if (shouldScroll) scrollToTabs();
     };
-    syncFromUrl();
-    window.addEventListener("popstate", syncFromUrl);
-    return () => window.removeEventListener("popstate", syncFromUrl);
-  }, []);
+    syncFromUrl(false);
+    const handlePopState = () => syncFromUrl(true);
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
+  }, [scrollToTabs]);
 
   const changeTab = useCallback((next) => {
     if (!TAB_VALUES.includes(next) || next === tab) return;
@@ -124,11 +137,15 @@ const AdminDonorDetailPage = () => {
     setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
     if (typeof window === "undefined") return;
     const sp = new URLSearchParams(window.location.search);
+    for (const [panelName, keys] of Object.entries(TAB_PANEL_PARAMS)) {
+      if (panelName !== next) keys.forEach((key) => sp.delete(key));
+    }
     if (next === "overview") sp.delete("tab");
     else sp.set("tab", next);
     const qs = sp.toString();
     window.history.pushState({}, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-  }, [tab]);
+    scrollToTabs();
+  }, [tab, scrollToTabs]);
 
   const updateUrlParams = useCallback((patch) => {
     if (typeof window === "undefined") return;
@@ -254,6 +271,25 @@ const AdminDonorDetailPage = () => {
     scheduleCount > 0 ||
     (Array.isArray(breakdown?.funds) && breakdown.funds.length > 0);
   const givingLoading = donorLoading || (sectionLoading.breakdown && !breakdown);
+  const activityCount = Number(stats?.activityCount || 0);
+  const tabItems = [
+    { value: "overview", label: "Overview" },
+    {
+      value: "recurring",
+      label: "Recurring Payments",
+      badge: scheduleCount > 0 ? scheduleCount : undefined,
+    },
+    {
+      value: "payments",
+      label: "Payment History",
+      badge: paidCount > 0 ? paidCount : undefined,
+    },
+    {
+      value: "activity",
+      label: "Activity",
+      badge: activityCount > 0 ? activityCount : undefined,
+    },
+  ];
   return (
     <main className="min-h-full min-w-0 space-y-5 bg-muted/40 p-4 md:p-6">
       {donorError ? (
@@ -278,16 +314,25 @@ const AdminDonorDetailPage = () => {
         onBack={goBackToDonors}
       />
 
-      <AdminTabBar
-        items={TAB_ITEMS}
-        value={tab}
-        onChange={changeTab}
-        ariaLabel="Donor sections"
-      />
+      <div ref={tabBarWrapRef}>
+        <AdminTabBar
+          items={tabItems}
+          value={tab}
+          onChange={changeTab}
+          ariaLabel="Donor sections"
+          idPrefix="donor-detail"
+        />
+      </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className={`space-y-5 ${tab === "overview" ? "lg:col-span-2" : "lg:col-span-3"}`}>
-          <div className={tab === "overview" ? "space-y-5" : "hidden"}>
+          <div
+            id="donor-detail-panel-overview"
+            role="tabpanel"
+            aria-labelledby="donor-detail-tab-overview"
+            tabIndex={0}
+            className={tab === "overview" ? "space-y-5" : "hidden"}
+          >
             {givingLoading || hasGivingHistory ? (
               sectionErrors.breakdown ? (
                 <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
@@ -307,19 +352,37 @@ const AdminDonorDetailPage = () => {
           </div>
 
           {visitedTabs.recurring ? (
-            <div className={tab === "recurring" ? "" : "hidden"}>
+            <div
+              id="donor-detail-panel-recurring"
+              role="tabpanel"
+              aria-labelledby="donor-detail-tab-recurring"
+              tabIndex={0}
+              className={tab === "recurring" ? "" : "hidden"}
+            >
               <DonorRecurringPaymentsPanel donorKey={donorKey} onParamsChange={updateUrlParams} />
             </div>
           ) : null}
 
           {visitedTabs.payments ? (
-            <div className={tab === "payments" ? "" : "hidden"}>
+            <div
+              id="donor-detail-panel-payments"
+              role="tabpanel"
+              aria-labelledby="donor-detail-tab-payments"
+              tabIndex={0}
+              className={tab === "payments" ? "" : "hidden"}
+            >
               <DonorPaymentHistoryPanel donorKey={donorKey} onParamsChange={updateUrlParams} />
             </div>
           ) : null}
 
           {visitedTabs.activity ? (
-            <div className={tab === "activity" ? "" : "hidden"}>
+            <div
+              id="donor-detail-panel-activity"
+              role="tabpanel"
+              aria-labelledby="donor-detail-tab-activity"
+              tabIndex={0}
+              className={tab === "activity" ? "" : "hidden"}
+            >
               <DonorActivityPanel donorKey={donorKey} onParamsChange={updateUrlParams} />
             </div>
           ) : null}

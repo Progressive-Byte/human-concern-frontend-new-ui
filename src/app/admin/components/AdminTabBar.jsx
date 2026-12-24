@@ -10,7 +10,7 @@ const ACTIVE = "text-foreground";
 const IDLE =
   "text-muted-foreground after:bg-border hover:text-foreground hover:after:scale-x-50";
 
-const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
+const AdminTabBar = ({ items = [], value, onChange, ariaLabel, idPrefix = "" }) => {
   const barRef = useRef(null);
   const [indicator, setIndicator] = useState({ left: 0, width: 0, ready: false });
   const usesLinks = items.some((item) => item.href);
@@ -93,7 +93,7 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
       ref={barRef}
       aria-label={ariaLabel}
       role={usesLinks ? undefined : "tablist"}
-      className="relative flex flex-nowrap items-center gap-x-6 overflow-x-auto border-b border-border [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="hc-mini-scroll relative flex flex-nowrap items-center gap-x-6 overflow-x-auto border-b border-border pb-1"
     >
       {items.map((item, index) => {
         const active = item.value === value;
@@ -106,6 +106,7 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
           return (
             <Link
               key={item.value}
+              id={idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
               href={item.href}
               data-active={active}
               aria-current={active ? "page" : undefined}
@@ -120,6 +121,7 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
           return (
             <span
               key={item.value}
+              id={idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
               role="tab"
               aria-selected={false}
               aria-disabled="true"
@@ -137,9 +139,11 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel }) => {
         return (
           <button
             key={item.value}
+            id={idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
             type="button"
             role="tab"
             aria-selected={active}
+            aria-controls={idPrefix ? `${idPrefix}-panel-${item.value}` : undefined}
             data-active={active}
             tabIndex={active ? 0 : -1}
             onClick={() => onChange?.(item.value)}

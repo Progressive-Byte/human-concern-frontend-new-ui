@@ -52,7 +52,7 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
     <Card className="hc-animate-fade-up gap-0 ring-0">
       <CardHeader className="px-5 pt-4 pb-1">
         <CardTitle className="text-base">Giving Breakdown</CardTitle>
-        <CardAction className="text-sm font-medium text-muted-foreground">{formatCurrency(total, "USD")}</CardAction>
+        <CardAction className="text-sm font-medium text-muted-foreground">Total (USD): {formatCurrency(total, "USD")}</CardAction>
       </CardHeader>
 
       {!hasAny ? (

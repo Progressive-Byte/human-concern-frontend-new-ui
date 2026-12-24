@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getAdminDonorSchedules } from "@/services/admin";
 import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
@@ -178,7 +179,22 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
         </div>
       ) : rows.length === 0 ? (
         <Empty className="border-0 py-10">
-          <EmptyDescription>No recurring payments found.</EmptyDescription>
+          <EmptyDescription>
+            {status === "all" ? "No recurring payments found." : "No recurring payments match this filter."}
+          </EmptyDescription>
+          {status !== "all" ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                setPage(1);
+                setStatus("all");
+              }}
+            >
+              Clear filter
+            </Button>
+          ) : null}
         </Empty>
       ) : (
         <div className="w-full overflow-x-auto overflow-y-hidden">
@@ -224,7 +240,16 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
                     <TableCell className="py-3 text-muted-foreground">{payment}</TableCell>
                     <TableCell className="pr-4 py-3 text-right text-muted-foreground">
                       <div>{s?.nextDueDate ? formatDate(s.nextDueDate) : "—"}</div>
-                      {id ? <div className="mt-1 text-xs font-semibold text-foreground">View details →</div> : null}
+                      {id ? (
+                        <Link
+                          href={`/admin/schedules/${encodeURIComponent(id)}`}
+                          onClick={(event) => event.stopPropagation()}
+                          aria-label={`View details for ${fund === "—" ? campaignForm : fund}`}
+                          className="mt-1 inline-flex rounded-sm text-xs font-semibold text-foreground underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                        >
+                          View details →
+                        </Link>
+                      ) : null}
                     </TableCell>
                   </TableRow>
                 );
