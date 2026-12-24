@@ -1,6 +1,7 @@
 "use client";
 
 import { Plus } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -25,6 +26,7 @@ const FilterSelectPill = ({
   options = [],
   onChange,
   alwaysShowValue = false,
+  className = "",
 }) => {
   const items = options.map((option) => ({
     value: toValue(option.value),
@@ -41,9 +43,11 @@ const FilterSelectPill = ({
     >
       <SelectTrigger
         aria-label={label}
-        className={`h-8 w-fit gap-1.5 rounded-lg px-2.5 text-xs ${
-          hasValue && !alwaysShowValue ? "border-primary/40 bg-primary/5" : ""
-        }`}
+        className={cn(
+          "h-8 w-fit gap-1.5 rounded-lg px-2.5 text-xs",
+          hasValue && !alwaysShowValue ? "border-primary/40 bg-primary/5" : "",
+          className
+        )}
       >
         {showValue ? (
           <>

@@ -19,9 +19,11 @@ import {
   unpublishAdminCampaign,
 } from "@/services/admin";
 
-function buildMenu(status) {
+function buildMenu(status, showView = true) {
   const s = String(status || "").toLowerCase();
-  const items = [{ key: "view", label: "View" }, { key: "edit", label: "Edit" }];
+  const items = showView
+    ? [{ key: "view", label: "View" }, { key: "edit", label: "Edit" }]
+    : [{ key: "edit", label: "Edit" }];
 
   if (s === "draft") items.push({ key: "publish", label: "Publish" }, { key: "archive", label: "Archive" });
   if (s === "published") items.push({ key: "unpublish", label: "Unpublish" }, { key: "archive", label: "Archive" });
@@ -38,14 +40,14 @@ function getConfirmCopy(action) {
   return { title: "Confirm action", description: "" };
 }
 
-const CampaignRowActions = ({ item, onEdit, onRefresh }) => {
+const CampaignRowActions = ({ item, onEdit, onRefresh, showView = true }) => {
   const router = useRouter();
   const toast = useToast();
 
   const [confirmAction, setConfirmAction] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const menu = useMemo(() => buildMenu(item?.status), [item?.status]);
+  const menu = useMemo(() => buildMenu(item?.status, showView), [item?.status, showView]);
 
   async function runAction(action) {
     const id = item?.id;

@@ -146,7 +146,7 @@ const AdminCampaignsPage = () => {
   }
 
   return (
-    <main className="min-w-0 p-4 md:p-6 space-y-6">
+    <main className="min-w-0 p-4 md:p-6 space-y-4 md:space-y-6">
       <CampaignsHeader onCreate={openCreate} />
 
       <FundraisingTabs />
@@ -169,6 +169,11 @@ const AdminCampaignsPage = () => {
         hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
+        sort={filters.sort}
+        order={filters.order}
+        onSortChange={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         onClearFilters={clearFilters}
       />
 

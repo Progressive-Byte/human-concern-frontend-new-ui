@@ -116,12 +116,16 @@ const AdminTablePagination = ({
             <ChevronLeft />
           </Button>
 
+          <span className="px-1 text-xs font-medium text-muted-foreground sm:hidden">
+            Page {currentPage} of {pages}
+          </span>
+
           {pageItems.map((item) => {
             if (typeof item === "string") {
               return (
                 <span
                   key={item}
-                  className="grid size-8 max-lg:size-11 place-items-center text-sm text-muted-foreground"
+                  className="hidden size-8 max-lg:size-11 place-items-center text-sm text-muted-foreground sm:grid"
                   aria-hidden="true"
                 >
                   …
@@ -135,7 +139,7 @@ const AdminTablePagination = ({
                 key={item}
                 variant={isCurrent ? "default" : "ghost"}
                 size="icon"
-                className={`size-8 max-lg:size-11 px-0 text-sm font-medium ${
+                className={`hidden size-8 max-lg:size-11 px-0 text-sm font-medium sm:inline-flex ${
                   isCurrent ? "" : "text-muted-foreground"
                 }`}
                 onClick={() => goToPage(item)}

@@ -19,7 +19,7 @@ function DownloadIcon() {
   The same Data Export link on every admin page. `tables` are the export keys that belong to the
   page, so the export screen opens with those tables already selected.
 */
-const DataExportLink = ({ tables }) => {
+const DataExportLink = ({ tables, className = "" }) => {
   const { admin } = useAdminAuth();
 
   if (!tables || !adminHasPermission(admin, "data.export")) return null;
@@ -27,7 +27,7 @@ const DataExportLink = ({ tables }) => {
   return (
     <Link
       href={`/admin/data-export?tables=${encodeURIComponent(tables)}`}
-      className={buttonVariants({ variant: "outline", className: "gap-2" })}
+      className={buttonVariants({ variant: "outline", className: `gap-2 ${className}`.trim() })}
     >
       <DownloadIcon />
       Data Export

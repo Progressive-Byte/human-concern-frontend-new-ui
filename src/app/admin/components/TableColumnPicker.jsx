@@ -111,7 +111,7 @@ export default function TableColumnPicker({ tableKey, columns = [], className = 
             </span>
             <ChevronDown className="size-4 text-muted-foreground" />
           </PopoverTrigger>
-          <PopoverContent align="end" className="w-60 p-2">
+          <PopoverContent align="end" className="w-60 max-w-[calc(100vw-2rem)] p-2">
             <div className="px-2 py-1.5 text-xs font-semibold text-muted-foreground">Show columns</div>
             <div className="flex max-h-[320px] flex-col gap-0.5 overflow-y-auto">
               {columns.map((column) => {

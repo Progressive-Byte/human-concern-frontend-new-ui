@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, ChevronUp, ChevronsUpDown, Info } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown, Info } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import { formatCurrency } from "@/utils/helpers";
 import { Badge } from "@/components/ui/badge";
@@ -107,6 +107,97 @@ function GoalProgressCell({ item, rowCurrency }) {
   );
 }
 
+function CampaignsEmptyState({ hasActiveFilters, onClearFilters, onCreate }) {
+  return (
+    <div className="flex flex-col items-center justify-center py-10 text-center">
+      <p className="text-base font-semibold text-foreground">
+        {hasActiveFilters ? "No campaigns found" : "No campaigns yet"}
+      </p>
+      <p className="mt-1 text-sm text-muted-foreground">
+        {hasActiveFilters ? "No campaigns match these filters." : "Create your first fundraising campaign to get started."}
+      </p>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+        {hasActiveFilters ? (
+          <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+            Clear filters
+          </Button>
+        ) : null}
+        {onCreate ? (
+          <Button type="button" size="sm" onClick={onCreate}>
+            Create Campaign
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+function CampaignMobileCard({ item, currency, onEdit, onRefresh }) {
+  const rowCurrency = String(item?.currency || currency || "USD");
+  const raisedParts = Array.isArray(item?.raisedByCurrency) && item.raisedByCurrency.length
+    ? [...item.raisedByCurrency].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))
+    : [{ currency: rowCurrency, amount: Number(item?.raisedAmount || 0) }];
+  const publishedAt = item?.publishedAt;
+
+  return (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <Link
+            href={`/admin/campaigns/${item?.id}`}
+            className="flex items-start gap-1 text-sm font-semibold text-foreground"
+          >
+            <span className="min-w-0 break-words underline decoration-muted-foreground/40 underline-offset-2">
+              {item?.name || "—"}
+            </span>
+            <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+          </Link>
+          <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+            <StatusPill status={item?.status} />
+            {item?.ended ? (
+              <Badge variant="outline" className="border-border bg-muted text-muted-foreground">
+                Ended
+              </Badge>
+            ) : null}
+          </div>
+        </div>
+        <CampaignRowActions item={item} onEdit={onEdit} onRefresh={onRefresh} showView={false} />
+      </div>
+
+      <div className="space-y-2">
+        <div>
+          <div className="text-xs text-muted-foreground">Raised</div>
+          <div className="mt-1 flex flex-col gap-0.5 text-sm font-semibold tabular-nums text-foreground">
+            {raisedParts.map((part, index) => (
+              <span key={`${part.currency}-${index}`}>
+                {formatCurrency(part.amount, part.currency || rowCurrency)}
+              </span>
+            ))}
+          </div>
+        </div>
+        <GoalProgressCell item={item} rowCurrency={rowCurrency} />
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 text-xs">
+        <div>
+          <div className="text-muted-foreground">Unique Donors</div>
+          <div className="mt-1 text-sm font-semibold tabular-nums text-foreground">
+            {Number(item?.donorsCount || 0).toLocaleString()}
+          </div>
+        </div>
+        <div className="text-right">
+          <div className="text-muted-foreground">Created</div>
+          <div className="mt-1 text-sm font-medium text-foreground">{formatDate(item?.createdAt)}</div>
+        </div>
+      </div>
+
+      {publishedAt ? (
+        <div className="text-xs text-muted-foreground">Published {formatDate(publishedAt)}</div>
+      ) : null}
+    </div>
+  );
+}
+
 const CampaignsTable = ({
   items,
   currency = "USD",
@@ -129,9 +220,47 @@ const CampaignsTable = ({
 
   return (
     <div className="space-y-4">
+      <div className="space-y-3 sm:hidden">
+        {loading ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {[0, 1, 2].map((index) => (
+              <div key={index} className="space-y-3 p-4">
+                <Skeleton className="h-5 w-2/3 rounded-md" />
+                <Skeleton className="h-4 w-1/3 rounded-md" />
+                <Skeleton className="h-12 w-full rounded-lg" />
+              </div>
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="rounded-xl bg-card p-2">
+            <CampaignsEmptyState
+              hasActiveFilters={hasActiveFilters}
+              onClearFilters={onClearFilters}
+              onCreate={onCreate}
+            />
+          </div>
+        ) : (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {rows.map((item) => (
+              <CampaignMobileCard
+                key={item?.id || item?.slug || item?.name}
+                item={item}
+                currency={currency}
+                onEdit={onEdit}
+                onRefresh={onRefresh}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hidden sm:block">
       <TooltipProvider delay={100}>
         <div className="overflow-hidden rounded-xl bg-card/40 p-1">
-          <Table className={`${tableColumnClass("campaigns")} min-w-[860px]`}>
+          <Table
+            containerClassName="hc-table-scroll"
+            className={`${tableColumnClass("campaigns")} min-w-[860px]`}
+          >
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <SortableHead label="Campaign" field="name" sort={sort} order={order} onSort={onSort} />
@@ -157,7 +286,7 @@ const CampaignsTable = ({
                 <TableHead className="h-11 px-4 text-right text-xs font-semibold text-foreground">Unique Donors</TableHead>
                 <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
                 <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Published On</TableHead>
-                <TableHead className="relative sticky right-0 z-20 h-11 w-10 min-w-[40px] max-w-[40px] border-l border-border px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent text-right">
+                <TableHead className="relative sticky right-0 z-20 h-11 w-[52px] min-w-[52px] max-w-[52px] border-l border-border px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-foreground/10 before:to-transparent text-right lg:w-10 lg:min-w-[40px] lg:max-w-[40px]">
                   <span className="sr-only">Actions</span>
                 </TableHead>
               </TableRow>
@@ -207,7 +336,7 @@ const CampaignsTable = ({
 
                   return (
                     <TableRow key={item?.id || item?.slug || item?.name} className="group hover:bg-muted/50">
-                      <TableCell className="h-14 w-[300px] max-w-[300px] px-4 py-2">
+                      <TableCell className="h-14 w-[240px] max-w-[240px] px-4 py-2 lg:w-[300px] lg:max-w-[300px]">
                         <Tooltip>
                           <TooltipTrigger
                             render={
@@ -325,7 +454,7 @@ const CampaignsTable = ({
                         </Tooltip>
                       </TableCell>
 
-                      <TableCell className="relative sticky right-0 z-10 h-14 w-10 min-w-[40px] max-w-[40px] border-l border-border px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-black/10 before:to-transparent py-0 text-right group-hover:bg-muted">
+                      <TableCell className="relative sticky right-0 z-10 h-14 w-[52px] min-w-[52px] max-w-[52px] border-l border-border px-1 before:pointer-events-none before:absolute before:right-full before:top-0 before:-bottom-px before:w-6 before:bg-gradient-to-l before:from-foreground/10 before:to-transparent py-0 text-right group-hover:bg-muted lg:w-10 lg:min-w-[40px] lg:max-w-[40px]">
                         <CampaignRowActions item={item} onEdit={onEdit} onRefresh={onRefresh} />
                       </TableCell>
                     </TableRow>
@@ -336,6 +465,7 @@ const CampaignsTable = ({
           </Table>
         </div>
       </TooltipProvider>
+      </div>
 
       {pagination ? (
         <CampaignsPagination
