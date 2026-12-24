@@ -58,7 +58,7 @@ const ScheduleAdminActionsCard = ({ schedule, loading = false, onCancel, cancelL
             href="/admin/data-export?tables=schedule_revisions,transactions,donations"
             className={buttonVariants({ variant: "outline", className: "w-full" })}
           >
-            Export data
+            Open data export
           </Link>
         ) : null}
       </CardContent>

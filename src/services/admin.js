@@ -615,8 +615,14 @@ export function getAdminSchedules({ page, limit, sort, order, q, status } = {}) 
   return adminApiRequest(endpoint, { method: "GET" });
 }
 
-export function getAdminScheduleByDonationId(donationId) {
-  return adminApiRequest(`/admin/schedules/${donationId}`, { method: "GET" });
+export function getAdminScheduleByDonationId(donationId, params = {}) {
+  const sp = new URLSearchParams();
+  ["activityPage", "activityLimit", "historyPage", "historyLimit", "historyStatus"].forEach((key) => {
+    const value = params?.[key];
+    if (value !== undefined && value !== null && String(value).trim()) sp.set(key, String(value).trim());
+  });
+  const query = sp.toString();
+  return adminApiRequest(`/admin/schedules/${donationId}${query ? `?${query}` : ""}`, { method: "GET" });
 }
 
 export function cancelAdminSchedule(donationId) {

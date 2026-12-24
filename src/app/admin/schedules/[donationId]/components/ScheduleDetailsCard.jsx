@@ -2,7 +2,14 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { formatCurrency } from "@/utils/helpers";
+import CopyIdButton from "./CopyIdButton";
 
 function formatDate(value) {
   if (!value) return "";
@@ -47,7 +54,7 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
       : openEnded || installmentCount === null || installmentCount === undefined
         ? String(paymentsMade)
         : `${paymentsMade} / ${installmentCount}`;
-  const primaryCause = String(schedule?.primaryCauseLabel || "");
+
 
   return (
     <Card className="ring-0">
@@ -68,15 +75,26 @@ const ScheduleDetailsCard = ({ schedule, stats, loading = false }) => {
           <Field label="Payments made" loading={loading}>
             {valueOrUnset(paymentsMadeLabel)}
           </Field>
-          <Field label="Primary cause" loading={loading}>
-            {valueOrUnset(primaryCause)}
-          </Field>
           <Field label="Created on" loading={loading}>
             {valueOrUnset(createdAt)}
           </Field>
           <Field label="Recurring ID" loading={loading}>
             {recurringId ? (
-              <span className="break-all font-mono text-xs text-muted-foreground">{recurringId}</span>
+              <div className="flex min-w-0 items-center gap-1">
+                <TooltipProvider delay={100}>
+                  <Tooltip>
+                    <TooltipTrigger
+                      render={
+                        <span className="break-all font-mono text-xs text-muted-foreground">
+                          {recurringId}
+                        </span>
+                      }
+                    />
+                    <TooltipContent>{recurringId}</TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+                <CopyIdButton value={recurringId} label="recurring ID" />
+              </div>
             ) : (
               <span className="font-normal text-muted-foreground">Not set</span>
             )}

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { goBackOr } from "@/utils/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { cancelAdminSchedule, getAdminScheduleByDonationId, retryAdminScheduleInstallment } from "@/services/admin";
 import ScheduleDetailHeader from "./components/ScheduleDetailHeader";
@@ -55,6 +57,8 @@ function useHasPermission(perm) {
   }
 }
 
+const TAB_VALUES = ["overview", "activity", "payments"];
+
 const AdminScheduleDetailPage = () => {
   const toast = useToast();
   const router = useRouter();
@@ -70,7 +74,46 @@ const AdminScheduleDetailPage = () => {
   const [cancelConfirmOpen, setCancelConfirmOpen] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [retryingId, setRetryingId] = useState("");
+  const [tab, setTab] = useState("overview");
+  const [activityPage, setActivityPage] = useState(1);
+  const [activityLimit, setActivityLimit] = useState(20);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyLimit, setHistoryLimit] = useState(20);
+  const [historyStatus, setHistoryStatus] = useState("");
+  const tabBarWrapRef = useRef(null);
   const canRetrySchedule = useHasPermission("schedules.write");
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const syncFromUrl = () => {
+      const raw = new URLSearchParams(window.location.search).get("tab");
+      setTab(TAB_VALUES.includes(raw) ? raw : "overview");
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
+
+  function changeTab(next) {
+    if (!TAB_VALUES.includes(next) || next === tab) return;
+    setTab(next);
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (next === "overview") sp.delete("tab");
+      else sp.set("tab", next);
+      const qs = sp.toString();
+      window.history.replaceState({}, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+    }
+    if (typeof window !== "undefined") {
+      requestAnimationFrame(() => {
+        const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+        tabBarWrapRef.current?.scrollIntoView({
+          behavior: reduceMotion ? "auto" : "smooth",
+          block: "nearest",
+        });
+      });
+    }
+  }
 
   function refresh() {
     setRefreshKey((v) => v + 1);
@@ -84,7 +127,13 @@ const AdminScheduleDetailPage = () => {
       setLoading(true);
       setError("");
       try {
-        const res = await getAdminScheduleByDonationId(donationId);
+        const res = await getAdminScheduleByDonationId(donationId, {
+          activityPage,
+          activityLimit,
+          historyPage,
+          historyLimit,
+          historyStatus,
+        });
         if (!alive) return;
         setPayload(unwrapObject(res));
       } catch (e) {
@@ -101,13 +150,39 @@ const AdminScheduleDetailPage = () => {
     return () => {
       alive = false;
     };
-  }, [donationId, refreshKey]);
+  }, [donationId, refreshKey, activityPage, activityLimit, historyPage, historyLimit, historyStatus]);
 
   const schedule = payload?.schedule && typeof payload.schedule === "object" ? payload.schedule : payload?.data?.schedule || payload?.schedule || null;
   const allocatedCauses = payload?.allocatedCauses || null;
   const stats = payload?.stats || null;
   const recentActivity = Array.isArray(payload?.recentActivity) ? payload.recentActivity : [];
+  const activityPagination = payload?.activityPagination || null;
   const paymentHistory = payload?.paymentHistory || null;
+  const historyPagination = paymentHistory?.pagination || null;
+  const activityTotal = Number(activityPagination?.total ?? recentActivity.length);
+  const historyTotal = Number(
+    historyPagination?.total ??
+      (Array.isArray(paymentHistory?.items) ? paymentHistory.items.length : 0)
+  );
+  const initialLoading = loading && !payload;
+  const tabItems = [
+    { value: "overview", label: "Overview" },
+    {
+      value: "activity",
+      label: "Transaction Activity",
+      badge: activityTotal > 0 ? activityTotal : undefined,
+    },
+    {
+      value: "payments",
+      label: "Payment History",
+      badge: historyTotal > 0 ? historyTotal : undefined,
+    },
+  ];
+
+  function changeHistoryStatus(next) {
+    setHistoryStatus(next || "");
+    setHistoryPage(1);
+  }
 
   async function handleCancel() {
     if (!donationId) return;
@@ -144,48 +219,107 @@ const AdminScheduleDetailPage = () => {
       {error ? (
         <Alert variant="destructive">
           <AlertIcon size={16} />
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={refresh}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
       <ScheduleDetailHeader
         schedule={schedule}
-        loading={loading}
+        loading={initialLoading}
         onBack={() => goBackOr(router, "/admin/schedules")}
       />
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
-          <ScheduleDonorCard schedule={schedule} loading={loading} />
-          <ScheduleDetailsCard schedule={schedule} stats={stats} loading={loading} />
-          <ScheduleAllocatedCausesCard
-            allocatedCauses={allocatedCauses}
-            loading={loading}
-            currency={String(schedule?.currency || "USD")}
-          />
-          <ScheduleRecentActivityCard items={recentActivity} loading={loading} />
-        </div>
-
-        <div className="space-y-5">
-          <ScheduleStatsCard stats={stats} loading={loading} currency={String(schedule?.currency || "USD")} />
-          <ScheduleAdminActionsCard
-            schedule={schedule}
-            loading={loading}
-            onCancel={() => setCancelConfirmOpen(true)}
-            cancelLoading={cancelLoading}
-            onEmailDonor={() => setEmailOpen(true)}
-          />
-        </div>
+      <div ref={tabBarWrapRef}>
+        <AdminTabBar
+          items={tabItems}
+          value={tab}
+          onChange={changeTab}
+          ariaLabel="Recurring payment sections"
+          idPrefix="schedule-detail"
+        />
       </div>
 
-      <SchedulePaymentHistoryTable
-        paymentHistory={paymentHistory}
-        loading={loading}
-        canRetry={canRetrySchedule}
-        retryingId={retryingId}
-        onRetry={handleRetry}
-        openEnded={schedule?.openEnded === true}
-      />
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+        <div className={`space-y-5 ${tab === "overview" ? "lg:col-span-2" : "lg:col-span-3"}`}>
+          <div
+            id="schedule-detail-panel-overview"
+            role="tabpanel"
+            aria-labelledby="schedule-detail-tab-overview"
+            tabIndex={0}
+            className={tab === "overview" ? "space-y-5" : "hidden"}
+          >
+            <ScheduleDonorCard schedule={schedule} loading={initialLoading} />
+            <ScheduleDetailsCard schedule={schedule} stats={stats} loading={initialLoading} />
+            <ScheduleAllocatedCausesCard
+              allocatedCauses={allocatedCauses}
+              loading={initialLoading}
+              currency={String(schedule?.currency || "USD")}
+            />
+          </div>
+
+          <div
+            id="schedule-detail-panel-activity"
+            role="tabpanel"
+            aria-labelledby="schedule-detail-tab-activity"
+            tabIndex={0}
+            className={tab === "activity" ? "" : "hidden"}
+          >
+            <ScheduleRecentActivityCard
+              items={recentActivity}
+              loading={loading}
+              pagination={activityPagination}
+              onPageChange={setActivityPage}
+              onPageSizeChange={(next) => {
+                setActivityLimit(Number(next || 20));
+                setActivityPage(1);
+              }}
+            />
+          </div>
+
+          <div
+            id="schedule-detail-panel-payments"
+            role="tabpanel"
+            aria-labelledby="schedule-detail-tab-payments"
+            tabIndex={0}
+            className={tab === "payments" ? "" : "hidden"}
+          >
+            <SchedulePaymentHistoryTable
+              paymentHistory={paymentHistory}
+              loading={loading}
+              canRetry={canRetrySchedule}
+              retryingId={retryingId}
+              onRetry={handleRetry}
+              openEnded={schedule?.openEnded === true}
+              pagination={historyPagination}
+              status={historyStatus}
+              onStatusChange={changeHistoryStatus}
+              onPageChange={setHistoryPage}
+              onPageSizeChange={(next) => {
+                setHistoryLimit(Number(next || 20));
+                setHistoryPage(1);
+              }}
+            />
+          </div>
+        </div>
+
+        {tab === "overview" ? (
+          <div className="space-y-5">
+            <ScheduleStatsCard stats={stats} loading={initialLoading} currency={String(schedule?.currency || "USD")} />
+            <ScheduleAdminActionsCard
+              schedule={schedule}
+              loading={initialLoading}
+              onCancel={() => setCancelConfirmOpen(true)}
+              cancelLoading={cancelLoading}
+              onEmailDonor={() => setEmailOpen(true)}
+            />
+          </div>
+        ) : null}
+      </div>
 
       <ConfirmDialog
         open={cancelConfirmOpen}
