@@ -167,6 +167,8 @@ const FundDetailClient = () => {
   const campaignIds = searchParams.get("campaignIds") || "";
   const formIds = searchParams.get("formIds") || "";
   const page = searchParams.get("page") || "1";
+  const rawLimit = Number(searchParams.get("limit") || PAGE_LIMIT);
+  const pageLimit = [10, 15, 20, 50].includes(rawLimit) ? rawLimit : 20;
   const sort = searchParams.get("sort") === "amount" ? "amount" : DEFAULT_SORT;
   const order = searchParams.get("order") === "asc" ? "asc" : DEFAULT_ORDER;
 
@@ -186,7 +188,7 @@ const FundDetailClient = () => {
       try {
         const res = await getAdminFundDetail(fundCode, {
           page,
-          limit: PAGE_LIMIT,
+          limit: String(pageLimit),
           sort,
           order,
           currency,
@@ -215,7 +217,7 @@ const FundDetailClient = () => {
     return () => {
       alive = false;
     };
-  }, [fundCode, currency, from, to, campaignIds, formIds, page, sort, order, refreshKey]);
+  }, [fundCode, currency, from, to, campaignIds, formIds, page, pageLimit, sort, order, refreshKey]);
 
   const replaceParams = (mutate, { resetPage = true } = {}) => {
     const sp = new URLSearchParams(searchParams.toString());
@@ -260,6 +262,14 @@ const FundDetailClient = () => {
     );
   };
 
+  const setPageSize = (nextLimit) => {
+    const size = Number(nextLimit || pageLimit);
+    replaceParams((sp) => {
+      if (size === 20) sp.delete("limit");
+      else sp.set("limit", String(size));
+    });
+  };
+
   const goBack = () => {
     if (typeof window !== "undefined" && window.history.length > 1) {
       router.back();
@@ -279,7 +289,7 @@ const FundDetailClient = () => {
   const currentPage = Number(pagination?.page || page || 1);
   const totalPages = Number(pagination?.pages || pagination?.totalPages || 1);
   const total = Number(pagination?.total || items.length || 0);
-  const limit = Number(pagination?.limit || PAGE_LIMIT);
+  const limit = Number(pagination?.limit || pageLimit);
 
   const amountParts = (() => {
     if (!summary) return [];
@@ -520,6 +530,8 @@ const FundDetailClient = () => {
             onPrev={() => setPage(Math.max(1, currentPage - 1))}
             onNext={() => setPage(Math.min(totalPages, currentPage + 1))}
             onPageChange={setPage}
+            pageSize={limit}
+            onPageSizeChange={setPageSize}
             disabled={loading}
             summary={<PaginationSummary page={currentPage} limit={limit} total={total} label="payments" />}
           />
