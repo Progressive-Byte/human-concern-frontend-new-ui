@@ -30,7 +30,7 @@ const ShareList = ({ rows = [], loading, emptyText = "No data in this period.", 
   }
 
   return (
-    <div className="space-y-2 p-2">
+    <div className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
       {rows.map((row) => (
         <div key={row.key} className="rounded-lg bg-muted/40 px-5 py-3.5">
           <div className="flex items-start justify-between gap-4">

@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { formatCurrency } from "@/utils/helpers";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -22,11 +24,70 @@ function formatBucketLabel(value, bucket) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-const trendConfig = { amount: { label: "Total Raised", color: "var(--chart-1)" } };
+const trendConfig = { amount: { label: "Total Committed", color: "var(--chart-1)" } };
 const zakatConfig = { amount: { label: "Zakat Raised", color: "var(--chart-2)" } };
 const amountConfig = { amount: { label: "Amount", color: "var(--chart-1)" } };
 
+function ViewDataButton({ expanded, onClick }) {
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={onClick}
+      aria-expanded={expanded}
+      className="h-7 px-2 text-xs text-muted-foreground"
+    >
+      {expanded ? "View chart" : "View data"}
+    </Button>
+  );
+}
+
+function ChartDataTable({ caption, columns, rows }) {
+  return (
+    <div className="hc-mini-scroll max-h-[280px] overflow-auto rounded-lg bg-muted/30 p-2">
+      <table className="w-full min-w-[260px] border-collapse text-xs">
+        <caption className="sr-only">{caption}</caption>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th
+                key={column.key}
+                scope="col"
+                className={`border-b border-border px-2 py-1.5 font-medium text-muted-foreground ${
+                  column.align === "right" ? "text-right" : "text-left"
+                }`}
+              >
+                {column.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row, index) => (
+            <tr key={index} className="border-b border-border/60 last:border-0">
+              {columns.map((column) => (
+                <td
+                  key={column.key}
+                  className={`px-2 py-1.5 text-foreground ${
+                    column.align === "right" ? "text-right tabular-nums" : "text-left"
+                  }`}
+                >
+                  {row[column.key]}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 const OverviewSection = ({ overview, range, currency = "USD", loading, totalRaised = 0 }) => {
+  const [showTrendData, setShowTrendData] = useState(false);
+  const [showZakatData, setShowZakatData] = useState(false);
+  const [showAmountData, setShowAmountData] = useState(false);
   const money = (value) => formatCurrency(Number(value || 0), currency);
   const trend = overview?.trend || [];
   const zakat = overview?.zakat || { total: 0, donations: 0, trend: [] };
@@ -45,20 +106,42 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               {bucket === "month" ? "Monthly" : bucket === "week" ? "Weekly" : "Daily"} committed donations
             </CardDescription>
           </div>
-          <div className="text-right">
-            <div className="text-xs text-muted-foreground">Committed in range</div>
-            <div className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
-              {money(totalRaised)}
+          <div className="flex items-start gap-2">
+            <div className="text-right">
+              <div className="text-xs text-muted-foreground">Committed in range</div>
+              <div className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+                {money(totalRaised)}
+              </div>
             </div>
+            {!loading && trend.length > 0 ? (
+              <ViewDataButton expanded={showTrendData} onClick={() => setShowTrendData((v) => !v)} />
+            ) : null}
           </div>
         </CardHeader>
         <CardContent className="px-5 pb-5 pt-0">
+          {!loading && trend.length > 0 ? (
+            <p className="sr-only">
+              Donation trend chart: {money(totalRaised)} committed across {pluralize(trend.length, bucket === "month" ? "month" : bucket === "week" ? "week" : "day")}.
+            </p>
+          ) : null}
           {loading ? (
             <Skeleton className="h-[300px] w-full rounded-xl" />
           ) : trend.length === 0 ? (
             <div className="flex h-[300px] items-center justify-center text-sm text-muted-foreground">
               No donations in this period.
             </div>
+          ) : showTrendData ? (
+            <ChartDataTable
+              caption="Donation trend data"
+              columns={[
+                { key: "period", label: bucket === "month" ? "Month" : bucket === "week" ? "Week" : "Date" },
+                { key: "amount", label: "Amount", align: "right" },
+              ]}
+              rows={trend.map((row) => ({
+                period: formatBucketLabel(row.bucket, bucket),
+                amount: money(row.amount),
+              }))}
+            />
           ) : (
             <ChartContainer config={trendConfig} className="h-[300px] w-full">
               <AreaChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
@@ -100,17 +183,39 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               <CardTitle>Zakat Raised</CardTitle>
               <CardDescription>Zakat-eligible causes only</CardDescription>
             </div>
-            <div className="text-right text-base font-semibold tabular-nums text-foreground">
-              {money(zakat.total)}
+            <div className="flex items-start gap-2">
+              <div className="text-right text-base font-semibold tabular-nums text-foreground">
+                {money(zakat.total)}
+              </div>
+              {!loading && zakat.total && Array.isArray(zakat.trend) && zakat.trend.length > 0 ? (
+                <ViewDataButton expanded={showZakatData} onClick={() => setShowZakatData((v) => !v)} />
+              ) : null}
             </div>
           </CardHeader>
           <CardContent className="px-5 pb-5 pt-0">
+            {!loading && zakat.total && Array.isArray(zakat.trend) && zakat.trend.length > 0 ? (
+              <p className="sr-only">
+                Zakat raised chart: {money(zakat.total)} from {pluralize(zakat.donations, "donation")} across {pluralize(zakat.trend.length, bucket === "month" ? "month" : bucket === "week" ? "week" : "day")}.
+              </p>
+            ) : null}
             {loading ? (
               <Skeleton className="h-[200px] w-full rounded-xl" />
             ) : !zakat.total || !Array.isArray(zakat.trend) || zakat.trend.length === 0 ? (
               <div className="flex h-[200px] items-center justify-center text-sm text-muted-foreground">
                 No zakat donations in this period.
               </div>
+            ) : showZakatData ? (
+              <ChartDataTable
+                caption="Zakat raised data"
+                columns={[
+                  { key: "period", label: bucket === "month" ? "Month" : bucket === "week" ? "Week" : "Date" },
+                  { key: "amount", label: "Amount", align: "right" },
+                ]}
+                rows={zakat.trend.map((row) => ({
+                  period: formatBucketLabel(row.bucket, bucket),
+                  amount: money(row.amount),
+                }))}
+              />
             ) : (
               <ChartContainer config={zakatConfig} className="h-[200px] w-full">
                 <AreaChart data={zakat.trend} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
@@ -151,17 +256,41 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               <CardTitle>Donation Amounts</CardTitle>
               <CardDescription>Paid donations grouped by amount</CardDescription>
             </div>
-            <div className="text-right text-sm text-muted-foreground">
-              {pluralize(amountDonations, "donation")}
+            <div className="flex items-start gap-2">
+              <div className="pt-1 text-right text-sm text-muted-foreground">
+                {pluralize(amountDonations, "donation")}
+              </div>
+              {!loading && hasAmountBuckets ? (
+                <ViewDataButton expanded={showAmountData} onClick={() => setShowAmountData((v) => !v)} />
+              ) : null}
             </div>
           </CardHeader>
           <CardContent className="px-5 pb-5 pt-0">
+            {!loading && hasAmountBuckets ? (
+              <p className="sr-only">
+                Donation amounts chart: {pluralize(amountDonations, "donation")} across {pluralize(amountBuckets.length, "amount range")}.
+              </p>
+            ) : null}
             {loading ? (
               <Skeleton className="h-[200px] w-full rounded-xl" />
             ) : !hasAmountBuckets ? (
               <div className="flex h-[200px] items-center justify-center text-sm text-muted-foreground">
                 No donations in this period.
               </div>
+            ) : showAmountData ? (
+              <ChartDataTable
+                caption="Donation amounts data"
+                columns={[
+                  { key: "range", label: "Amount range" },
+                  { key: "donations", label: "Donations", align: "right" },
+                  { key: "amount", label: "Amount", align: "right" },
+                ]}
+                rows={amountBuckets.map((row) => ({
+                  range: row.label,
+                  donations: Number(row.count || 0).toLocaleString(),
+                  amount: money(row.amount),
+                }))}
+              />
             ) : (
               <ChartContainer config={amountConfig} className="h-[200px] w-full">
                 <BarChart data={amountBuckets} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>

@@ -15,6 +15,45 @@ function Metric({ label, value, sub }) {
   );
 }
 
+const RANGE_LABELS = {
+  today: "Today",
+  mtd: "Month to date",
+  ytd: "Year to date",
+  last7: "Last 7 days",
+  last30: "Last 30 days",
+  last4weeks: "Last 4 weeks",
+  last6months: "Last 6 months",
+  last12months: "Last 12 months",
+  quarter: "Quarter to date",
+  all: "All time",
+  custom: "Custom range",
+};
+
+function formatIsoDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+}
+
+function periodLabel(range) {
+  if (!range || typeof range !== "object") return "";
+  const label = RANGE_LABELS[String(range.kind || "").toLowerCase()] || "Selected period";
+  const start = formatIsoDate(range.start);
+  const end = formatIsoDate(range.end);
+  if (String(range.kind).toLowerCase() === "all") {
+    return end ? `${label} · through ${end} (UTC)` : `${label} (UTC)`;
+  }
+  if (!start && !end) return `${label} (UTC)`;
+  if (!start || start === end) return `${label} · ${start || end} (UTC)`;
+  return `${label} · ${start} – ${end} (UTC)`;
+}
+
 function SmallStat({ label, value }) {
   return (
     <div className="flex items-center justify-between gap-3 sm:block">
@@ -24,10 +63,14 @@ function SmallStat({ label, value }) {
   );
 }
 
-const AnalyticsKpiCards = ({ summary, loading }) => {
+const AnalyticsKpiCards = ({ summary, range, loading }) => {
   if (loading) {
     return (
       <Card className="gap-0 overflow-hidden py-0 ring-0">
+        <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-1">
+          <Skeleton className="h-3.5 w-64 rounded-md" />
+          <Skeleton className="h-3.5 w-28 rounded-md" />
+        </div>
         <div className="grid grid-cols-2 gap-2 p-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className="rounded-lg bg-muted/40 px-5 py-4">
@@ -46,13 +89,18 @@ const AnalyticsKpiCards = ({ summary, loading }) => {
 
   const currency = summary?.currency || "USD";
   const kpis = summary?.kpis || {};
+  const period = periodLabel(range || summary?.range);
   const donors = kpis.donors || { total: 0 };
   const money = (value) => formatCurrency(Number(value || 0), currency);
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-5 pt-4 pb-1 text-xs text-muted-foreground">
+        <span>{period || "Selected period"}</span>
+        <span>All amounts in {currency}</span>
+      </div>
       <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 lg:grid-cols-4">
-        <Metric label="Total Raised" value={money(kpis.committed)} sub="Committed donations" />
+        <Metric label="Total Committed" value={money(kpis.committed)} sub="Donations promised in period" />
         <Metric label="Collected" value={money(kpis.collected)} sub="Payments received" />
         <Metric
           label="Weekly Average"

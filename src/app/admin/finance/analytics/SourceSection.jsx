@@ -63,7 +63,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
             No attributed donations in this period.
           </div>
         ) : (
-          <div className="space-y-2 p-2">
+          <div className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
             {rows.map((row, index) => {
               const percent = totalCommitted > 0
                 ? Math.round((Number(row.committed || 0) / totalCommitted) * 1000) / 10

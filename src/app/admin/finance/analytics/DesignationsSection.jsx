@@ -28,7 +28,7 @@ function FundsCard({ data, loading, currency }) {
           No fund donations in this period.
         </div>
       ) : (
-        <CardContent className="space-y-2 p-2">
+        <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
           {items.map((fund, index) => (
             <div key={`${fund.fundCode}-${index}`} className="rounded-lg bg-muted/40 px-5 py-3.5">
               <div className="flex items-start justify-between gap-4">
@@ -102,7 +102,7 @@ function DesignationsCard({ data, loading, currency }) {
           <Skeleton className="h-16 w-full rounded-lg" />
         </div>
       ) : (
-        <CardContent className="space-y-2 p-2">
+        <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
           {items.map((d) => {
             const percent = total > 0 ? Math.round((d.amount / total) * 1000) / 10 : 0;
             return (
@@ -173,7 +173,7 @@ function CampaignsCard({ data, loading, currency }) {
             {Number(counts.ended || 0).toLocaleString()} ended
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2 p-2">
+        <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
           {topAmount.length === 0 ? (
             <div className="px-5 py-8 text-center text-sm text-muted-foreground">
               No campaigns in this period.
@@ -199,7 +199,7 @@ function CampaignsCard({ data, loading, currency }) {
           <CardTitle>Top campaigns by volume</CardTitle>
           <CardDescription>Most donations in the selected period</CardDescription>
         </CardHeader>
-        <CardContent className="space-y-2 p-2">
+        <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
           {topVolume.length === 0 ? (
             <div className="px-5 py-8 text-center text-sm text-muted-foreground">
               No campaigns in this period.
@@ -230,7 +230,7 @@ function CampaignsCard({ data, loading, currency }) {
             No campaigns with a target yet.
           </div>
         ) : (
-          <CardContent className="hc-mini-scroll max-h-[360px] space-y-2 overflow-y-auto p-2">
+          <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
             {goals.map((c, i) => {
               const percent = c.goalPercent === null || c.goalPercent === undefined
                 ? null

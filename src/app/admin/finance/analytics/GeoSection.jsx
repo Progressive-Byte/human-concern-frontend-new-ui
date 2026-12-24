@@ -16,7 +16,7 @@ const GeoSection = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <CardContent className="hc-mini-scroll max-h-[440px] overflow-y-auto p-0">
+      <CardContent className="p-0">
         <ShareList
           rows={rows}
           loading={loading}

@@ -10,6 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 const PRESETS = [
   { value: "today", label: "Today" },
   { value: "last7", label: "Last 7 days" },
+  { value: "last30", label: "Last 30 days" },
   { value: "last4weeks", label: "Last 4 weeks" },
   { value: "last6months", label: "Last 6 months" },
   { value: "last12months", label: "Last 12 months" },

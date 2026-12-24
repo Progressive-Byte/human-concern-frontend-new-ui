@@ -8,6 +8,7 @@ import {
   buildReportQuery,
 } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import AnalyticsFilterBar from "./AnalyticsFilterBar";
 import AnalyticsKpiCards from "./AnalyticsKpiCards";
 import AnalyticsSectionNav from "./AnalyticsSectionNav";
@@ -66,6 +67,9 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [retryKey, setRetryKey] = useState(0);
+  const [optionsError, setOptionsError] = useState("");
+  const [optionsRetryKey, setOptionsRetryKey] = useState(0);
 
   const updateFilters = useCallback(
     (patch) => {
@@ -94,18 +98,20 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
 
   useEffect(() => {
     let alive = true;
+    setOptionsError("");
     getAdminReportFilterOptions()
       .then((res) => {
         if (!alive) return;
         setOptions(res?.data || {});
       })
       .catch(() => {
-        // Filter dropdowns are optional; the analytics page still works without them.
+        if (!alive) return;
+        setOptionsError("Filter options failed to load.");
       });
     return () => {
       alive = false;
     };
-  }, []);
+  }, [optionsRetryKey]);
 
   useEffect(() => {
     let alive = true;
@@ -119,6 +125,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
       } catch (err) {
         if (!alive) return;
         setError(err?.message || "Failed to load analytics.");
+        setData(null);
       } finally {
         if (alive) setLoading(false);
       }
@@ -128,7 +135,7 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
       alive = false;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [filterKey, refreshSignal]);
+  }, [filterKey, refreshSignal, retryKey]);
 
   const currency = data?.currency || "USD";
 
@@ -139,21 +146,30 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
         options={options}
         onChange={updateFilters}
         onReset={resetFilters}
+        optionsError={optionsError}
+        onRetryOptions={() => setOptionsRetryKey((key) => key + 1)}
       />
 
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => setRetryKey((key) => key + 1)}>
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
-      <AnalyticsKpiCards summary={data?.summary} loading={loading} />
+      {!error ? (
+        <>
+          <AnalyticsKpiCards summary={data?.summary} range={data?.range} loading={loading} />
 
-      <div className="sticky top-2 z-20 rounded-xl bg-card p-1 ring-0 xl:hidden">
-        <AnalyticsSectionNav />
-      </div>
+          <div className="sticky top-2 z-20 rounded-xl bg-card p-1 ring-0 xl:hidden">
+            <AnalyticsSectionNav />
+          </div>
 
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_180px]">
+          <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_180px]">
         <div className="min-w-0 space-y-8">
           <section id="analytics-overview" className="scroll-mt-24 space-y-3">
             <SectionHeading
@@ -241,12 +257,14 @@ const FinanceAnalyticsTab = ({ refreshSignal = 0 }) => {
           </section>
         </div>
 
-        <aside className="hidden xl:block">
-          <div className="sticky top-4 rounded-xl bg-card p-3">
-            <AnalyticsSectionNav />
+            <aside className="hidden xl:block">
+              <div className="sticky top-4 rounded-xl bg-card p-3">
+                <AnalyticsSectionNav />
+              </div>
+            </aside>
           </div>
-        </aside>
-      </div>
+        </>
+      ) : null}
     </div>
   );
 };
