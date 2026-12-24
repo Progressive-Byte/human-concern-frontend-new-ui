@@ -31,7 +31,7 @@ function FundsCard({ data, loading, currency }) {
         <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
           {items.map((fund, index) => (
             <div key={`${fund.fundCode}-${index}`} className="rounded-lg bg-muted/40 px-5 py-3.5">
-              <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {fund.fundCode ? (
@@ -39,13 +39,9 @@ function FundsCard({ data, loading, currency }) {
                         {fund.fundCode}
                       </span>
                     ) : null}
-                    <span className="truncate text-sm font-medium text-foreground" title={fund.fundName}>
+                    <span className="break-words text-sm font-medium text-foreground sm:truncate" title={fund.fundName}>
                       {fund.fundName}
                     </span>
-                  </div>
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    {pluralize(fund.donationCount, "donation")} ·{" "}
-                    {money(fund.oneTimeAmount)} one-time · {money(fund.recurringAmount)} recurring
                   </div>
                 </div>
                 <div className="shrink-0 text-right">
@@ -56,6 +52,13 @@ function FundsCard({ data, loading, currency }) {
                     {Number(fund.percentOfTotal || 0)}%
                   </div>
                 </div>
+              </div>
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+                <span>{pluralize(fund.donationCount, "donation")}</span>
+                <span aria-hidden="true">·</span>
+                <span>{money(fund.oneTimeAmount)} one-time</span>
+                <span aria-hidden="true">·</span>
+                <span>{money(fund.recurringAmount)} recurring</span>
               </div>
               <Progress
                 value={Math.min(100, Number(fund.percentOfTotal || 0))}
@@ -109,7 +112,7 @@ function DesignationsCard({ data, loading, currency }) {
               <div key={d.designation} className="rounded-lg bg-muted/40 px-5 py-3.5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <div className="truncate text-sm font-medium text-foreground" title={d.designation}>
+                    <div className="break-words text-sm font-medium text-foreground sm:truncate" title={d.designation}>
                       {d.designation}
                     </div>
                     <div className="mt-1 text-xs text-muted-foreground">
@@ -181,7 +184,7 @@ function CampaignsCard({ data, loading, currency }) {
           ) : (
             topAmount.map((c, i) => (
               <div key={c.campaignId || i} className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-5 py-3">
-                <div className="min-w-0 truncate text-sm text-foreground" title={c.campaignName}>
+                <div className="min-w-0 break-words text-sm text-foreground sm:truncate" title={c.campaignName}>
                   <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                   {c.campaignName}
                 </div>
@@ -207,7 +210,7 @@ function CampaignsCard({ data, loading, currency }) {
           ) : (
             topVolume.map((c, i) => (
               <div key={c.campaignId || i} className="flex items-center justify-between gap-3 rounded-lg bg-muted/40 px-5 py-3">
-                <div className="min-w-0 truncate text-sm text-foreground" title={c.campaignName}>
+                <div className="min-w-0 break-words text-sm text-foreground sm:truncate" title={c.campaignName}>
                   <span className="mr-2 text-muted-foreground">{i + 1}.</span>
                   {c.campaignName}
                 </div>
@@ -239,7 +242,7 @@ function CampaignsCard({ data, loading, currency }) {
                 <div key={c.campaignId || i} className="rounded-lg bg-muted/40 px-5 py-3.5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-foreground" title={c.campaignName}>
+                      <div className="break-words text-sm font-medium text-foreground sm:truncate" title={c.campaignName}>
                         {c.campaignName}
                       </div>
                       <div className="mt-0.5 text-xs text-muted-foreground">

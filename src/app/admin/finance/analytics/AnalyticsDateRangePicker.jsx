@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -55,6 +55,19 @@ function fromISODate(value) {
   return Number.isNaN(date.getTime()) ? undefined : date;
 }
 
+function useIsMobile(query = "(max-width: 767px)") {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
 function formatDisplay(value) {
   const date = value instanceof Date ? value : fromISODate(value);
   if (!date || Number.isNaN(date.getTime())) return "";
@@ -89,6 +102,7 @@ function presetRange(kind) {
 }
 
 const AnalyticsDateRangePicker = ({ filters, onChange }) => {
+  const isMobile = useIsMobile();
   const [open, setOpen] = useState(false);
   const [draftPreset, setDraftPreset] = useState("mtd");
   const [draftRange, setDraftRange] = useState({ from: undefined, to: undefined });
@@ -167,13 +181,13 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
         <ChevronDown className="size-4 text-muted-foreground" />
       </PopoverTrigger>
 
-      <PopoverContent align="start" className="w-auto max-w-[calc(100vw-2rem)] p-0">
+      <PopoverContent align="start" className="hc-mini-scroll max-h-[calc(100dvh-2rem)] w-auto max-w-[calc(100vw-2rem)] overflow-y-auto p-0">
         <div className="flex flex-col md:flex-row">
           <div className="w-full p-2 md:w-44">
             <div className="px-2 py-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
               Date range
             </div>
-            <div className="flex flex-col gap-0.5">
+            <div className="hc-mini-scroll flex gap-1 overflow-x-auto pb-1 md:flex-col md:gap-0.5 md:overflow-visible md:pb-0">
               {PRESETS.map((preset) => {
                 const active = draftPreset === preset.value;
                 return (
@@ -181,7 +195,7 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
                     key={preset.value}
                     type="button"
                     onClick={() => choosePreset(preset.value)}
-                    className={`flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left text-sm transition-colors ${
+                    className={`flex shrink-0 items-center justify-between gap-2 whitespace-nowrap rounded-md px-2.5 py-1.5 text-left text-sm transition-colors md:w-full ${
                       active
                         ? "bg-muted font-medium text-foreground"
                         : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
@@ -213,7 +227,7 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
 
             <Calendar
               mode="range"
-              numberOfMonths={2}
+              numberOfMonths={isMobile ? 1 : 2}
               selected={calendarSelected}
               onSelect={(range) => {
                 if (!range?.from) return;
@@ -225,7 +239,7 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
             />
 
             <div className="mt-3 flex justify-end">
-              <Button type="button" size="sm" onClick={apply} disabled={!canApply}>
+              <Button type="button" size="sm" onClick={apply} disabled={!canApply} className="h-8">
                 Apply
               </Button>
             </div>

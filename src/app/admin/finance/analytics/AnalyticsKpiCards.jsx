@@ -7,9 +7,9 @@ import { pluralize } from "./pluralize";
 
 function Metric({ label, value, sub }) {
   return (
-    <div className="rounded-lg bg-muted/40 px-5 py-4">
+    <div className="min-w-0 rounded-lg bg-muted/40 px-3 py-3 sm:px-5 sm:py-4">
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1.5 text-2xl font-semibold tracking-tight tabular-nums text-foreground">{value}</div>
+      <div className="mt-1.5 break-words text-xl font-semibold tracking-tight tabular-nums text-foreground sm:text-2xl">{value}</div>
       {sub ? <div className="mt-1 text-xs text-muted-foreground">{sub}</div> : null}
     </div>
   );
@@ -56,9 +56,9 @@ function periodLabel(range) {
 
 function SmallStat({ label, value }) {
   return (
-    <div className="flex items-center justify-between gap-3 sm:block">
+    <div className="min-w-0">
       <div className="text-xs text-muted-foreground">{label}</div>
-      <div className="text-sm font-semibold tabular-nums text-foreground sm:mt-1">{value}</div>
+      <div className="mt-0.5 break-words text-sm font-semibold tabular-nums text-foreground sm:mt-1">{value}</div>
     </div>
   );
 }
@@ -73,10 +73,10 @@ const AnalyticsKpiCards = ({ summary, range, loading }) => {
         </div>
         <div className="grid grid-cols-2 gap-2 p-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-lg bg-muted/40 px-5 py-4">
-              <Skeleton className="h-3.5 w-24 rounded-md" />
-              <Skeleton className="mt-2 h-7 w-28 rounded-md" />
-              <Skeleton className="mt-2 h-3 w-32 rounded-md" />
+            <div key={i} className="rounded-lg bg-muted/40 px-3 py-3 sm:px-5 sm:py-4">
+              <Skeleton className="h-3.5 w-20 rounded-md" />
+              <Skeleton className="mt-2 h-7 w-24 rounded-md" />
+              <Skeleton className="mt-2 h-3 w-full rounded-md" />
             </div>
           ))}
         </div>
@@ -99,7 +99,7 @@ const AnalyticsKpiCards = ({ summary, range, loading }) => {
         <span>{period || "Selected period"}</span>
         <span>All amounts in {currency}</span>
       </div>
-      <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 p-2 lg:grid-cols-4">
         <Metric label="Total Committed" value={money(kpis.committed)} sub="Donations promised in period" />
         <Metric label="Collected" value={money(kpis.collected)} sub="Payments received" />
         <Metric

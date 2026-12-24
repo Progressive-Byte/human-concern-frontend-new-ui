@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export const ANALYTICS_SECTIONS = [
   { id: "analytics-overview", label: "Overview" },
@@ -15,6 +15,7 @@ export const ANALYTICS_SECTIONS = [
 
 const AnalyticsSectionNav = ({ className = "" }) => {
   const [activeId, setActiveId] = useState(ANALYTICS_SECTIONS[0].id);
+  const navRef = useRef(null);
 
   useEffect(() => {
     const sections = ANALYTICS_SECTIONS.map((section) => document.getElementById(section.id)).filter(Boolean);
@@ -63,6 +64,15 @@ const AnalyticsSectionNav = ({ className = "" }) => {
     };
   }, []);
 
+  useEffect(() => {
+    const nav = navRef.current;
+    const active = nav?.querySelector('[data-active="true"]');
+    if (!nav || !active || nav.scrollWidth <= nav.clientWidth) return;
+    const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    const left = active.offsetLeft - (nav.clientWidth - active.offsetWidth) / 2;
+    nav.scrollTo({ left: Math.max(0, left), behavior: reduceMotion ? "auto" : "smooth" });
+  }, [activeId]);
+
   function scrollToSection(id) {
     const el = document.getElementById(id);
     if (el) {
@@ -73,16 +83,17 @@ const AnalyticsSectionNav = ({ className = "" }) => {
 
   return (
     <nav aria-label="Analytics sections" className={className}>
-      <div className="mb-1.5 px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+      <div className="mb-1.5 hidden px-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground xl:block">
         Sections
       </div>
-      <ul className="hc-mini-scroll flex gap-1 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
+      <ul ref={navRef} className="hc-mini-scroll flex gap-1 overflow-x-auto pb-1 xl:flex-col xl:overflow-visible xl:pb-0">
         {ANALYTICS_SECTIONS.map((section) => {
           const isActive = activeId === section.id;
           return (
             <li key={section.id} className="shrink-0">
               <button
                 type="button"
+                data-active={isActive}
                 onClick={() => scrollToSection(section.id)}
                 className={`w-full whitespace-nowrap rounded-md px-3 py-2 text-left text-sm transition-colors ${
                   isActive

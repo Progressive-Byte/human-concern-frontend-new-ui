@@ -45,7 +45,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
               size="sm"
               variant={tab === t.key ? "default" : "ghost"}
               onClick={() => setTab(t.key)}
-              className="h-7 rounded-md px-3 text-xs"
+              className="h-8 rounded-md px-3 text-xs"
             >
               {t.label}
             </Button>
@@ -72,7 +72,10 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
                 <div key={`${row.source}-${row.medium}-${row.campaign}-${index}`} className="rounded-lg bg-muted/40 px-5 py-3.5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium text-foreground">
+                      <div
+                        className="break-words text-sm font-medium text-foreground sm:truncate"
+                        title={row.source || "Direct"}
+                      >
                         {row.source || "Direct"}
                       </div>
                       {[row.medium, row.campaign].filter(Boolean).length ? (

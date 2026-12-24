@@ -24,6 +24,20 @@ function formatBucketLabel(value, bucket) {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
+function compactMoney(value, currency) {
+  const amount = Number(value) || 0;
+  try {
+    return new Intl.NumberFormat("en-US", {
+      style: "currency",
+      currency,
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }).format(amount);
+  } catch {
+    return `$${Math.round(amount).toLocaleString()}`;
+  }
+}
+
 const trendConfig = { amount: { label: "Total Committed", color: "var(--chart-1)" } };
 const zakatConfig = { amount: { label: "Zakat Raised", color: "var(--chart-2)" } };
 const amountConfig = { amount: { label: "Amount", color: "var(--chart-1)" } };
@@ -36,7 +50,7 @@ function ViewDataButton({ expanded, onClick }) {
       size="sm"
       onClick={onClick}
       aria-expanded={expanded}
-      className="h-7 px-2 text-xs text-muted-foreground"
+      className="h-8 px-2 text-xs text-muted-foreground"
     >
       {expanded ? "View chart" : "View data"}
     </Button>
@@ -99,15 +113,15 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
   return (
     <div className="space-y-4">
       <Card className="gap-0 overflow-hidden py-0 ring-0">
-        <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 py-4">
+        <CardHeader className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             <CardTitle>Donation trend</CardTitle>
             <CardDescription>
               {bucket === "month" ? "Monthly" : bucket === "week" ? "Weekly" : "Daily"} committed donations
             </CardDescription>
           </div>
-          <div className="flex items-start gap-2">
-            <div className="text-right">
+          <div className="flex w-full items-start justify-between gap-2 sm:w-auto sm:justify-end">
+            <div className="text-left sm:text-right">
               <div className="text-xs text-muted-foreground">Committed in range</div>
               <div className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
                 {money(totalRaised)}
@@ -125,9 +139,9 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
             </p>
           ) : null}
           {loading ? (
-            <Skeleton className="h-[300px] w-full rounded-xl" />
+            <Skeleton className="h-[220px] w-full rounded-xl sm:h-[300px]" />
           ) : trend.length === 0 ? (
-            <div className="flex h-[300px] items-center justify-center text-sm text-muted-foreground">
+            <div className="flex h-[220px] items-center justify-center text-sm text-muted-foreground sm:h-[300px]">
               No donations in this period.
             </div>
           ) : showTrendData ? (
@@ -143,8 +157,8 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               }))}
             />
           ) : (
-            <ChartContainer config={trendConfig} className="h-[300px] w-full">
-              <AreaChart data={trend} margin={{ top: 10, right: 10, left: 0, bottom: 10 }}>
+            <ChartContainer config={trendConfig} className="h-[220px] w-full sm:h-[300px]">
+              <AreaChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
                 <defs>
                   <linearGradient id="analyticsTotalRaised" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.35} />
@@ -156,10 +170,18 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                   dataKey="bucket"
                   tickLine={false}
                   axisLine={false}
-                  tick={{ fontSize: 11 }}
+                  interval="preserveStartEnd"
+                  minTickGap={16}
+                  tick={{ fontSize: 10 }}
                   tickFormatter={(value) => formatBucketLabel(value, bucket)}
                 />
-                <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} />
+                <YAxis
+                  tickLine={false}
+                  axisLine={false}
+                  tickFormatter={(v) => compactMoney(v, currency)}
+                  tick={{ fontSize: 10 }}
+                  width={52}
+                />
                 <ChartTooltip
                   content={<ChartTooltipContent formatter={(value) => money(value)} />}
                 />
@@ -178,13 +200,13 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card className="gap-0 overflow-hidden py-0 ring-0">
-          <CardHeader className="flex flex-row items-start justify-between gap-3 px-5 py-4">
+          <CardHeader className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
               <CardTitle>Zakat Raised</CardTitle>
               <CardDescription>Zakat-eligible causes only</CardDescription>
             </div>
-            <div className="flex items-start gap-2">
-              <div className="text-right text-base font-semibold tabular-nums text-foreground">
+            <div className="flex w-full items-start justify-between gap-2 sm:w-auto sm:justify-end">
+              <div className="text-left text-base font-semibold tabular-nums text-foreground sm:text-right">
                 {money(zakat.total)}
               </div>
               {!loading && zakat.total && Array.isArray(zakat.trend) && zakat.trend.length > 0 ? (
@@ -199,9 +221,9 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               </p>
             ) : null}
             {loading ? (
-              <Skeleton className="h-[200px] w-full rounded-xl" />
+              <Skeleton className="h-[180px] w-full rounded-xl sm:h-[200px]" />
             ) : !zakat.total || !Array.isArray(zakat.trend) || zakat.trend.length === 0 ? (
-              <div className="flex h-[200px] items-center justify-center text-sm text-muted-foreground">
+              <div className="flex h-[180px] items-center justify-center text-sm text-muted-foreground sm:h-[200px]">
                 No zakat donations in this period.
               </div>
             ) : showZakatData ? (
@@ -217,7 +239,7 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                 }))}
               />
             ) : (
-              <ChartContainer config={zakatConfig} className="h-[200px] w-full">
+              <ChartContainer config={zakatConfig} className="h-[180px] w-full sm:h-[200px]">
                 <AreaChart data={zakat.trend} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
                   <defs>
                     <linearGradient id="analyticsZakat" x1="0" y1="0" x2="0" y2="1">
@@ -230,10 +252,18 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                     dataKey="bucket"
                     tickLine={false}
                     axisLine={false}
-                    tick={{ fontSize: 11 }}
+                    interval="preserveStartEnd"
+                    minTickGap={16}
+                    tick={{ fontSize: 10 }}
                     tickFormatter={(value) => formatBucketLabel(value, bucket)}
                   />
-                  <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(v) => compactMoney(v, currency)}
+                    tick={{ fontSize: 10 }}
+                    width={52}
+                  />
                   <ChartTooltip
                     content={<ChartTooltipContent formatter={(value) => money(value)} />}
                   />
@@ -251,13 +281,13 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
         </Card>
 
         <Card className="gap-0 overflow-hidden py-0 ring-0">
-          <CardHeader className="flex flex-row items-start justify-between gap-3 px-5 py-4">
+          <CardHeader className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
               <CardTitle>Donation Amounts</CardTitle>
               <CardDescription>Paid donations grouped by amount</CardDescription>
             </div>
-            <div className="flex items-start gap-2">
-              <div className="pt-1 text-right text-sm text-muted-foreground">
+            <div className="flex w-full items-start justify-between gap-2 sm:w-auto sm:justify-end">
+              <div className="text-xs text-muted-foreground sm:pt-1 sm:text-right sm:text-sm">
                 {pluralize(amountDonations, "donation")}
               </div>
               {!loading && hasAmountBuckets ? (
@@ -272,9 +302,9 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
               </p>
             ) : null}
             {loading ? (
-              <Skeleton className="h-[200px] w-full rounded-xl" />
+              <Skeleton className="h-[180px] w-full rounded-xl sm:h-[200px]" />
             ) : !hasAmountBuckets ? (
-              <div className="flex h-[200px] items-center justify-center text-sm text-muted-foreground">
+              <div className="flex h-[180px] items-center justify-center text-sm text-muted-foreground sm:h-[200px]">
                 No donations in this period.
               </div>
             ) : showAmountData ? (
@@ -292,11 +322,24 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                 }))}
               />
             ) : (
-              <ChartContainer config={amountConfig} className="h-[200px] w-full">
+              <ChartContainer config={amountConfig} className="h-[180px] w-full sm:h-[200px]">
                 <BarChart data={amountBuckets} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
                   <CartesianGrid vertical={false} strokeDasharray="4 4" />
-                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 10 }} />
-                  <YAxis tickLine={false} axisLine={false} tickFormatter={(v) => money(v)} />
+                  <XAxis
+                    dataKey="label"
+                    tickLine={false}
+                    axisLine={false}
+                    interval="preserveStartEnd"
+                    minTickGap={8}
+                    tick={{ fontSize: 10 }}
+                  />
+                  <YAxis
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={(v) => compactMoney(v, currency)}
+                    tick={{ fontSize: 10 }}
+                    width={52}
+                  />
                   <ChartTooltip
                     content={<ChartTooltipContent formatter={(value) => money(value)} />}
                   />

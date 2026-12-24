@@ -58,7 +58,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
       {!loading && items.length ? (
-        <div className="flex items-center justify-end gap-2 px-5 pt-4 text-xs text-muted-foreground">
+        <div className="flex items-center justify-end gap-2 px-3 pt-3 text-xs text-muted-foreground sm:px-5 sm:pt-4">
           Low
           <span
             className="h-2.5 w-14 rounded-full"
@@ -79,12 +79,12 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
             No donations in this period.
           </div>
         ) : (
-          <div className="hc-mini-scroll overflow-x-auto p-5">
+          <div className="hc-mini-scroll overflow-x-auto p-2 sm:p-5">
             <TooltipProvider delay={100}>
               <p className="sr-only">Use arrow keys to move between heatmap cells.</p>
-              <div className="min-w-[560px] md:min-w-0">
+              <div className="min-w-[680px] md:min-w-0">
                 <div className="grid grid-cols-[40px_repeat(24,minmax(0,1fr))] gap-1">
-                  <span />
+                  <span className="sticky left-0 z-10 bg-card" />
                   {HOURS.map((hour) => (
                     <span key={hour} className="text-center text-xs text-muted-foreground">
                       {hour}
@@ -92,7 +92,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
                   ))}
                   {DAYS.map((day, dayIndex) => (
                     <Fragment key={day}>
-                      <span className="flex items-center text-xs font-medium text-muted-foreground">
+                      <span className="sticky left-0 z-10 flex items-center bg-card pr-1 text-xs font-medium text-muted-foreground">
                         {day}
                       </span>
                       {HOURS.map((hour) => {
@@ -121,7 +121,7 @@ const DayTimeHeatmap = ({ data, loading, currency = "USD" }) => {
                                       ? `${day} ${time}, ${money(amount)}, ${pluralize(count, "donation")}`
                                       : `${day} ${time}, no donations`
                                   }
-                                  className="h-6 w-full rounded bg-muted p-0 transition-transform duration-150 hover:scale-110 focus-visible:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1"
+                                  className="h-7 w-full rounded bg-muted p-0 transition-transform duration-150 hover:scale-110 focus-visible:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1 sm:h-6"
                                   style={
                                     amount > 0
                                       ? {

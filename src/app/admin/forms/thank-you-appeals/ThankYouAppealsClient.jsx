@@ -5,8 +5,8 @@ import Link from "next/link";
 import { ArrowDown, ArrowUp, Check, Loader2, Plus } from "lucide-react";
 import { getAdminForms, getAdminThankYouAppeals, updateAdminThankYouAppeals } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import StatusPill from "@/app/admin/forms/components/StatusPill";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -45,6 +45,8 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+  const [debouncedQuery, setDebouncedQuery] = useState("");
 
   const [pickerOpen, setPickerOpen] = useState(false);
   const [options, setOptions] = useState([]);
@@ -59,6 +61,11 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
   const pendingRef = useRef(null);
   const writingRef = useRef(false);
 
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQuery(query), 300);
+    return () => clearTimeout(timer);
+  }, [query]);
+
   function applyFromResponse(res) {
     const data = res?.data ?? res ?? {};
     setEnabled(data.enabled !== false);
@@ -68,6 +75,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
   useEffect(() => {
     let alive = true;
     setLoading(true);
+    setError("");
     getAdminThankYouAppeals()
       .then((res) => {
         if (alive) applyFromResponse(res);
@@ -82,7 +90,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [reloadKey]);
 
   // The picker needs published forms only. Simple forms are excluded client-side rather than in
   // the query: forms saved before `formKind` existed have no field and behave as complex, and a
@@ -92,7 +100,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
     if (!pickerOpen) return undefined;
     let alive = true;
     setOptionsLoading(true);
-    getAdminForms({ status: "published", q: query, options: "true" })
+    getAdminForms({ status: "published", q: debouncedQuery, options: "true" })
       .then((res) => {
         if (!alive) return;
         const data = res?.data ?? res ?? {};
@@ -108,7 +116,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
     return () => {
       alive = false;
     };
-  }, [pickerOpen, query]);
+  }, [pickerOpen, debouncedQuery]);
 
   async function flush() {
     // One write at a time. A click during a request only updates `pendingRef`, and the loop
@@ -187,21 +195,20 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
       <div
         className={
           embedded
-            ? "flex flex-wrap items-center justify-between gap-3"
+            ? "flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between"
             : "flex flex-col gap-4 md:flex-row md:items-start md:justify-between"
         }
       >
-        <div>
+        <div className="min-w-0">
           {!embedded ? (
             <h1 className="text-2xl font-semibold leading-tight text-foreground">Thank-you appeals</h1>
           ) : null}
           <p className="text-sm text-muted-foreground">
             Choose the forms shown under “Support other urgent appeals!” on the donation thank-you page.
-            {embedded ? " This setting applies to the platform-wide thank-you page." : ""}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
           <span
             className={`inline-flex items-center gap-1.5 text-xs ${saving ? "text-muted-foreground" : "text-emerald-600"}`}
             aria-live="polite"
@@ -217,9 +224,25 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
         </div>
       </div>
 
+      {embedded ? (
+        <div className="rounded-lg bg-muted/50 px-3 py-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">Global setting.</span> Applies to all campaigns.
+        </div>
+      ) : null}
+
       {error ? (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>{error}</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setReloadKey((key) => key + 1)}
+            >
+              Retry
+            </Button>
+          </AlertDescription>
         </Alert>
       ) : null}
 
@@ -241,22 +264,28 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
       </Card>
 
       <Card>
-        <CardHeader>
-          <CardTitle>Forms in this section</CardTitle>
-          <CardDescription>
-            Shown top to bottom. Up to {MAX_PICKED}. Nothing picked means the section is hidden.
-          </CardDescription>
-          <CardAction>
+        <CardHeader className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+          <div className="space-y-1">
+            <CardTitle>Forms in this section</CardTitle>
+            <CardDescription>
+              Shown top to bottom. Up to {MAX_PICKED}. Nothing picked means the section is hidden.
+            </CardDescription>
+          </div>
+          <div className="w-full shrink-0 sm:w-auto">
             <Button
               type="button"
-              onClick={() => { setQuery(""); setPickerOpen(true); }}
+              onClick={() => {
+                setQuery("");
+                setDebouncedQuery("");
+                setPickerOpen(true);
+              }}
               disabled={loading || atLimit}
-              className="gap-2"
+              className="w-full gap-2 sm:w-auto"
             >
               <Plus />
               Add form
             </Button>
-          </CardAction>
+          </div>
         </CardHeader>
 
         <CardContent>
@@ -267,17 +296,22 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
         ) : (
           <ul className="mt-4 divide-y">
             {picked.map((f, index) => (
-              <li key={f.id} className="flex items-center gap-3 py-3">
-                <span className="w-6 text-xs font-semibold text-muted-foreground">{index + 1}</span>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium text-foreground">{f.name || "Untitled form"}</p>
-                  <p className="mt-0.5 truncate text-xs text-muted-foreground">{f.status || "draft"}</p>
+              <li key={f.id} className="py-3">
+                <div className="flex items-start gap-3">
+                  <span className="mt-0.5 w-6 shrink-0 text-xs font-semibold text-muted-foreground">{index + 1}</span>
+                  <div className="min-w-0 flex-1">
+                    <p className="break-words text-sm font-medium text-foreground">{f.name || "Untitled form"}</p>
+                    <div className="mt-1">
+                      <StatusPill status={f.status || "draft"} />
+                    </div>
+                  </div>
                 </div>
-                <div className="flex items-center gap-1">
+                <div className="mt-2 flex flex-wrap items-center gap-2 pl-9">
                   <Button
                     type="button"
                     variant="outline"
-                    size="icon-sm"
+                    size="icon"
+                    className="size-8"
                     onClick={() => move(f.id, -1)}
                     disabled={index === 0}
                     aria-label="Move up"
@@ -287,7 +321,8 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
                   <Button
                     type="button"
                     variant="outline"
-                    size="icon-sm"
+                    size="icon"
+                    className="size-8"
                     onClick={() => move(f.id, 1)}
                     disabled={index === picked.length - 1}
                     aria-label="Move down"
@@ -299,7 +334,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
                     variant="ghost"
                     size="sm"
                     onClick={() => removeForm(f.id)}
-                    className="text-destructive hover:text-destructive"
+                    className="h-8 text-destructive hover:text-destructive"
                   >
                     Remove
                   </Button>
@@ -312,8 +347,8 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
       </Card>
 
       <Dialog open={pickerOpen} onOpenChange={setPickerOpen}>
-        <DialogContent className="sm:max-w-[640px]">
-          <DialogHeader>
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden sm:max-w-[640px]">
+          <DialogHeader className="shrink-0">
             <DialogTitle>Add a form</DialogTitle>
             <DialogDescription>Pick from published forms.</DialogDescription>
           </DialogHeader>
@@ -322,9 +357,11 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search published forms…"
+            aria-label="Search published forms"
+            className="shrink-0"
           />
 
-          <div className="max-h-[380px] overflow-y-auto">
+          <div className="hc-mini-scroll max-h-[45dvh] min-h-0 flex-auto overflow-y-auto sm:max-h-[380px]">
             {optionsLoading ? (
               <Skeleton className="h-20 rounded-xl" />
             ) : options.length === 0 ? (
@@ -335,10 +372,12 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
                   const id = idOf(item);
                   const already = pickedIds.has(id);
                   return (
-                    <li key={id} className="flex items-center gap-3 py-2.5">
+                    <li key={id} className="flex items-start gap-3 py-2.5">
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-foreground">{displayName(item)}</p>
-                        <Badge variant="outline" className="mt-0.5">{statusOf(item)}</Badge>
+                        <p className="line-clamp-2 break-words text-sm font-medium text-foreground">{displayName(item)}</p>
+                        <div className="mt-1">
+                          <StatusPill status={statusOf(item)} />
+                        </div>
                       </div>
                       <Button
                         type="button"
@@ -346,7 +385,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
                         variant={already ? "outline" : "default"}
                         onClick={() => addForm(item)}
                         disabled={already || atLimit}
-                        className="gap-1"
+                        className="h-8 shrink-0 gap-1"
                       >
                         {already ? <Check /> : null}
                         {already ? "Added" : "Add"}
@@ -358,7 +397,7 @@ const ThankYouAppealsClient = ({ embedded = false }) => {
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="shrink-0">
             <Button type="button" variant="outline" onClick={() => setPickerOpen(false)}>
               Done
             </Button>

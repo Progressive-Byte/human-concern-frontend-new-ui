@@ -14,11 +14,11 @@ const STATUSES = [
   { key: "unknown", label: "Unknown" },
 ];
 
-function StatTile({ label, value, sub }) {
+function StatTile({ label, value, sub, className = "" }) {
   return (
-    <div className="rounded-lg bg-muted/40 px-5 py-4">
+    <div className={`min-w-0 rounded-lg bg-muted/40 px-3 py-3 sm:px-5 sm:py-4 ${className}`.trim()}>
       <div className="text-xs font-medium text-muted-foreground">{label}</div>
-      <div className="mt-1.5 text-xl font-semibold tracking-tight text-foreground">{value}</div>
+      <div className="mt-1.5 break-words text-lg font-semibold tracking-tight text-foreground sm:text-xl">{value}</div>
       {sub ? <div className="mt-0.5 text-xs text-muted-foreground">{sub}</div> : null}
     </div>
   );
@@ -30,9 +30,9 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
       <Card className="gap-0 overflow-hidden py-0 ring-0">
         <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className="rounded-lg bg-muted/40 px-5 py-4">
-              <Skeleton className="h-3.5 w-20 rounded-md" />
-              <Skeleton className="mt-2 h-6 w-24 rounded-md" />
+            <div key={i} className="rounded-lg bg-muted/40 px-3 py-3 sm:px-5 sm:py-4">
+              <Skeleton className="h-3.5 w-16 rounded-md" />
+              <Skeleton className="mt-2 h-6 w-20 rounded-md" />
             </div>
           ))}
         </div>
@@ -61,7 +61,7 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
 
   return (
     <Card className="gap-0 overflow-hidden py-0 ring-0">
-      <div className="grid grid-cols-1 gap-2 p-2 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-3">
         <StatTile
           label="Active Plans Right Now"
           value={Number(data?.currentActive || 0).toLocaleString()}
@@ -76,6 +76,7 @@ const RecurringPlansSection = ({ data, loading, currency = "USD" }) => {
           label="Recurring Donations"
           value={money(recurring.amount)}
           sub={pluralize(recurring.count, "recurring donation")}
+          className="max-sm:col-span-2"
         />
       </div>
 
