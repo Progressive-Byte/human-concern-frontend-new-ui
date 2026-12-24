@@ -268,10 +268,15 @@ const AdminDonorsPage = () => {
         q={filters.q}
         status={filters.status}
         type={filters.type}
+        sort={filters.sort}
+        order={filters.order}
         hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         onChangeType={(next) => setFilters((prev) => ({ ...prev, page: "1", type: next }))}
+        onChangeSort={(field, order) =>
+          setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
+        }
         onClearFilters={clearFilters}
       />
 

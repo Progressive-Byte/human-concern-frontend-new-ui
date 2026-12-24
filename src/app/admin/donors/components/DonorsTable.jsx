@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { ChevronDown, ChevronRight, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
@@ -16,6 +16,8 @@ import {
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Table,
   TableBody,
@@ -82,6 +84,93 @@ function RecurringPill({ value }) {
   return <span className="text-muted-foreground">No</span>;
 }
 
+function DonorMobileCard({
+  item,
+  returnQuery = "",
+  onViewDetails,
+  onEditProfile,
+  onToggleStatus,
+  onSendEmail,
+}) {
+  const isRegistered = String(item?.donorType || item?.type || "").toLowerCase() === "user";
+  const name = item?.name || "—";
+  const contact = item?.email || item?.phone || "";
+  const recurring = Boolean(item?.isRecurring || Number(item?.activeSchedules || 0) > 0);
+  const lastDonation = item?.lastDonationAt;
+  const activeSchedules = Number(item?.activeSchedules || 0);
+
+  return (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex min-w-0 items-start gap-3">
+          <Avatar className="size-9 shrink-0">
+            <AvatarFallback className="text-xs font-semibold text-foreground">
+              {initialsFrom(name)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0">
+            {item?.key ? (
+              <Link
+                href={`/admin/donors/${encodeURIComponent(item.key)}${returnQuery}`}
+                className="inline-flex items-start gap-1 break-words font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-2"
+              >
+                <span>{name}</span>
+                <ChevronRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+              </Link>
+            ) : (
+              <div className="break-words font-medium text-foreground">{name}</div>
+            )}
+            {contact ? (
+              <div className="mt-0.5 break-words text-xs text-muted-foreground">{contact}</div>
+            ) : null}
+          </div>
+        </div>
+        <DonorRowActions
+          donor={item}
+          onViewDetails={onViewDetails}
+          onEditProfile={onEditProfile}
+          onToggleStatus={onToggleStatus}
+          onSendEmail={onSendEmail}
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Badge variant={isRegistered ? "outline" : "secondary"}>
+          {isRegistered ? "Registered" : "Guest"}
+        </Badge>
+        {isRegistered ? <DonorStatusPill status={item?.status} /> : null}
+        {recurring ? <StatusBadge tone="success">Recurring</StatusBadge> : null}
+      </div>
+
+      <div className="flex items-start justify-between gap-3 rounded-lg bg-muted/40 px-3 py-2.5">
+        <div className="min-w-0">
+          <div className="text-xs text-muted-foreground">Total donated</div>
+          <div className="mt-0.5 break-words text-base font-semibold tabular-nums text-foreground">
+            {formatCurrency(Number(item?.totalDonated || 0))}
+          </div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-xs text-muted-foreground">Donations</div>
+          <div className="mt-0.5 text-sm font-medium tabular-nums text-foreground">
+            {item?.donationCount ?? "—"}
+          </div>
+        </div>
+      </div>
+
+      {lastDonation || activeSchedules > 0 ? (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+          {lastDonation ? (
+            <span>Last donation: <span className="text-foreground">{formatDate(lastDonation)}</span></span>
+          ) : null}
+          {activeSchedules > 0 ? (
+            <span>Recurring plans: <span className="text-foreground">{activeSchedules}</span></span>
+          ) : null}
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
 const DonorsTable = ({
   items,
   loading,
@@ -104,8 +193,53 @@ const DonorsTable = ({
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
 
+  const emptyAction = hasActiveFilters ? (
+    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
+      Clear filters
+    </Button>
+  ) : null;
+
   return (
     <div className="space-y-4">
+      <div className="space-y-3 sm:hidden">
+        {loading ? (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {[0, 1, 2, 3].map((row) => (
+              <div key={row} className="space-y-3 p-4">
+                <Skeleton className="h-5 w-2/3 rounded-md" />
+                <Skeleton className="h-4 w-1/2 rounded-md" />
+                <Skeleton className="h-14 w-full rounded-md" />
+              </div>
+            ))}
+          </div>
+        ) : rows.length === 0 ? (
+          <Empty className="border border-dashed bg-card px-5 py-10">
+            <EmptyHeader>
+              <EmptyTitle>No donors found</EmptyTitle>
+              <EmptyDescription>
+                {hasActiveFilters ? "No donors match these filters." : "No donors yet."}
+              </EmptyDescription>
+            </EmptyHeader>
+            {emptyAction}
+          </Empty>
+        ) : (
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {rows.map((item) => (
+              <DonorMobileCard
+                key={item?.key || item?.email || item?.name}
+                item={item}
+                returnQuery={returnQuery}
+                onViewDetails={onViewDetails}
+                onEditProfile={onEditProfile}
+                onToggleStatus={onToggleStatus}
+                onSendEmail={onSendEmail}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="hidden sm:block">
       <TooltipProvider delay={100}>
         <Table className={`${tableColumnClass("donors")} min-w-[1120px]`}>
           <TableHeader>
@@ -146,13 +280,7 @@ const DonorsTable = ({
                     ? "No donors match these filters."
                     : "No donors yet."
                 }
-                action={
-                  hasActiveFilters ? (
-                    <Button type="button" variant="outline" size="sm" onClick={onClearFilters}>
-                      Clear filters
-                    </Button>
-                  ) : null
-                }
+                action={emptyAction}
               />
             ) : (
               rows.map((item) => {
@@ -246,6 +374,7 @@ const DonorsTable = ({
           </TableBody>
         </Table>
       </TooltipProvider>
+      </div>
 
       {pagination && total > 0 ? (
         <AdminTablePagination

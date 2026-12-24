@@ -413,10 +413,9 @@ const FundDetailClient = () => {
               {causes.join(", ")}
             </p>
           ) : null}
-          <p className="mt-2 text-sm text-muted-foreground">
-            Payments allocated to this fund
-            {rangeLabel ? ` · ${rangeLabel}` : ""}
-          </p>
+          {rangeLabel ? (
+            <p className="mt-2 text-sm text-muted-foreground">{rangeLabel}</p>
+          ) : null}
 
           {hasActiveFilters ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">

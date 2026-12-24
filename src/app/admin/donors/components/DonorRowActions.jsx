@@ -17,7 +17,11 @@ const DonorRowActions = ({ donor, onViewDetails, onEditProfile, onToggleStatus, 
     <DropdownMenu>
       <DropdownMenuTrigger
         aria-label={`Actions for ${label}`}
-        className={buttonVariants({ variant: "ghost", size: "icon" })}
+        className={buttonVariants({
+          variant: "ghost",
+          size: "icon",
+          className: "size-9 text-muted-foreground sm:size-8",
+        })}
       >
         <MoreHorizontal />
       </DropdownMenuTrigger>
