@@ -142,7 +142,7 @@ const DonorActivityPanel = ({ donorKey, onParamsChange }) => {
                   <span className="size-2.5 rounded-full bg-foreground" />
                 </div>
                 <div className="min-w-0 flex-1 rounded-lg bg-muted/50 px-4 py-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-col gap-1 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-2">
                     <div className="min-w-0 break-words text-sm font-semibold text-foreground">{desc}</div>
                     <div className="shrink-0 text-xs text-muted-foreground">{formatDateTime(ts)}</div>
                   </div>

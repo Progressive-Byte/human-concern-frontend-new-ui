@@ -24,9 +24,9 @@ function formatLocation(address) {
 
 function ProfileRow({ label, value, bold = false }) {
   return (
-    <div className="flex items-start justify-between gap-4 py-2.5">
+    <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
       <span className="shrink-0 text-sm text-muted-foreground">{label}</span>
-      <span className={`text-right text-sm text-foreground ${bold ? "font-semibold" : "font-medium"}`}>{value}</span>
+      <span className={`break-words text-sm text-foreground sm:text-right ${bold ? "font-semibold" : "font-medium"}`}>{value}</span>
     </div>
   );
 }
@@ -83,14 +83,14 @@ const DonorProfileCard = ({ donor, loading, onEdit }) => {
         <ProfileRow label="Marketing Consent" value={hasMarketingConsent ? "Yes" : "No"} />
         {location ? <ProfileRow label="Address" value={location} /> : null}
         {donorId ? (
-          <div className="flex items-start justify-between gap-4 py-2.5">
+          <div className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
             <span className="shrink-0 text-sm text-muted-foreground">Donor ID</span>
-            <div className="flex min-w-0 items-center justify-end gap-1.5">
+            <div className="flex min-w-0 items-center justify-start gap-1.5 sm:justify-end">
               <TooltipProvider delay={100}>
                 <Tooltip>
                   <TooltipTrigger
                     render={
-                      <span className="block max-w-[220px] truncate font-mono text-xs text-foreground">
+                      <span className="block break-all font-mono text-xs text-foreground sm:max-w-[220px] sm:truncate">
                         {shortId}
                       </span>
                     }
@@ -102,7 +102,7 @@ const DonorProfileCard = ({ donor, loading, onEdit }) => {
                 type="button"
                 onClick={copyDonorId}
                 aria-label="Copy donor ID"
-                className="inline-flex size-6 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+                className="inline-flex size-8 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:size-6"
               >
                 {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
               </button>

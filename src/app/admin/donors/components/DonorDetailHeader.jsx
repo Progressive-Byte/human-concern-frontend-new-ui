@@ -81,7 +81,7 @@ const DonorDetailHeader = ({ donor, stats, loading, onSendEmail, onBack }) => {
               </Avatar>
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight text-foreground">{name}</h1>
+                  <h1 className="min-w-0 break-words text-2xl font-semibold tracking-tight text-foreground sm:truncate">{name}</h1>
                   <Badge variant={isRegistered ? "outline" : "secondary"}>
                     {isRegistered ? "Registered" : "Guest"}
                   </Badge>
@@ -108,9 +108,9 @@ const DonorDetailHeader = ({ donor, stats, loading, onSendEmail, onBack }) => {
               <div className="text-xs text-muted-foreground">Donor since</div>
               <div className="mt-0.5 font-medium text-foreground">{formatDate(createdAt)}</div>
             </div>
-            <div className="flex min-w-0 items-center gap-1.5">
-              <Mail className="size-4 shrink-0 text-muted-foreground" />
-              <span className="min-w-0 truncate text-muted-foreground">{contact}</span>
+            <div className="flex min-w-0 items-start gap-1.5 sm:items-center">
+              <Mail className="mt-0.5 size-4 shrink-0 text-muted-foreground sm:mt-0" />
+              <span className="min-w-0 break-words text-muted-foreground sm:truncate">{contact}</span>
             </div>
           </div>
         </CardContent>

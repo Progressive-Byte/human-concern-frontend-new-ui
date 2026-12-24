@@ -10,7 +10,7 @@ import AdminSelect from "@/app/admin/components/AdminSelect";
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
@@ -73,6 +73,61 @@ function statusLabel(status) {
   return s ? s.charAt(0).toUpperCase() + s.slice(1) : "—";
 }
 
+function fundLabelFor(s) {
+  return (
+    [s?.fundLabel, s?.fundCode ? `Fund ${s.fundCode}` : "", s?.designationCode ? `Designation ${s.designationCode}` : ""]
+      .filter(Boolean)
+      .join(" · ") || "—"
+  );
+}
+
+function RecurringMobileCard({ s }) {
+  const id = String(s?.scheduleId || s?.donationId || "");
+  const fund = fundLabelFor(s);
+  const campaignForm = [s?.campaignName, s?.formName].filter(Boolean).join(" · ") || "—";
+  const payment = [s?.paymentMethod, s?.paymentMask].filter(Boolean).join(" ").trim() || "Card on file";
+  const scheduleStatus = String(s?.scheduleStatus || s?.status || "");
+  const className = "block space-y-3 p-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring";
+
+  const content = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="break-words text-sm font-medium text-foreground">{fund}</div>
+          <div className="mt-0.5 break-words text-xs text-muted-foreground">{campaignForm}</div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-base font-semibold tabular-nums text-foreground">
+            {formatCurrency(Number(s?.baseAmount || 0), String(s?.currency || "USD"))}
+          </div>
+          <div className="mt-1 flex justify-end">
+            <StatusBadge tone={scheduleTone(scheduleStatus)}>{statusLabel(scheduleStatus)}</StatusBadge>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+        {s?.frequencyLabel ? (
+          <span>Frequency: <span className="text-foreground">{s.frequencyLabel}</span></span>
+        ) : null}
+        <span>Payment: <span className="text-foreground">{payment}</span></span>
+      </div>
+
+      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+        <span>{s?.nextDueDate ? `Next charge: ${formatDate(s.nextDueDate)}` : "No next charge"}</span>
+        {id ? <span className="shrink-0 font-semibold text-foreground">View details →</span> : null}
+      </div>
+    </>
+  );
+
+  if (!id) return <div className="space-y-3 p-4">{content}</div>;
+  return (
+    <Link href={`/admin/schedules/${encodeURIComponent(id)}`} className={className}>
+      {content}
+    </Link>
+  );
+}
+
 const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
   const router = useRouter();
   const [status, setStatus] = useState(() => readParam("recurringStatus", "all"));
@@ -133,9 +188,9 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
 
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
-      <CardHeader className="px-5 pt-4 pb-2">
+      <CardHeader className="flex flex-col gap-2 px-5 pt-4 pb-2 sm:flex-row sm:items-start sm:justify-between">
         <CardTitle className="text-base">Recurring Payments</CardTitle>
-        <CardAction>
+        <div className="w-full sm:w-auto">
           <AdminSelect
             value={status}
             onChange={(next) => {
@@ -144,9 +199,9 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
             }}
             options={STATUS_OPTIONS}
             ariaLabel="Recurring payment status"
-            className="h-8 w-[140px]"
+            className="h-8 w-full sm:w-[140px]"
           />
-        </CardAction>
+        </div>
       </CardHeader>
 
       {summary ? (
@@ -172,11 +227,24 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
       ) : null}
 
       {loading ? (
-        <div className="space-y-2 px-5 pb-5">
-          <Skeleton className="h-11 rounded-lg" />
-          <Skeleton className="h-11 rounded-lg" />
-          <Skeleton className="h-11 rounded-lg" />
-        </div>
+        <>
+          <div className="space-y-3 p-3 sm:hidden">
+            <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+              {[0, 1, 2].map((row) => (
+                <div key={row} className="space-y-3 p-4">
+                  <Skeleton className="h-5 w-2/3 rounded-md" />
+                  <Skeleton className="h-4 w-1/2 rounded-md" />
+                  <Skeleton className="h-10 w-full rounded-md" />
+                </div>
+              ))}
+            </div>
+          </div>
+          <div className="hidden space-y-2 px-5 pb-5 sm:block">
+            <Skeleton className="h-11 rounded-lg" />
+            <Skeleton className="h-11 rounded-lg" />
+            <Skeleton className="h-11 rounded-lg" />
+          </div>
+        </>
       ) : rows.length === 0 ? (
         <Empty className="border-0 py-10">
           <EmptyDescription>
@@ -197,8 +265,16 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
           ) : null}
         </Empty>
       ) : (
-        <div className="w-full overflow-x-auto overflow-y-hidden">
-          <Table className="min-w-[820px]">
+        <>
+        <div className="space-y-3 p-3 sm:hidden">
+          <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+            {rows.map((s, idx) => (
+              <RecurringMobileCard key={String(s?.scheduleId || s?.donationId || idx)} s={s} />
+            ))}
+          </div>
+        </div>
+        <div className="hidden w-full overflow-x-auto overflow-y-hidden sm:block">
+          <Table containerClassName="hc-table-scroll-under-lg" className="min-w-[820px]">
             <TableHeader>
               <TableRow className="hover:bg-transparent">
                 <TableHead className={tableHeadClass}>Fund</TableHead>
@@ -257,6 +333,7 @@ const DonorRecurringPaymentsPanel = ({ donorKey, onParamsChange }) => {
             </TableBody>
           </Table>
         </div>
+        </>
       )}
 
       {total > 0 ? (

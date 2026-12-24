@@ -1,6 +1,6 @@
 "use client";
 
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyDescription } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatCurrency } from "@/utils/helpers";
@@ -26,10 +26,10 @@ function SkeletonCard() {
 
 function BreakdownRow({ title, subtitle, amount, currency, meta }) {
   return (
-    <div className="flex items-center justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3">
+    <div className="flex items-start justify-between gap-3 rounded-lg bg-muted/50 px-4 py-3 sm:items-center">
       <div className="min-w-0">
-        <div className="truncate text-sm font-semibold text-foreground">{title}</div>
-        {subtitle ? <div className="mt-1 truncate text-xs text-muted-foreground">{subtitle}</div> : null}
+        <div className="break-words text-sm font-semibold text-foreground sm:truncate">{title}</div>
+        {subtitle ? <div className="mt-1 break-words text-xs text-muted-foreground sm:truncate">{subtitle}</div> : null}
       </div>
       <div className="shrink-0 text-right">
         <div className="text-sm font-semibold tabular-nums text-foreground">{formatCurrency(amount, currency || "USD")}</div>
@@ -50,9 +50,11 @@ const DonorFundBreakdownCard = ({ breakdown, loading }) => {
 
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
-      <CardHeader className="px-5 pt-4 pb-1">
+      <CardHeader className="flex flex-col gap-1 px-5 pt-4 pb-1 sm:flex-row sm:items-start sm:justify-between">
         <CardTitle className="text-base">Giving Breakdown</CardTitle>
-        <CardAction className="text-sm font-medium text-muted-foreground">Total (USD): {formatCurrency(total, "USD")}</CardAction>
+        <div className="text-sm font-medium text-muted-foreground">
+          Total (USD): {formatCurrency(total, "USD")}
+        </div>
       </CardHeader>
 
       {!hasAny ? (
