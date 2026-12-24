@@ -262,6 +262,7 @@ const AdminCausesPage = () => {
         onCreate={openCreate}
         onPrevPage={() => setPage(Math.max(1, currentPage - 1))}
         onNextPage={() => setPage(Math.min(totalPages, currentPage + 1))}
+        onPageChange={setPage}
         onEdit={openEdit}
         onToggleEnabled={handleToggleEnabled}
         onArchive={handleArchive}

@@ -260,6 +260,7 @@ const FormsPageClient = () => {
         onRefresh={() => setRefreshKey((k) => k + 1)}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}
+        onPageChange={setPage}
       />
     </main>
   );

@@ -192,6 +192,8 @@ const AdminCampaignsPage = () => {
         onCreate={openCreate}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}
+        onPageChange={setPage}
+        onPageSizeChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: String(next) }))}
         onEdit={openEdit}
         onRefresh={refresh}
       />

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { getAdminDonorActivity } from "@/services/admin";
 import AdminSelect from "@/app/admin/components/AdminSelect";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   Dialog,
@@ -188,7 +188,16 @@ const DonorActivityModal = ({ open, donorKey, onClose }) => {
           totalPages={totalPages}
           onPrev={() => setPage((p) => Math.max(1, p - 1))}
           onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+          onPageChange={setPage}
           disabled={loading}
+          summary={
+            <PaginationSummary
+              page={page}
+              limit={limit}
+              total={Number(pagination?.total || 0)}
+              label="activity entries"
+            />
+          }
         />
       </DialogContent>
     </Dialog>

@@ -237,6 +237,7 @@ const UsersTab = () => {
         pagination={{ page: currentPage, totalPages, total, limit }}
         onPrevPage={() => setPage(Math.max(1, currentPage - 1))}
         onNextPage={() => setPage(Math.min(totalPages, currentPage + 1))}
+        onPageChange={setPage}
         onEdit={openEdit}
         onResetPassword={openReset}
         onSetStatus={handleSetStatus}

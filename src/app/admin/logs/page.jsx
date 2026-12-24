@@ -148,6 +148,7 @@ const AdminLogsPage = () => {
         pagination={pagination}
         onPrev={() => setFilters((p) => ({ ...p, page: String(Math.max(1, Number(pagination?.page || 1) - 1)) }))}
         onNext={() => setFilters((p) => ({ ...p, page: String(Number(pagination?.page || 1) + 1) }))}
+        onPageChange={(next) => setFilters((p) => ({ ...p, page: String(next) }))}
       />
     </main>
   );

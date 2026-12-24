@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableActionCell,
   AdminTableActionHead,
@@ -94,6 +94,7 @@ const DonorsTable = ({
   onClearFilters,
   onPrevPage,
   onNextPage,
+  onPageChange,
   onViewDetails,
   onEditProfile,
   onToggleStatus,
@@ -251,12 +252,15 @@ const DonorsTable = ({
           totalPages={pagination.totalPages}
           onPrev={onPrevPage}
           onNext={onNextPage}
+          onPageChange={onPageChange}
           disabled={loading}
           summary={
-            <>
-              Showing <span className="font-medium text-foreground">{Number(rows.length || 0)}</span> of{" "}
-              <span className="font-medium text-foreground">{total}</span> donors
-            </>
+            <PaginationSummary
+              page={pagination.page}
+              limit={Number(pagination.limit || 20)}
+              total={total}
+              label="donors"
+            />
           }
         />
       ) : null}

@@ -200,7 +200,7 @@ const DiscrepanciesTable = ({
   pagination = null,
   onPrevPage,
   onNextPage,
-  showingLabel,
+  onPageChange,
   onOpenResolve,
   onRefresh,
 }) => {
@@ -399,7 +399,8 @@ const DiscrepanciesTable = ({
         pagination={pagination}
         onPrev={onPrevPage}
         onNext={onNextPage}
-        showingLabel={showingLabel}
+        onPageChange={onPageChange}
+        disabled={loading}
       />
     </div>
   );

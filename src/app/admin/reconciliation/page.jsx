@@ -247,7 +247,7 @@ function ReportsPageClient() {
         pagination={pagination}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
-        showingLabel={(shown, total) => `Showing ${shown} of ${total} reconciliation reports`}
+        onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
         onRerun={() => refresh()}
         onDownload={() => undefined}
       />

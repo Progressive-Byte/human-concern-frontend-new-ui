@@ -120,6 +120,8 @@ const CampaignsTable = ({
   onCreate,
   onPrevPage,
   onNextPage,
+  onPageChange,
+  onPageSizeChange,
   onEdit,
   onRefresh,
 }) => {
@@ -336,7 +338,14 @@ const CampaignsTable = ({
       </TooltipProvider>
 
       {pagination ? (
-        <CampaignsPagination pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} />
+        <CampaignsPagination
+          pagination={pagination}
+          onPrev={onPrevPage}
+          onNext={onNextPage}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+          disabled={loading}
+        />
       ) : null}
     </div>
   );

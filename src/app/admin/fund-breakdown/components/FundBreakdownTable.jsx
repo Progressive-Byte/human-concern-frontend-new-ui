@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableEmptyRow,
   AdminTableSkeletonRows,
@@ -64,13 +64,13 @@ const FundBreakdownTable = ({
   onClearFilters,
   onPrevPage,
   onNextPage,
+  onPageChange,
   onOpen,
 }) => {
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
   const page = Number(pagination?.page || 1);
   const limit = Number(pagination?.limit || 20);
-  const shown = Math.min(total || 0, page * limit);
   const amt = typeof formatAmount === "function" ? formatAmount : (v) => String(v ?? "");
 
   return (
@@ -170,12 +170,9 @@ const FundBreakdownTable = ({
         hasNext={pagination?.hasNext}
         onPrev={onPrevPage}
         onNext={onNextPage}
-        summary={
-          <>
-            Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
-            <span className="font-medium text-foreground">{total || shown}</span> funds
-          </>
-        }
+        onPageChange={onPageChange}
+        disabled={loading}
+        summary={<PaginationSummary page={page} limit={limit} total={total} label="funds" />}
       />
     </div>
   );

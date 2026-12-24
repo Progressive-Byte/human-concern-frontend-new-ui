@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { SourceBadge } from "@/components/common/SourceBadge";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import {
   AdminTableActionCell,
@@ -71,14 +71,13 @@ const SchedulesTable = ({
   onClearFilters,
   onPrevPage,
   onNextPage,
+  onPageChange,
 }) => {
   const router = useRouter();
   const rows = Array.isArray(items) ? items : [];
   const total = Number(pagination?.total || rows.length || 0);
   const page = Number(pagination?.page || 1);
   const limit = Number(pagination?.limit || 20);
-  const totalPages = Number(pagination?.totalPages || 1);
-  const shown = Math.min(total || 0, page * limit);
 
   const openDetail = (id) => {
     if (id) router.push(`/admin/schedules/${id}`);
@@ -242,18 +241,9 @@ const SchedulesTable = ({
           hasNext={pagination?.hasNext}
           onPrev={onPrevPage}
           onNext={onNextPage}
-          summary={
-            <>
-              Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
-              <span className="font-medium text-foreground">{total || shown}</span> recurring payments
-              {totalPages > 1 ? (
-                <>
-                  {" "}· Page <span className="font-medium text-foreground">{page}</span> of{" "}
-                  <span className="font-medium text-foreground">{totalPages}</span>
-                </>
-              ) : null}
-            </>
-          }
+          onPageChange={onPageChange}
+          disabled={loading}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="recurring payments" />}
         />
       ) : null}
     </div>

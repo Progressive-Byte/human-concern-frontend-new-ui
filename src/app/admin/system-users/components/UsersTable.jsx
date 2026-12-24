@@ -2,7 +2,7 @@
 
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableActionCell,
   AdminTableActionHead,
@@ -30,10 +30,12 @@ function formatDateTime(value) {
 }
 
 
-const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onEdit, onResetPassword, onSetStatus }) => {
+const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPageChange, onEdit, onResetPassword, onSetStatus }) => {
   const rows = Array.isArray(items) ? items : [];
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
+  const limit = Number(pagination?.limit || 10);
+  const total = Number(pagination?.total || 0);
 
   return (
     <div className="space-y-4">
@@ -104,7 +106,15 @@ const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onEdit
       </Table>
 
       {pagination ? (
-        <AdminTablePagination page={page} totalPages={totalPages} onPrev={onPrevPage} onNext={onNextPage} />
+        <AdminTablePagination
+          page={page}
+          totalPages={totalPages}
+          onPrev={onPrevPage}
+          onNext={onNextPage}
+          onPageChange={onPageChange}
+          disabled={loading}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="users" />}
+        />
       ) : null}
     </div>
   );

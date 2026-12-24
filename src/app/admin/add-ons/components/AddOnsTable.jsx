@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { formatCurrency } from "@/utils/helpers";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -73,6 +73,7 @@ const AddOnsTable = ({
   onCreate,
   onPrevPage,
   onNextPage,
+  onPageChange,
   onEdit,
   onToggleEnabled,
   onArchive,
@@ -84,8 +85,6 @@ const AddOnsTable = ({
   const limit = Number(pagination?.limit || 20);
   const total = Number(pagination?.total || 0);
   const totalPages = Number(pagination?.totalPages || 1);
-  const start = total === 0 ? 0 : (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
 
   async function handleToggle(item, next) {
     if (!item?.id || togglingId) return;
@@ -273,12 +272,9 @@ const AddOnsTable = ({
           hasNext={page < totalPages}
           onPrev={onPrevPage}
           onNext={onNextPage}
-          summary={
-            <>
-              Showing <span className="font-medium text-foreground">{start} - {end}</span> of{" "}
-              <span className="font-medium text-foreground">{total}</span> add-ons
-            </>
-          }
+          onPageChange={onPageChange}
+          disabled={loading}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="add-ons" />}
         />
       ) : null}
     </div>

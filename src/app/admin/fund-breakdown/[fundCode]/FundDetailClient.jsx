@@ -19,7 +19,7 @@ import {
 import { formatCurrency } from "@/utils/helpers";
 import { getAdminFundDetail } from "@/services/admin";
 import KpiCard from "@/app/admin/components/KpiCard";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
 import DonationStatusPill from "@/app/admin/donations/components/DonationStatusPill";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -280,7 +280,6 @@ const FundDetailClient = () => {
   const totalPages = Number(pagination?.pages || pagination?.totalPages || 1);
   const total = Number(pagination?.total || items.length || 0);
   const limit = Number(pagination?.limit || PAGE_LIMIT);
-  const shown = Math.min(total || 0, currentPage * limit);
 
   const amountParts = (() => {
     if (!summary) return [];
@@ -520,13 +519,9 @@ const FundDetailClient = () => {
             hasNext={pagination?.hasNext}
             onPrev={() => setPage(Math.max(1, currentPage - 1))}
             onNext={() => setPage(Math.min(totalPages, currentPage + 1))}
+            onPageChange={setPage}
             disabled={loading}
-            summary={
-              <>
-                Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
-                <span className="font-medium text-foreground">{total || shown}</span> payments
-              </>
-            }
+            summary={<PaginationSummary page={currentPage} limit={limit} total={total} label="payments" />}
           />
         ) : null}
       </section>

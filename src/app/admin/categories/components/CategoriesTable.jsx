@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, ChevronsUpDown } from "lucide-react";
+import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Switch } from "@/components/ui/switch";
@@ -51,60 +52,6 @@ function SortableHead({ label, field, sort, order, onSort }) {
   );
 }
 
-function PaginationBar({ pagination, onPrev, onNext }) {
-  if (!pagination) return null;
-
-  const page = Number(pagination?.page || 1);
-  const limit = Number(pagination?.limit || 10);
-  const total = Number(pagination?.total || 0);
-  const totalPages = Number(pagination?.totalPages || 1);
-
-  if (total === 0) return null;
-
-  const start = (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-muted-foreground">
-          {start} - {end} of {total}
-        </span>
-
-        <div className="flex items-center gap-1">
-          <Button
-            variant="outline"
-            size="icon-xs"
-            className="size-7"
-            onClick={onPrev}
-            disabled={page <= 1}
-            aria-label="Previous page"
-          >
-            <ChevronLeft />
-          </Button>
-
-          <span className="grid size-7 place-items-center rounded border border-border text-xs font-medium text-foreground">
-            {page}
-          </span>
-
-          <Button
-            variant="outline"
-            size="icon-xs"
-            className="size-7"
-            onClick={onNext}
-            disabled={page >= totalPages}
-            aria-label="Next page"
-          >
-            <ChevronRight />
-          </Button>
-        </div>
-      </div>
-
-      <span className="text-sm text-muted-foreground">Page size: {limit}</span>
-    </div>
-  );
-}
-
 const CategoriesTable = ({
   items,
   loading,
@@ -117,6 +64,8 @@ const CategoriesTable = ({
   onCreate,
   onPrevPage,
   onNextPage,
+  onPageChange,
+  onPageSizeChange,
   onEdit,
   onToggleEnabled,
   onArchive,
@@ -255,7 +204,24 @@ const CategoriesTable = ({
         </Table>
       </TooltipProvider>
 
-      <PaginationBar pagination={pagination} onPrev={onPrevPage} onNext={onNextPage} />
+      <AdminTablePagination
+        page={Number(pagination?.page || 1)}
+        totalPages={Number(pagination?.totalPages || 1)}
+        onPrev={onPrevPage}
+        onNext={onNextPage}
+        onPageChange={onPageChange}
+        disabled={loading}
+        summary={
+          <PaginationSummary
+            page={Number(pagination?.page || 1)}
+            limit={Number(pagination?.limit || 10)}
+            total={Number(pagination?.total || 0)}
+            label="categories"
+          />
+        }
+        pageSize={Number(pagination?.limit || 10)}
+        onPageSizeChange={onPageSizeChange}
+      />
     </div>
   );
 };

@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Copy } from "lucide-react";
 import { SourceBadge } from "@/components/common/SourceBadge";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 import {
   AdminTableActionCell,
@@ -96,7 +96,7 @@ const DonationsTable = ({
   onClearFilters,
   onPrevPage,
   onNextPage,
-  showingLabel,
+  onPageChange,
 }) => {
   const router = useRouter();
   const toast = useToast();
@@ -121,11 +121,6 @@ const DonationsTable = ({
   const total = Number(pagination?.total || rows.length || 0);
   const page = Number(pagination?.page || 1);
   const limitValue = Number(pagination?.limit || 20);
-  const shown = Math.min(total || 0, page * limitValue);
-  const label =
-    typeof showingLabel === "function"
-      ? showingLabel(shown, total || shown)
-      : `Showing ${shown} of ${total || shown} transactions`;
 
   return (
     <div className="space-y-4">
@@ -341,7 +336,9 @@ const DonationsTable = ({
         hasNext={pagination?.hasNext}
         onPrev={onPrevPage}
         onNext={onNextPage}
-        summary={label}
+        onPageChange={onPageChange}
+        disabled={loading}
+        summary={<PaginationSummary page={page} limit={limitValue} total={total} label="transactions" />}
       />
     </div>
   );

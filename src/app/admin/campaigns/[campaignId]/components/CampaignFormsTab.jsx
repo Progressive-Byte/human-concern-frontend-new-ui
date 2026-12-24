@@ -232,6 +232,7 @@ const CampaignFormsTab = ({ campaignId }) => {
         onRefresh={() => setRefreshKey((key) => key + 1)}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}
+        onPageChange={setPage}
       />
 
       <ComplexFormQuickStartModal

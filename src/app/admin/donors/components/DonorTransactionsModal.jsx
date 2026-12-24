@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getAdminDonorDonations } from "@/services/admin";
 import { AddOnList } from "@/components/common/AddOnList";
 import AdminSelect from "@/app/admin/components/AdminSelect";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { tableHeadClass } from "@/app/admin/components/AdminTableParts";
 import StatusBadge from "@/app/admin/components/StatusBadge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -267,7 +267,16 @@ const DonorTransactionsModal = ({ open, donorKey, onClose }) => {
           totalPages={totalPages}
           onPrev={() => setPage((p) => Math.max(1, p - 1))}
           onNext={() => setPage((p) => Math.min(totalPages, p + 1))}
+          onPageChange={setPage}
           disabled={loading}
+          summary={
+            <PaginationSummary
+              page={page}
+              limit={limit}
+              total={Number(pagination?.total || 0)}
+              label="transactions"
+            />
+          }
         />
       </DialogContent>
     </Dialog>

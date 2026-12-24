@@ -211,7 +211,7 @@ function DetailPageClient({ paramsFromServer }) {
         pagination={pagination}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
-        showingLabel={(shown, total) => `Showing ${shown} of ${total} discrepancies`}
+        onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
         onOpenResolve={handleOpenResolve}
         onRefresh={refresh}
       />

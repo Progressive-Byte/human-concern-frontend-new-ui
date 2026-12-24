@@ -485,11 +485,7 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         onClearFilters={clearFilters}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
-        showingLabel={(shown, total) =>
-          totalPages > 1
-            ? `Showing ${shown} of ${total} transactions · Page ${currentPage} of ${totalPages}`
-            : `Showing ${shown} of ${total} transactions`
-        }
+        onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
       />
     </Wrapper>
   );

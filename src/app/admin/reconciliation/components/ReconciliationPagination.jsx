@@ -1,8 +1,8 @@
 "use client";
 
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 
-const ReconciliationPagination = ({ pagination, onPrev, onNext, showingLabel }) => {
+const ReconciliationPagination = ({ pagination, onPrev, onNext, onPageChange, disabled = false }) => {
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
   const total = Number(pagination?.total || 0);
@@ -11,10 +11,6 @@ const ReconciliationPagination = ({ pagination, onPrev, onNext, showingLabel }) 
   const hasPrev = typeof pagination?.hasPrev === "boolean" ? pagination.hasPrev : page > 1;
   const hasNext = typeof pagination?.hasNext === "boolean" ? pagination.hasNext : page < totalPages;
 
-  const shown = Math.min(total || 0, page * limit);
-  const label = typeof showingLabel === "function"
-    ? showingLabel(shown, total || shown)
-    : `Showing ${shown} of ${total || shown} reports`;
 
   return (
     <AdminTablePagination
@@ -24,7 +20,9 @@ const ReconciliationPagination = ({ pagination, onPrev, onNext, showingLabel }) 
       hasNext={hasNext}
       onPrev={onPrev}
       onNext={onNext}
-      summary={label}
+      onPageChange={onPageChange}
+      disabled={disabled}
+      summary={<PaginationSummary page={page} limit={limit} total={total} label="reconciliation reports" />}
     />
   );
 };

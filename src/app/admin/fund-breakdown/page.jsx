@@ -353,6 +353,7 @@ const AdminFundBreakdownPage = ({ embedded = false, refreshSignal = 0 }) => {
         onClearFilters={clearFilters}
         onPrevPage={() => setFilters((prev) => ({ ...prev, page: String(Math.max(1, currentPage - 1)) }))}
         onNextPage={() => setFilters((prev) => ({ ...prev, page: String(Math.min(totalPages, currentPage + 1)) }))}
+        onPageChange={(next) => setFilters((prev) => ({ ...prev, page: String(next) }))}
         onOpen={openFund}
       />
     </Wrapper>

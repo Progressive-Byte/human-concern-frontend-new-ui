@@ -2,7 +2,7 @@
 
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableEmptyRow,
   AdminTableSkeletonRows,
@@ -30,12 +30,11 @@ function formatDateTime(value) {
 }
 
 
-const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNext }) => {
+const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNext, onPageChange }) => {
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
   const total = Number(pagination?.total || 0);
   const limit = Number(pagination?.limit || 20);
-  const shown = Math.min(total || 0, page * limit);
 
   return (
     <div className="space-y-4">
@@ -91,12 +90,9 @@ const LogsTable = ({ rows = [], loading = false, pagination = null, onPrev, onNe
           totalPages={totalPages}
           onPrev={onPrev}
           onNext={onNext}
-          summary={
-            <>
-              Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
-              <span className="font-medium text-foreground">{total}</span> logs
-            </>
-          }
+          onPageChange={onPageChange}
+          disabled={loading}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="logs" />}
         />
       ) : null}
     </div>

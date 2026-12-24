@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown } from "lucide-react";
 import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -65,6 +65,7 @@ const DesignationsTable = ({
   onCreate,
   onPrevPage,
   onNextPage,
+  onPageChange,
   onEdit,
   onToggleEnabled,
   onArchive,
@@ -86,8 +87,6 @@ const DesignationsTable = ({
   const limit = Number(pagination?.limit || 50);
   const total = Number(pagination?.total || 0);
   const totalPages = Number(pagination?.totalPages || 1);
-  const start = total === 0 ? 0 : (page - 1) * limit + 1;
-  const end = Math.min(page * limit, total);
 
   return (
     <div className="space-y-4">
@@ -224,12 +223,9 @@ const DesignationsTable = ({
           hasNext={page < totalPages}
           onPrev={onPrevPage}
           onNext={onNextPage}
-          summary={
-            <>
-              Showing <span className="font-medium text-foreground">{start} - {end}</span> of{" "}
-              <span className="font-medium text-foreground">{total}</span> designations
-            </>
-          }
+          onPageChange={onPageChange}
+          disabled={loading}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="designations" />}
         />
       ) : null}
     </div>

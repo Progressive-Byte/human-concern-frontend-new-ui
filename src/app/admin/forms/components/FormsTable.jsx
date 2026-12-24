@@ -4,7 +4,7 @@ import { tableColumnClass } from "@/app/admin/components/TableColumnPicker";
 
 import { useRouter } from "next/navigation";
 import { formatCurrency } from "@/utils/helpers";
-import AdminTablePagination from "@/app/admin/components/AdminTablePagination";
+import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import {
   AdminTableActionCell,
   AdminTableActionHead,
@@ -86,14 +86,13 @@ function computeCompletionPercent(item) {
 }
 
 
-const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActiveFilters = false, onClearFilters, onCreate, onPrevPage, onNextPage, onRefresh }) => {
+const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActiveFilters = false, onClearFilters, onCreate, onPrevPage, onNextPage, onPageChange, onRefresh }) => {
   const rows = Array.isArray(items) ? items : [];
   const router = useRouter();
   const page = Number(pagination?.page || 1);
   const limit = Number(pagination?.limit || 10);
   const total = Number(pagination?.total || 0);
   const totalPages = Math.max(1, Number(pagination?.totalPages || Math.ceil(total / Math.max(1, limit))));
-  const shown = Math.min(total, page * limit);
 
   /*
     Opening the form from its name is what an admin reaches for first. It goes to the same editor
@@ -262,12 +261,9 @@ const FormsTable = ({ items, loading, pagination, campaignIdFilter = "", hasActi
           totalPages={totalPages}
           onPrev={onPrevPage}
           onNext={onNextPage}
-          summary={
-            <>
-              Showing <span className="font-medium text-foreground">{shown}</span> of{" "}
-              <span className="font-medium text-foreground">{total}</span> forms
-            </>
-          }
+          onPageChange={onPageChange}
+          disabled={loading}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="forms" />}
         />
       ) : null}
     </div>
