@@ -64,6 +64,7 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
   const rows = Array.isArray(schedules?.data) ? schedules.data : [];
   const preview = rows.slice(0, PREVIEW_LIMIT);
   const summary = schedules?.summary || null;
+  const total = Number(schedules?.pagination?.total ?? rows.length);
 
   return (
     <Card className="hc-animate-fade-up gap-0 ring-0">
@@ -110,9 +111,9 @@ const DonorSchedulesCard = ({ schedules, loading, refreshing = false, status = "
         </Empty>
       ) : (
         <div className={`px-5 pt-3 pb-5 ${refreshing ? "pointer-events-none opacity-50" : ""}`}>
-          {rows.length > PREVIEW_LIMIT ? (
+          {total > PREVIEW_LIMIT ? (
             <p className="mb-3 text-xs text-muted-foreground">
-              Showing latest {preview.length} of {rows.length} recurring payments
+              Showing latest {preview.length} of {total} recurring payments
             </p>
           ) : null}
           <div className="space-y-3">

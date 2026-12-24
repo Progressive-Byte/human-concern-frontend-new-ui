@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { goBackOr } from "@/utils/navigation";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -17,6 +16,7 @@ import {
   getAdminDonorSchedules,
   updateAdminDonorStatus,
 } from "@/services/admin";
+import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import SendDonorEmailModal from "../components/SendDonorEmailModal";
 import DonorDetailHeader from "../components/DonorDetailHeader";
@@ -28,9 +28,17 @@ import DonorDonationsTable from "../components/DonorDonationsTable";
 import DonorFundBreakdownCard from "../components/DonorFundBreakdownCard";
 import DonorActivityTimeline from "../components/DonorActivityTimeline";
 import EditDonorProfileModal from "../components/EditDonorProfileModal";
-import DonorTransactionsModal from "../components/DonorTransactionsModal";
-import DonorSchedulesModal from "../components/DonorSchedulesModal";
-import DonorActivityModal from "../components/DonorActivityModal";
+import DonorRecurringPaymentsPanel from "../components/DonorRecurringPaymentsPanel";
+import DonorPaymentHistoryPanel from "../components/DonorPaymentHistoryPanel";
+import DonorActivityPanel from "../components/DonorActivityPanel";
+
+const TAB_VALUES = ["overview", "recurring", "payments", "activity"];
+const TAB_ITEMS = [
+  { value: "overview", label: "Overview" },
+  { value: "recurring", label: "Recurring Payments" },
+  { value: "payments", label: "Payment History" },
+  { value: "activity", label: "Activity" },
+];
 
 function decodeDonorKey(param) {
   const v = Array.isArray(param) ? param[0] : param;
@@ -117,7 +125,7 @@ const AdminDonorDetailPage = () => {
       const qs = sp.toString();
       fallback = `/admin/donors${qs ? `?${qs}` : ""}`;
     }
-    goBackOr(router, fallback);
+    router.push(fallback);
   }
 
   const [donorLoading, setDonorLoading] = useState(true);
@@ -132,7 +140,7 @@ const AdminDonorDetailPage = () => {
   const [sectionErrors, setSectionErrors] = useState({});
 
   const [schedulesStatus, setSchedulesStatus] = useState("active");
-  const [schedules, setSchedules] = useState({ data: [], summary: null });
+  const [schedules, setSchedules] = useState({ data: [], summary: null, pagination: null });
   const [schedulesLoading, setSchedulesLoading] = useState(true);
   const [schedulesError, setSchedulesError] = useState("");
 
@@ -148,9 +156,44 @@ const AdminDonorDetailPage = () => {
   const [confirmStatusLoading, setConfirmStatusLoading] = useState(false);
   const [emailOpen, setEmailOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
-  const [txOpen, setTxOpen] = useState(false);
-  const [schedulesOpen, setSchedulesOpen] = useState(false);
-  const [activityOpen, setActivityOpen] = useState(false);
+  const [tab, setTab] = useState("overview");
+  const [visitedTabs, setVisitedTabs] = useState({ overview: true });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const syncFromUrl = () => {
+      const raw = new URLSearchParams(window.location.search).get("tab");
+      const next = TAB_VALUES.includes(raw) ? raw : "overview";
+      setTab(next);
+      setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
+    };
+    syncFromUrl();
+    window.addEventListener("popstate", syncFromUrl);
+    return () => window.removeEventListener("popstate", syncFromUrl);
+  }, []);
+
+  const changeTab = useCallback((next) => {
+    if (!TAB_VALUES.includes(next) || next === tab) return;
+    setTab(next);
+    setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    if (next === "overview") sp.delete("tab");
+    else sp.set("tab", next);
+    const qs = sp.toString();
+    window.history.pushState({}, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, [tab]);
+
+  const updateUrlParams = useCallback((patch) => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    for (const [key, value] of Object.entries(patch || {})) {
+      if (value === null || value === undefined || value === "") sp.delete(key);
+      else sp.set(key, String(value));
+    }
+    const qs = sp.toString();
+    window.history.replaceState({}, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
+  }, []);
 
   function retrySection(name) {
     setRetryToken((prev) => ({ ...prev, [name]: (prev[name] || 0) + 1 }));
@@ -305,7 +348,11 @@ const AdminDonorDetailPage = () => {
       try {
         const res = await getAdminDonorSchedules(donorKey, { status: schedulesStatus });
         if (!alive) return;
-        setSchedules({ data: unwrapArray(res), summary: unwrapSummary(res) });
+        setSchedules({
+          data: unwrapArray(res),
+          summary: unwrapSummary(res),
+          pagination: unwrapPagination(res),
+        });
       } catch (e) {
         if (!alive) return;
         setSchedulesError(e?.message || "Failed to load recurring payments.");
@@ -388,38 +435,88 @@ const AdminDonorDetailPage = () => {
         onBack={goBackToDonors}
       />
 
+      <AdminTabBar
+        items={TAB_ITEMS}
+        value={tab}
+        onChange={changeTab}
+        ariaLabel="Donor sections"
+      />
+
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         <div className="space-y-5 lg:col-span-2">
-          {givingLoading || hasGivingHistory ? (
-            <>
-              {sectionErrors.breakdown ? (
-                <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
-              ) : (
-                <DonorFundBreakdownCard
-                  breakdown={breakdown}
-                  loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
-                />
-              )}
-
-              {showActivity ? (
-                sectionErrors.activity ? (
-                  <SectionError message={sectionErrors.activity} onRetry={() => retrySection("activity")} />
+          <div className={tab === "overview" ? "space-y-5" : "hidden"}>
+            {givingLoading || hasGivingHistory ? (
+              <>
+                {sectionErrors.breakdown ? (
+                  <SectionError message={sectionErrors.breakdown} onRetry={() => retrySection("breakdown")} />
                 ) : (
-                  <DonorActivityTimeline
-                    activity={activity}
-                    loading={donorLoading || (sectionLoading.activity && activity.data.length === 0)}
-                    onViewAll={() => setActivityOpen(true)}
+                  <DonorFundBreakdownCard
+                    breakdown={breakdown}
+                    loading={donorLoading || (sectionLoading.breakdown && !breakdown)}
                   />
-                )
-              ) : null}
-            </>
-          ) : (
-            <Card className="ring-0">
-              <Empty className="border-0 py-10">
-                <EmptyDescription>No giving history yet.</EmptyDescription>
-              </Empty>
-            </Card>
-          )}
+                )}
+
+                {showActivity ? (
+                  sectionErrors.activity ? (
+                    <SectionError message={sectionErrors.activity} onRetry={() => retrySection("activity")} />
+                  ) : (
+                    <DonorActivityTimeline
+                      activity={activity}
+                      loading={donorLoading || (sectionLoading.activity && activity.data.length === 0)}
+                      onViewAll={() => changeTab("activity")}
+                    />
+                  )
+                ) : null}
+
+                {schedulesError ? (
+                  <SectionError message={schedulesError} onRetry={() => retrySection("schedules")} />
+                ) : (
+                  <DonorSchedulesCard
+                    schedules={schedules}
+                    loading={donorLoading || (schedulesLoading && schedules.data.length === 0)}
+                    refreshing={schedulesLoading && schedules.data.length > 0}
+                    status={schedulesStatus}
+                    onStatusChange={setSchedulesStatus}
+                    onViewAll={() => changeTab("recurring")}
+                  />
+                )}
+
+                {sectionErrors.donations ? (
+                  <SectionError message={sectionErrors.donations} onRetry={() => retrySection("donations")} />
+                ) : (
+                  <DonorDonationsTable
+                    donations={donations}
+                    loading={donorLoading || (sectionLoading.donations && donations.data.length === 0)}
+                    onViewAll={() => changeTab("payments")}
+                  />
+                )}
+              </>
+            ) : (
+              <Card className="ring-0">
+                <Empty className="border-0 py-10">
+                  <EmptyDescription>No giving history yet.</EmptyDescription>
+                </Empty>
+              </Card>
+            )}
+          </div>
+
+          {visitedTabs.recurring ? (
+            <div className={tab === "recurring" ? "" : "hidden"}>
+              <DonorRecurringPaymentsPanel donorKey={donorKey} onParamsChange={updateUrlParams} />
+            </div>
+          ) : null}
+
+          {visitedTabs.payments ? (
+            <div className={tab === "payments" ? "" : "hidden"}>
+              <DonorPaymentHistoryPanel donorKey={donorKey} onParamsChange={updateUrlParams} />
+            </div>
+          ) : null}
+
+          {visitedTabs.activity ? (
+            <div className={tab === "activity" ? "" : "hidden"}>
+              <DonorActivityPanel donorKey={donorKey} onParamsChange={updateUrlParams} />
+            </div>
+          ) : null}
         </div>
 
         <div className="space-y-5">
@@ -432,33 +529,6 @@ const AdminDonorDetailPage = () => {
           />
         </div>
       </div>
-
-      {givingLoading || hasGivingHistory ? (
-        <div className="space-y-5">
-          {schedulesError ? (
-            <SectionError message={schedulesError} onRetry={() => retrySection("schedules")} />
-          ) : (
-            <DonorSchedulesCard
-              schedules={schedules}
-              loading={donorLoading || (schedulesLoading && schedules.data.length === 0)}
-              refreshing={schedulesLoading && schedules.data.length > 0}
-              status={schedulesStatus}
-              onStatusChange={setSchedulesStatus}
-              onViewAll={() => setSchedulesOpen(true)}
-            />
-          )}
-
-          {sectionErrors.donations ? (
-            <SectionError message={sectionErrors.donations} onRetry={() => retrySection("donations")} />
-          ) : (
-            <DonorDonationsTable
-              donations={donations}
-              loading={donorLoading || (sectionLoading.donations && donations.data.length === 0)}
-              onViewAll={() => setTxOpen(true)}
-            />
-          )}
-        </div>
-      ) : null}
         </>
       )}
 
@@ -501,9 +571,6 @@ const AdminDonorDetailPage = () => {
         }}
       />
 
-      <DonorTransactionsModal open={txOpen} donorKey={donorKey} onClose={() => setTxOpen(false)} />
-      <DonorSchedulesModal open={schedulesOpen} donorKey={donorKey} onClose={() => setSchedulesOpen(false)} />
-      <DonorActivityModal open={activityOpen} donorKey={donorKey} onClose={() => setActivityOpen(false)} />
     </main>
   );
 };

@@ -397,9 +397,11 @@ export function getAdminDonorCauses(donorKey) {
   return adminApiRequest(`/admin/donors/${donorKey}/causes`, { method: "GET" });
 }
 
-export function getAdminDonorSchedules(donorKey, { status } = {}) {
+export function getAdminDonorSchedules(donorKey, { status, page, limit } = {}) {
   const params = new URLSearchParams();
   if (typeof status === "string" && status.trim()) params.set("status", status.trim());
+  if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
+  if (limit !== undefined && limit !== null && String(limit).trim()) params.set("limit", String(limit).trim());
 
   const query = params.toString();
   const endpoint = query ? `/admin/donors/${donorKey}/schedules?${query}` : `/admin/donors/${donorKey}/schedules`;
