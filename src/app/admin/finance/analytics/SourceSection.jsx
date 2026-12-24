@@ -45,7 +45,7 @@ const SourceSection = ({ data, loading, currency = "USD" }) => {
               size="sm"
               variant={tab === t.key ? "default" : "ghost"}
               onClick={() => setTab(t.key)}
-              className="h-8 rounded-md px-3 text-xs"
+              className="h-7 rounded-md px-3 text-xs max-sm:h-8"
             >
               {t.label}
             </Button>

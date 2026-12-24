@@ -31,7 +31,7 @@ function FundsCard({ data, loading, currency }) {
         <CardContent className="hc-mini-scroll max-h-[440px] space-y-2 overflow-y-auto p-2">
           {items.map((fund, index) => (
             <div key={`${fund.fundCode}-${index}`} className="rounded-lg bg-muted/40 px-5 py-3.5">
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex items-start justify-between gap-3 sm:gap-4">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     {fund.fundCode ? (
@@ -43,6 +43,10 @@ function FundsCard({ data, loading, currency }) {
                       {fund.fundName}
                     </span>
                   </div>
+                  <div className="mt-1 hidden text-xs text-muted-foreground sm:block">
+                    {pluralize(fund.donationCount, "donation")} ·{" "}
+                    {money(fund.oneTimeAmount)} one-time · {money(fund.recurringAmount)} recurring
+                  </div>
                 </div>
                 <div className="shrink-0 text-right">
                   <div className="text-sm font-semibold tabular-nums text-foreground">
@@ -53,7 +57,7 @@ function FundsCard({ data, loading, currency }) {
                   </div>
                 </div>
               </div>
-              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground sm:hidden">
                 <span>{pluralize(fund.donationCount, "donation")}</span>
                 <span aria-hidden="true">·</span>
                 <span>{money(fund.oneTimeAmount)} one-time</span>

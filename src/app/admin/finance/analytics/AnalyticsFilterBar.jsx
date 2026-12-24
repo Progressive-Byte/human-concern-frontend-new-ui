@@ -191,7 +191,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
 
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="hc-mini-scroll flex min-w-0 flex-1 flex-nowrap items-center gap-2 overflow-x-auto pb-1 [&_button]:shrink-0 sm:flex-wrap sm:overflow-visible sm:pb-0">
         <AnalyticsDateRangePicker filters={filters} onChange={onChange} />
 
@@ -292,7 +292,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
                         role="checkbox"
                         aria-checked={checked}
                         onClick={() => toggleDevice(device.value)}
-                        className={`inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors ${
+                        className={`inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs transition-colors max-sm:h-8 ${
                           checked
                             ? "bg-primary text-primary-foreground"
                             : "bg-muted/40 text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -342,7 +342,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
               >
                 Clear
               </button>
-              <Button type="button" size="sm" onClick={applyDraft} className="h-8 px-3 text-xs">
+              <Button type="button" size="sm" onClick={applyDraft} className="h-7 px-3 text-xs max-sm:h-8">
                 Apply
               </Button>
             </div>
@@ -375,7 +375,7 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
                 type="button"
                 onClick={() => onChange({ [key]: "" })}
                 aria-label={`Remove ${label} filter`}
-                className="inline-flex min-h-8 max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted/70"
+                className="inline-flex max-w-full items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-xs text-foreground transition-colors hover:bg-muted/70 max-sm:min-h-8"
               >
                 <span className="text-muted-foreground">{label}:</span>
                 <span className="max-w-[160px] truncate">{formatChipValue(key, value)}</span>

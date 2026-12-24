@@ -19,6 +19,7 @@ import {
 import { formatCurrency } from "@/utils/helpers";
 import { getAdminFundDetail } from "@/services/admin";
 import KpiCard from "@/app/admin/components/KpiCard";
+import AdminSelect from "@/app/admin/components/AdminSelect";
 import AdminTablePagination, { PaginationSummary } from "@/app/admin/components/AdminTablePagination";
 import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
 import DonationStatusPill from "@/app/admin/donations/components/DonationStatusPill";
@@ -108,7 +109,7 @@ function SortableHead({ label, field, align = "left", sort, order, onSort }) {
   );
 }
 
-function TransactionLink({ row }) {
+function TransactionLink({ row, mobile = false }) {
   const [copied, setCopied] = useState(false);
   const fullId = String(row?.providerTransactionId || row?.transactionId || "");
   if (!row?.transactionId) return "—";
@@ -122,6 +123,28 @@ function TransactionLink({ row }) {
       setTimeout(() => setCopied(false), 1500);
     } catch {}
   };
+
+  if (mobile) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <Link
+          href={`/admin/donations/${encodeURIComponent(row.transactionId)}`}
+          className="break-all font-mono text-xs font-medium text-foreground underline decoration-muted-foreground/40 underline-offset-2"
+        >
+          {fullId || shortLabel}
+        </Link>
+        <button
+          type="button"
+          onClick={copy}
+          aria-label="Copy transaction ID"
+          className="inline-flex h-8 shrink-0 items-center gap-1 rounded px-1.5 text-xs font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+        >
+          {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+          {copied ? "Copied" : "Copy"}
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="flex items-center gap-1.5">
@@ -155,6 +178,50 @@ function TransactionLink({ row }) {
   );
 }
 
+function PaymentMobileCard({ row, fmt }) {
+  const campaignForm = [row?.campaignName, row?.formName].filter(Boolean).join(" · ");
+
+  return (
+    <div className="space-y-3 p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="break-words text-sm font-medium text-foreground">{row?.donorName || "—"}</div>
+          <div className="mt-0.5 text-xs text-muted-foreground">{formatDay(row?.paidAt)}</div>
+        </div>
+        <div className="shrink-0 text-right">
+          <div className="text-base font-semibold tabular-nums text-foreground">
+            {fmt(row?.amount, row?.currency)}
+          </div>
+          <div className="mt-1 flex justify-end">
+            <DonationStatusPill status={row?.status} />
+          </div>
+        </div>
+      </div>
+
+      {campaignForm || row?.lineLabel ? (
+        <div className="space-y-0.5 text-xs text-muted-foreground">
+          {campaignForm ? <div className="break-words text-foreground">{campaignForm}</div> : null}
+          {row?.lineLabel ? <div className="break-words">{row.lineLabel}</div> : null}
+        </div>
+      ) : null}
+
+      <div>
+        <div className="mb-1 text-xs text-muted-foreground">Transaction</div>
+        <TransactionLink row={row} mobile />
+      </div>
+    </div>
+  );
+}
+
+function MobileSummaryTile({ label, value }) {
+  return (
+    <div className="min-w-0 rounded-xl bg-muted/40 px-3 py-3">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className="mt-1 break-words text-lg font-semibold tabular-nums text-foreground">{value}</div>
+    </div>
+  );
+}
+
 const FundDetailClient = () => {
   const router = useRouter();
   const pathname = usePathname();
@@ -175,6 +242,7 @@ const FundDetailClient = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [summary, setSummary] = useState(null);
+  const [causes, setCauses] = useState([]);
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -200,12 +268,14 @@ const FundDetailClient = () => {
         if (!alive) return;
         const payload = unwrap(res);
         setSummary(payload?.summary || null);
+        setCauses(Array.isArray(payload?.causes) ? payload.causes.filter(Boolean) : []);
         setItems(Array.isArray(payload?.items) ? payload.items : []);
         setPagination(metaOf(res));
       } catch (e) {
         if (!alive) return;
         setError(e?.message || "Failed to load this fund.");
         setSummary(null);
+        setCauses([]);
         setItems([]);
         setPagination(null);
       } finally {
@@ -242,6 +312,19 @@ const FundDetailClient = () => {
   const toggleSort = (field) => {
     replaceParams((sp) => {
       const nextOrder = sort === field ? (order === "asc" ? "desc" : "asc") : "desc";
+      if (field === DEFAULT_SORT && nextOrder === DEFAULT_ORDER) {
+        sp.delete("sort");
+        sp.delete("order");
+      } else {
+        sp.set("sort", field);
+        sp.set("order", nextOrder);
+      }
+    });
+  };
+
+  const setSort = (value) => {
+    const [field, nextOrder] = String(value || "date:desc").split(":");
+    replaceParams((sp) => {
       if (field === DEFAULT_SORT && nextOrder === DEFAULT_ORDER) {
         sp.delete("sort");
         sp.delete("order");
@@ -321,10 +404,15 @@ const FundDetailClient = () => {
             </button>
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground max-sm:break-words">
               Fund {fundCode || "Unassigned"}
             </h1>
           </div>
+          {causes.length ? (
+            <p className="mt-1.5 break-words text-sm font-medium text-foreground sm:hidden">
+              {causes.join(", ")}
+            </p>
+          ) : null}
           <p className="mt-2 text-sm text-muted-foreground">
             Payments allocated to this fund
             {rangeLabel ? ` · ${rangeLabel}` : ""}
@@ -333,52 +421,52 @@ const FundDetailClient = () => {
           {hasActiveFilters ? (
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {from || to ? (
-                <Badge variant="secondary" className="gap-1 pr-1">
+                <Badge variant="secondary" className="gap-1 pr-1 max-sm:min-h-8">
                   <span>{rangeLabel}</span>
                   <button
                     type="button"
                     aria-label="Remove date filter"
                     onClick={() => removeFilter(["from", "to"])}
-                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground max-sm:size-6"
                   >
                     <X className="size-3" />
                   </button>
                 </Badge>
               ) : null}
               {currency ? (
-                <Badge variant="secondary" className="gap-1 pr-1">
+                <Badge variant="secondary" className="gap-1 pr-1 max-sm:min-h-8">
                   <span>{currency}</span>
                   <button
                     type="button"
                     aria-label="Remove currency filter"
                     onClick={() => removeFilter(["currency"])}
-                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground max-sm:size-6"
                   >
                     <X className="size-3" />
                   </button>
                 </Badge>
               ) : null}
               {campaignCount ? (
-                <Badge variant="secondary" className="gap-1 pr-1">
+                <Badge variant="secondary" className="gap-1 pr-1 max-sm:min-h-8">
                   <span>Campaigns: {campaignCount} selected</span>
                   <button
                     type="button"
                     aria-label="Remove campaign filter"
                     onClick={() => removeFilter(["campaignIds"])}
-                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground max-sm:size-6"
                   >
                     <X className="size-3" />
                   </button>
                 </Badge>
               ) : null}
               {formCount ? (
-                <Badge variant="secondary" className="gap-1 pr-1">
+                <Badge variant="secondary" className="gap-1 pr-1 max-sm:min-h-8">
                   <span>Forms: {formCount} selected</span>
                   <button
                     type="button"
                     aria-label="Remove form filter"
                     onClick={() => removeFilter(["formIds"])}
-                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground"
+                    className="inline-flex size-4 items-center justify-center rounded-full text-muted-foreground hover:bg-background hover:text-foreground max-sm:size-6"
                   >
                     <X className="size-3" />
                   </button>
@@ -387,7 +475,7 @@ const FundDetailClient = () => {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="text-xs font-medium text-muted-foreground underline-offset-2 hover:text-foreground hover:underline max-sm:inline-flex max-sm:h-8 max-sm:items-center max-sm:rounded-md max-sm:px-2 max-sm:no-underline max-sm:hover:bg-muted"
               >
                 Clear filters
               </button>
@@ -395,14 +483,14 @@ const FundDetailClient = () => {
           ) : null}
         </div>
 
-        <div className="w-full min-w-[220px] shrink-0 rounded-xl bg-muted/40 px-5 py-4 md:w-auto">
+        <div className="w-full min-w-[220px] shrink-0 rounded-xl bg-muted/40 px-5 py-4 max-sm:min-w-0 md:w-auto">
           <p className="text-xs text-muted-foreground">Total Received</p>
           {loading && !summary ? (
             <Skeleton className="mt-2 h-8 w-32 rounded-md" />
           ) : (
             <div className="mt-1.5 flex flex-col gap-0.5">
               {(amountParts.length ? amountParts : ["—"]).map((part, index) => (
-                <span key={`${part}-${index}`} className="text-2xl font-semibold leading-tight tabular-nums text-foreground">
+                <span key={`${part}-${index}`} className="text-2xl font-semibold leading-tight tabular-nums text-foreground max-sm:break-words">
                   {part}
                 </span>
               ))}
@@ -429,35 +517,67 @@ const FundDetailClient = () => {
 
       <div className="space-y-3">
         {loading && !summary ? (
-          <section className="hc-kpi-grid">
-            <Skeleton className="h-[82px] rounded-xl" />
-            <Skeleton className="h-[82px] rounded-xl" />
-            <Skeleton className="h-[82px] rounded-xl" />
-            <Skeleton className="h-[82px] rounded-xl" />
-          </section>
+          <>
+            <section className="grid grid-cols-2 gap-2 sm:hidden">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-[76px] rounded-xl" />
+              ))}
+            </section>
+            <div className="hidden sm:block">
+              <section className="hc-kpi-grid">
+                <Skeleton className="h-[82px] rounded-xl" />
+                <Skeleton className="h-[82px] rounded-xl" />
+                <Skeleton className="h-[82px] rounded-xl" />
+                <Skeleton className="h-[82px] rounded-xl" />
+              </section>
+            </div>
+          </>
         ) : (
-          <section className="hc-kpi-grid">
-            <KpiCard label="Payments" value={Number(summary?.payments || 0)} icon={<CreditCard className="size-5" />} iconPosition="left" />
-            <KpiCard label="Donations" value={Number(summary?.donationCount || 0)} icon={<Tag className="size-5" />} iconPosition="left" />
-            <KpiCard label="Unique Donors" value={Number(summary?.uniqueDonors || 0)} icon={<Users className="size-5" />} iconPosition="left" />
-            <KpiCard label="Last Payment" value={formatDay(summary?.lastPaymentAt)} icon={<Clock className="size-5" />} iconPosition="left" />
-          </section>
+          <>
+            <section className="grid grid-cols-2 gap-2 sm:hidden">
+              <MobileSummaryTile label="Payments" value={Number(summary?.payments || 0).toLocaleString()} />
+              <MobileSummaryTile label="Donations" value={Number(summary?.donationCount || 0).toLocaleString()} />
+              <MobileSummaryTile label="Unique Donors" value={Number(summary?.uniqueDonors || 0).toLocaleString()} />
+              <MobileSummaryTile label="Last Payment" value={formatDay(summary?.lastPaymentAt)} />
+            </section>
+            <div className="hidden sm:block">
+              <section className="hc-kpi-grid">
+                <KpiCard label="Payments" value={Number(summary?.payments || 0)} icon={<CreditCard className="size-5" />} iconPosition="left" />
+                <KpiCard label="Donations" value={Number(summary?.donationCount || 0)} icon={<Tag className="size-5" />} iconPosition="left" />
+                <KpiCard label="Unique Donors" value={Number(summary?.uniqueDonors || 0)} icon={<Users className="size-5" />} iconPosition="left" />
+                <KpiCard label="Last Payment" value={formatDay(summary?.lastPaymentAt)} icon={<Clock className="size-5" />} iconPosition="left" />
+              </section>
+            </div>
+          </>
         )}
         <p className="text-xs text-muted-foreground">
-          Payments count successful payment records. Donations count donation records. Unique donors count distinct donors.
+          <span className="sm:hidden">Payments, donations, and unique donors are counted separately.</span>
+          <span className="hidden sm:inline">
+            Payments count successful payment records. Donations count donation records. Unique donors count distinct donors.
+          </span>
         </p>
       </div>
 
       <section className="hc-animate-fade-up space-y-3">
-        <h2 className="text-lg font-semibold text-foreground">Payments</h2>
-
-        {loading && items.length === 0 ? (
-          <div className="space-y-2">
-            <Skeleton className="h-10 rounded-lg" />
-            <Skeleton className="h-10 rounded-lg" />
-            <Skeleton className="h-10 rounded-lg" />
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-lg font-semibold text-foreground">Payments</h2>
+          <div className="sm:hidden">
+            <AdminSelect
+              value={`${sort}:${order}`}
+              onChange={setSort}
+              options={[
+                { value: "date:desc", label: "Date newest" },
+                { value: "date:asc", label: "Date oldest" },
+                { value: "amount:desc", label: "Amount high to low" },
+                { value: "amount:asc", label: "Amount low to high" },
+              ]}
+              ariaLabel="Sort payments"
+              className="h-8 w-[170px] text-xs"
+            />
           </div>
-        ) : items.length === 0 ? (
+        </div>
+
+        {items.length === 0 && !loading ? (
           <Empty className="border-0 py-10">
             <EmptyDescription>
               {hasActiveFilters
@@ -471,54 +591,95 @@ const FundDetailClient = () => {
             ) : null}
           </Empty>
         ) : (
-          <div
-            className={`relative w-full overflow-x-auto overflow-y-hidden ${
-              loading ? "pointer-events-none opacity-50" : ""
-            }`}
-          >
-            {loading ? (
-              <div className="absolute inset-0 z-10 flex items-start justify-center pt-16 text-xs font-medium text-muted-foreground">
-                Loading…
-              </div>
-            ) : null}
-            <Table className="min-w-[820px]">
-              <TableHeader>
-                <TableRow className="hover:bg-transparent">
-                  <SortableHead label="Date" field="date" sort={sort} order={order} onSort={toggleSort} />
-                  <TableHead className={tableHeadClass}>Donor</TableHead>
-                  <TableHead className={tableHeadClass}>Campaign / Form</TableHead>
-                  <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={toggleSort} />
-                  <TableHead className={tableHeadClass}>Transaction</TableHead>
-                  <TableHead className={tableHeadClass}>Status</TableHead>
-                </TableRow>
-              </TableHeader>
+          <>
+            <div className="space-y-3 sm:hidden">
+              {loading && items.length === 0 ? (
+                <div className="divide-y divide-border overflow-hidden rounded-xl bg-card">
+                  {[0, 1, 2].map((row) => (
+                    <div key={row} className="space-y-3 p-4">
+                      <Skeleton className="h-5 w-2/3 rounded-md" />
+                      <Skeleton className="h-4 w-1/3 rounded-md" />
+                      <Skeleton className="h-10 w-full rounded-md" />
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <>
+                  <div
+                    className={`divide-y divide-border overflow-hidden rounded-xl bg-card ${
+                      loading ? "pointer-events-none opacity-50" : ""
+                    }`}
+                  >
+                    {items.map((row, idx) => (
+                      <PaymentMobileCard key={`${row?.transactionId || idx}`} row={row} fmt={fmt} />
+                    ))}
+                  </div>
+                  {loading ? (
+                    <p className="text-center text-xs font-medium text-muted-foreground">Loading…</p>
+                  ) : null}
+                </>
+              )}
+            </div>
 
-              <TableBody>
-                {items.map((row, idx) => {
-                  const campaignForm = [row?.campaignName, row?.formName].filter(Boolean).join(" · ");
-                  return (
-                    <TableRow key={`${row?.transactionId || idx}`} className="hover:bg-muted/50">
-                      <TableCell className="h-14 px-4 py-0 text-muted-foreground">{formatDay(row?.paidAt)}</TableCell>
-                      <TableCell className="h-14 whitespace-normal px-4 py-0">{row?.donorName || "—"}</TableCell>
-                      <TableCell className="h-14 whitespace-normal px-4 py-0">
-                        <div>{campaignForm || "—"}</div>
-                        {row?.lineLabel ? <div className="text-xs text-muted-foreground">{row.lineLabel}</div> : null}
-                      </TableCell>
-                      <TableCell className="h-14 px-4 py-0 text-right font-semibold tabular-nums">
-                        {fmt(row?.amount, row?.currency)}
-                      </TableCell>
-                      <TableCell className="h-14 px-4 py-0">
-                        <TransactionLink row={row} />
-                      </TableCell>
-                      <TableCell className="h-14 px-4 py-0">
-                        <DonationStatusPill status={row?.status} />
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          </div>
+            <div className="hidden sm:block">
+              {loading && items.length === 0 ? (
+                <div className="space-y-2">
+                  <Skeleton className="h-10 rounded-lg" />
+                  <Skeleton className="h-10 rounded-lg" />
+                  <Skeleton className="h-10 rounded-lg" />
+                </div>
+              ) : (
+                <div
+                  className={`relative w-full overflow-x-auto overflow-y-hidden ${
+                    loading ? "pointer-events-none opacity-50" : ""
+                  }`}
+                >
+                  {loading ? (
+                    <div className="absolute inset-0 z-10 flex items-start justify-center pt-16 text-xs font-medium text-muted-foreground">
+                      Loading…
+                    </div>
+                  ) : null}
+                  <Table className="min-w-[820px]">
+                    <TableHeader>
+                      <TableRow className="hover:bg-transparent">
+                        <SortableHead label="Date" field="date" sort={sort} order={order} onSort={toggleSort} />
+                        <TableHead className={tableHeadClass}>Donor</TableHead>
+                        <TableHead className={tableHeadClass}>Campaign / Form</TableHead>
+                        <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={toggleSort} />
+                        <TableHead className={tableHeadClass}>Transaction</TableHead>
+                        <TableHead className={tableHeadClass}>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+
+                    <TableBody>
+                      {items.map((row, idx) => {
+                        const campaignForm = [row?.campaignName, row?.formName].filter(Boolean).join(" · ");
+                        return (
+                          <TableRow key={`${row?.transactionId || idx}`} className="hover:bg-muted/50">
+                            <TableCell className="h-14 px-4 py-0 text-muted-foreground">{formatDay(row?.paidAt)}</TableCell>
+                            <TableCell className="h-14 whitespace-normal px-4 py-0">{row?.donorName || "—"}</TableCell>
+                            <TableCell className="h-14 whitespace-normal px-4 py-0">
+                              <div>{campaignForm || "—"}</div>
+                              {row?.lineLabel ? <div className="text-xs text-muted-foreground">{row.lineLabel}</div> : null}
+                            </TableCell>
+                            <TableCell className="h-14 px-4 py-0 text-right font-semibold tabular-nums">
+                              {fmt(row?.amount, row?.currency)}
+                            </TableCell>
+                            <TableCell className="h-14 px-4 py-0">
+                              <TransactionLink row={row} />
+                            </TableCell>
+                            <TableCell className="h-14 px-4 py-0">
+                              <DonationStatusPill status={row?.status} />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </div>
+          </>
         )}
 
         {total > 0 ? (

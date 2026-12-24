@@ -141,7 +141,7 @@ const FilterMultiSelectPill = ({
           >
             Clear
           </button>
-          <Button type="button" size="sm" onClick={apply} className="h-8 px-3 text-xs">
+          <Button type="button" size="sm" onClick={apply} className="h-7 px-3 text-xs max-sm:h-8">
             Apply
           </Button>
         </div>

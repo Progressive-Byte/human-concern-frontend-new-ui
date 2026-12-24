@@ -190,7 +190,7 @@ const FundBreakdownTable = ({
       </div>
 
       <div className="hidden sm:block">
-        <Table containerClassName="hc-table-scroll" className={`${tableColumnClass("fund-breakdown")} min-w-[760px]`}>
+        <Table className={`${tableColumnClass("fund-breakdown")} min-w-[760px]`}>
           <TableHeader>
             <TableRow className="hover:bg-transparent">
               <SortableHead label="Fund Code" field="fundCode" sort={sort} order={order} onSort={onSort} />

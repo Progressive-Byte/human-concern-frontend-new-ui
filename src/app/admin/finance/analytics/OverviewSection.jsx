@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { formatCurrency } from "@/utils/helpers";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,19 @@ function formatBucketLabel(value, bucket) {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return String(value);
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+function useIsMobile(query = "(max-width: 639px)") {
+  const [matches, setMatches] = useState(false);
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const media = window.matchMedia(query);
+    const update = () => setMatches(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, [query]);
+  return matches;
 }
 
 function compactMoney(value, currency) {
@@ -50,7 +63,7 @@ function ViewDataButton({ expanded, onClick }) {
       size="sm"
       onClick={onClick}
       aria-expanded={expanded}
-      className="h-8 px-2 text-xs text-muted-foreground"
+      className="h-7 px-2 text-xs text-muted-foreground max-sm:h-8"
     >
       {expanded ? "View chart" : "View data"}
     </Button>
@@ -99,6 +112,7 @@ function ChartDataTable({ caption, columns, rows }) {
 }
 
 const OverviewSection = ({ overview, range, currency = "USD", loading, totalRaised = 0 }) => {
+  const isMobile = useIsMobile();
   const [showTrendData, setShowTrendData] = useState(false);
   const [showZakatData, setShowZakatData] = useState(false);
   const [showAmountData, setShowAmountData] = useState(false);
@@ -158,7 +172,10 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
             />
           ) : (
             <ChartContainer config={trendConfig} className="h-[220px] w-full sm:h-[300px]">
-              <AreaChart data={trend} margin={{ top: 8, right: 8, left: 0, bottom: 8 }}>
+              <AreaChart
+                data={trend}
+                margin={isMobile ? { top: 8, right: 8, left: 0, bottom: 8 } : { top: 10, right: 10, left: 0, bottom: 10 }}
+              >
                 <defs>
                   <linearGradient id="analyticsTotalRaised" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="5%" stopColor="var(--chart-1)" stopOpacity={0.35} />
@@ -170,17 +187,17 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                   dataKey="bucket"
                   tickLine={false}
                   axisLine={false}
-                  interval="preserveStartEnd"
-                  minTickGap={16}
-                  tick={{ fontSize: 10 }}
+                  interval={isMobile ? "preserveStartEnd" : undefined}
+                  minTickGap={isMobile ? 16 : undefined}
+                  tick={{ fontSize: isMobile ? 10 : 11 }}
                   tickFormatter={(value) => formatBucketLabel(value, bucket)}
                 />
                 <YAxis
                   tickLine={false}
                   axisLine={false}
-                  tickFormatter={(v) => compactMoney(v, currency)}
-                  tick={{ fontSize: 10 }}
-                  width={52}
+                  tickFormatter={(v) => (isMobile ? compactMoney(v, currency) : money(v))}
+                  tick={isMobile ? { fontSize: 10 } : undefined}
+                  width={isMobile ? 52 : undefined}
                 />
                 <ChartTooltip
                   content={<ChartTooltipContent formatter={(value) => money(value)} />}
@@ -252,17 +269,17 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                     dataKey="bucket"
                     tickLine={false}
                     axisLine={false}
-                    interval="preserveStartEnd"
-                    minTickGap={16}
-                    tick={{ fontSize: 10 }}
+                    interval={isMobile ? "preserveStartEnd" : undefined}
+                    minTickGap={isMobile ? 16 : undefined}
+                    tick={{ fontSize: isMobile ? 10 : 11 }}
                     tickFormatter={(value) => formatBucketLabel(value, bucket)}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v) => compactMoney(v, currency)}
-                    tick={{ fontSize: 10 }}
-                    width={52}
+                    tickFormatter={(v) => (isMobile ? compactMoney(v, currency) : money(v))}
+                    tick={isMobile ? { fontSize: 10 } : undefined}
+                    width={isMobile ? 52 : undefined}
                   />
                   <ChartTooltip
                     content={<ChartTooltipContent formatter={(value) => money(value)} />}
@@ -329,16 +346,16 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
                     dataKey="label"
                     tickLine={false}
                     axisLine={false}
-                    interval="preserveStartEnd"
-                    minTickGap={8}
+                    interval={isMobile ? "preserveStartEnd" : undefined}
+                    minTickGap={isMobile ? 8 : undefined}
                     tick={{ fontSize: 10 }}
                   />
                   <YAxis
                     tickLine={false}
                     axisLine={false}
-                    tickFormatter={(v) => compactMoney(v, currency)}
-                    tick={{ fontSize: 10 }}
-                    width={52}
+                    tickFormatter={(v) => (isMobile ? compactMoney(v, currency) : money(v))}
+                    tick={isMobile ? { fontSize: 10 } : undefined}
+                    width={isMobile ? 52 : undefined}
                   />
                   <ChartTooltip
                     content={<ChartTooltipContent formatter={(value) => money(value)} />}

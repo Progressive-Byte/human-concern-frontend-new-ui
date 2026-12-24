@@ -291,7 +291,7 @@ const DonationsTable = ({
       </div>
 
       <div className="hidden sm:block">
-      <Table containerClassName="hc-table-scroll" className={`${tableColumnClass("donations")} min-w-[760px]`}>
+      <Table className={`${tableColumnClass("donations")} min-w-[760px]`}>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Donor</TableHead>

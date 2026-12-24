@@ -239,7 +239,7 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
             />
 
             <div className="mt-3 flex justify-end">
-              <Button type="button" size="sm" onClick={apply} disabled={!canApply} className="h-8">
+              <Button type="button" size="sm" onClick={apply} disabled={!canApply} className="h-7 max-sm:h-8">
                 Apply
               </Button>
             </div>
