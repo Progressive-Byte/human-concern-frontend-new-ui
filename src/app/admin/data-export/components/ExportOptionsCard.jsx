@@ -24,8 +24,8 @@ const ExportOptionsCard = ({
   onExport,
 }) => {
   return (
-    <Card className="hc-animate-fade-up h-max gap-0 p-5">
-      <h2 className="text-base font-semibold text-foreground">2. Format</h2>
+    <Card className="hc-animate-fade-up h-max gap-0 p-4 sm:p-5">
+      <h2 className="text-base font-semibold text-foreground"><span className="hidden sm:inline">2. </span>Format</h2>
 
       <RadioGroup value={format} onValueChange={setFormat} className="mt-3 gap-2">
         {FORMATS.map((f) => (
@@ -48,29 +48,31 @@ const ExportOptionsCard = ({
       </RadioGroup>
 
       <div className="mt-5 border-t pt-4">
-        <h3 className="text-sm font-semibold text-foreground">3. Date range</h3>
+        <h3 className="text-sm font-semibold text-foreground"><span className="hidden sm:inline">3. </span>Date range</h3>
         <p className="mt-1 text-xs text-muted-foreground">
           Optional. Filters every selected table by created date.
         </p>
 
-        <div className="mt-3 flex items-center gap-2">
-          <div className="min-w-0 flex-1">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="min-w-0 sm:flex-1">
             <AdminDatePicker
               ariaLabel="From date"
               value={dateFrom}
               onChange={setDateFrom}
               maxDate={dateTo}
               placeholder="Select date"
+              className="h-11 sm:h-9"
             />
           </div>
-          <span className="shrink-0 text-xs text-muted-foreground">to</span>
-          <div className="min-w-0 flex-1">
+          <span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">to</span>
+          <div className="min-w-0 sm:flex-1">
             <AdminDatePicker
               ariaLabel="To date"
               value={dateTo}
               onChange={setDateTo}
               minDate={dateFrom}
               placeholder="Select date"
+              className="h-11 sm:h-9"
             />
           </div>
         </div>
@@ -97,7 +99,7 @@ const ExportOptionsCard = ({
         {dateFrom || dateTo ? ` · ${dateFrom || "start"} → ${dateTo || "today"}` : ""}
       </div>
 
-      <Button onClick={onExport} disabled={creating || !selectedTables.length} className="mt-4 w-full">
+      <Button onClick={onExport} disabled={creating || !selectedTables.length} className="mt-4 h-11 w-full sm:h-9">
         {creating ? "Queuing…" : "Export"}
       </Button>
     </Card>

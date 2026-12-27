@@ -11,10 +11,16 @@ import { buttonVariants } from "@/components/ui/button";
  * Kept in one place so the order stays consistent — every admin page used to hand-roll this
  * markup, which is how the bell ended up in the sidebar instead of here.
  */
-const AdminHeaderActions = () => {
+const AdminHeaderActions = ({ hideBellOnMobile = false }) => {
   return (
     <div className="flex items-center gap-2">
-      <AdminNotificationBell />
+      {hideBellOnMobile ? (
+        <div className="hidden sm:block">
+          <AdminNotificationBell />
+        </div>
+      ) : (
+        <AdminNotificationBell />
+      )}
 
       <Link
         href="/"

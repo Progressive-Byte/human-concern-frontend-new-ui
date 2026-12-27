@@ -46,6 +46,7 @@ import TranslationTab from "./components/tabs/TranslationTab";
 import PaymentTab from "./components/tabs/PaymentTab";
 import ExchangeRatesTab from "./components/tabs/ExchangeRatesTab";
 import EmailTab, { validateSmtpConfig } from "./components/tabs/EmailTab";
+import { getGroupChange, isGeneralDirty } from "./generalSettingsUtils";
 
 function normalizeObj(res) {
   if (res?.data && typeof res.data === "object" && !Array.isArray(res.data)) return res.data;
@@ -101,6 +102,7 @@ const SettingsPageClient = () => {
   const [generalInitial, setGeneralInitial] = useState({ organization: {}, localization: {} });
   const [generalLoading, setGeneralLoading] = useState(false);
   const [generalSaving, setGeneralSaving] = useState(false);
+  const [generalSavingGroup, setGeneralSavingGroup] = useState("");
 
   const [notifications, setNotifications] = useState({});
   const [notificationsInitial, setNotificationsInitial] = useState({});
@@ -256,41 +258,43 @@ const SettingsPageClient = () => {
     };
   }, [activeTab]);
 
-  async function saveGeneral(section) {
+  async function saveGeneralGroup(groupKey) {
+    const { payload, keysBySection } = getGroupChange(general, generalInitial, groupKey);
+    if (!Object.keys(payload).length) {
+      toast.info("No changes to save.");
+      return;
+    }
+
     setGeneralSaving(true);
+    setGeneralSavingGroup(groupKey);
     setError("");
     try {
-      const orgPatch = diffObject(generalInitial?.organization, general?.organization);
-      const locPatch = diffObject(generalInitial?.localization, general?.localization);
-      const intPatch = diffObject(generalInitial?.integrations, general?.integrations);
-      const payload = {};
-      if (section === "organization") {
-        if (Object.keys(orgPatch).length) payload.organization = orgPatch;
-      } else if (section === "localization") {
-        if (Object.keys(locPatch).length) payload.localization = locPatch;
-      } else if (section === "integrations") {
-        if (Object.keys(intPatch).length) payload.integrations = intPatch;
-      } else {
-        if (Object.keys(orgPatch).length) payload.organization = orgPatch;
-        if (Object.keys(locPatch).length) payload.localization = locPatch;
-        if (Object.keys(intPatch).length) payload.integrations = intPatch;
-      }
-
-      if (!Object.keys(payload).length) {
-        toast.info("No changes to save.");
-        return;
-      }
-
       const res = await updateAdminSettingsGeneral(payload);
       const data = normalizeObj(res);
-      setGeneral(data);
-      setGeneralInitial(data);
+
+      for (const [section, keys] of Object.entries(keysBySection)) {
+        const dataSection = data?.[section] && typeof data[section] === "object" ? data[section] : {};
+        const resolved = {};
+        keys.forEach((key) => {
+          resolved[key] = Object.prototype.hasOwnProperty.call(dataSection, key)
+            ? dataSection[key]
+            : general?.[section]?.[key];
+        });
+        const merge = (prev) => ({
+          ...prev,
+          [section]: { ...(prev?.[section] || {}), ...resolved },
+        });
+        setGeneral(merge);
+        setGeneralInitial(merge);
+      }
+
       toast.success("Saved");
     } catch (e) {
       setError(e?.message || "Save failed.");
       toast.error(e?.message || "Save failed.");
     } finally {
       setGeneralSaving(false);
+      setGeneralSavingGroup("");
     }
   }
 
@@ -672,6 +676,35 @@ const SettingsPageClient = () => {
     }
   }
 
+  const generalDirty = useMemo(
+    () => activeTab === "general" && isGeneralDirty(general, generalInitial),
+    [activeTab, general, generalInitial],
+  );
+
+  useEffect(() => {
+    if (!generalDirty) return undefined;
+    const handler = (event) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [generalDirty]);
+
+  const pageTitle = activeTab === "general" ? "General Settings" : "Settings";
+  const pageSubtitle =
+    activeTab === "general"
+      ? "Organization details, tipping, donation form fields, localization and integrations."
+      : "Manage your platform settings and preferences";
+
+  function goBackToSettings() {
+    if (generalDirty && typeof window !== "undefined") {
+      const leave = window.confirm("You have unsaved changes. Leave without saving?");
+      if (!leave) return;
+    }
+    router.push("/admin/settings");
+  }
+
   return (
     <main className="min-w-0 space-y-6 p-4 md:p-6">
       <div className="hc-animate-fade-up flex flex-col gap-4">
@@ -679,7 +712,7 @@ const SettingsPageClient = () => {
           <Button
             type="button"
             variant="outline"
-            onClick={() => router.push("/admin/settings")}
+            onClick={goBackToSettings}
             className="gap-2"
           >
             <ChevronLeft />
@@ -691,9 +724,9 @@ const SettingsPageClient = () => {
         </div>
         <div>
           <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">{pageTitle}</h1>
           </div>
-          <p className="mt-2 text-sm text-muted-foreground">Manage your platform settings and preferences</p>
+          <p className="mt-2 text-sm text-muted-foreground">{pageSubtitle}</p>
         </div>
       </div>
 
@@ -705,7 +738,15 @@ const SettingsPageClient = () => {
       ) : null}
 
       {activeTab === "general" ? (
-        <GeneralTab value={general} onChange={setGeneral} loading={generalLoading} saving={generalSaving} onSaveOrganization={() => saveGeneral("organization")} onSaveLocalization={() => saveGeneral("localization")} onSaveIntegrations={() => saveGeneral("integrations")} />
+        <GeneralTab
+          value={general}
+          initial={generalInitial}
+          onChange={setGeneral}
+          loading={generalLoading}
+          saving={generalSaving}
+          savingGroup={generalSavingGroup}
+          onSaveGroup={saveGeneralGroup}
+        />
       ) : null}
 
       {activeTab === "exchange-rates" ? (

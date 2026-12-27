@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldLabel } from "@/components/ui/field";
+import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
@@ -23,7 +23,12 @@ function buildEmptyField() {
   };
 }
 
-export default function GlobalCauseDropdownEditor({ value = null, onChange, disabled = false }) {
+export default function GlobalCauseDropdownEditor({
+  value = null,
+  onChange,
+  disabled = false,
+  errors = {},
+}) {
   const field = value && typeof value === "object" ? value : null;
   const options = Array.isArray(field?.options) ? field.options : [];
 
@@ -60,22 +65,24 @@ export default function GlobalCauseDropdownEditor({ value = null, onChange, disa
           onCheckedChange={(checked) => replaceField(checked ? buildEmptyField() : null)}
         />
         <Label htmlFor="global-cause-dropdown-enabled">
-          Show this dropdown on every advanced donation form
+          Show this dropdown on every complex donation form
         </Label>
       </div>
 
       {field ? (
         <div className="space-y-3 rounded-lg border p-4">
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-            <Field>
-              <FieldLabel htmlFor="global-cause-question">Question</FieldLabel>
+            <Field data-invalid={Boolean(errors.causeQuestion)}>
+              <FieldLabel htmlFor="global-cause-question">Question *</FieldLabel>
               <Input
                 id="global-cause-question"
                 value={String(field.label || "")}
                 onChange={(e) => patchField({ label: e.target.value })}
                 placeholder="e.g. How did you hear about us?"
                 disabled={disabled}
+                aria-invalid={Boolean(errors.causeQuestion)}
               />
+              <FieldError>{errors.causeQuestion}</FieldError>
             </Field>
 
             <Field>
@@ -115,27 +122,29 @@ export default function GlobalCauseDropdownEditor({ value = null, onChange, disa
               {options.map((option, index) => (
                 <div key={option.id || index} className="grid grid-cols-1 gap-2 md:grid-cols-5">
                   <div className="md:col-span-2">
-                    <Field>
-                      <FieldLabel htmlFor={`global-cause-option-label-${index}`}>Label</FieldLabel>
+                    <Field data-invalid={Boolean(errors.causeOptions)}>
+                      <FieldLabel htmlFor={`global-cause-option-label-${index}`}>Label *</FieldLabel>
                       <Input
                         id={`global-cause-option-label-${index}`}
                         value={String(option.label || "")}
                         onChange={(e) => setOption(index, { label: e.target.value })}
                         placeholder="e.g. Social media"
                         disabled={disabled}
+                        aria-invalid={Boolean(errors.causeOptions)}
                       />
                     </Field>
                   </div>
 
                   <div className="md:col-span-2">
-                    <Field>
-                      <FieldLabel htmlFor={`global-cause-option-value-${index}`}>Value</FieldLabel>
+                    <Field data-invalid={Boolean(errors.causeOptions)}>
+                      <FieldLabel htmlFor={`global-cause-option-value-${index}`}>Value *</FieldLabel>
                       <Input
                         id={`global-cause-option-value-${index}`}
                         value={String(option.value || "")}
                         onChange={(e) => setOption(index, { value: e.target.value })}
                         placeholder="e.g. social"
                         disabled={disabled}
+                        aria-invalid={Boolean(errors.causeOptions)}
                       />
                     </Field>
                   </div>
@@ -146,8 +155,9 @@ export default function GlobalCauseDropdownEditor({ value = null, onChange, disa
                       variant="outline"
                       size="icon"
                       onClick={() => removeOption(index)}
-                      disabled={disabled}
+                      disabled={disabled || options.length <= 2}
                       aria-label="Remove option"
+                      title={options.length <= 2 ? "At least two options are required" : "Remove option"}
                       className="w-full md:w-9"
                     >
                       <Trash2 />
@@ -156,6 +166,8 @@ export default function GlobalCauseDropdownEditor({ value = null, onChange, disa
                 </div>
               ))}
             </div>
+
+            <FieldError>{errors.causeOptions}</FieldError>
           </div>
         </div>
       ) : null}

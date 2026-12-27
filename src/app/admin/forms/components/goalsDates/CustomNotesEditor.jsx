@@ -27,7 +27,7 @@ function CheckField({ label, checked, onChange, disabled }) {
   );
 }
 
-const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonClassName = "", title = "Custom Fields", hideDescription = false }) => {
+const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonClassName = "", title = "Custom Fields", hideDescription = false, hideHeading = false }) => {
   const notes = Array.isArray(value) ? value : [];
   const [advancedOpen, setAdvancedOpen] = useState({});
 
@@ -76,12 +76,14 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
 
   return (
     <SettingsGroup
-      title={title}
-      description={hideDescription ? undefined : "Extra questions asked at checkout. Give it a label and pick an answer type."}
+      title={hideHeading ? null : title}
+      description={hideHeading || hideDescription ? undefined : "Extra questions asked at checkout. Give it a label and pick an answer type."}
       aside={
-        <span className="text-xs text-muted-foreground">
-          {notes.length} {notes.length === 1 ? "field" : "fields"}
-        </span>
+        hideHeading ? null : (
+          <span className="text-xs text-muted-foreground">
+            {notes.length} {notes.length === 1 ? "field" : "fields"}
+          </span>
+        )
       }
     >
       <div className="space-y-3">
