@@ -13,14 +13,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
-import useToggleRow from "./builder/useToggleRow";
 
 const DEFAULT_DONATE_BUTTON_LABEL = "Support";
 const MAX_LABEL_LENGTH = 40;
-const MAX_CONSENT_TEXT_LENGTH = 300;
-const DEFAULT_MARKETING_CONSENT_TEXT = "Yes, send me updates about this campaign and future appeals.";
 
 /**
  * The API wraps every payload as `{ data: { publicDisplay, sectionsCompleted } }` and the client
@@ -34,14 +30,8 @@ function readPublicDisplay(res) {
 }
 
 function SwitchRow({ title, description, checked, onChange, disabled }) {
-  const { rowRef, onRowClick } = useToggleRow();
-
   return (
-    <div
-      ref={rowRef}
-      onClick={onRowClick}
-      className={`flex items-center justify-between gap-4 px-3.5 py-3 ${disabled ? "" : "cursor-pointer"}`}
-    >
+    <div className="flex items-center justify-between gap-4 px-3.5 py-3">
       <div>
         <div className="text-sm font-semibold text-foreground">{title}</div>
         <div className="mt-1 text-xs text-muted-foreground">{description}</div>
@@ -53,7 +43,6 @@ function SwitchRow({ title, description, checked, onChange, disabled }) {
 
 const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "all", hideFooter = false }) => {
   const toast = useToast();
-
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [topError, setTopError] = useState("");
@@ -68,7 +57,6 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
   const [donateButtonLabel, setDonateButtonLabel] = useState("");
   // How the marketing opt-in checkbox starts on the donation form.
   const [marketingConsentMode, setMarketingConsentMode] = useState("checked");
-  const [marketingConsentText, setMarketingConsentText] = useState(DEFAULT_MARKETING_CONSENT_TEXT);
 
   function applyServerValue(pd) {
     // Same rule as before this step existed: never set means ON.
@@ -83,9 +71,6 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
     setDonateButtonLabel(label === DEFAULT_DONATE_BUTTON_LABEL ? "" : label);
     const mode = String(pd?.marketingConsentMode || "").trim().toLowerCase();
     setMarketingConsentMode(["checked", "unchecked", "hidden"].includes(mode) ? mode : "checked");
-    setMarketingConsentText(
-      String(pd?.marketingConsentText || "").trim() || DEFAULT_MARKETING_CONSENT_TEXT
-    );
   }
 
   useEffect(() => {
@@ -93,10 +78,8 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
       setLoading(false);
       return;
     }
-
     let alive = true;
     setLoading(true);
-
     (async () => {
       try {
         const res = await getAdminFormPublicDisplay(formId);
@@ -112,7 +95,6 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
         setLoading(false);
       }
     })();
-
     return () => {
       alive = false;
     };
@@ -122,8 +104,16 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
   // Same autosave contract as every other step.
   useStepAutosave({
     formId,
-    deps: [showProgressBar, showStartEndDates, showAmountRaised, showTargetAmount, showDonorCount, donateButtonLabel, marketingConsentMode, marketingConsentText],
-    regions: [[], [], [], [], [], [], ["marketing"], ["marketing"]],
+    deps: [
+      showProgressBar,
+      showStartEndDates,
+      showAmountRaised,
+      showTargetAmount,
+      showDonorCount,
+      donateButtonLabel,
+      marketingConsentMode,
+    ],
+    regions: [[], [], [], [], [], [], ["marketing"]],
     ready: !loading,
     persist: () => save({ silent: true }),
   });
@@ -142,6 +132,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
       setSaving(true);
       setTopError("");
     }
+
     try {
       // Its own endpoint and its own block, so this can never touch the goals/dates config.
       const res = await updateAdminFormPublicDisplay(formId, {
@@ -152,14 +143,15 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
         showDonorCount: Boolean(showDonorCount),
         donateButtonLabel: String(donateButtonLabel || "").trim(),
         marketingConsentMode,
-        marketingConsentText: String(marketingConsentText || "").trim(),
       });
+
       // Autosave already has the exact values it sent. Re-applying the response on a silent
       // save can overwrite a newer toggle that was changed while the request was running.
       if (!silent) applyServerValue(readPublicDisplay(res));
       setTopError("");
       if (!silent) toast.success("Public display saved");
       onSaved?.();
+
       if (goNext) onExit?.({ nextStep: "review" });
       return { ok: true };
     } catch (e) {
@@ -196,118 +188,97 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
       <StepErrorSummary topError={topError} />
 
       {mode !== "donation" ? (
-      <>
-      <SettingsGroup
-        title="Page widgets"
-        description="Choose what this form's public page shows. These display settings never change donation data or reporting."
-      >
-        <SettingsRows className="overflow-hidden rounded-lg border">
-          <SwitchRow
-            title="Show Progress Bar"
-            description="Render the fundraising progress bar"
-            checked={showProgressBar}
-            onChange={setShowProgressBar}
-            disabled={controlsDisabled}
-          />
-          <SwitchRow
-            title="Show Days Left"
-            description="Display how many days are left until the end date"
-            checked={showStartEndDates}
-            onChange={setShowStartEndDates}
-            disabled={controlsDisabled}
-          />
-          <SwitchRow
-            title="Show Amount Raised"
-            description="Display the raised total as a number"
-            checked={showAmountRaised}
-            onChange={setShowAmountRaised}
-            disabled={controlsDisabled}
-          />
-          <SwitchRow
-            title="Show Target Amount"
-            description="Display the fundraising goal as a number"
-            checked={showTargetAmount}
-            onChange={setShowTargetAmount}
-            disabled={controlsDisabled}
-          />
-          <SwitchRow
-            title="Show Donor Count"
-            description="Display the number of donors on the public page and in listings"
-            checked={showDonorCount}
-            onChange={setShowDonorCount}
-            disabled={controlsDisabled}
-          />
+        <>
+          <SettingsGroup
+            title="Page widgets"
+            description="Choose what this form's public page shows. These display settings never change donation data or reporting."
+          >
+            <SettingsRows className="overflow-hidden rounded-lg border">
+              <SwitchRow
+                title="Show Progress Bar"
+                description="Render the fundraising progress bar"
+                checked={showProgressBar}
+                onChange={setShowProgressBar}
+                disabled={controlsDisabled}
+              />
+              <SwitchRow
+                title="Show Days Left"
+                description="Display how many days are left until the end date"
+                checked={showStartEndDates}
+                onChange={setShowStartEndDates}
+                disabled={controlsDisabled}
+              />
+              <SwitchRow
+                title="Show Amount Raised"
+                description="Display the raised total as a number"
+                checked={showAmountRaised}
+                onChange={setShowAmountRaised}
+                disabled={controlsDisabled}
+              />
+              <SwitchRow
+                title="Show Target Amount"
+                description="Display the fundraising goal as a number"
+                checked={showTargetAmount}
+                onChange={setShowTargetAmount}
+                disabled={controlsDisabled}
+              />
+              <SwitchRow
+                title="Show Donor Count"
+                description="Display the number of donors on the public page and in listings"
+                checked={showDonorCount}
+                onChange={setShowDonorCount}
+                disabled={controlsDisabled}
+              />
+              {!showAmountRaised ? (
+                <div className="bg-amber-50 px-3.5 py-3 text-xs text-amber-800">
+                  The progress bar is hidden on the public page while <strong>Show Amount Raised</strong> is
+                  off — a percentage bar would still reveal roughly how much has been raised.
+                </div>
+              ) : null}
+              <div className="bg-muted px-3.5 py-3 text-xs text-muted-foreground">
+                Leave the goal empty for an open-ended form — then no progress bar, target or remaining amount
+                is shown anywhere.
+              </div>
+            </SettingsRows>
+          </SettingsGroup>
 
-          {!showAmountRaised ? (
-            <div className="bg-amber-50 px-3.5 py-3 text-xs text-amber-800">
-              The progress bar is hidden on the public page while <strong>Show Amount Raised</strong> is off — a
-              percentage bar would still reveal roughly how much has been raised.
+          <SettingsGroup
+            title="Donate button"
+            description="The label used on the Donate button, on this form's public page and in listings."
+          >
+            <div className="space-y-1.5">
+              <Label htmlFor="donate-button-label">Button text</Label>
+              <Input
+                id="donate-button-label"
+                value={donateButtonLabel}
+                onChange={(e) => setDonateButtonLabel(e.target.value)}
+                placeholder={DEFAULT_DONATE_BUTTON_LABEL}
+                maxLength={MAX_LABEL_LENGTH}
+                disabled={saving}
+              />
+              <div className="text-xs text-muted-foreground">
+                Leave empty to use <span className="font-semibold">{DEFAULT_DONATE_BUTTON_LABEL}</span>.
+                Maximum {MAX_LABEL_LENGTH} characters.
+              </div>
             </div>
-          ) : null}
-
-          <div className="bg-muted px-3.5 py-3 text-xs text-muted-foreground">
-            Leave the goal empty for an open-ended form — then no progress bar, target or remaining amount is
-            shown anywhere.
-          </div>
-        </SettingsRows>
-      </SettingsGroup>
-
-      <SettingsGroup
-        title="Donate button"
-        description="The label used on the Donate button, on this form's public page and in listings."
-      >
-        <div className="space-y-1.5">
-          <Label htmlFor="donate-button-label">Button text</Label>
-          <Input
-            id="donate-button-label"
-            value={donateButtonLabel}
-            onChange={(e) => setDonateButtonLabel(e.target.value)}
-            placeholder={DEFAULT_DONATE_BUTTON_LABEL}
-            maxLength={MAX_LABEL_LENGTH}
-            disabled={saving}
-          />
-          <div className="text-xs text-muted-foreground">
-            Leave empty to use <span className="font-semibold">{DEFAULT_DONATE_BUTTON_LABEL}</span>. Maximum{" "}
-            {MAX_LABEL_LENGTH} characters.
-          </div>
-        </div>
-      </SettingsGroup>
-      </>
+          </SettingsGroup>
+        </>
       ) : null}
 
       {mode !== "page" ? (
-      <SettingsGroup>
-        <div className="space-y-4">
-          <SwitchRow
-            title="Show email updates consent"
-            description="When off, the checkbox is hidden and no consent is collected."
-            checked={marketingConsentMode !== "hidden"}
-            onChange={(on) =>
-              setMarketingConsentMode((prev) =>
-                on ? (prev === "hidden" ? "checked" : prev) : "hidden"
-              )
-            }
-            disabled={controlsDisabled}
-          />
+        <SettingsGroup>
+          <div className="space-y-4">
+            <SwitchRow
+              title="Show email updates consent"
+              description="When off, the checkbox is hidden and no consent is collected."
+              checked={marketingConsentMode !== "hidden"}
+              onChange={(on) =>
+                setMarketingConsentMode((prev) => (on ? (prev === "hidden" ? "checked" : prev) : "hidden"))
+              }
+              disabled={controlsDisabled}
+            />
 
-          {marketingConsentMode !== "hidden" ? (
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="marketing-consent-text">Consent text</Label>
-                <Textarea
-                  id="marketing-consent-text"
-                  value={marketingConsentText}
-                  maxLength={MAX_CONSENT_TEXT_LENGTH}
-                  rows={2}
-                  disabled={controlsDisabled}
-                  onChange={(e) => setMarketingConsentText(e.target.value)}
-                  placeholder={DEFAULT_MARKETING_CONSENT_TEXT}
-                />
-                <div className="text-xs text-muted-foreground">
-                  Shown beside the email updates checkbox. {marketingConsentText.length}/{MAX_CONSENT_TEXT_LENGTH}
-                </div>
-              </div>
-
+            {marketingConsentMode !== "hidden" ? (
               <div className="space-y-1.5">
                 <Label>Default state</Label>
                 <RadioGroup
@@ -340,21 +311,20 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
                   </div>
                 </RadioGroup>
               </div>
-            </div>
-          ) : null}
-        </div>
-      </SettingsGroup>
+            ) : null}
+          </div>
+        </SettingsGroup>
       ) : null}
 
       {hideFooter ? null : (
-      <WizardFooterNav
-        saving={saving}
-        onBack={() => onExit?.({ nextStep: "unavailable-page" })}
-        onSave={() => save({ goNext: false })}
-        onNext={() => save({ goNext: true })}
-        previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
-        nextLabel="Next"
-      />
+        <WizardFooterNav
+          saving={saving}
+          onBack={() => onExit?.({ nextStep: "unavailable-page" })}
+          onSave={() => save({ goNext: false })}
+          onNext={() => save({ goNext: true })}
+          previewHref={formId ? `/admin/forms/preview/1?formId=${encodeURIComponent(formId)}` : ""}
+          nextLabel="Next"
+        />
       )}
     </div>
   );
