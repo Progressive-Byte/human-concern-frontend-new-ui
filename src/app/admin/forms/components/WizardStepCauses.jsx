@@ -279,7 +279,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
         ) : causes.length === 0 ? (
           <div className="py-8 text-center text-sm text-muted-foreground">No funds available.</div>
         ) : (
-          <div className="space-y-2.5">
+          <div className="max-h-[420px] space-y-2.5 overflow-y-auto pr-1">
             {causes.map((cause) => {
               const id = String(cause?._id || cause?.id || "").trim();
               const selected = id ? selectedCauseIds.includes(id) : false;
@@ -297,11 +297,11 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
                   aria-pressed={selected}
                   onClick={() => toggleCauseId(cause)}
                   disabled={!selectable || saving}
-                  className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-xl p-3.5 text-left ${
+                  className={`h-auto w-full justify-between gap-3 whitespace-normal rounded-xl p-3 text-left ${
                     selected ? "border-primary/40 bg-primary/5" : "bg-muted/50 hover:bg-background"
                   }`}
                 >
-                  <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex min-w-0 items-start gap-3">
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border bg-background">
                       <span className="text-base leading-none">{emoji}</span>
                     </div>
@@ -311,7 +311,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
                         <span className="text-sm font-semibold text-foreground">{name || "Fund"}</span>
                         {cause?.fundCode ? <Badge variant="secondary">{cause.fundCode}</Badge> : null}
                       </div>
-                      {desc ? <div className="mt-0.5 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
+                      {desc ? <div className="mt-0.5 line-clamp-2 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
                       <Badge variant="outline" className="mt-1.5 w-fit">
                         {zakatEligible ? "Zakat Eligible" : "Not Zakat Eligible"}
                       </Badge>
