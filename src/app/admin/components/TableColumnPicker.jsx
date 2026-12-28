@@ -23,7 +23,10 @@ const DEFAULT_HIDDEN = {
   "fund-breakdown": ["donations", "forms", "campaigns"],
   forms: ["causeCode", "designation", "published"],
   campaigns: ["goal", "formGoal", "published"],
+  causes: ["created"],
 };
+
+const CAUSES_CREATED_HIDDEN_KEY = "hc-admin-table-columns:causes-created-hidden";
 
 function defaultHiddenFor(tableKey, columns) {
   const allowed = new Set(columns.filter((column) => !column.fixed).map((column) => column.key));
@@ -37,7 +40,14 @@ function readHidden(tableKey, columns) {
     if (!Array.isArray(all?.[tableKey])) return defaultHiddenFor(tableKey, columns);
     const stored = all[tableKey];
     const allowed = new Set(columns.filter((column) => !column.fixed).map((column) => column.key));
-    return new Set(stored.filter((key) => allowed.has(key)));
+    const hidden = new Set(stored.filter((key) => allowed.has(key)));
+    if (tableKey === "causes" && !localStorage.getItem(CAUSES_CREATED_HIDDEN_KEY)) {
+      hidden.add("created");
+      all[tableKey] = Array.from(hidden);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      localStorage.setItem(CAUSES_CREATED_HIDDEN_KEY, "1");
+    }
+    return hidden;
   } catch {
     return defaultHiddenFor(tableKey, columns);
   }
