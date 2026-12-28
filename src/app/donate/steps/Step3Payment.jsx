@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
@@ -477,9 +479,9 @@ const Step3Payment = () => {
         )}
 
         {submitError && (
-          <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-            {submitError}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription className="text-[13px]">{submitError}</AlertDescription>
+          </Alert>
         )}
 
         {!isPreview && !isEditMode ? (

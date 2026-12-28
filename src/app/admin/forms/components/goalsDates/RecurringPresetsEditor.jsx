@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarIcon, Trash2, X } from "lucide-react";
 import FieldError from "../FieldError";
@@ -1068,9 +1070,9 @@ const RecurringPresetsEditor = ({
       )}
 
       {allowRecurringDonations && sectionError ? (
-        <div className="rounded-lg bg-destructive/10 px-3 py-2">
-          <FieldError message={sectionError} />
-        </div>
+        <Alert variant="destructive">
+          <AlertDescription>{sectionError}</AlertDescription>
+        </Alert>
       ) : null}
 
       <div className="space-y-3">

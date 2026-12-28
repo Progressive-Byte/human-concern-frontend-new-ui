@@ -1,3 +1,4 @@
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   ThankyouIcon,
   DashboardTabIcon,
@@ -41,17 +42,19 @@ const DonationCard = ({
     </p>
 
     {finalizeError ? (
-      <div className="w-full rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 mb-5 text-left">
-        <p className="text-[13px] font-semibold text-red-700">Finalization failed</p>
-        <p className="text-[12px] text-red-700/90 mt-1">{finalizeError}</p>
-        <button
-          type="button"
-          onClick={onRetry}
-          className="mt-3 rounded-lg bg-[#EA3335] px-3 py-2 text-[12px] font-semibold text-white hover:bg-red-700 transition-colors cursor-pointer"
-        >
-          Try Again
-        </button>
-      </div>
+      <Alert variant="destructive" className="mb-5 w-full text-left">
+        <AlertDescription>
+          <p className="text-[13px] font-semibold">Finalization failed</p>
+          <p className="mt-1 text-[12px]">{finalizeError}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-3 rounded-lg bg-[#EA3335] px-3 py-2 text-[12px] font-semibold text-white hover:bg-red-700 transition-colors cursor-pointer"
+          >
+            Try Again
+          </button>
+        </AlertDescription>
+      </Alert>
     ) : null}
 
     {/* Donation details */}

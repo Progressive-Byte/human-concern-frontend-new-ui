@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useStripe, useElements, PaymentElement } from "@stripe/react-stripe-js";
@@ -402,9 +404,9 @@ const StripeCheckoutForm = ({ grandTotal, currency, isRecurring, actionSlot }) =
         )}
 
         {error && (
-          <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-            {error}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription className="text-[13px]">{error}</AlertDescription>
+          </Alert>
         )}
 
         {/*

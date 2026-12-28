@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useState } from "react";
 import { Check, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
@@ -253,12 +255,14 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
 
             <div className="hc-mini-scroll max-h-[65vh] space-y-4 overflow-y-auto px-4 pb-4">
               {optionsError ? (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-destructive/10 px-3 py-2 text-xs text-destructive">
-                  <span>Filter options failed to load.</span>
-                  <Button type="button" variant="outline" size="sm" onClick={onRetryOptions}>
-                    Retry
-                  </Button>
-                </div>
+                <Alert variant="destructive">
+                  <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span>Filter options failed to load.</span>
+                    <Button type="button" variant="outline" size="sm" onClick={onRetryOptions}>
+                      Retry
+                    </Button>
+                  </AlertDescription>
+                </Alert>
               ) : null}
 
               <div className="grid grid-cols-2 gap-3">

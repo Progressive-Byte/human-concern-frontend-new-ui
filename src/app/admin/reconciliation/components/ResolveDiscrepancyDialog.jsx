@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useState } from "react";
 import { RESOLUTION_METHODS } from "@/utils/errorMaps";
 import { postResolveDiscrepancy } from "@/services/adminReconciliation";
@@ -122,7 +124,9 @@ const ResolveDiscrepancyDialog = ({
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error ? (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           ) : null}
 
           <div className="space-y-2">

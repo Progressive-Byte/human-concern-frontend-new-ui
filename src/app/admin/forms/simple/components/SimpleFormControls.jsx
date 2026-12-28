@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useState } from "react";
 import { MoreHorizontal, Trash2 } from "lucide-react";
 import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
@@ -93,16 +95,15 @@ const SimpleFormControls = ({
       </div>
 
       {message ? (
-        <p
-          role="status"
-          className={`rounded-lg px-4 py-3 text-sm ${
-            messageTone === "bad"
-              ? "border border-destructive/30 bg-destructive/10 text-destructive"
-              : "bg-muted text-foreground"
-          }`}
-        >
-          {message}
-        </p>
+        messageTone === "bad" ? (
+          <Alert variant="destructive">
+            <AlertDescription>{message}</AlertDescription>
+          </Alert>
+        ) : (
+          <p role="status" className="rounded-lg bg-muted px-4 py-3 text-sm text-foreground">
+            {message}
+          </p>
+        )
       ) : null}
 
       <ConfirmDialog

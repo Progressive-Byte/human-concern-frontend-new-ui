@@ -30,7 +30,7 @@ import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
@@ -1044,7 +1044,17 @@ const FormDetailClient = () => {
 
                   <div className={`min-w-0 ${previewExpanded ? "" : "xl:sticky xl:top-0 xl:h-[calc(100dvh-3rem)]"} ${!previewExpanded && mobilePane === "form" ? "hidden xl:block" : ""}`}>
                     <div className="mb-2 flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-foreground">Live preview</span>
+                      <a
+                        href={previewUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline"
+                        aria-label="Open preview in a new tab"
+                        title="Open preview in a new tab"
+                      >
+                        Live preview
+                        <ExternalLink className="size-3.5" aria-hidden="true" />
+                      </a>
                       {!previewFrameReady ? (
                         <span className="text-xs text-muted-foreground">Loading preview…</span>
                       ) : previewLoading ? (
@@ -1087,17 +1097,6 @@ const FormDetailClient = () => {
                           {previewExpanded ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />}
                           <span className="hidden sm:inline">{previewExpanded ? "Collapse" : "Expand"}</span>
                         </Button>
-                        <a
-                          href={previewUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className={cn(buttonVariants({ variant: "outline", size: "sm" }), "min-h-11 gap-1.5 sm:min-h-8")}
-                          aria-label="Open preview in a new tab"
-                          title="Open preview in a new tab"
-                        >
-                          <ExternalLink className="size-4" />
-                          <span className="hidden sm:inline">New tab</span>
-                        </a>
                         <Button
                           type="button"
                           variant="outline"

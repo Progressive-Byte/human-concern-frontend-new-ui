@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useState } from "react";
 import OrchestrationStatusBadge from "@/components/common/OrchestrationStatusBadge";
 import { getUserFacingErrorMessage, classifyBankFailure } from "@/utils/errorMaps";
@@ -157,9 +159,9 @@ const FailedPaymentCard = ({
           )}
 
           {linkError && (
-            <div className="mb-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] text-red-700 font-medium">
-              {linkError}
-            </div>
+            <Alert variant="destructive" className="mb-3">
+              <AlertDescription className="text-[12px] font-medium">{linkError}</AlertDescription>
+            </Alert>
           )}
 
           {linkSentMsg && (

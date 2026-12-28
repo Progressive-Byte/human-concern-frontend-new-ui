@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useDonation } from "@/context/DonationContext";
@@ -510,9 +512,9 @@ const PayPalCheckoutForm = ({ grandTotal, firstPaymentAmount, firstPaymentDate, 
         )}
 
         {sdkState === PAYPAL_STATES.ERROR && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-            <p className="text-[13px] text-red-600">{sdkError || "PayPal failed to load."}</p>
-          </div>
+          <Alert variant="destructive">
+            <AlertDescription className="text-[13px]">{sdkError || "PayPal failed to load."}</AlertDescription>
+          </Alert>
         )}
 
         {sdkState === PAYPAL_STATES.READY && isRecurring && !Boolean(sdkConfig.billingAgreementToken) && splitRedirectTarget ? (
@@ -558,9 +560,9 @@ const PayPalCheckoutForm = ({ grandTotal, firstPaymentAmount, firstPaymentDate, 
         )}
 
         {error && (
-          <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-            {error}
-          </p>
+          <Alert variant="destructive">
+            <AlertDescription className="text-[13px]">{error}</AlertDescription>
+          </Alert>
         )}
 
         {!isRecurring && sdkState === PAYPAL_STATES.READY && (

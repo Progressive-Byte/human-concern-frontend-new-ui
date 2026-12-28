@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useState } from "react";
 import { postExpireStaleChallenges } from "@/services/adminReconciliation";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
@@ -91,7 +93,9 @@ const ExpireStaleChallengesModal = ({ open, onClose, onSuccess }) => {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error ? (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           ) : null}
 
           <div className="rounded-xl border border-solid border-[#E5E7EB] bg-[#FAFAFA] p-4">

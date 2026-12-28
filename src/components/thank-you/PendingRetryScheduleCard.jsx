@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useState } from "react";
 import OrchestrationStatusBadge from "@/components/common/OrchestrationStatusBadge";
 import CountdownTimer from "@/components/common/CountdownTimer";
@@ -217,9 +219,9 @@ const PendingRetryScheduleCard = ({
       </div>
 
       {cancelError && (
-        <div className="mt-3 rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-[12px] text-red-700 font-medium">
-          {cancelError}
-        </div>
+        <Alert variant="destructive" className="mt-3">
+          <AlertDescription className="text-[12px] font-medium">{cancelError}</AlertDescription>
+        </Alert>
       )}
 
       <SmartRetryEngineInfo maxAttempts={maxAttempts} />

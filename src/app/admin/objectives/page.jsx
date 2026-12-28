@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useState } from "react";
 import { archiveAdminObjective, getAdminObjectives, restoreAdminObjective } from "@/services/admin";
 import ObjectivesHeader from "./components/ObjectivesHeader";
@@ -154,10 +156,10 @@ const AdminObjectivesPage = () => {
       <ObjectivesHeader onCreate={openCreate} />
 
       {error ? (
-        <div className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3">
+        <Alert variant="destructive">
           <AlertIcon size={16} />
-          <div className="text-sm text-red-600">{error}</div>
-        </div>
+          <AlertDescription className="text-sm">{error}</AlertDescription>
+        </Alert>
       ) : null}
 
       <ObjectivesFilters

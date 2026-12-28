@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useMemo, useState } from "react";
 import { postManualReconciliationRun } from "@/services/adminReconciliation";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
@@ -156,7 +158,9 @@ const ManualRunModal = ({ open, onClose, onQueued }) => {
 
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {error ? (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-600">{error}</div>
+            <Alert variant="destructive">
+              <AlertDescription>{error}</AlertDescription>
+            </Alert>
           ) : null}
 
           <div>

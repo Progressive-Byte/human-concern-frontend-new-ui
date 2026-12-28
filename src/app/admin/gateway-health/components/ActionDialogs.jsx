@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useState } from "react";
 
 function ModalShell({ open, title, subtitle, onClose, children, footer, size = "md" }) {
@@ -66,7 +68,11 @@ function FooterButtons({
     : "bg-[#111827] hover:bg-black text-white";
   return (
     <div className="space-y-3">
-      {error ? <p className="text-[13px] text-[#EA3335]">{error}</p> : null}
+      {error ? (
+        <Alert variant="destructive">
+          <AlertDescription className="text-[13px]">{error}</AlertDescription>
+        </Alert>
+      ) : null}
       <div className="flex gap-2 justify-end">
         <button
           type="button"
@@ -148,9 +154,11 @@ export function ForceOpenDialog({ open, row = null, onClose, onConfirm, loading 
         />
       }
     >
-      <div className="rounded-xl border border-solid border-red-200 bg-red-50 p-3 text-[13px] text-red-700">
-        Donations routed to this gateway will fail until you allow it again or the block expires.
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription className="text-[13px]">
+          Donations routed to this gateway will fail until you allow it again or the block expires.
+        </AlertDescription>
+      </Alert>
       <div>
         <label className="block text-[13px] font-medium text-[#374151] mb-1.5">Block for</label>
         <select
@@ -361,9 +369,11 @@ export function BulkPauseDialog({ open, provider = "", onClose, onConfirm, loadi
         />
       }
     >
-      <div className="rounded-xl border border-solid border-red-200 bg-red-50 p-3 text-[13px] text-red-700">
-        Every active gateway for this provider will be blocked. Use for incidents, migrations, or scheduled maintenance.
-      </div>
+      <Alert variant="destructive">
+        <AlertDescription className="text-[13px]">
+          Every active gateway for this provider will be blocked. Use for incidents, migrations, or scheduled maintenance.
+        </AlertDescription>
+      </Alert>
       <AdminNotesTextarea value={notes} onChange={setNotes} disabled={loading} />
     </ModalShell>
   );

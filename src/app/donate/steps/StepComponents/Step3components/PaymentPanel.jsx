@@ -1,5 +1,7 @@
 "use client";
 
+import { Alert, AlertDescription } from "@/components/ui/alert";
+
 import { useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { Elements } from "@stripe/react-stripe-js";
@@ -361,16 +363,18 @@ const PaymentPanel = ({ actionSlot }) => {
       ) : isStripe ? (
         <>
           {showStripeDiagnostic && (
-            <div className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3">
-              <p className="text-[13px] font-semibold text-[#B91C1C] mb-1">Payment configuration issue (backend)</p>
-              <ul className="text-[12px] text-[#9B1C1C] space-y-1 list-disc pl-5">
+            <Alert variant="destructive" className="mb-5">
+              <AlertDescription>
+              <p className="text-[13px] font-semibold mb-1">Payment configuration issue (backend)</p>
+              <ul className="text-[12px] space-y-1 list-disc pl-5">
                 {hasSdkKeyMissing && <li><strong>Stripe publishable key</strong> is missing from the submit response.</li>}
                 {hasClientSecretMissing && <li><strong>Stripe clientSecret</strong> is missing from the submit response.</li>}
                 {hasEnvMismatch && <li><strong>Live / Test environment mismatch.</strong> The key is {pkPrefix} and the secret is {csPrefix}. They must match.</li>}
                 {hasGatewayCrossMatch && <li><strong>Cross-account gateway mismatch.</strong> Check the backend gateway configuration.</li>}
                 {hasMalformedClientSecret && <li><strong>Stripe clientSecret is malformed.</strong> It must start with pi_ or seti_.</li>}
               </ul>
-            </div>
+              </AlertDescription>
+            </Alert>
           )}
           {stripePromise && sdkConfig.clientSecret ? (
             <Elements key={elementsKey} stripe={stripePromise} options={elementsOptions}>
