@@ -519,30 +519,6 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                 />
               </div>
 
-              <div id="addon-pricing" tabIndex={-1} className="scroll-mt-4 outline-none">
-                <PricingBuilder
-                  mode={pricingMode}
-                  pricing={pricingState}
-                  baseUnitAmount={amount}
-                  onChangeMode={(nextMode) => {
-                    setDirty(true);
-                    clearFieldError("pricing");
-                    if (nextMode === "formula") {
-                      setPricingMode("formula");
-                      setPricingState({ formula: "", inputs: [] });
-                    } else {
-                      setPricingMode("fixed");
-                      setPricingState({ formula: "", inputs: [] });
-                    }
-                  }}
-                  onChangePricing={(next) => {
-                    setPricingState(next);
-                    setDirty(true);
-                    clearFieldError("pricing");
-                  }}
-                />
-              </div>
-              <FieldErrorText>{errors.pricing}</FieldErrorText>
 
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -596,6 +572,31 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                   <span className="block text-xs text-muted-foreground">Available for selection in forms.</span>
                 </span>
               </label>
+
+              <div id="addon-pricing" tabIndex={-1} className="scroll-mt-4 outline-none">
+                <PricingBuilder
+                  mode={pricingMode}
+                  pricing={pricingState}
+                  baseUnitAmount={amount}
+                  onChangeMode={(nextMode) => {
+                    setDirty(true);
+                    clearFieldError("pricing");
+                    if (nextMode === "formula") {
+                      setPricingMode("formula");
+                      setPricingState({ formula: "", inputs: [] });
+                    } else {
+                      setPricingMode("fixed");
+                      setPricingState({ formula: "", inputs: [] });
+                    }
+                  }}
+                  onChangePricing={(next) => {
+                    setPricingState(next);
+                    setDirty(true);
+                    clearFieldError("pricing");
+                  }}
+                />
+              </div>
+              <FieldErrorText>{errors.pricing}</FieldErrorText>
           </div>
 
           <DialogFooter className="mx-0 mb-0 border-t bg-background px-4 py-3 sm:px-6 sm:py-4">
