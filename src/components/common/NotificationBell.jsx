@@ -26,7 +26,13 @@ export function relativeTime(value) {
   if (hours < 24) return `${hours}h ago`;
   const days = Math.floor(hours / 24);
   if (days < 7) return `${days}d ago`;
-  return new Date(then).toISOString().slice(0, 10);
+  const date = new Date(then);
+  const now = new Date();
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(date.getFullYear() !== now.getFullYear() ? { year: "numeric" } : {}),
+  });
 }
 
 const NotificationBell = ({ scope = "donor" }) => {

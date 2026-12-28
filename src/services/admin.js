@@ -701,10 +701,11 @@ export function updateAdminSettingsSecurity(payload) {
 // -----------------------------
 // Notifications (personal inbox — no permission needed)
 // -----------------------------
-export function getAdminNotifications({ page, limit } = {}) {
+export function getAdminNotifications({ page, limit, filter } = {}) {
   const params = new URLSearchParams();
   if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
   if (limit !== undefined && limit !== null && String(limit).trim()) params.set("limit", String(limit).trim());
+  if (filter === "unread") params.set("filter", "unread");
   const query = params.toString();
   const endpoint = query ? `/admin/notifications?${query}` : "/admin/notifications";
   return adminApiRequest(endpoint, { method: "GET" });
