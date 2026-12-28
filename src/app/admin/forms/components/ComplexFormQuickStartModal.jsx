@@ -15,7 +15,6 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { getOrCreateInternalCampaignId } from "../utils/internalCampaignId";
 import {
-  SPECIAL_TYPES,
   readFormItems,
   isActiveCategory,
   readCreatedFormId,
@@ -48,7 +47,6 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
   const [displayName, setDisplayName] = useState("");
   const [shortDescription, setShortDescription] = useState("");
   const [campaignType, setCampaignType] = useState("normal");
-  const [specialOpen, setSpecialOpen] = useState(false);
 
   const [categoryIds, setCategoryIds] = useState([]);
   const [categoryQuery, setCategoryQuery] = useState("");
@@ -77,7 +75,6 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
     setDisplayName("");
     setShortDescription("");
     setCampaignType("normal");
-    setSpecialOpen(false);
     setCategoryIds([]);
     setCategoryQuery("");
     setCategories([]);
@@ -153,7 +150,7 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
   }
 
   const isSpecialType = campaignType === "ramadan" || campaignType === "qurbani";
-  const specialActive = specialOpen || isSpecialType;
+  const specialActive = isSpecialType;
   const normalActive = !specialActive;
 
   const query = categoryQuery.trim().toLowerCase();
@@ -263,7 +260,7 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
               </Alert>
             ) : null}
 
-            <SettingsGroup title="Basics">
+            <SettingsGroup>
               <div className="space-y-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="quick-display-name">
@@ -313,13 +310,12 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                   type="button"
                   variant="outline"
                   aria-pressed={normalActive}
-                  onClick={() => {
-                    setCampaignType("normal");
-                    setSpecialOpen(false);
-                  }}
+                  onClick={() => setCampaignType("normal")}
                   disabled={submitting}
-                  className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-                    normalActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
+                  className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left transition-colors ${
+                    normalActive
+                      ? "border-primary bg-primary/10 ring-2 ring-primary/20 shadow-sm"
+                      : "border-border bg-background hover:border-primary/30 hover:bg-muted/50"
                   }`}
                 >
                   <div className="text-sm font-medium text-foreground">Normal Campaign</div>
@@ -330,54 +326,21 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                 <Button
                   type="button"
                   variant="outline"
-                  aria-pressed={specialActive}
-                  onClick={() => {
-                    setSpecialOpen(true);
-                    if (!isSpecialType) setCampaignType("normal");
-                  }}
-                  disabled={submitting}
-                  className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-                    specialActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
-                  }`}
+                  aria-pressed={false}
+                  disabled
+                  title="Coming soon"
+                  className="h-auto cursor-not-allowed flex-col items-start gap-1 whitespace-normal rounded-lg border-dashed bg-muted/40 px-3 py-2.5 text-left opacity-75 disabled:pointer-events-auto disabled:cursor-not-allowed"
                 >
-                  <div className="text-sm font-medium text-foreground">Special Campaign</div>
+                  <div className="flex w-full items-start justify-between gap-2">
+                    <div className="text-sm font-medium text-foreground">Special Campaign</div>
+                    <Badge variant="secondary" className="shrink-0 text-[10px]">Coming soon</Badge>
+                  </div>
                   <div className="text-xs font-normal text-muted-foreground">
                     Ramadan, Qurbani and other special campaigns
                   </div>
                 </Button>
               </div>
 
-              {specialOpen ? (
-                <div className="rounded-lg bg-muted/40 p-2.5">
-                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">Choose a special type</div>
-                  <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-                    {SPECIAL_TYPES.map((type) => (
-                      <Button
-                        key={type.value}
-                        type="button"
-                        variant="outline"
-                        aria-pressed={campaignType === type.value}
-                        onClick={() => {
-                          if (type.disabled) return;
-                          setCampaignType(type.value);
-                        }}
-                        disabled={submitting || type.disabled}
-                        title={type.disabled ? "Not available yet" : undefined}
-                        className={`h-auto flex-col items-start gap-0.5 whitespace-normal rounded-md px-2.5 py-2 text-left ${
-                          type.disabled
-                            ? "opacity-60"
-                            : campaignType === type.value
-                              ? "border-primary/40 bg-primary/5"
-                              : "bg-background hover:bg-muted/50"
-                        }`}
-                      >
-                        <div className="text-xs font-medium text-foreground">{type.label}</div>
-                        <div className="text-[11px] font-normal text-muted-foreground">{type.hint}</div>
-                      </Button>
-                    ))}
-                  </div>
-                </div>
-              ) : null}
               <FieldError message={liveErrors.campaignType} />
             </SettingsGroup>
 
@@ -454,10 +417,7 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
               <FieldError message={liveErrors.categoryIds} />
             </SettingsGroup>
 
-            <SettingsGroup
-              title="Timeline"
-              description="Leave the end date empty for an ongoing form."
-            >
+            <SettingsGroup>
               <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="quick-start-at">
