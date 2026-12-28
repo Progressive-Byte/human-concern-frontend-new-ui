@@ -11,7 +11,7 @@ import SimpleFormPreview from "./SimpleFormPreview";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
 import FieldError from "../../components/FieldError";
-import { InfoHint, SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
+import { SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
 import { SectionHeader, sectionStatusMeta } from "../../components/builder/sectionMeta";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -132,14 +132,7 @@ function addOnPriceLabel(addOn) {
 }
 
 
-function SimpleSection({ value, icon, title, info, status, children }) {
-  const titleWithInfo = (
-    <span className="inline-flex items-center gap-1.5">
-      <span className="underline-offset-2 group-hover/accordion-trigger:underline">{title}</span>
-      {info ? <InfoHint text={info} as="span" label={`About ${title}`} /> : null}
-    </span>
-  );
-
+function SimpleSection({ value, icon, title, description, status, children }) {
   return (
     <AccordionItem
       value={value}
@@ -150,7 +143,8 @@ function SimpleSection({ value, icon, title, info, status, children }) {
         <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
           <SectionHeader
             icon={icon}
-            title={titleWithInfo}
+            title={<span className="underline-offset-2 group-hover/accordion-trigger:underline">{title}</span>}
+            description={description}
             statusHint={status?.statusHint || ""}
           />
           <span className="flex shrink-0 items-center gap-1.5">
@@ -665,7 +659,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="basics"
           icon={FileText}
           title="Basics"
-          info="Name and basic settings for this form."
+          description="Name and basic settings for this form."
           status={basicsStatus}
         >
           {!formId ? (
@@ -725,7 +719,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="amounts"
           icon={CircleDollarSign}
           title="Amounts, fees & currencies"
-          info="Currencies, preset amounts and platform fee."
+          description="Currencies, preset amounts and platform fee."
           status={amountsStatus}
         >
           <SettingsGroup
@@ -860,7 +854,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="purposes"
           icon={HeartHandshake}
           title="Donation Purposes"
-          info="These come from your Funds list."
+          description="These come from your Funds list."
           status={purposesStatus}
         >
           <PurposePicker
@@ -883,7 +877,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="marketing"
           icon={Megaphone}
           title="Marketing Opt-in"
-          info="How the “email updates” checkbox starts in this popup."
+          description="How the “email updates” checkbox starts in this popup."
           status={marketingStatus}
         >
           <SettingsGroup>
@@ -968,7 +962,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="addons"
           icon={PackagePlus}
           title="Add-ons"
-          info="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and fund code stay there, so nothing is typed twice."
+          description="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and fund code stay there, so nothing is typed twice."
           status={addonsStatus}
         >
           <div className="flex max-h-[360px] flex-col gap-2 overflow-y-auto pr-1">
@@ -1030,7 +1024,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="custom"
           icon={SlidersHorizontal}
           title="Custom Fields"
-          info="Extra questions asked at checkout. Give it a label and pick an answer type."
+          description="Extra questions asked at checkout. Give it a label and pick an answer type."
           status={customStatus}
         >
           <CustomNotesEditor
