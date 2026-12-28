@@ -1119,10 +1119,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       <>
       {showGift ? (
       <div className="space-y-5">
-        <SettingsGroup
-          title="Donation limits"
-          description="Every gift is checked against these before payment."
-        >
+        <SettingsGroup>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="goals-minimum">
@@ -1154,10 +1151,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           </div>
         </SettingsGroup>
 
-        <SettingsGroup
-          title="Gift features"
-          description="These switches change what a donor can do on this form."
-        >
+        <SettingsGroup>
           <SettingsRows>
             <SettingsRow
               title="Allow one-time donations"
