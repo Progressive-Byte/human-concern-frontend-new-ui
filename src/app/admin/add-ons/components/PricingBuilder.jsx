@@ -1,4 +1,4 @@
-import { Fragment, useId } from "react";
+import { Fragment, useId, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,17 +28,16 @@ function chainTokens(inputs) {
 
 function parseChainOperators(formula, tokens) {
   const keys = tokens.map((token) => token.key);
-  const fallback = keys.slice(1).map(() => "*");
-  if (keys.length < 2) return fallback;
+  if (keys.length < 2) return [];
   const matches = String(formula || "").match(/[A-Za-z_][A-Za-z0-9_]*|\d+(?:\.\d+)?|[()+\-*/]/g) || [];
-  if (matches.length !== keys.length * 2 - 1) return fallback;
+  if (matches.length !== keys.length * 2 - 1) return null;
 
   const operators = [];
   for (let index = 0; index < matches.length; index += 1) {
     if (index % 2 === 0) {
-      if (matches[index] !== keys[index / 2]) return fallback;
+      if (matches[index] !== keys[index / 2]) return null;
     } else {
-      if (!["+", "-", "*", "/"].includes(matches[index])) return fallback;
+      if (!["+", "-", "*", "/"].includes(matches[index])) return null;
       operators.push(matches[index]);
     }
   }
@@ -73,14 +72,14 @@ function InputRow({ input, index, onChange, onRemove }) {
           size="icon"
           onClick={onRemove}
           aria-label={`Remove variable ${index + 1}`}
-          className="size-8 text-muted-foreground hover:text-destructive"
+          className="size-11 text-muted-foreground hover:text-destructive sm:size-9"
         >
           <Trash2 className="size-4" />
         </Button>
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
         <div className="space-y-1.5">
-          <Label htmlFor={keyId} className="text-xs">Key <span className="text-destructive">*</span></Label>
+          <Label htmlFor={keyId} className="text-xs">Variable name <span className="text-destructive">*</span></Label>
           <Input
             id={keyId}
             value={String(input?.key || "")}
@@ -91,7 +90,7 @@ function InputRow({ input, index, onChange, onRemove }) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor={labelId} className="text-xs">Label <span className="text-destructive">*</span></Label>
+          <Label htmlFor={labelId} className="text-xs">Shown to donor <span className="text-destructive">*</span></Label>
           <Input
             id={labelId}
             value={String(input?.label || "")}
@@ -113,20 +112,25 @@ function InputRow({ input, index, onChange, onRemove }) {
         </Button>
       </div>
       <p className="mt-2 text-xs text-muted-foreground">
-        Key uses lowercase letters, numbers, and underscores, and must start with a letter.
+        Variable name uses lowercase letters, numbers, and underscores, and must start with a letter.
       </p>
     </div>
   );
 }
 
 const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangePricing }) => {
-  const baseId = useId();
-  const baseAmountId = `${baseId}-base`;
   const m = String(mode || "fixed");
   const p = pricing || {};
   const inputs = Array.isArray(p.inputs) ? p.inputs : [];
   const tokens = chainTokens(inputs);
-  const operators = parseChainOperators(p.formula, tokens);
+  const [operatorsDraft, setOperatorsDraft] = useState(null);
+  const parsedOperators = parseChainOperators(p.formula, tokens);
+  const fallbackOperators = tokens.slice(1).map(() => "*");
+  const draftOperators =
+    Array.isArray(operatorsDraft) && operatorsDraft.length === fallbackOperators.length
+      ? operatorsDraft
+      : fallbackOperators;
+  const operators = parsedOperators ?? draftOperators;
 
   return (
     <div className="space-y-4 rounded-xl bg-muted/30 p-4">
@@ -144,7 +148,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
             size="sm"
             variant={m === "fixed" ? "default" : "ghost"}
             aria-pressed={m === "fixed"}
-            className="h-7 px-3 text-xs"
+            className="h-10 px-3 text-xs sm:h-8"
             onClick={() => onChangeMode?.("fixed")}
           >
             Fixed
@@ -154,7 +158,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
             size="sm"
             variant={m === "formula" ? "default" : "ghost"}
             aria-pressed={m === "formula"}
-            className="h-7 px-3 text-xs"
+            className="h-10 px-3 text-xs sm:h-8"
             onClick={() => onChangeMode?.("formula")}
           >
             Formula
@@ -164,17 +168,12 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
 
       {m === "formula" ? (
         <div className="space-y-4 border-t border-border/60 pt-4">
-          <div className="space-y-1.5">
-            <Label htmlFor={baseAmountId} className="text-xs">Base unit amount</Label>
-            <Input
-              id={baseAmountId}
-              value={String(baseUnitAmount ?? "")}
-              readOnly
-              className="h-9 max-w-xs cursor-not-allowed bg-muted"
-            />
-            <p className="text-xs text-muted-foreground">
-              Variable: <span className="font-mono">baseUnitAmount</span> (taken from Amount above)
-            </p>
+          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-background px-3 py-2 text-xs text-muted-foreground">
+            <span>Base amount for formula</span>
+            <span className="inline-flex h-7 items-center rounded-md border border-border bg-muted/50 px-2 font-mono text-[11px] text-foreground">
+              baseUnitAmount = {String(baseUnitAmount ?? "").trim() || "0"}
+            </span>
+            <span>Uses the Amount above.</span>
           </div>
 
           <div className="flex items-center justify-between gap-3">
@@ -185,15 +184,15 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
               type="button"
               variant="outline"
               size="sm"
-              className="h-8 gap-1.5"
+              className="h-10 gap-1.5 sm:h-8"
               onClick={() => {
                 const nextInputs = [...inputs, { key: "", label: "" }];
                 const nextTokens = chainTokens(nextInputs);
-                const nextOperators = alignOperators([...operators, "*"], nextTokens.length);
+                const nextOperators = alignOperators(operators, nextTokens.length);
+                setOperatorsDraft(nextOperators);
                 onChangePricing?.({
                   ...p,
                   inputs: nextInputs,
-                  formula: buildChainFormula(nextTokens, nextOperators),
                 });
               }}
             >
@@ -204,7 +203,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
 
           {inputs.length === 0 ? (
             <div className="rounded-lg bg-background px-3 py-4 text-center text-xs text-muted-foreground">
-              No variables yet. Add a variable to use it in the formula.
+              No variables yet. Add a variable to build the formula.
             </div>
           ) : (
             <>
@@ -219,6 +218,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                       copy[idx] = next;
                       const nextTokens = chainTokens(copy);
                       const nextOperators = alignOperators(operators, nextTokens.length);
+                      setOperatorsDraft(nextOperators);
                       onChangePricing?.({
                         ...p,
                         inputs: copy,
@@ -232,10 +232,11 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                         operators.filter((_, i) => i !== idx),
                         nextTokens.length,
                       );
+                      setOperatorsDraft(nextOperators);
                       onChangePricing?.({
                         ...p,
                         inputs: copy,
-                        formula: buildChainFormula(nextTokens, nextOperators),
+                        formula: copy.length ? buildChainFormula(nextTokens, nextOperators) : "",
                       });
                     }}
                   />
@@ -255,12 +256,13 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                           onChange={(e) => {
                             const nextOperators = [...operators];
                             nextOperators[index - 1] = e.target.value;
+                            setOperatorsDraft(nextOperators);
                             onChangePricing?.({
                               ...p,
                               formula: buildChainFormula(tokens, nextOperators),
                             });
                           }}
-                          className="h-8 cursor-pointer rounded-md border border-input bg-background px-2 text-sm font-mono disabled:cursor-not-allowed disabled:opacity-50"
+                          className="h-11 cursor-pointer rounded-md border border-input bg-background px-2 text-sm font-mono disabled:cursor-not-allowed disabled:opacity-50 sm:h-8"
                         >
                           {OPERATORS.map((operator) => (
                             <option key={operator.value} value={operator.value}>
@@ -270,7 +272,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                         </select>
                       ) : null}
                       <span
-                        className={`inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-medium ${
+                        className={`inline-flex h-11 items-center gap-1 rounded-md border px-2 text-xs font-medium sm:h-8 ${
                           token.missing
                             ? "border-destructive/40 bg-destructive/5 text-destructive"
                             : "border-border bg-muted/50 text-foreground"
@@ -283,7 +285,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Pick +, −, ×, or ÷ between each variable. The formula updates live from these choices.
+                  Pick +, −, ×, or ÷ between each variable. × and ÷ are calculated before + and −.
                 </p>
               </div>
             </>

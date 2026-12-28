@@ -59,7 +59,7 @@ function pricingSummary(pricing) {
   if (type !== "formula") return { label: "Fixed", detail: "" };
   const formula = String(pricing?.formula || "").trim();
   const inputs = Array.isArray(pricing?.inputs) ? pricing.inputs.length : 0;
-  return { label: "Formula", detail: formula || `${inputs} input${inputs === 1 ? "" : "s"}` };
+  return { label: "Formula", detail: formula || `${inputs} variable${inputs === 1 ? "" : "s"}` };
 }
 
 function AddOnsEmptyState({ hasActiveFilters, onClearFilters, onCreate }) {
