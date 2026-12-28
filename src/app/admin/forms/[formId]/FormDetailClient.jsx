@@ -434,11 +434,19 @@ const FormDetailClient = () => {
   const reviewErrorCount = Object.values(errorsBySection).filter((value) =>
     Array.isArray(value) ? value.length > 0 : Boolean(value)
   ).length;
+  const lockTabsForDetails = !isSimple && hasDraft && detailRequiredLeft > 0;
   const availableTabs = isCreate ? CREATE_TABS : isSimple ? SIMPLE_TABS : TABS;
   const defaultTab = isCreate ? (isSimple ? "edit" : "details") : "overview";
   const tabItems = availableTabs.map((item) => {
     if (lockBuilderTabs && (item.value === "edit" || item.value === "review")) {
       return { ...item, disabled: true, disabledHint: "Fill in Basics first" };
+    }
+    if (lockTabsForDetails && (item.value === "edit" || item.value === "review")) {
+      return {
+        ...item,
+        disabled: true,
+        disabledHint: `Complete required Form details first (${detailRequiredLeft} left)`,
+      };
     }
     if (!isSimple && hasDraft && item.value === "details" && detailRequiredLeft > 0) {
       return { ...item, badge: `${detailRequiredLeft} left` };
@@ -632,7 +640,7 @@ const FormDetailClient = () => {
   }
 
   function openTab(nextTab) {
-    if (lockBuilderTabs && (nextTab === "edit" || nextTab === "review")) return;
+    if ((lockBuilderTabs || lockTabsForDetails) && (nextTab === "edit" || nextTab === "review")) return;
     if (nextTab !== "edit") setBuilderFocus({ section: "", nonce: 0 });
     const params = new URLSearchParams(searchParams.toString());
     params.set("tab", nextTab);

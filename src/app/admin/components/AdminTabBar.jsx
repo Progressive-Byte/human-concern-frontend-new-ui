@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 const BASE =
   "relative -mb-px inline-flex shrink-0 items-center whitespace-nowrap pb-3 text-[13px] font-semibold transition-colors duration-200 focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] after:origin-center after:scale-x-0 after:rounded-full after:transition-transform after:duration-200 after:ease-out motion-reduce:after:transition-none";
@@ -118,21 +119,29 @@ const AdminTabBar = ({ items = [], value, onChange, ariaLabel, idPrefix = "" }) 
         }
 
         if (disabled) {
+          const hint = item.disabledHint || "Fill Basics first to unlock";
           return (
-            <span
-              key={item.value}
-              id={idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
-              role="tab"
-              aria-selected={false}
-              aria-disabled="true"
-              data-disabled="true"
-              tabIndex={-1}
-              title={item.disabledHint || "Fill Basics first to unlock"}
-              className={`${className} inline-flex items-center gap-1.5`}
-            >
-              <Lock className="size-3.5" aria-hidden="true" />
-              {item.label}
-            </span>
+            <TooltipProvider key={item.value} delay={150}>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <span
+                      id={idPrefix ? `${idPrefix}-tab-${item.value}` : undefined}
+                      role="tab"
+                      aria-selected={false}
+                      aria-disabled="true"
+                      data-disabled="true"
+                      tabIndex={-1}
+                      className={`${className} inline-flex cursor-not-allowed items-center gap-1.5`}
+                    >
+                      <Lock className="size-3.5" aria-hidden="true" />
+                      {item.label}
+                    </span>
+                  }
+                />
+                <TooltipContent side="top" className="max-w-xs">{hint}</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
           );
         }
 
