@@ -24,9 +24,11 @@ const DEFAULT_HIDDEN = {
   forms: ["causeCode", "designation", "published"],
   campaigns: ["goal", "formGoal", "published"],
   causes: ["created"],
+  addons: ["amount"],
 };
 
 const CAUSES_CREATED_HIDDEN_KEY = "hc-admin-table-columns:causes-created-hidden";
+const ADDONS_AMOUNT_HIDDEN_KEY = "hc-admin-table-columns:addons-amount-hidden";
 
 function defaultHiddenFor(tableKey, columns) {
   const allowed = new Set(columns.filter((column) => !column.fixed).map((column) => column.key));
@@ -46,6 +48,12 @@ function readHidden(tableKey, columns) {
       all[tableKey] = Array.from(hidden);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
       localStorage.setItem(CAUSES_CREATED_HIDDEN_KEY, "1");
+    }
+    if (tableKey === "addons" && !localStorage.getItem(ADDONS_AMOUNT_HIDDEN_KEY)) {
+      hidden.add("amount");
+      all[tableKey] = Array.from(hidden);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+      localStorage.setItem(ADDONS_AMOUNT_HIDDEN_KEY, "1");
     }
     return hidden;
   } catch {
