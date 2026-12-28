@@ -156,25 +156,6 @@ function PresetIcon({ name }) {
   );
 }
 
-function PresetTile({ label, hint, icon, onClick, disabled, active }) {
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      onClick={onClick}
-      disabled={disabled}
-      className={`h-auto flex-col items-start gap-0.5 whitespace-normal rounded-xl px-3 py-2.5 text-left ${
-        active ? "border-primary bg-background" : "bg-background hover:bg-muted/50"
-      }`}
-    >
-      <span className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
-        <span className="text-muted-foreground"><PresetIcon name={icon} /></span>
-        {label}
-      </span>
-      <span className="text-xs leading-4 font-normal text-muted-foreground">{hint}</span>
-    </Button>
-  );
-}
 
 function toDateInputValue(value) {
   const s = String(value || "").trim();
@@ -300,7 +281,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
   }
 
   return (
-    <div className="mt-3 space-y-3">
+    <div className="space-y-3">
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <DatePickerField
           label="Start Date"
@@ -321,7 +302,8 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
         />
 
         <DatePickerField
-          label="End Date (Optional — empty = runs until cancelled)"
+          label="End Date (optional)"
+          placeholder="Runs until cancelled"
           value={endDate}
           open={openPicker === "end"}
           onOpenChange={(next) => setOpenPicker(next ? "end" : null)}
@@ -443,7 +425,7 @@ function SpecificDatesEditor({ value, onChange, disabled, errors, campaignStartD
   const hiddenCount = Math.max(0, dates.length - visibleDates.length);
 
   return (
-    <div className="mt-3 space-y-2">
+    <div className="space-y-2">
       <DatePickerField
         label="Dates"
         required
@@ -505,7 +487,7 @@ function SpecificDatesEditor({ value, onChange, disabled, errors, campaignStartD
   );
 }
 
-function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors, campaignStartDate, campaignEndDate, open, onToggle, innerRef }) {
+function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors, campaignStartDate, campaignEndDate, open, onToggle, innerRef, embedded = false }) {
   const v = value && typeof value === "object" ? value : {};
   const scheduleType = String(v.scheduleType || "date_range");
   const isQuickPreset = v.uiMode === "quick";
@@ -527,7 +509,8 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
   }
 
   return (
-    <Card ref={innerRef} className="gap-0 overflow-hidden rounded-lg p-0">
+    <Card ref={innerRef} className={`gap-0 overflow-hidden p-0 ${embedded ? "rounded-none bg-transparent ring-0" : "rounded-lg"}`}>
+      {!embedded ? (
       <div className="flex items-center gap-3 px-3.5 py-3 transition-colors hover:bg-muted/40">
         <Button
           type="button"
@@ -576,9 +559,11 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
         </Button>
       </div>
 
-      {open ? (
-        <div className="border-t p-4">
-          <div className="w-full">
+      ) : null}
+
+      {embedded || open ? (
+        <div className={embedded ? "pt-4" : "border-t p-4"}>
+          <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1.5 md:col-span-2">
                 <Label>Name <span className="text-destructive">*</span></Label>
@@ -604,76 +589,19 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               </div>
             </div>
 
-            <div className="mt-3 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-              <ToggleClickArea
-                disabled={disabled}
-                className="flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3 md:flex-1"
-              >
-                <div className="flex items-center gap-1.5">
-                  <div className="text-sm font-semibold text-foreground">Enabled</div>
-                  <InfoHint text="Show this preset to donors" label="About enabled" />
-                </div>
-                <Switch
-                  checked={Boolean(v.enabled)}
-                  onCheckedChange={disabled ? () => {} : (next) => setField({ enabled: Boolean(next) })}
+            {!isQuickPreset ? (
+              <div className="space-y-1.5">
+                <div className="text-sm font-medium text-foreground">Schedule Type</div>
+                <ScheduleTypeSwitch
+                  value={scheduleType}
+                  onChange={(nextType) => {
+                    const next = String(nextType || "date_range");
+                    if (next === scheduleType) return;
+                    setField({ scheduleType: next, scheduleConfig: {} });
+                  }}
                   disabled={disabled}
                 />
-              </ToggleClickArea>
-              <div className="md:flex-1">
-                <div className="mb-2 text-sm font-semibold text-foreground">Default</div>
-                <RadioGroup
-                  value={v.isDefault ? "default" : ""}
-                  onValueChange={() => onSetDefault?.()}
-                  disabled={disabled}
-                  className="flex h-10 items-center gap-2 rounded-lg border bg-background px-3"
-                >
-                  <RadioGroupItem value="default" id={`preset-default-${String(v.id || "")}`} disabled={disabled} />
-                  <Label htmlFor={`preset-default-${String(v.id || "")}`} className={v.isDefault ? "font-semibold" : "text-muted-foreground"}>
-                    Use as default
-                  </Label>
-                </RadioGroup>
-              </div>
-              {!isQuickPreset ? (
-                <div className="md:flex-1">
-                  <div className="mb-2 text-sm font-semibold text-foreground">Schedule Type</div>
-                  <ScheduleTypeSwitch
-                    value={scheduleType}
-                    onChange={(nextType) => {
-                      const next = String(nextType || "date_range");
-                      if (next === scheduleType) return;
-                      setField({ scheduleType: next, scheduleConfig: {} });
-                    }}
-                    disabled={disabled}
-                  />
-                  <FieldError message={cardErrors.scheduleType} />
-                </div>
-              ) : null}
-            </div>
-
-            <ToggleClickArea
-              disabled={disabled}
-              className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3"
-            >
-              <div className="flex items-center gap-1.5">
-                <div className="text-sm font-semibold text-foreground">Allow make-up for missed dates</div>
-                <InfoHint
-                  text="Let donors who start mid-period also pay the preset dates that already passed"
-                  label="About make-up dates"
-                />
-              </div>
-              <Switch
-                checked={Boolean(v.allowMissedMakeUp)}
-                onCheckedChange={disabled ? () => {} : (next) => setField({ allowMissedMakeUp: Boolean(next) })}
-                disabled={disabled}
-              />
-            </ToggleClickArea>
-
-            {isExpired ? (
-              <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                All dates in this preset are in the past.{" "}
-                {v.allowMissedMakeUp
-                  ? "Donors can only use it by paying the missed dates."
-                  : "It is hidden from donors until make-up is enabled."}
+                <FieldError message={cardErrors.scheduleType} />
               </div>
             ) : null}
 
@@ -697,6 +625,69 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                 campaignEndDate={campaignEndDate}
               />
             )}
+
+            {isExpired ? (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                All dates in this preset are in the past.{" "}
+                {v.allowMissedMakeUp
+                  ? "Donors can only use it by paying the missed dates."
+                  : "It is hidden from donors until make-up is enabled."}
+              </div>
+            ) : null}
+
+            <ToggleClickArea
+              disabled={disabled}
+              className="flex h-11 items-center justify-between gap-4 rounded-lg border border-border bg-background px-3"
+            >
+              <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                Allow make-up for missed dates
+                <InfoHint
+                  text="Let donors who start mid-period also pay the preset dates that already passed"
+                  label="About make-up dates"
+                />
+              </div>
+              <Switch
+                checked={Boolean(v.allowMissedMakeUp)}
+                onCheckedChange={disabled ? () => {} : (next) => setField({ allowMissedMakeUp: Boolean(next) })}
+                disabled={disabled}
+              />
+            </ToggleClickArea>
+
+            <div className={`grid grid-cols-1 gap-3 ${embedded ? "" : "md:grid-cols-2"}`}>
+              {!embedded ? (
+                <ToggleClickArea
+                  disabled={disabled}
+                  className="flex h-11 items-center justify-between gap-4 rounded-lg border border-border bg-background px-3"
+                >
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                    Enabled
+                    <InfoHint text="Show this preset to donors" label="About enabled" />
+                  </div>
+                  <Switch
+                    checked={Boolean(v.enabled)}
+                    onCheckedChange={disabled ? () => {} : (next) => setField({ enabled: Boolean(next) })}
+                    disabled={disabled}
+                  />
+                </ToggleClickArea>
+              ) : null}
+
+              <div className="flex h-11 items-center rounded-lg border border-border bg-background px-3">
+                <RadioGroup
+                  value={v.isDefault ? "default" : ""}
+                  onValueChange={() => onSetDefault?.()}
+                  disabled={disabled}
+                  className="flex items-center gap-2"
+                >
+                  <RadioGroupItem value="default" id={`preset-default-${String(v.id || "")}`} disabled={disabled} />
+                  <Label
+                    htmlFor={`preset-default-${String(v.id || "")}`}
+                    className={v.isDefault ? "font-semibold" : "text-muted-foreground"}
+                  >
+                    Use as default
+                  </Label>
+                </RadioGroup>
+              </div>
+            </div>
           </div>
         </div>
       ) : null}
@@ -752,12 +743,12 @@ const RecurringPresetsEditor = ({
   const formEnd = parseDateInput(campaignEndDate);
   const afterFormEnd = (date) => Boolean(formEnd && date > formEnd);
 
+  function presetQuickType(p) {
+    return String(p?.quickType || p?.scheduleConfig?.frequency || "").trim();
+  }
+
   function hasQuickPreset(type) {
-    return presets.some(
-      (p) =>
-        p?.uiMode === "quick" &&
-        String(p?.quickType || p?.scheduleConfig?.frequency || "").trim() === type
-    );
+    return presets.some((p) => p?.uiMode === "quick" && presetQuickType(p) === type);
   }
 
   useEffect(() => {
@@ -841,6 +832,48 @@ const RecurringPresetsEditor = ({
       scheduleConfig: {},
     });
   }
+  function matchesQuickRow(p, type) {
+    if (type === "custom") return p?.uiMode === "custom";
+    return p?.uiMode === "quick" && presetQuickType(p) === type;
+  }
+
+  function setRowEnabled(type, enabled) {
+    onChange?.(presets.map((p) => (matchesQuickRow(p, type) ? { ...(p || {}), enabled } : p)));
+    setQuickNotice(null);
+  }
+
+  function onQuickToggle(type, next) {
+    setQuickNotice(null);
+    const existing = presets.filter((p) => matchesQuickRow(p, type));
+
+    if (type === "weekly" || type === "monthly") {
+      if (!next) {
+        if (pendingAdd === type) setPendingAdd(null);
+        if (existing.length) setRowEnabled(type, false);
+        return;
+      }
+      if (existing.length) setRowEnabled(type, true);
+      else setPendingAdd(type);
+      return;
+    }
+
+    if (type === "custom") {
+      if (!next) {
+        if (existing.length) setRowEnabled(type, false);
+        return;
+      }
+      if (!existing.length) addCustomPreset();
+      else setRowEnabled(type, true);
+      return;
+    }
+
+    if (!next) {
+      if (existing.length) setRowEnabled(type, false);
+      return;
+    }
+    if (!existing.length) addQuick(type);
+    else setRowEnabled(type, true);
+  }
 
   return (
     <div className="space-y-4">
@@ -900,54 +933,138 @@ const RecurringPresetsEditor = ({
             </div>
 
             <div className="rounded-md bg-background p-3">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-                <PresetTile
-                  label="Daily"
-                  hint={hasQuickPreset("daily") ? "Already added" : "Every day"}
-                  icon="daily"
-                  onClick={() => { setQuickNotice(null); addQuick("daily"); }}
-                  disabled={
-                    disabled ||
-                    maxPresetsReached ||
-                    hasQuickPreset("daily") ||
-                    afterFormEnd(quickStartDate("daily", { campaignStartDate }))
-                  }
-                />
-                <PresetTile
-                  label="Weekly"
-                  hint={hasQuickPreset("weekly") ? "Already added" : "Pick a weekday"}
-                  icon="weekly"
-                  active={pendingAdd === "weekly"}
-                  onClick={() => { setQuickNotice(null); setPendingAdd((p) => (p === "weekly" ? null : "weekly")); }}
-                  disabled={disabled || maxPresetsReached || hasQuickPreset("weekly")}
-                />
-                <PresetTile
-                  label="Monthly"
-                  hint={hasQuickPreset("monthly") ? "Already added" : "Pick a month"}
-                  icon="monthly"
-                  active={pendingAdd === "monthly"}
-                  onClick={() => { setQuickNotice(null); setPendingAdd((p) => (p === "monthly" ? null : "monthly")); }}
-                  disabled={disabled || maxPresetsReached || hasQuickPreset("monthly")}
-                />
-                <PresetTile
-                  label="Annually"
-                  hint={hasQuickPreset("yearly") ? "Already added" : "Once a year"}
-                  icon="annually"
-                  onClick={() => { setQuickNotice(null); addQuick("yearly"); }}
-                  disabled={
-                    disabled ||
-                    maxPresetsReached ||
-                    hasQuickPreset("yearly") ||
-                    afterFormEnd(quickStartDate("yearly", { campaignStartDate }))
-                  }
-                />
-                <PresetTile
-                  label="Custom"
-                  hint="Full control"
-                  icon="custom"
-                  onClick={addCustomPreset}
-                  disabled={disabled || maxPresetsReached}
-                />
+              <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+                {[
+                  { type: "daily", label: "Daily", hint: hasQuickPreset("daily") ? "Already added" : "Every day", icon: "daily" },
+                  { type: "weekly", label: "Weekly", hint: hasQuickPreset("weekly") ? "Already added" : "Pick a weekday", icon: "weekly" },
+                  { type: "monthly", label: "Monthly", hint: hasQuickPreset("monthly") ? "Already added" : "Pick a month", icon: "monthly" },
+                  { type: "yearly", label: "Annually", hint: hasQuickPreset("yearly") ? "Already added" : "Once a year", icon: "annually" },
+                  { type: "custom", label: "Custom", hint: "Full control", icon: "custom" },
+                ].map((row) => {
+                  const rowPresets = presets
+                    .map((p, idx) => ({ p, idx }))
+                    .filter(({ p }) => matchesQuickRow(p, row.type));
+                  const checkedByPreset = rowPresets.some(({ p }) => p?.enabled !== false);
+                  const pending = pendingAdd === row.type;
+                  const checked = checkedByPreset || pending;
+                  const blockedStart =
+                    (row.type === "daily" || row.type === "yearly") &&
+                    afterFormEnd(quickStartDate(row.type, { campaignStartDate }));
+                  const switchDisabled =
+                    disabled || (!checked && (maxPresetsReached || blockedStart));
+
+                  return (
+                    <div key={row.type} className="p-3">
+                      <ToggleClickArea
+                        disabled={switchDisabled}
+                        className="flex items-center justify-between gap-3"
+                      >
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <span className="text-muted-foreground">
+                            <PresetIcon name={row.icon} />
+                          </span>
+                          <div className="min-w-0">
+                            <div className="text-sm font-semibold text-foreground">{row.label}</div>
+                            <div className="text-xs text-muted-foreground">{row.hint}</div>
+                          </div>
+                        </div>
+                        <Switch
+                          checked={checked}
+                          onCheckedChange={(next) => onQuickToggle(row.type, Boolean(next))}
+                          disabled={switchDisabled}
+                          aria-label={`Toggle ${row.label} preset`}
+                        />
+                      </ToggleClickArea>
+
+                      {row.type === "weekly" && pending ? (
+                        <div className="mt-3 rounded-md bg-muted/60 p-3">
+                          <div className="mb-2 text-xs font-semibold text-foreground">
+                            Which day should the weekly preset start?
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+                            {WEEKDAYS.map((day) => {
+                              const start = quickStartDate("weekly", { weekday: day.value, campaignStartDate });
+                              const blocked = disabled || maxPresetsReached || afterFormEnd(start);
+                              return (
+                                <Button
+                                  key={day.value}
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => addQuick("weekly", { weekday: day.value })}
+                                  disabled={blocked}
+                                  className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
+                                >
+                                  <span className="text-xs font-semibold text-foreground">{day.label}</span>
+                                  <span className="text-xs font-normal text-muted-foreground">
+                                    {blocked ? "After form end" : formatPresetDate(start)}
+                                  </span>
+                                </Button>
+                              );
+                            })}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            onClick={() => setPendingAdd(null)}
+                            className="mt-2 h-auto px-0 text-xs"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      ) : null}
+
+                      {row.type === "monthly" && pending ? (
+                        <div className="mt-3 rounded-md bg-muted/60 p-3">
+                          <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                            Which month should the monthly preset start?
+                            <InfoHint
+                              text="Starts on the 1st of that month and moves to next year if that date has already passed."
+                              label="About monthly preset start"
+                              as="span"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                            {MONTHS.map((month) => {
+                              const start = quickStartDate("monthly", { month: month.value, campaignStartDate });
+                              const blocked = disabled || maxPresetsReached || afterFormEnd(start);
+                              return (
+                                <Button
+                                  key={month.value}
+                                  type="button"
+                                  variant="outline"
+                                  onClick={() => addQuick("monthly", { month: month.value })}
+                                  disabled={blocked}
+                                  className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
+                                >
+                                  <span className="text-xs font-semibold text-foreground">{month.label}</span>
+                                  <span className="text-xs font-normal text-muted-foreground">
+                                    {blocked ? "After form end" : formatPresetDate(start)}
+                                  </span>
+                                </Button>
+                              );
+                            })}
+                          </div>
+                          <Button
+                            type="button"
+                            variant="link"
+                            size="sm"
+                            onClick={() => setPendingAdd(null)}
+                            className="mt-2 h-auto px-0 text-xs"
+                          >
+                            Cancel
+                          </Button>
+                        </div>
+                      ) : null}
+
+                      {checked && rowPresets.length ? (
+                        <div className="mt-3 space-y-2">
+                          {rowPresets.map(({ p, idx }) => renderPresetCard(p, idx, true))}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
 
               {quickNotice ? (
@@ -959,110 +1076,26 @@ const RecurringPresetsEditor = ({
                   {quickNotice.text}
                 </div>
               ) : null}
-
-              {pendingAdd === "weekly" ? (
-                <div className="mt-3 rounded-md bg-muted/60 p-3">
-                  <div className="mb-2 text-xs font-semibold text-foreground">Which day should the weekly preset start?</div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
-                    {WEEKDAYS.map((day) => {
-                      const start = quickStartDate("weekly", { weekday: day.value, campaignStartDate });
-                      const blocked = disabled || maxPresetsReached || afterFormEnd(start);
-                      return (
-                        <Button
-                          key={day.value}
-                          type="button"
-                          variant="outline"
-                          onClick={() => addQuick("weekly", { weekday: day.value })}
-                          disabled={blocked}
-                          className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
-                        >
-                          <span className="text-xs font-semibold text-foreground">{day.label}</span>
-                          <span className="text-xs font-normal text-muted-foreground">
-                            {blocked ? "After form end" : formatPresetDate(start)}
-                          </span>
-                        </Button>
-                      );
-                    })}
-                  </div>
-                  <Button type="button" variant="link" size="sm" onClick={() => setPendingAdd(null)} className="mt-2 h-auto px-0 text-xs">
-                    Cancel
-                  </Button>
-                </div>
-              ) : null}
-
-              {pendingAdd === "monthly" ? (
-                <div className="mt-3 rounded-md bg-muted/60 p-3">
-                  <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                    Which month should the monthly preset start?
-                    <InfoHint
-                      text="Starts on the 1st of that month and moves to next year if that date has already passed."
-                      label="About monthly preset start"
-                      as="span"
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
-                    {MONTHS.map((month) => {
-                      const start = quickStartDate("monthly", { month: month.value, campaignStartDate });
-                      const blocked = disabled || maxPresetsReached || afterFormEnd(start);
-                      return (
-                        <Button
-                          key={month.value}
-                          type="button"
-                          variant="outline"
-                          onClick={() => addQuick("monthly", { month: month.value })}
-                          disabled={blocked}
-                          className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
-                        >
-                          <span className="text-xs font-semibold text-foreground">{month.label}</span>
-                          <span className="text-xs font-normal text-muted-foreground">
-                            {blocked ? "After form end" : formatPresetDate(start)}
-                          </span>
-                        </Button>
-                      );
-                    })}
-                  </div>
-                  <Button type="button" variant="link" size="sm" onClick={() => setPendingAdd(null)} className="mt-2 h-auto px-0 text-xs">
-                    Cancel
-                  </Button>
-                </div>
-              ) : null}
             </div>
 
-            {presets.length ? (
+            {otherPresets.length ? (
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm font-semibold text-foreground">Added presets ({presets.length})</div>
+                  <div className="text-sm font-semibold text-foreground">Other presets ({otherPresets.length})</div>
                   <div className="text-xs text-muted-foreground">
-                    {presets.filter((p) => p?.enabled !== false).length} enabled
+                    {otherPresets.filter(({ p }) => p?.enabled !== false).length} enabled
                   </div>
                 </div>
-                {presets.map((p, idx) => (
-                  <PresetCard
-                    key={p?.id || idx}
-                    innerRef={(el) => {
-                      cardRefs.current[idx] = el;
-                    }}
-                    open={openIndex === idx}
-                    onToggle={() => setOpenIndex((cur) => (cur === idx ? null : idx))}
-                    value={p}
-                    onChange={(next) => setPreset(idx, next)}
-                    onRemove={() => removePreset(idx)}
-                    onSetDefault={() => setDefault(idx)}
-                    disabled={disabled}
-                    errors={errors?.[idx]}
-                    campaignStartDate={campaignStartDate}
-                    campaignEndDate={campaignEndDate}
-                  />
-                ))}
+                {otherPresets.map(({ p, idx }) => renderPresetCard(p, idx))}
               </div>
-            ) : (
+            ) : presets.length === 0 ? (
               <div className="rounded-md border border-dashed px-4 py-6 text-center">
                 <div className="text-sm font-semibold text-foreground">No presets yet</div>
                 <div className="mt-1 text-xs text-muted-foreground">
-                  Pick an option above to add your first preset.
+                  Turn on a preset above to add your first schedule.
                 </div>
               </div>
-            )}
+            ) : null}
           </div>
           <SettingsRows>
             <SettingsRow
