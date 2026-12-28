@@ -141,8 +141,7 @@ function VariableRow({
   );
 }
 
-const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangePricing }) => {
-  const m = String(mode || "fixed");
+const PricingBuilder = ({ pricing, baseUnitAmount, onChangePricing }) => {
   const p = pricing || {};
   const inputs = Array.isArray(p.inputs) ? p.inputs : [];
   const tokens = chainTokens(inputs);
@@ -157,59 +156,54 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
   const formulaSummary = buildReadableFormula(tokens, operators);
 
   return (
-    <div className="space-y-4 rounded-xl bg-muted/30 p-4">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="text-sm font-semibold text-foreground">Pricing</div>
-
-        <div className="inline-flex w-fit rounded-lg bg-background p-1" role="group" aria-label="Pricing type">
+    <div className="space-y-3 rounded-xl bg-muted/30 p-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="text-sm font-semibold text-foreground">
+          Formula <span className="font-normal text-muted-foreground">(optional)</span>
+        </div>
+        <div className="flex items-center gap-2">
+          {inputs.length > 0 ? (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-10 sm:h-8"
+              onClick={() => {
+                setOperatorsDraft(null);
+                onChangePricing?.({ formula: "", inputs: [] });
+              }}
+            >
+              Use fixed amount
+            </Button>
+          ) : null}
           <Button
             type="button"
+            variant="outline"
             size="sm"
-            variant={m === "fixed" ? "default" : "ghost"}
-            aria-pressed={m === "fixed"}
-            className="h-10 px-3 text-xs sm:h-8"
-            onClick={() => onChangeMode?.("fixed")}
+            className="h-10 gap-1.5 sm:h-8"
+            onClick={() => {
+              const nextInputs = [...inputs, { key: "", label: "" }];
+              const nextTokens = chainTokens(nextInputs);
+              const nextOperators = alignOperators(operators, nextTokens.length);
+              setOperatorsDraft(nextOperators);
+              onChangePricing?.({
+                ...p,
+                inputs: nextInputs,
+              });
+            }}
           >
-            Fixed
-          </Button>
-          <Button
-            type="button"
-            size="sm"
-            variant={m === "formula" ? "default" : "ghost"}
-            aria-pressed={m === "formula"}
-            className="h-10 px-3 text-xs sm:h-8"
-            onClick={() => onChangeMode?.("formula")}
-          >
-            Formula
+            <Plus className="size-3.5" />
+            Add variable
           </Button>
         </div>
       </div>
 
-      {m === "formula" ? (
-        <div className="space-y-3 border-t border-border/60 pt-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="text-sm font-semibold text-foreground">Formula</div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-10 gap-1.5 sm:h-8"
-              onClick={() => {
-                const nextInputs = [...inputs, { key: "", label: "" }];
-                const nextTokens = chainTokens(nextInputs);
-                const nextOperators = alignOperators(operators, nextTokens.length);
-                setOperatorsDraft(nextOperators);
-                onChangePricing?.({
-                  ...p,
-                  inputs: nextInputs,
-                });
-              }}
-            >
-              <Plus className="size-3.5" />
-              Add variable
-            </Button>
-          </div>
-
+      {inputs.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-border bg-background px-3 py-4 text-center text-xs text-muted-foreground">
+          Fixed amount is used. Add a variable to use a formula.
+        </div>
+      ) : (
+        <>
           <div className="overflow-hidden rounded-xl border border-border bg-background">
             <div className="flex items-center justify-between gap-3 bg-muted/40 px-3 py-2.5">
               <div className="flex min-w-0 items-center gap-2">
@@ -221,61 +215,55 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
               </span>
             </div>
 
-            {inputs.length === 0 ? (
-              <div className="border-t border-border px-3 py-5 text-center text-xs text-muted-foreground">
-                Add a variable to start the formula.
-              </div>
-            ) : (
-              inputs.map((inp, idx) => {
-                const previousToken = tokens[idx];
-                const token = tokens[idx + 1];
-                return (
-                  <VariableRow
-                    key={idx}
-                    input={inp}
-                    index={idx}
-                    operator={operators[idx] || "*"}
-                    previousToken={previousToken}
-                    token={token}
-                    onOperatorChange={(nextOperator) => {
-                      const nextOperators = [...operators];
-                      nextOperators[idx] = nextOperator;
-                      setOperatorsDraft(nextOperators);
-                      onChangePricing?.({
-                        ...p,
-                        formula: buildChainFormula(tokens, nextOperators),
-                      });
-                    }}
-                    onChange={(next) => {
-                      const copy = [...inputs];
-                      copy[idx] = next;
-                      const nextTokens = chainTokens(copy);
-                      const nextOperators = alignOperators(operators, nextTokens.length);
-                      setOperatorsDraft(nextOperators);
-                      onChangePricing?.({
-                        ...p,
-                        inputs: copy,
-                        formula: buildChainFormula(nextTokens, nextOperators),
-                      });
-                    }}
-                    onRemove={() => {
-                      const copy = inputs.filter((_, i) => i !== idx);
-                      const nextTokens = chainTokens(copy);
-                      const nextOperators = alignOperators(
-                        operators.filter((_, i) => i !== idx),
-                        nextTokens.length,
-                      );
-                      setOperatorsDraft(nextOperators);
-                      onChangePricing?.({
-                        ...p,
-                        inputs: copy,
-                        formula: copy.length ? buildChainFormula(nextTokens, nextOperators) : "",
-                      });
-                    }}
-                  />
-                );
-              })
-            )}
+            {inputs.map((inp, idx) => {
+              const previousToken = tokens[idx];
+              const token = tokens[idx + 1];
+              return (
+                <VariableRow
+                  key={idx}
+                  input={inp}
+                  index={idx}
+                  operator={operators[idx] || "*"}
+                  previousToken={previousToken}
+                  token={token}
+                  onOperatorChange={(nextOperator) => {
+                    const nextOperators = [...operators];
+                    nextOperators[idx] = nextOperator;
+                    setOperatorsDraft(nextOperators);
+                    onChangePricing?.({
+                      ...p,
+                      formula: buildChainFormula(tokens, nextOperators),
+                    });
+                  }}
+                  onChange={(next) => {
+                    const copy = [...inputs];
+                    copy[idx] = next;
+                    const nextTokens = chainTokens(copy);
+                    const nextOperators = alignOperators(operators, nextTokens.length);
+                    setOperatorsDraft(nextOperators);
+                    onChangePricing?.({
+                      ...p,
+                      inputs: copy,
+                      formula: buildChainFormula(nextTokens, nextOperators),
+                    });
+                  }}
+                  onRemove={() => {
+                    const copy = inputs.filter((_, i) => i !== idx);
+                    const nextTokens = chainTokens(copy);
+                    const nextOperators = alignOperators(
+                      operators.filter((_, i) => i !== idx),
+                      nextTokens.length,
+                    );
+                    setOperatorsDraft(nextOperators);
+                    onChangePricing?.({
+                      ...p,
+                      inputs: copy,
+                      formula: copy.length ? buildChainFormula(nextTokens, nextOperators) : "",
+                    });
+                  }}
+                />
+              );
+            })}
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
@@ -284,14 +272,8 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
               {formulaSummary}
             </code>
           </div>
-          {inputs.length > 0 ? (
-            <p className="text-xs text-muted-foreground">× and ÷ are calculated before + and −.</p>
-          ) : null}
-        </div>
-      ) : (
-        <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
-          Fixed pricing uses the Amount field above.
-        </p>
+          <p className="text-xs text-muted-foreground">× and ÷ are calculated before + and −.</p>
+        </>
       )}
     </div>
   );

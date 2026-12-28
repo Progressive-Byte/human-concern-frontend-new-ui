@@ -141,9 +141,9 @@ function validatePricing(mode, pricingState) {
 
 const FIELD_FOCUS_ORDER = [
   ["addonName", "addon-name"],
+  ["addonFundCode", "addon-fund-code"],
   ["addonAmount", "addon-amount"],
   ["addonAmountLabel", "addon-amount-label"],
-  ["addonFundCode", "addon-fund-code"],
   ["pricing", "addon-pricing"],
 ];
 
@@ -325,7 +325,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
     if (!Number.isFinite(payload.amount) || payload.amount <= 0) {
       nextErrors.addonAmount = "Enter an amount greater than 0.";
     }
-    if (!payload.amountFieldLabel) nextErrors.addonAmountLabel = "Field label is required.";
+    if (!payload.amountFieldLabel) nextErrors.addonAmountLabel = "Tell what the amount is for.";
     if (!payload.fundCode) nextErrors.addonFundCode = "Fund code is required.";
 
     const pricingError = validatePricing(pricingMode, pricingState);
@@ -467,45 +467,9 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                 />
               </div>
 
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="addon-amount">Amount (USD) <span className="text-destructive">*</span></Label>
-                  <Input
-                    id="addon-amount"
-                    value={amount}
-                    onChange={(e) => {
-                      setAmount(e.target.value);
-                      setDirty(true);
-                      clearFieldError("addonAmount");
-                    }}
-                    placeholder="e.g. 12"
-                    inputMode="decimal"
-                    aria-invalid={Boolean(errors.addonAmount)}
-                    className={`h-9 ${invalidClass(errors.addonAmount)}`}
-                  />
-                  <FieldErrorText>{errors.addonAmount}</FieldErrorText>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="addon-amount-label">Field label <span className="text-destructive">*</span></Label>
-                  <Input
-                    id="addon-amount-label"
-                    value={amountFieldLabel}
-                    onChange={(e) => {
-                      setAmountFieldLabel(e.target.value);
-                      setDirty(true);
-                      clearFieldError("addonAmountLabel");
-                    }}
-                    placeholder="e.g. Amount per Person"
-                    aria-invalid={Boolean(errors.addonAmountLabel)}
-                    className={`h-9 ${invalidClass(errors.addonAmountLabel)}`}
-                  />
-                  <FieldErrorText>{errors.addonAmountLabel}</FieldErrorText>
-                </div>
-              </div>
-
               <div className="space-y-1.5">
                 <Label htmlFor="addon-label-under-amount">
-                  Short helper text
+                  Small text under add-on name
                 </Label>
                 <Input
                   id="addon-label-under-amount"
@@ -514,12 +478,10 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                     setLabelUnderAmount(e.target.value);
                     setDirty(true);
                   }}
-                  placeholder="e.g. Add yourself & dependants"
+                  placeholder="e.g. Per person"
                   className="h-9"
                 />
               </div>
-
-
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
@@ -573,23 +535,49 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                 </span>
               </label>
 
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="addon-amount">Amount (USD) <span className="text-destructive">*</span></Label>
+                  <Input
+                    id="addon-amount"
+                    value={amount}
+                    onChange={(e) => {
+                      setAmount(e.target.value);
+                      setDirty(true);
+                      clearFieldError("addonAmount");
+                    }}
+                    placeholder="e.g. 12"
+                    inputMode="decimal"
+                    aria-invalid={Boolean(errors.addonAmount)}
+                    className={`h-9 ${invalidClass(errors.addonAmount)}`}
+                  />
+                  <FieldErrorText>{errors.addonAmount}</FieldErrorText>
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="addon-amount-label">What is the amount for? <span className="text-destructive">*</span></Label>
+                  <Input
+                    id="addon-amount-label"
+                    value={amountFieldLabel}
+                    onChange={(e) => {
+                      setAmountFieldLabel(e.target.value);
+                      setDirty(true);
+                      clearFieldError("addonAmountLabel");
+                    }}
+                    placeholder="e.g. Persons, Days, Shares"
+                    aria-invalid={Boolean(errors.addonAmountLabel)}
+                    className={`h-9 ${invalidClass(errors.addonAmountLabel)}`}
+                  />
+                  <FieldErrorText>{errors.addonAmountLabel}</FieldErrorText>
+                </div>
+              </div>
+
               <div id="addon-pricing" tabIndex={-1} className="scroll-mt-4 outline-none">
                 <PricingBuilder
-                  mode={pricingMode}
                   pricing={pricingState}
                   baseUnitAmount={amount}
-                  onChangeMode={(nextMode) => {
-                    setDirty(true);
-                    clearFieldError("pricing");
-                    if (nextMode === "formula") {
-                      setPricingMode("formula");
-                      setPricingState({ formula: "", inputs: [] });
-                    } else {
-                      setPricingMode("fixed");
-                      setPricingState({ formula: "", inputs: [] });
-                    }
-                  }}
                   onChangePricing={(next) => {
+                    const nextInputs = Array.isArray(next?.inputs) ? next.inputs : [];
+                    setPricingMode(nextInputs.length > 0 ? "formula" : "fixed");
                     setPricingState(next);
                     setDirty(true);
                     clearFieldError("pricing");
