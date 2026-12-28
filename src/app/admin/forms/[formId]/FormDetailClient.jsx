@@ -1061,14 +1061,14 @@ const FormDetailClient = () => {
                         <span className="text-xs text-muted-foreground">Updating preview…</span>
                       ) : null}
                       <div className="ml-auto flex items-center gap-2">
-                        <div className="flex items-center gap-1 rounded-lg border border-border p-0.5">
+                        <div className="flex items-center gap-1 rounded-lg border border-border bg-muted/40 p-0.5">
                           <Button
                             type="button"
                             size="sm"
-                            variant={previewDevice === "desktop" ? "secondary" : "ghost"}
+                            variant={previewDevice === "desktop" ? "default" : "ghost"}
                             aria-pressed={previewDevice === "desktop"}
                             onClick={() => setPreviewDevice("desktop")}
-                            className="gap-1.5"
+                            className={`gap-1.5 ${previewDevice === "desktop" ? "shadow-sm" : "text-muted-foreground"}`}
                           >
                             <Monitor className="size-4" />
                             <span className="hidden sm:inline">Desktop</span>
@@ -1076,10 +1076,10 @@ const FormDetailClient = () => {
                           <Button
                             type="button"
                             size="sm"
-                            variant={previewDevice === "mobile" ? "secondary" : "ghost"}
+                            variant={previewDevice === "mobile" ? "default" : "ghost"}
                             aria-pressed={previewDevice === "mobile"}
                             onClick={() => setPreviewDevice("mobile")}
-                            className="gap-1.5"
+                            className={`gap-1.5 ${previewDevice === "mobile" ? "shadow-sm" : "text-muted-foreground"}`}
                           >
                             <Smartphone className="size-4" />
                             <span className="hidden sm:inline">Mobile</span>
