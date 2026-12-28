@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
+import { ChevronDown } from "lucide-react";
 import { createAdminCause, updateAdminCause } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -30,7 +31,7 @@ function EmojiPickerField({ value, onChange }) {
     function updateSize() {
       if (typeof window === "undefined") return;
       const width = Math.max(240, Math.min(360, window.innerWidth - 48));
-      const height = Math.max(260, Math.min(420, window.innerHeight - 220));
+      const height = Math.max(260, Math.min(420, window.innerHeight - 260));
       setPickerSize({ width, height });
     }
     updateSize();
@@ -39,43 +40,39 @@ function EmojiPickerField({ value, onChange }) {
   }, []);
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div className="flex items-center gap-2">
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg border bg-background text-lg">
-          {value || "❤️"}
-        </div>
-
-        <Popover open={open} onOpenChange={setOpen}>
-          <PopoverTrigger aria-label="Pick emoji" className={buttonVariants({ variant: "outline" })}>
-            Choose
-          </PopoverTrigger>
-          <PopoverContent
-            align="start"
-            sideOffset={4}
-            className="w-auto max-w-[calc(100vw-2rem)] overflow-hidden p-0"
-          >
-            <EmojiPicker
-              width={pickerSize.width}
-              height={pickerSize.height}
-              theme="light"
-              lazyLoadEmojis
-              searchPlaceholder="Search emoji..."
-              onEmojiClick={(emojiData) => {
-                onChange?.(emojiData?.emoji || "");
-                setOpen(false);
-              }}
-            />
-          </PopoverContent>
-        </Popover>
-      </div>
-
-      <Input
-        value={value}
-        onChange={(e) => onChange?.(e.target.value)}
-        placeholder="e.g. ❤️"
-        className="min-w-0 flex-1"
-      />
-    </div>
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverTrigger
+        aria-label="Choose icon"
+        className={buttonVariants({
+          variant: "outline",
+          size: "sm",
+          className: "h-9 w-full justify-between gap-2 px-3 font-normal",
+        })}
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="text-lg leading-none">{value || "❤️"}</span>
+          <span className="truncate text-sm text-muted-foreground">Choose icon</span>
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
+      </PopoverTrigger>
+      <PopoverContent
+        align="end"
+        sideOffset={4}
+        className="w-auto max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl p-0"
+      >
+        <EmojiPicker
+          width={pickerSize.width}
+          height={pickerSize.height}
+          theme="light"
+          lazyLoadEmojis
+          searchPlaceholder="Search emoji..."
+          onEmojiClick={(emojiData) => {
+            onChange?.(emojiData?.emoji || "");
+            setOpen(false);
+          }}
+        />
+      </PopoverContent>
+    </Popover>
   );
 }
 
@@ -187,18 +184,26 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
         ) : null}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="cause-name">Fund name</Label>
-            <Input
-              id="cause-name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Education Fund"
-            />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
+            <div className="space-y-1.5">
+              <Label htmlFor="cause-name">Fund name <span className="text-destructive">*</span></Label>
+              <Input
+                id="cause-name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="e.g. Education Fund"
+                className="h-9"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Icon</Label>
+              <EmojiPickerField value={icon} onChange={setIcon} />
+            </div>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="cause-code">Fund code</Label>
+            <Label htmlFor="cause-code">Fund code <span className="text-destructive">*</span></Label>
             <Input
               id="cause-code"
               value={fundCode}
@@ -208,7 +213,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="cause-description">Description</Label>
+            <Label htmlFor="cause-description">Description <span className="text-destructive">*</span></Label>
             <Textarea
               id="cause-description"
               value={description}
@@ -216,11 +221,6 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
               className="min-h-[96px] resize-none"
               placeholder="Describe the fund..."
             />
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Icon (emoji)</Label>
-            <EmojiPickerField value={icon} onChange={setIcon} />
           </div>
 
           <div className="space-y-2">

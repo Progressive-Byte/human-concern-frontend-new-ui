@@ -353,7 +353,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
           <div className="space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
               <div className="space-y-1.5">
-                <Label htmlFor="addon-name">Add-on name</Label>
+                <Label htmlFor="addon-name">Add-on name <span className="text-destructive">*</span></Label>
                 <Input
                   id="addon-name"
                   value={addonName}
@@ -364,7 +364,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Icon</Label>
+                <Label>Icon <span className="text-destructive">*</span></Label>
                 <EmojiPickerField value={iconEmoji} onChange={setIconEmoji} />
               </div>
             </div>
@@ -382,7 +382,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label htmlFor="addon-amount">Amount (USD)</Label>
+                <Label htmlFor="addon-amount">Amount (USD) <span className="text-destructive">*</span></Label>
                 <Input
                   id="addon-amount"
                   value={amount}
@@ -393,7 +393,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="addon-amount-label">Amount field label</Label>
+                <Label htmlFor="addon-amount-label">Amount field label <span className="text-destructive">*</span></Label>
                 <Input
                   id="addon-amount-label"
                   value={amountFieldLabel}
@@ -417,7 +417,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Fund code</Label>
+                <Label>Fund code <span className="text-destructive">*</span></Label>
                 <AdminSelect
                   value={fundCode}
                   onChange={setFundCode}

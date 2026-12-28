@@ -26,7 +26,7 @@ function InputRow({ input, index, onChange, onRemove }) {
       </div>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
         <div className="space-y-1.5">
-          <Label htmlFor={keyId} className="text-xs">Key</Label>
+          <Label htmlFor={keyId} className="text-xs">Key <span className="text-destructive">*</span></Label>
           <Input
             id={keyId}
             value={String(input?.key || "")}
@@ -37,7 +37,7 @@ function InputRow({ input, index, onChange, onRemove }) {
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor={labelId} className="text-xs">Label</Label>
+          <Label htmlFor={labelId} className="text-xs">Label <span className="text-destructive">*</span></Label>
           <Input
             id={labelId}
             value={String(input?.label || "")}
@@ -122,7 +122,7 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor={formulaId} className="text-xs">Formula</Label>
+              <Label htmlFor={formulaId} className="text-xs">Formula <span className="text-destructive">*</span></Label>
               <Input
                 id={formulaId}
                 value={String(p.formula || "")}
