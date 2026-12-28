@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
-const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disabled, errors, required = false }) => {
+const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disabled, errors, required = false, extraInfo = "" }) => {
   const items = Array.isArray(value) ? value : [];
 
   function setItem(idx, patch) {
@@ -36,7 +36,7 @@ const SuggestedAmountsEditor = ({ currencyLabel = "", value = [], onChange, disa
   return (
     <SettingsGroup
       title={<>Suggested amounts {required ? <span className="text-destructive">*</span> : null}</>}
-      description="Preset amounts shown to donors. One is marked as the default."
+      info={["Preset amounts shown to donors. One is marked as the default.", extraInfo].filter(Boolean).join(" ")}
       aside={
         <span className="text-xs text-muted-foreground">
           {items.length} {items.length === 1 ? "preset" : "presets"}

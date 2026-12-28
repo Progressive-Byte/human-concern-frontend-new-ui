@@ -122,9 +122,9 @@ export function DependentBlock({ title, hint, children, className }) {
   return (
     <div className={cn("rounded-lg bg-muted/50 p-3 sm:p-3.5", className)}>
       {title || hint ? (
-        <div className="mb-2.5">
+        <div className="mb-2.5 flex items-center gap-1.5">
           {title ? <div className="text-xs font-semibold text-foreground">{title}</div> : null}
-          {hint ? <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{hint}</p> : null}
+          {hint ? <InfoHint text={hint} label={title ? `About ${title}` : "More info"} /> : null}
         </div>
       ) : null}
       <div className="space-y-3">{children}</div>

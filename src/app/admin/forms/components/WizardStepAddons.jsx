@@ -233,7 +233,7 @@ const WizardStepAddons = ({ campaignId, formId, onExit, onSaved, backStep, hideF
 
       <SettingsGroup
         title="Optional add-ons"
-        description="Select which add-ons donors can include with this form."
+        info="Select which add-ons donors can include with this form."
         aside={
           <span className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{selectedCount} selected</span> of {addons.length}

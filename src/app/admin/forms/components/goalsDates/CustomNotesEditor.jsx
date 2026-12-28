@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SettingsGroup, DependentBlock } from "../builder/SettingsBlocks";
+import { InfoHint, SettingsGroup, DependentBlock } from "../builder/SettingsBlocks";
 
 const TYPE_OPTIONS = [
   { value: "input", label: "Short text" },
@@ -68,7 +68,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
   return (
     <SettingsGroup
       title={hideHeading ? null : title}
-      description={hideHeading || hideDescription ? undefined : "Extra questions asked at checkout. Give it a label and pick an answer type."}
+      info={hideHeading || hideDescription ? undefined : "Extra questions asked at checkout. Give it a label and pick an answer type."}
       aside={
         hideHeading ? null : (
           <span className="text-xs text-muted-foreground">
@@ -166,9 +166,12 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                   {showOptions ? (
                     <DependentBlock className="mt-3">
                       <div className="flex items-center justify-between gap-3">
-                        <div>
+                        <div className="flex items-center gap-1.5">
                           <div className="text-sm font-semibold text-foreground">Choices</div>
-                          <div className="mt-1 text-xs text-muted-foreground">Add at least two choices. Each choice value must be different.</div>
+                          <InfoHint
+                            text="Add at least two choices. Each choice value must be different."
+                            label="About choices"
+                          />
                         </div>
                         <Button type="button" variant="outline" size="sm" onClick={() => addOption(idx)} disabled={disabled}>
                           Add choice

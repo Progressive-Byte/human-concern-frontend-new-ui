@@ -1028,7 +1028,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         {mode !== "page" ? (
         <SettingsGroup
           title={<>Currencies <span className="text-destructive">*</span></>}
-          description="Donors can give in any of these. The first one is the form's main currency."
+          info="Donors can give in any of these. The first one is the form's main currency."
         >
           {currencyOptions.length ? (
             <div className="flex flex-wrap gap-2">
@@ -1155,7 +1155,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           <SettingsRows>
             <SettingsRow
               title="Allow one-time donations"
-              description="Let donors make a single payment."
+              info="Let donors make a single payment."
               control={
                 <Switch
                   checked={allowOneTimeDonations}
@@ -1166,7 +1166,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             />
             <SettingsRow
               title="Enable tipping"
-              description="Allow donors to add a platform tip."
+              info="Allow donors to add a platform tip."
               control={
                 <Switch
                   checked={enableTipping}
@@ -1184,12 +1184,12 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       {showDetails ? (
       <SettingsGroup
         title="Donor privacy"
-        description="How donor details are shown on the public donation feed."
+        info="How donor details are shown on the public donation feed."
       >
         <SettingsRows>
           <SettingsRow
             title="Allow anonymous donations"
-            description="Let donors hide their name on the public donation feed."
+            info="Let donors hide their name on the public donation feed."
             control={
               <Switch
                 checked={allowAnonymousDonations}
@@ -1200,7 +1200,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           />
           <SettingsRow
             title="Show global notes"
-            description="Display the global custom fields configured in settings."
+            info="Display the global custom fields configured in settings."
             control={
               <Switch
                 checked={showGlobalNote}
@@ -1222,12 +1222,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         disabled={disabled || !allowOneTimeDonations}
         errors={shownSuggestedErrors}
         required={Boolean(allowOneTimeDonations)}
+        extraInfo={!allowOneTimeDonations ? "These presets apply to one-time gifts. Turn on one-time donations above to edit them." : ""}
       />
-      {!allowOneTimeDonations ? (
-        <p className="text-xs text-muted-foreground">
-          These presets apply to one-time gifts. Turn on one-time donations above to edit them.
-        </p>
-      ) : null}
       </>
       ) : null}
 
@@ -1303,7 +1299,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           <SettingsRows>
             <SettingsRow
               title={<>Show “Make your impact ongoing”</>}
-              description={
+              info={
                 allowRecurringDonations
                   ? "Shown on the payment step after a one-time gift is chosen."
                   : "Turn on “Allow recurring donations” in Visual builder → Gift → Recurring donations to use this."

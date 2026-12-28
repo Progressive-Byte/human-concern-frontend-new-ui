@@ -14,7 +14,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 import { WEEKDAYS, recurringFrequencyHint } from "@/utils/recurringFrequency";
-import { DependentBlock, SettingsGroup, SettingsRow, SettingsRows, ToggleClickArea } from "../builder/SettingsBlocks";
+import { DependentBlock, InfoHint, SettingsGroup, SettingsRow, SettingsRows, ToggleClickArea } from "../builder/SettingsBlocks";
 
 const FREQ_OPTIONS = [
   { value: "daily", label: "Daily" },
@@ -609,9 +609,9 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                 disabled={disabled}
                 className="flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3 md:flex-1"
               >
-                <div>
+                <div className="flex items-center gap-1.5">
                   <div className="text-sm font-semibold text-foreground">Enabled</div>
-                  <div className="mt-1 text-xs text-muted-foreground">Show this preset to donors</div>
+                  <InfoHint text="Show this preset to donors" label="About enabled" />
                 </div>
                 <Switch
                   checked={Boolean(v.enabled)}
@@ -654,11 +654,12 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               disabled={disabled}
               className="mt-3 flex items-center justify-between gap-4 rounded-lg bg-muted/40 p-3"
             >
-              <div>
+              <div className="flex items-center gap-1.5">
                 <div className="text-sm font-semibold text-foreground">Allow make-up for missed dates</div>
-                <div className="mt-1 text-xs text-muted-foreground">
-                  Let donors who start mid-period also pay the preset dates that already passed
-                </div>
+                <InfoHint
+                  text="Let donors who start mid-period also pay the preset dates that already passed"
+                  label="About make-up dates"
+                />
               </div>
               <Switch
                 checked={Boolean(v.allowMissedMakeUp)}
@@ -861,7 +862,7 @@ const RecurringPresetsEditor = ({
         <SettingsRows>
           <SettingsRow
             title="Allow recurring donations"
-            description="Let donors set up weekly, monthly, or custom schedules."
+            info="Let donors set up weekly, monthly, or custom schedules. Turn this on to add preset schedules and recurring options."
             control={
               <Switch
                 checked={Boolean(allowRecurringDonations)}
@@ -882,7 +883,7 @@ const RecurringPresetsEditor = ({
           <SettingsRows>
             <SettingsRow
               title="Let donors divide the total"
-              description="When off, donors can only pay the same amount on each scheduled date."
+              info="When off, donors can only pay the same amount on each scheduled date."
               control={
                 <Switch
                   checked={Boolean(allowRecurringSplit)}
@@ -893,7 +894,7 @@ const RecurringPresetsEditor = ({
             />
             <SettingsRow
               title="Enable flexible recurring schedule"
-              description="Let donors change, skip, or edit payments after the schedule is created."
+              info="Let donors change, skip, or edit payments after the schedule is created."
               control={
                 <Switch
                   checked={Boolean(allowFlexibleRecurringSchedule)}
@@ -904,7 +905,7 @@ const RecurringPresetsEditor = ({
             />
             <SettingsRow
               title="Show custom recurring option"
-              description="Let donors build their own recurring schedule instead of choosing a preset."
+              info="Let donors build their own recurring schedule instead of choosing a preset."
               control={
                 <Switch
                   checked={Boolean(allowCustomRecurringSchedule)}
@@ -917,9 +918,9 @@ const RecurringPresetsEditor = ({
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
-              <div>
+              <div className="flex items-center gap-1.5">
                 <div className="text-sm font-semibold text-foreground">Preset schedules</div>
-                <div className="mt-0.5 text-xs text-muted-foreground">One-click schedule options shown to donors.</div>
+                <InfoHint text="One-click schedule options shown to donors." label="About preset schedules" />
               </div>
               <div className="text-xs text-muted-foreground">
                 {formEnd ? (
@@ -1026,7 +1027,14 @@ const RecurringPresetsEditor = ({
 
               {pendingAdd === "monthly" ? (
                 <div className="mt-3 rounded-md bg-muted/60 p-3">
-                  <div className="mb-2 text-xs font-semibold text-foreground">Which month should the monthly preset start?</div>
+                  <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                    Which month should the monthly preset start?
+                    <InfoHint
+                      text="Starts on the 1st of that month and moves to next year if that date has already passed."
+                      label="About monthly preset start"
+                      as="span"
+                    />
+                  </div>
                   <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
                     {MONTHS.map((month) => {
                       const start = quickStartDate("monthly", { month: month.value, campaignStartDate });
@@ -1047,9 +1055,6 @@ const RecurringPresetsEditor = ({
                         </Button>
                       );
                     })}
-                  </div>
-                  <div className="mt-2 text-xs text-muted-foreground">
-                    Starts on the 1st of that month and moves to next year if that date has already passed.
                   </div>
                   <Button type="button" variant="link" size="sm" onClick={() => setPendingAdd(null)} className="mt-2 h-auto px-0 text-xs">
                     Cancel
@@ -1095,11 +1100,7 @@ const RecurringPresetsEditor = ({
             )}
           </div>
         </DependentBlock>
-      ) : (
-        <p className="text-xs text-muted-foreground">
-          Turn this on to add preset schedules and recurring options.
-        </p>
-      )}
+      ) : null}
       </div>
     </div>
   );

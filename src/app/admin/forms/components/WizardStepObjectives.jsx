@@ -11,7 +11,8 @@ import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { InfoHint } from "./builder/SettingsBlocks";
 import { Skeleton } from "@/components/ui/skeleton";
 
 function normalizeItemsResponse(res) {
@@ -218,8 +219,10 @@ const WizardStepObjectives = ({ campaignId, formId, onExit, onSaved, hideFooter 
 
       <Card>
         <CardHeader>
-          <CardTitle>Campaign Objectives <span className="text-destructive">*</span></CardTitle>
-          <CardDescription>Select which objectives appear for donors in this form</CardDescription>
+          <CardTitle className="flex items-center gap-1.5">
+            Campaign Objectives <span className="text-destructive">*</span>
+            <InfoHint text="Select which objectives appear for donors in this form" label="About objectives" />
+          </CardTitle>
           <CardAction>
             <div className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">{selectedCount} Selected</span> Out of {objectives.length}

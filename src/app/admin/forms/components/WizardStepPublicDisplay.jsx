@@ -13,7 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
-import { SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
+import { InfoHint, SettingsGroup, SettingsRows } from "./builder/SettingsBlocks";
 
 const DEFAULT_DONATE_BUTTON_LABEL = "Support";
 const MAX_LABEL_LENGTH = 40;
@@ -29,12 +29,15 @@ function readPublicDisplay(res) {
   return pd && typeof pd === "object" ? pd : {};
 }
 
-function SwitchRow({ title, description, checked, onChange, disabled }) {
+function SwitchRow({ title, description, info, checked, onChange, disabled }) {
   return (
     <div className="flex items-center justify-between gap-4 px-3.5 py-3">
       <div>
-        <div className="text-sm font-semibold text-foreground">{title}</div>
-        <div className="mt-1 text-xs text-muted-foreground">{description}</div>
+        <div className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+          {title}
+          {info ? <InfoHint text={info} label={`About ${title}`} /> : null}
+        </div>
+        {description ? <div className="mt-1 text-xs text-muted-foreground">{description}</div> : null}
       </div>
       <Switch checked={checked} onCheckedChange={onChange} disabled={disabled} />
     </div>
@@ -270,7 +273,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
           <div className="space-y-4">
             <SwitchRow
               title="Show email updates consent"
-              description="When off, the checkbox is hidden and no consent is collected."
+              info="When off, the checkbox is hidden and no consent is collected."
               checked={marketingConsentMode !== "hidden"}
               onChange={(on) =>
                 setMarketingConsentMode((prev) => (on ? (prev === "hidden" ? "checked" : prev) : "hidden"))
