@@ -644,14 +644,8 @@ const FormDetailClient = () => {
     }
     if (nextTab !== "details") params.delete("section");
     if (isCreate && formId) params.set("formId", formId);
-    router.replace(`${basePath}?${params.toString()}`);
+    router.replace(`${basePath}?${params.toString()}`, { scroll: false });
   }
-
-  useEffect(() => {
-    if (tab !== "edit" || detailsSection) return;
-    const el = document.getElementById("builder-top");
-    if (el) el.scrollIntoView({ block: "start", behavior: "smooth" });
-  }, [tab, currentStep, detailsSection, loading]);
 
   useEffect(() => {
     if (tab !== "details" || !detailsSection) return;
