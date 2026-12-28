@@ -7,6 +7,8 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import {
+  getAdminCampaigns,
+  getAdminForms,
   getAdminDonors,
   updateAdminDonorStatus,
 } from "@/services/admin";
@@ -64,6 +66,8 @@ const DEFAULT_FILTERS = {
   q: "",
   status: "",
   type: "",
+  campaignId: "",
+  formId: "",
 };
 
 const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
@@ -101,6 +105,9 @@ const AdminDonorsPage = () => {
   const [items, setItems] = useState([]);
   const [pagination, setPagination] = useState(null);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [campaignOptions, setCampaignOptions] = useState([]);
+  const [formOptions, setFormOptions] = useState([]);
+  const [optionsLoading, setOptionsLoading] = useState(true);
 
   const [confirmStatusOpen, setConfirmStatusOpen] = useState(false);
   const [confirmStatusLoading, setConfirmStatusLoading] = useState(false);
@@ -145,6 +152,50 @@ const AdminDonorsPage = () => {
   }, [filters, urlReady]);
 
   useEffect(() => {
+    let alive = true;
+    setOptionsLoading(true);
+
+    Promise.all([
+      getAdminCampaigns({ page: "1", limit: "200", order: "desc", options: true }),
+      getAdminForms({ page: "1", limit: "500", order: "desc", options: true }),
+    ])
+      .then(([campaignsRes, formsRes]) => {
+        if (!alive) return;
+        const campaignItems = campaignsRes?.data?.items || campaignsRes?.items || [];
+        const formItems = formsRes?.data?.items || formsRes?.items || [];
+        setCampaignOptions(
+          (Array.isArray(campaignItems) ? campaignItems : [])
+            .map((campaign) => ({
+              value: String(campaign?.id || campaign?._id || ""),
+              label: String(campaign?.name || campaign?.slug || "—"),
+            }))
+            .filter((option) => option.value)
+        );
+        setFormOptions(
+          (Array.isArray(formItems) ? formItems : [])
+            .map((form) => ({
+              value: String(form?.id || form?._id || ""),
+              label: String(form?.name || form?.title || "—"),
+              campaignId: String(form?.campaignId || form?.campaign?._id || form?.campaign || ""),
+            }))
+            .filter((option) => option.value)
+        );
+      })
+      .catch(() => {
+        if (!alive) return;
+        setCampaignOptions([]);
+        setFormOptions([]);
+      })
+      .finally(() => {
+        if (alive) setOptionsLoading(false);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!urlReady) return;
     let alive = true;
 
@@ -161,6 +212,8 @@ const AdminDonorsPage = () => {
           q: debouncedQ,
           status: filters.status,
           type: filters.type,
+          campaignId: filters.campaignId || undefined,
+          formId: filters.formId || undefined,
         });
 
         if (!alive) return;
@@ -184,7 +237,7 @@ const AdminDonorsPage = () => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, refreshKey, urlReady]);
+  }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, filters.campaignId, filters.formId, refreshKey, urlReady]);
 
 
   const returnQuery = useMemo(() => {
@@ -203,6 +256,8 @@ const AdminDonorsPage = () => {
     filters.q ||
     filters.status ||
     filters.type ||
+    filters.campaignId ||
+    filters.formId ||
     filters.sort !== DEFAULT_FILTERS.sort ||
     filters.order !== DEFAULT_FILTERS.order
   );
@@ -213,6 +268,9 @@ const AdminDonorsPage = () => {
 
   const currentPage = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
+  const visibleForms = filters.campaignId
+    ? formOptions.filter((form) => form.campaignId === filters.campaignId)
+    : formOptions;
 
   async function confirmToggleStatus() {
     const donor = confirmDonor;
@@ -268,12 +326,32 @@ const AdminDonorsPage = () => {
         q={filters.q}
         status={filters.status}
         type={filters.type}
+        campaignId={filters.campaignId}
+        formId={filters.formId}
         sort={filters.sort}
         order={filters.order}
+        campaigns={campaignOptions}
+        forms={visibleForms}
+        campaignsLoading={optionsLoading}
         hasActiveFilters={hasActiveFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) => setFilters((prev) => ({ ...prev, page: "1", status: next }))}
         onChangeType={(next) => setFilters((prev) => ({ ...prev, page: "1", type: next }))}
+        onChangeCampaign={(next) => {
+          const campaignId = String(next || "");
+          setFilters((prev) => {
+            const formStillValid = formOptions.some(
+              (form) => form.value === prev.formId && (!campaignId || form.campaignId === campaignId),
+            );
+            return {
+              ...prev,
+              page: "1",
+              campaignId,
+              formId: formStillValid ? prev.formId : "",
+            };
+          });
+        }}
+        onChangeForm={(next) => setFilters((prev) => ({ ...prev, page: "1", formId: String(next || "") }))}
         onChangeSort={(field, order) =>
           setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
         }

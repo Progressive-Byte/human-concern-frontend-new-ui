@@ -33,12 +33,19 @@ const DonorsFilters = ({
   q,
   status,
   type,
+  campaignId = "",
+  formId = "",
   sort = "createdAt",
   order = "desc",
+  campaigns = [],
+  forms = [],
+  campaignsLoading = false,
   hasActiveFilters = false,
   onChangeQ,
   onChangeStatus,
   onChangeType,
+  onChangeCampaign,
+  onChangeForm,
   onChangeSort,
   onClearFilters,
 }) => {
@@ -91,6 +98,22 @@ const DonorsFilters = ({
             options={TYPE_OPTIONS}
             className="w-full justify-start text-xs [&>*:last-child]:ml-auto"
           />
+          <AdminSelect
+            value={campaignId}
+            onChange={(next) => onChangeCampaign?.(next)}
+            options={[{ value: "", label: "All campaigns" }, ...campaigns]}
+            ariaLabel="Campaign"
+            disabled={campaignsLoading}
+            className="h-8 w-full text-xs"
+          />
+          <AdminSelect
+            value={formId}
+            onChange={(next) => onChangeForm?.(next)}
+            options={[{ value: "", label: "All forms" }, ...forms]}
+            ariaLabel="Form"
+            disabled={campaignsLoading}
+            className="h-8 w-full text-xs"
+          />
           <div className={hasActiveFilters ? "" : "col-span-2"}>
             <AdminSelect
               value={sortValue}
@@ -116,6 +139,23 @@ const DonorsFilters = ({
             value={type || ""}
             onChange={(next) => onChangeType?.(next)}
             options={TYPE_OPTIONS}
+          />
+
+          <AdminSelect
+            value={campaignId}
+            onChange={(next) => onChangeCampaign?.(next)}
+            options={[{ value: "", label: "All campaigns" }, ...campaigns]}
+            ariaLabel="Campaign"
+            disabled={campaignsLoading}
+            className="h-8 w-[160px]"
+          />
+          <AdminSelect
+            value={formId}
+            onChange={(next) => onChangeForm?.(next)}
+            options={[{ value: "", label: "All forms" }, ...forms]}
+            ariaLabel="Form"
+            disabled={campaignsLoading}
+            className="h-8 w-[160px]"
           />
 
           {clearButton}

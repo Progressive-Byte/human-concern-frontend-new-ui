@@ -351,7 +351,7 @@ export function restoreAdminObjective(objectiveId) {
 // -----------------------------
 // Donors
 // -----------------------------
-export function getAdminDonors({ page, limit, sort, order, q, status, type } = {}) {
+export function getAdminDonors({ page, limit, sort, order, q, status, type, campaignId, formId } = {}) {
   const params = new URLSearchParams();
 
   if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
@@ -361,6 +361,8 @@ export function getAdminDonors({ page, limit, sort, order, q, status, type } = {
   if (typeof q === "string" && q.trim()) params.set("q", q.trim());
   if (typeof status === "string" && status.trim()) params.set("status", status.trim());
   if (typeof type === "string" && type.trim()) params.set("type", type.trim());
+  if (typeof campaignId === "string" && campaignId.trim()) params.set("campaignId", campaignId.trim());
+  if (typeof formId === "string" && formId.trim()) params.set("formId", formId.trim());
 
   const query = params.toString();
   const endpoint = query ? `/admin/donors?${query}` : "/admin/donors";
