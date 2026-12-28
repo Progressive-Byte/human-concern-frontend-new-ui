@@ -1,4 +1,4 @@
-import { Fragment, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,8 @@ const OPERATORS = [
   { value: "*", label: "×" },
   { value: "/", label: "÷" },
 ];
+
+const OPERATOR_LABELS = Object.fromEntries(OPERATORS.map((operator) => [operator.value, operator.label]));
 
 function chainTokens(inputs) {
   return [
@@ -50,6 +52,15 @@ function buildChainFormula(tokens, operators) {
     .join(" ");
 }
 
+function buildReadableFormula(tokens, operators) {
+  return tokens
+    .map((token, index) => {
+      if (index === 0) return token.key;
+      return `${OPERATOR_LABELS[operators[index - 1]] || "×"} ${token.key}`;
+    })
+    .join(" ");
+}
+
 function alignOperators(operators, tokenCount) {
   const needed = Math.max(0, tokenCount - 1);
   const next = Array.isArray(operators) ? operators.slice(0, needed) : [];
@@ -57,15 +68,64 @@ function alignOperators(operators, tokenCount) {
   return next;
 }
 
-function InputRow({ input, index, onChange, onRemove }) {
+function VariableRow({
+  input,
+  index,
+  operator,
+  previousToken,
+  token,
+  onOperatorChange,
+  onChange,
+  onRemove,
+}) {
   const idPrefix = useId();
   const keyId = `${idPrefix}-key`;
   const labelId = `${idPrefix}-label`;
+  const operatorId = `${idPrefix}-operator`;
 
   return (
-    <div className="rounded-lg bg-background p-3">
-      <div className="mb-2 flex items-center justify-between gap-2 sm:hidden">
-        <span className="text-xs font-medium text-muted-foreground">Variable {index + 1}</span>
+    <div className="grid grid-cols-1 gap-3 border-t border-border px-3 py-3 sm:grid-cols-[92px_minmax(0,1fr)_minmax(0,1fr)_36px] sm:items-start">
+      <div className="space-y-1.5">
+        <Label htmlFor={operatorId} className="text-xs text-muted-foreground">Operator</Label>
+        <select
+          id={operatorId}
+          aria-label={`Operator between ${previousToken.label} and ${token.label}`}
+          value={operator || "*"}
+          disabled={previousToken.missing || token.missing}
+          onChange={(e) => onOperatorChange(e.target.value)}
+          className="h-11 w-full cursor-pointer rounded-md border border-input bg-background px-2 text-base font-mono disabled:cursor-not-allowed disabled:opacity-50 sm:h-9 sm:text-sm"
+        >
+          {OPERATORS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={keyId} className="text-xs">Variable name <span className="text-destructive">*</span></Label>
+        <Input
+          id={keyId}
+          value={String(input?.key || "")}
+          onChange={(e) => onChange({ ...input, key: e.target.value })}
+          placeholder="e.g. persons"
+          className="h-11 sm:h-9"
+        />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor={labelId} className="text-xs">Shown to donor <span className="text-destructive">*</span></Label>
+        <Input
+          id={labelId}
+          value={String(input?.label || "")}
+          onChange={(e) => onChange({ ...input, label: e.target.value })}
+          placeholder="e.g. Number of persons"
+          className="h-11 sm:h-9"
+        />
+      </div>
+
+      <div className="flex justify-end sm:pt-6">
         <Button
           type="button"
           variant="ghost"
@@ -77,43 +137,6 @@ function InputRow({ input, index, onChange, onRemove }) {
           <Trash2 className="size-4" />
         </Button>
       </div>
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-        <div className="space-y-1.5">
-          <Label htmlFor={keyId} className="text-xs">Variable name <span className="text-destructive">*</span></Label>
-          <Input
-            id={keyId}
-            value={String(input?.key || "")}
-            onChange={(e) => onChange({ ...input, key: e.target.value })}
-            placeholder="e.g. persons"
-            className="h-9"
-          />
-        </div>
-
-        <div className="space-y-1.5">
-          <Label htmlFor={labelId} className="text-xs">Shown to donor <span className="text-destructive">*</span></Label>
-          <Input
-            id={labelId}
-            value={String(input?.label || "")}
-            onChange={(e) => onChange({ ...input, label: e.target.value })}
-            placeholder="e.g. Number of persons"
-            className="h-9"
-          />
-        </div>
-
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          onClick={onRemove}
-          aria-label={`Remove variable ${index + 1}`}
-          className="hidden size-9 text-muted-foreground hover:text-destructive sm:inline-flex"
-        >
-          <Trash2 className="size-4" />
-        </Button>
-      </div>
-      <p className="mt-2 text-xs text-muted-foreground">
-        Variable name uses lowercase letters, numbers, and underscores, and must start with a letter.
-      </p>
     </div>
   );
 }
@@ -131,16 +154,12 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
       ? operatorsDraft
       : fallbackOperators;
   const operators = parsedOperators ?? draftOperators;
+  const formulaSummary = buildReadableFormula(tokens, operators);
 
   return (
     <div className="space-y-4 rounded-xl bg-muted/30 p-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="text-sm font-semibold text-foreground">Pricing</div>
-          <p className="mt-0.5 text-xs text-muted-foreground">
-            Use a fixed amount or calculate it from variables.
-          </p>
-        </div>
+        <div className="text-sm font-semibold text-foreground">Pricing</div>
 
         <div className="inline-flex w-fit rounded-lg bg-background p-1" role="group" aria-label="Pricing type">
           <Button
@@ -167,19 +186,9 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
       </div>
 
       {m === "formula" ? (
-        <div className="space-y-4 border-t border-border/60 pt-4">
-          <div className="flex flex-wrap items-center gap-2 rounded-lg bg-background px-3 py-2 text-xs text-muted-foreground">
-            <span>Base amount for formula</span>
-            <span className="inline-flex h-7 items-center rounded-md border border-border bg-muted/50 px-2 font-mono text-[11px] text-foreground">
-              baseUnitAmount = {String(baseUnitAmount ?? "").trim() || "0"}
-            </span>
-            <span>Uses the Amount above.</span>
-          </div>
-
+        <div className="space-y-3 border-t border-border/60 pt-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-sm font-semibold text-foreground">
-              Variables{inputs.length ? ` (${inputs.length})` : ""}
-            </div>
+            <div className="text-sm font-semibold text-foreground">Formula</div>
             <Button
               type="button"
               variant="outline"
@@ -201,18 +210,42 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
             </Button>
           </div>
 
-          {inputs.length === 0 ? (
-            <div className="rounded-lg bg-background px-3 py-4 text-center text-xs text-muted-foreground">
-              No variables yet. Add a variable to build the formula.
+          <div className="overflow-hidden rounded-xl border border-border bg-background">
+            <div className="flex items-center justify-between gap-3 bg-muted/40 px-3 py-2.5">
+              <div className="flex min-w-0 items-center gap-2">
+                <span className="text-sm font-medium text-foreground">Base amount</span>
+                <span className="font-mono text-[10px] text-muted-foreground">baseUnitAmount</span>
+              </div>
+              <span className="shrink-0 text-sm font-semibold tabular-nums text-foreground">
+                {String(baseUnitAmount ?? "").trim() || "0"}
+              </span>
             </div>
-          ) : (
-            <>
-              <div className="space-y-2">
-                {inputs.map((inp, idx) => (
-                  <InputRow
+
+            {inputs.length === 0 ? (
+              <div className="border-t border-border px-3 py-5 text-center text-xs text-muted-foreground">
+                Add a variable to start the formula.
+              </div>
+            ) : (
+              inputs.map((inp, idx) => {
+                const previousToken = tokens[idx];
+                const token = tokens[idx + 1];
+                return (
+                  <VariableRow
                     key={idx}
                     input={inp}
                     index={idx}
+                    operator={operators[idx] || "*"}
+                    previousToken={previousToken}
+                    token={token}
+                    onOperatorChange={(nextOperator) => {
+                      const nextOperators = [...operators];
+                      nextOperators[idx] = nextOperator;
+                      setOperatorsDraft(nextOperators);
+                      onChangePricing?.({
+                        ...p,
+                        formula: buildChainFormula(tokens, nextOperators),
+                      });
+                    }}
                     onChange={(next) => {
                       const copy = [...inputs];
                       copy[idx] = next;
@@ -240,57 +273,20 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                       });
                     }}
                   />
-                ))}
-              </div>
+                );
+              })
+            )}
+          </div>
 
-              <div className="space-y-2 rounded-lg bg-background p-3">
-                <div className="text-xs font-medium text-muted-foreground">Formula builder</div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {tokens.map((token, index) => (
-                    <Fragment key={`${token.key}-${index}`}>
-                      {index > 0 ? (
-                        <select
-                          aria-label={`Operator between ${tokens[index - 1].label} and ${token.label}`}
-                          value={operators[index - 1] || "*"}
-                          disabled={tokens[index - 1].missing || token.missing}
-                          onChange={(e) => {
-                            const nextOperators = [...operators];
-                            nextOperators[index - 1] = e.target.value;
-                            setOperatorsDraft(nextOperators);
-                            onChangePricing?.({
-                              ...p,
-                              formula: buildChainFormula(tokens, nextOperators),
-                            });
-                          }}
-                          className="h-11 cursor-pointer rounded-md border border-input bg-background px-2 text-sm font-mono disabled:cursor-not-allowed disabled:opacity-50 sm:h-8"
-                        >
-                          {OPERATORS.map((operator) => (
-                            <option key={operator.value} value={operator.value}>
-                              {operator.label}
-                            </option>
-                          ))}
-                        </select>
-                      ) : null}
-                      <span
-                        className={`inline-flex h-11 items-center gap-1 rounded-md border px-2 text-xs font-medium sm:h-8 ${
-                          token.missing
-                            ? "border-destructive/40 bg-destructive/5 text-destructive"
-                            : "border-border bg-muted/50 text-foreground"
-                        }`}
-                      >
-                        <span className="max-w-[150px] truncate">{token.label}</span>
-                        <span className="font-mono text-[10px] text-muted-foreground">{token.key}</span>
-                      </span>
-                    </Fragment>
-                  ))}
-                </div>
-                <p className="text-xs text-muted-foreground">
-                  Pick +, −, ×, or ÷ between each variable. × and ÷ are calculated before + and −.
-                </p>
-              </div>
-            </>
-          )}
-
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            <span>Formula</span>
+            <code className="break-all rounded-md border border-border bg-background px-2 py-1 font-mono text-[11px] text-foreground">
+              {formulaSummary}
+            </code>
+          </div>
+          {inputs.length > 0 ? (
+            <p className="text-xs text-muted-foreground">× and ÷ are calculated before + and −.</p>
+          ) : null}
         </div>
       ) : (
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">

@@ -7,8 +7,6 @@ import { createAdminAddOn, updateAdminAddOn, getAdminCauses, getAdminDesignation
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import PricingBuilder from "./PricingBuilder";
 import AdminSelect from "@/app/admin/components/AdminSelect";
-import { buildAddOnFormulaLabel, calculateAddOnAmount } from "@/utils/addOnFormula";
-import { formatCurrency } from "@/utils/helpers";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -79,18 +77,6 @@ function EmojiPickerField({ value, onChange }) {
         />
       </PopoverContent>
     </Popover>
-  );
-}
-
-function FormSection({ title, description, children }) {
-  return (
-    <section className="space-y-3">
-      <div className="border-b border-border pb-2">
-        <h3 className="text-sm font-semibold text-foreground">{title}</h3>
-        {description ? <p className="mt-0.5 text-xs text-muted-foreground">{description}</p> : null}
-      </div>
-      {children}
-    </section>
   );
 }
 
@@ -400,44 +386,6 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
       : []),
   ];
 
-  const amountNumber = Number(String(amount || "").trim());
-  const baseAmount = Number.isFinite(amountNumber) && amountNumber > 0 ? amountNumber : 0;
-  const formulaInputs = Array.isArray(pricingState.inputs) ? pricingState.inputs : [];
-  const missingVariableKey = formulaInputs.some((input) => !String(input?.key || "").trim());
-  const previewInputValues = Object.fromEntries(
-    formulaInputs
-      .filter((input) => String(input?.key || "").trim())
-      .map((input) => [String(input.key).trim(), 1]),
-  );
-  const previewPricing =
-    pricingMode === "formula"
-      ? {
-          type: "formula",
-          baseUnitAmount: baseAmount,
-          formula: pricingState.formula,
-          inputs: formulaInputs,
-        }
-      : { type: "fixed" };
-  const previewAddOn = {
-    amount: baseAmount,
-    pricing: previewPricing,
-    iconEmoji: iconEmoji || "🎁",
-    name: String(addonName || "").trim() || "Add-on name",
-    shortDescription,
-    labelUnderAmount,
-  };
-  const hasFormula = pricingMode === "formula" && !missingVariableKey && String(pricingState.formula || "").trim();
-  const previewTotal =
-    pricingMode === "formula"
-      ? hasFormula
-        ? calculateAddOnAmount(previewAddOn, previewInputValues)
-        : null
-      : baseAmount;
-  const previewFormula =
-    hasFormula && previewTotal !== null
-      ? buildAddOnFormulaLabel(previewAddOn, previewInputValues, "$")
-      : null;
-
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) requestClose(); }}>
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-[760px]">
@@ -472,8 +420,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
         ) : null}
 
         <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
-          <div className="space-y-6 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
-            <FormSection title="Add-on details" description="Name and basic display details.">
+          <div className="space-y-4 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_200px]">
                 <div className="space-y-1.5">
                   <Label htmlFor="addon-name">Add-on name <span className="text-destructive">*</span></Label>
@@ -506,7 +453,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
 
               <div className="space-y-1.5">
                 <Label htmlFor="addon-short-description">
-                  Short description <span className="font-normal text-muted-foreground">(optional)</span>
+                  Short description
                 </Label>
                 <Input
                   id="addon-short-description"
@@ -519,9 +466,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                   className="h-9"
                 />
               </div>
-            </FormSection>
 
-            <FormSection title="Pricing" description="Set the amount and how the add-on is calculated.">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="addon-amount">Amount (USD) <span className="text-destructive">*</span></Label>
@@ -555,13 +500,12 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                     className={`h-9 ${invalidClass(errors.addonAmountLabel)}`}
                   />
                   <FieldErrorText>{errors.addonAmountLabel}</FieldErrorText>
-                  <p className="text-xs text-muted-foreground">Shown above the quantity input.</p>
                 </div>
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="addon-label-under-amount">
-                  Short helper text <span className="font-normal text-muted-foreground">(optional)</span>
+                  Short helper text
                 </Label>
                 <Input
                   id="addon-label-under-amount"
@@ -573,7 +517,6 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                   placeholder="e.g. Add yourself & dependants"
                   className="h-9"
                 />
-                <p className="text-xs text-muted-foreground">Shown under the add-on amount on the form.</p>
               </div>
 
               <div id="addon-pricing" tabIndex={-1} className="scroll-mt-4 outline-none">
@@ -601,42 +544,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
               </div>
               <FieldErrorText>{errors.pricing}</FieldErrorText>
 
-              <div className="rounded-xl border border-border bg-muted/20 p-4">
-                <div className="text-xs font-medium text-muted-foreground">Donor preview</div>
-                <div className="mt-3 flex items-start justify-between gap-3 rounded-xl border border-border bg-background p-3">
-                  <div className="flex min-w-0 items-start gap-2.5">
-                    <span className="shrink-0 text-xl leading-none">{iconEmoji || "🎁"}</span>
-                    <div className="min-w-0">
-                      <p className="truncate text-sm font-semibold text-foreground">
-                        {String(addonName || "").trim() || "Add-on name"}
-                      </p>
-                      {String(labelUnderAmount || shortDescription || "").trim() ? (
-                        <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
-                          {String(labelUnderAmount || shortDescription).trim()}
-                        </p>
-                      ) : null}
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-right">
-                    <p className="text-sm font-semibold tabular-nums text-foreground">
-                      {previewTotal === null ? "—" : formatCurrency(previewTotal, "USD")}
-                    </p>
-                    {previewFormula ? (
-                      <p className="mt-0.5 max-w-[220px] text-[10px] leading-snug text-muted-foreground">
-                        {previewFormula}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
-                {pricingMode === "formula" ? (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Example uses 1 for each variable.
-                  </p>
-                ) : null}
-              </div>
-            </FormSection>
 
-            <FormSection title="Assignment" description="Where this add-on's money is recorded.">
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
                   <Label htmlFor="addon-fund-code">Fund code <span className="text-destructive">*</span></Label>
@@ -654,13 +562,10 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                     className={`w-full ${invalidClass(errors.addonFundCode)}`}
                   />
                   <FieldErrorText>{errors.addonFundCode}</FieldErrorText>
-                  <p className="text-xs text-muted-foreground">
-                    Defined on Funds. Cannot change per form.
-                  </p>
                 </div>
                 <div className="space-y-1.5">
                   <Label htmlFor="addon-designation-code">
-                    Designation code <span className="font-normal text-muted-foreground">(optional)</span>
+                    Designation code
                   </Label>
                   <AdminSelect
                     id="addon-designation-code"
@@ -674,14 +579,9 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                     ariaLabel="Designation code"
                     className="w-full"
                   />
-                  <p className="text-xs text-muted-foreground">
-                    Blank means <strong>General</strong>.
-                  </p>
                 </div>
               </div>
-            </FormSection>
 
-            <FormSection title="Availability">
               <label htmlFor="addon-enabled" className="flex cursor-pointer items-center gap-3 rounded-xl bg-muted/30 px-4 py-3">
                 <Checkbox
                   id="addon-enabled"
@@ -696,7 +596,6 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                   <span className="block text-xs text-muted-foreground">Available for selection in forms.</span>
                 </span>
               </label>
-            </FormSection>
           </div>
 
           <DialogFooter className="mx-0 mb-0 border-t bg-background px-4 py-3 sm:px-6 sm:py-4">
