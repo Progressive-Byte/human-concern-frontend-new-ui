@@ -51,6 +51,13 @@ function buildChainFormula(tokens, operators) {
     .join(" ");
 }
 
+function alignOperators(operators, tokenCount) {
+  const needed = Math.max(0, tokenCount - 1);
+  const next = Array.isArray(operators) ? operators.slice(0, needed) : [];
+  while (next.length < needed) next.push("*");
+  return next;
+}
+
 function InputRow({ input, index, onChange, onRemove }) {
   const idPrefix = useId();
   const keyId = `${idPrefix}-key`;
@@ -115,7 +122,6 @@ function InputRow({ input, index, onChange, onRemove }) {
 const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangePricing }) => {
   const baseId = useId();
   const baseAmountId = `${baseId}-base`;
-  const formulaId = `${baseId}-formula`;
   const m = String(mode || "fixed");
   const p = pricing || {};
   const inputs = Array.isArray(p.inputs) ? p.inputs : [];
@@ -180,12 +186,16 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
               variant="outline"
               size="sm"
               className="h-8 gap-1.5"
-              onClick={() =>
+              onClick={() => {
+                const nextInputs = [...inputs, { key: "", label: "" }];
+                const nextTokens = chainTokens(nextInputs);
+                const nextOperators = alignOperators([...operators, "*"], nextTokens.length);
                 onChangePricing?.({
                   ...p,
-                  inputs: [...inputs, { key: "", label: "" }],
-                })
-              }
+                  inputs: nextInputs,
+                  formula: buildChainFormula(nextTokens, nextOperators),
+                });
+              }}
             >
               <Plus className="size-3.5" />
               Add variable
@@ -207,11 +217,26 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                     onChange={(next) => {
                       const copy = [...inputs];
                       copy[idx] = next;
-                      onChangePricing?.({ ...p, inputs: copy });
+                      const nextTokens = chainTokens(copy);
+                      const nextOperators = alignOperators(operators, nextTokens.length);
+                      onChangePricing?.({
+                        ...p,
+                        inputs: copy,
+                        formula: buildChainFormula(nextTokens, nextOperators),
+                      });
                     }}
                     onRemove={() => {
                       const copy = inputs.filter((_, i) => i !== idx);
-                      onChangePricing?.({ ...p, inputs: copy });
+                      const nextTokens = chainTokens(copy);
+                      const nextOperators = alignOperators(
+                        operators.filter((_, i) => i !== idx),
+                        nextTokens.length,
+                      );
+                      onChangePricing?.({
+                        ...p,
+                        inputs: copy,
+                        formula: buildChainFormula(nextTokens, nextOperators),
+                      });
                     }}
                   />
                 ))}
@@ -258,25 +283,12 @@ const PricingBuilder = ({ mode, pricing, baseUnitAmount, onChangeMode, onChangeP
                   ))}
                 </div>
                 <p className="text-xs text-muted-foreground">
-                  Pick +, −, ×, or ÷ between each variable. The formula below updates live and can also be edited by hand.
+                  Pick +, −, ×, or ÷ between each variable. The formula updates live from these choices.
                 </p>
               </div>
             </>
           )}
 
-          <div className="space-y-1.5">
-            <Label htmlFor={formulaId} className="text-xs">Formula <span className="text-destructive">*</span></Label>
-            <Input
-              id={formulaId}
-              value={String(p.formula || "")}
-              onChange={(e) => onChangePricing?.({ ...p, formula: e.target.value })}
-              placeholder="e.g. baseUnitAmount * persons + dependants"
-              className="h-9 font-mono"
-            />
-            <p className="text-xs text-muted-foreground">
-              Free text. Use the variable keys above with +, -, *, / and parentheses. Formula updates live as you choose operators.
-            </p>
-          </div>
         </div>
       ) : (
         <p className="border-t border-border/60 pt-3 text-xs text-muted-foreground">
