@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Info } from "lucide-react";
 import { formatCurrency, formatDate } from "@/utils/helpers";
 import ProgressBar from "@/app/admin/components/ProgressBar";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 function Metric({ label, value, hint, sub, className = "" }) {
   return (
@@ -32,7 +33,8 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
     return (
       <div className="space-y-4">
         <Skeleton className="h-[132px] rounded-xl" />
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <Skeleton className="h-[170px] rounded-xl" />
           <Skeleton className="h-[170px] rounded-xl" />
           <Skeleton className="h-[170px] rounded-xl" />
           <Skeleton className="h-[170px] rounded-xl" />
@@ -60,23 +62,31 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
       <Card className="hc-animate-fade-up gap-0 p-5 ring-0">
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted-foreground">Amount raised</p>
-            {collectedParts.length > 0 ? (
-              <div className="mt-1 flex flex-col gap-0.5">
-                {collectedParts.map((part, index) => (
-                  <p
-                    key={`${part.currency}-${index}`}
-                    className="break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground sm:text-3xl"
-                  >
-                    {formatCurrency(Number(part.amount || 0), part.currency || currency)}
-                  </p>
-                ))}
-              </div>
-            ) : (
-              <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
-                {money(s.collected)}
-              </p>
-            )}
+            <div className="flex items-center gap-1.5">
+              <p className="text-xs text-muted-foreground">Amount raised</p>
+              <TooltipProvider delay={100}>
+                <Tooltip>
+                  <TooltipTrigger
+                    render={
+                      <span
+                        tabIndex={0}
+                        aria-label="How amount raised is calculated"
+                        className="inline-flex cursor-help items-center text-muted-foreground"
+                      >
+                        <Info className="size-3.5" />
+                      </span>
+                    }
+                  />
+                  <TooltipContent className="max-w-xs">
+                    Amount raised is shown in USD. Payments in other currencies are converted using the
+                    exchange rates in Settings → Exchange Rates. Only successful payments are counted.
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
+            </div>
+            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+              {formatCurrency(Number(s.collected || 0), "USD")}
+            </p>
             <p className="mt-1 text-sm text-muted-foreground">
               {hasGoal ? `of ${money(s.goal)} campaign goal · ${percent}% achieved` : "No campaign goal set"}
             </p>
@@ -87,12 +97,7 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
             ) : null}
           </div>
 
-          <div className="grid shrink-0 grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
-            <Metric
-              label="Campaign Goal"
-              value={hasGoal ? money(s.goal) : "No goal set"}
-              className="hidden sm:block"
-            />
+          <div className="grid shrink-0 grid-cols-1 gap-3 text-sm">
             <Metric
               label="Remaining"
               value={
@@ -107,7 +112,21 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
         </div>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <GroupCard title="Raised by currency">
+          {collectedParts.length > 0 ? (
+            collectedParts.map((part, index) => (
+              <Metric
+                key={`${part.currency}-${index}`}
+                label={part.currency || "USD"}
+                value={formatCurrency(Number(part.amount || 0), part.currency || "USD")}
+              />
+            ))
+          ) : (
+            <Metric label="USD" value={formatCurrency(0, "USD")} />
+          )}
+        </GroupCard>
+
         <GroupCard title="Giving">
           <Metric label="Total Scheduled" value={money(s.committed)} hint="Includes future recurring payments" />
           <Metric
