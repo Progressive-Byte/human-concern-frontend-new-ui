@@ -1260,6 +1260,10 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
       {showPayment ? (
         <>
+        <div className="space-y-2">
+        <p className="text-sm text-muted-foreground">
+          Optional. Choose which payment methods this form can use. If selected, checkout only uses these methods and orchestration picks the best one. If none are selected, all enabled methods from Settings can be used.
+        </p>
         {paymentMethodOptions.length ? (
             <div className="flex flex-wrap gap-2">
               {paymentMethodOptions.map((method) => {
@@ -1296,6 +1300,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
             No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.
           </div>
         )}
+        </div>
 
         <SettingsGroup>
           <SettingsRows>

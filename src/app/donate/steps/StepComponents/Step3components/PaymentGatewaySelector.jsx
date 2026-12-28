@@ -123,18 +123,29 @@ const PaymentGatewaySelector = ({
         preloadStripeFromSettings(res);
         const providersByKey = res?.data?.gateways ?? {};
         const SUPPORTED = new Set(["stripe", "paypal"]);
+        const selectedPaymentMethods = (Array.isArray(paymentMethods) ? paymentMethods : [])
+          .filter((m) => m && typeof m === "object")
+          .map((m) => ({
+            provider: String(m.provider || "").toLowerCase(),
+            configurationId: String(m.configurationId || "").trim(),
+          }))
+          .filter((m) => SUPPORTED.has(m.provider));
+        const hasPaymentMethodRestriction = selectedPaymentMethods.length > 0;
+        const selectedConfigIdsByProvider = new Map();
+        selectedPaymentMethods.forEach((m) => {
+          if (!selectedConfigIdsByProvider.has(m.provider)) {
+            selectedConfigIdsByProvider.set(m.provider, new Set());
+          }
+          if (m.configurationId) selectedConfigIdsByProvider.get(m.provider).add(m.configurationId);
+        });
 
         // Campaign-level ordering preference (if any) applies to provider priority.
         const campaignProviderOrder = new Map();
-        if (Array.isArray(paymentMethods) && paymentMethods.length > 0) {
-          paymentMethods.forEach((m, idx) => {
-            if (!m) return;
-            const p = String(m.provider || "").toLowerCase();
-            if (p && SUPPORTED.has(p) && !campaignProviderOrder.has(p)) {
-              campaignProviderOrder.set(p, idx);
-            }
-          });
-        }
+        selectedPaymentMethods.forEach((m, idx) => {
+          if (!campaignProviderOrder.has(m.provider)) {
+            campaignProviderOrder.set(m.provider, idx);
+          }
+        });
 
         // Aggregate all enabled+configured configs per provider.
         // Keep the best one (by campaign order, then isDefault, then priority, then name)
@@ -145,6 +156,8 @@ const PaymentGatewaySelector = ({
           if (!providerBucket || typeof providerBucket !== "object") return;
           const provider = String(providerBucket.provider || "").toLowerCase();
           if (!SUPPORTED.has(provider)) return;
+          if (hasPaymentMethodRestriction && !selectedConfigIdsByProvider.has(provider)) return;
+          const allowedConfigIds = selectedConfigIdsByProvider.get(provider);
 
           const cfgs = Array.isArray(providerBucket.configurations)
             ? providerBucket.configurations
@@ -156,13 +169,14 @@ const PaymentGatewaySelector = ({
             const enabled = cfg.enabled !== false && providerBucket.enabled !== false;
             const configured = Boolean(cfg.configured ?? providerBucket.configured);
             if (!enabled || !configured) return;
+            const configurationId = String(
+              cfg.configurationId ?? cfg.configId ?? `${provider}_idx_${idx}`,
+            );
+            if (allowedConfigIds && allowedConfigIds.size && !allowedConfigIds.has(configurationId)) return;
             allCandidates.push({
               ...cfg,
               provider,
-              configurationId:
-                cfg.configurationId ??
-                cfg.configId ??
-                `${provider}_idx_${idx}`,
+              configurationId,
               publishableKey:
                 cfg.publishableKey ??
                 providerBucket.publishableKey ??
@@ -189,11 +203,14 @@ const PaymentGatewaySelector = ({
             providerBucket.enabled !== false &&
             Boolean(providerBucket.configured)
           ) {
+            const fallbackConfigurationId = String(providerBucket.configurationId ?? `${provider}_default`);
+            if (allowedConfigIds && allowedConfigIds.size && !allowedConfigIds.has(fallbackConfigurationId)) {
+              // No selected configuration is configured on this provider.
+            } else {
             allCandidates.push({
               ...providerBucket,
               provider,
-              configurationId:
-                providerBucket.configurationId ?? `${provider}_default`,
+              configurationId: fallbackConfigurationId,
               publishableKey:
                 providerBucket.publishableKey ?? providerBucket.apiKey ?? null,
               clientId:
@@ -201,6 +218,7 @@ const PaymentGatewaySelector = ({
               merchantId:
                 providerBucket.merchantId ?? providerBucket.merchant_id ?? null,
             });
+            }
           }
 
           if (allCandidates.length === 0) return;
