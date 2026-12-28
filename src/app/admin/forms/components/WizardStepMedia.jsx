@@ -108,17 +108,32 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved, hideFooter = fal
 
   const [videoUrl, setVideoUrl] = useState("");
 
-  // Autosave the metadata only — file uploads stay explicit (the PATCH is multipart then).
-  useStepAutosave({
-    formId,
-    deps: [videoUrl],
-    ready: !loading,
-    persist: () => save({ silent: true }),
-  });
-
   const [serverThumbnail, setServerThumbnail] = useState(null);
   const [serverSliderImages, setServerSliderImages] = useState([]);
   const [removedServerThumbnail, setRemovedServerThumbnail] = useState(false);
+
+  const thumbnailToken = thumbnailFile
+    ? `${thumbnailFile.name}:${thumbnailFile.size}:${thumbnailFile.lastModified}`
+    : "";
+  const sliderToken = sliderFiles
+    .map((file) => `${file.name}:${file.size}:${file.lastModified}`)
+    .join("|");
+  const serverThumbnailPath = String(serverThumbnail?.path || "");
+  const serverSliderToken = serverSliderImages.map((image) => String(image?.path || "")).join("|");
+
+  useStepAutosave({
+    formId,
+    deps: [
+      videoUrl,
+      thumbnailToken,
+      removedServerThumbnail,
+      serverThumbnailPath,
+      sliderToken,
+      serverSliderToken,
+    ],
+    ready: !loading,
+    persist: () => save({ silent: true }),
+  });
 
   const hasLocalThumbnail = Boolean(thumbnailFile && thumbnailPreviewUrl);
   const hasServerThumbnail = Boolean(serverThumbnail?.path) && !removedServerThumbnail;
@@ -327,17 +342,11 @@ const WizardStepMedia = ({ campaignId, formId, onExit, onSaved, hideFooter = fal
           fd.append("thumbnailImage", await fetchRemoteFile(serverThumbnail.path, "thumbnail.jpg"));
         } catch {
           if (!silent) {
-            setTopError("Add a thumbnail image.");
-            toast.error("Add a thumbnail image.");
+            setTopError("Couldn’t upload the existing thumbnail. Choose it again.");
+            toast.error("Couldn’t upload the existing thumbnail. Choose it again.");
           }
-          return { ok: false, error: "Add a thumbnail image." };
+          return { ok: false, error: "Couldn’t upload the existing thumbnail." };
         }
-      } else {
-        if (!silent) {
-          setTopError("Add a thumbnail image.");
-          toast.error("Add a thumbnail image.");
-        }
-        return { ok: false, error: "Add a thumbnail image." };
       }
 
       // Keep the already-saved slider images the admin didn't remove; upload only the new files.
