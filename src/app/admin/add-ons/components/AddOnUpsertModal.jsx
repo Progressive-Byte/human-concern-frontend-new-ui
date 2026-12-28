@@ -94,7 +94,9 @@ function invalidClass(message) {
 }
 
 function buildPricingPayload(mode, pricingState, amountNumber) {
-  if (mode !== "formula") return undefined;
+  if (mode !== "formula") {
+    return { type: "fixed", formula: "", inputs: [] };
+  }
 
   const formula = String(pricingState?.formula || "").trim();
   const inputs = Array.isArray(pricingState?.inputs) ? pricingState.inputs : [];
@@ -282,16 +284,17 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
     setDesignationCode(String(addOn?.designationCode || ""));
 
     const type = String(addOn?.pricing?.type || "").toLowerCase();
-    if (type === "formula") {
+    const formulaInputs = Array.isArray(addOn?.pricing?.inputs)
+      ? addOn.pricing.inputs.map((input) => ({
+          key: String(input?.key || ""),
+          label: String(input?.label || ""),
+        }))
+      : [];
+    if (type === "formula" && formulaInputs.length > 0) {
       setPricingMode("formula");
       setPricingState({
         formula: String(addOn?.pricing?.formula || ""),
-        inputs: Array.isArray(addOn?.pricing?.inputs)
-          ? addOn.pricing.inputs.map((input) => ({
-              key: String(input?.key || ""),
-              label: String(input?.label || ""),
-            }))
-          : [],
+        inputs: formulaInputs,
       });
     } else {
       setPricingMode("fixed");
