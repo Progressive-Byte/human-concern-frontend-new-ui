@@ -31,6 +31,7 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
   const toast = useToast();
 
   const [displayName, setDisplayName] = useState("");
+  const [goalAmount, setGoalAmount] = useState("");
   const [causeIds, setCauseIds] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [showValidation, setShowValidation] = useState(false);
@@ -39,13 +40,14 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
   useEffect(() => {
     if (!open) return;
     setDisplayName("");
+    setGoalAmount("");
     setCauseIds([]);
     setSubmitting(false);
     setShowValidation(false);
     setTopError("");
   }, [open, campaignId]);
 
-  const quickValues = { displayName, causeIds };
+  const quickValues = { displayName, goalAmount, causeIds };
   const liveErrors = showValidation ? validateSimpleQuickStartForm(quickValues) : {};
 
   function handleCauseIdsChange(next) {
@@ -70,7 +72,7 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
     try {
       const res = await createAdminSimpleForm(
         campaignId,
-        buildSimpleQuickStartPayload({ displayName, causeIds })
+        buildSimpleQuickStartPayload({ displayName, causeIds, goalAmount })
       );
       const formId = readCreatedSimpleFormId(res);
       if (!formId) throw new Error("The draft was created but its ID was not returned.");
@@ -114,7 +116,7 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
               </Alert>
             ) : null}
 
-            <SettingsGroup title="Basics">
+            <SettingsGroup className="space-y-4">
               <div className="space-y-1.5">
                 <Label htmlFor="simple-quick-name">
                   Form Name <span className="text-destructive">*</span>
@@ -128,6 +130,23 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
                   disabled={submitting}
                 />
                 <FieldError message={liveErrors.displayName} />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="simple-quick-goal">Form Goal (optional)</Label>
+                <div className="flex max-w-[260px] items-center gap-1 rounded-lg border bg-background px-3">
+                  <span className="text-xs font-semibold text-muted-foreground">USD</span>
+                  <Input
+                    id="simple-quick-goal"
+                    value={goalAmount}
+                    inputMode="decimal"
+                    onChange={(e) => setGoalAmount(e.target.value.replace(/[^\d.,]/g, ""))}
+                    placeholder="e.g. 10000"
+                    disabled={submitting}
+                    className="border-0 bg-transparent shadow-none focus-visible:ring-0"
+                  />
+                </div>
+                <FieldError message={liveErrors.goalAmount} />
               </div>
             </SettingsGroup>
 
