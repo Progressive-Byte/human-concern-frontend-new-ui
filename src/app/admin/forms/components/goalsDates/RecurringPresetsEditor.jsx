@@ -880,41 +880,6 @@ const RecurringPresetsEditor = ({
           title="Recurring options"
           hint="These settings apply only while recurring donations are on."
         >
-          <SettingsRows>
-            <SettingsRow
-              title="Let donors divide the total"
-              info="When off, donors can only pay the same amount on each scheduled date."
-              control={
-                <Switch
-                  checked={Boolean(allowRecurringSplit)}
-                  onCheckedChange={disabled ? () => {} : onChangeAllowRecurringSplit}
-                  disabled={disabled}
-                />
-              }
-            />
-            <SettingsRow
-              title="Enable flexible recurring schedule"
-              info="Let donors change, skip, or edit payments after the schedule is created."
-              control={
-                <Switch
-                  checked={Boolean(allowFlexibleRecurringSchedule)}
-                  onCheckedChange={disabled ? () => {} : onChangeAllowFlexibleRecurringSchedule}
-                  disabled={disabled}
-                />
-              }
-            />
-            <SettingsRow
-              title="Show custom recurring option"
-              info="Let donors build their own recurring schedule instead of choosing a preset."
-              control={
-                <Switch
-                  checked={Boolean(allowCustomRecurringSchedule)}
-                  onCheckedChange={disabled ? () => {} : onChangeAllowCustomRecurringSchedule}
-                  disabled={disabled}
-                />
-              }
-            />
-          </SettingsRows>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -1099,6 +1064,41 @@ const RecurringPresetsEditor = ({
               </div>
             )}
           </div>
+          <SettingsRows>
+            <SettingsRow
+              title="Let donors divide the total"
+              info="When off, donors can only pay the same amount on each scheduled date."
+              control={
+                <Switch
+                  checked={Boolean(allowRecurringSplit)}
+                  onCheckedChange={disabled ? () => {} : onChangeAllowRecurringSplit}
+                  disabled={disabled}
+                />
+              }
+            />
+            <SettingsRow
+              title="Enable flexible recurring schedule"
+              info="Let donors change, skip, or edit payments after the schedule is created."
+              control={
+                <Switch
+                  checked={Boolean(allowFlexibleRecurringSchedule)}
+                  onCheckedChange={disabled ? () => {} : onChangeAllowFlexibleRecurringSchedule}
+                  disabled={disabled}
+                />
+              }
+            />
+            <SettingsRow
+              title="Show custom recurring option"
+              info="Let donors build their own recurring schedule instead of choosing a preset."
+              control={
+                <Switch
+                  checked={Boolean(allowCustomRecurringSchedule)}
+                  onCheckedChange={disabled ? () => {} : onChangeAllowCustomRecurringSchedule}
+                  disabled={disabled}
+                />
+              }
+            />
+          </SettingsRows>
         </DependentBlock>
       ) : null}
       </div>
