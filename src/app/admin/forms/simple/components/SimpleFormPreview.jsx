@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CreditCard, ShieldCheck, X } from "lucide-react";
+import { ChevronDown, CreditCard, ShieldCheck, X } from "lucide-react";
 import SimpleFormPreviewDetails from "./SimpleFormPreviewDetails";
 import { PreviewFeeSlider, PreviewPaymentStep } from "./SimpleFormPreviewPayment";
 import {
@@ -205,18 +205,24 @@ export default function SimpleFormPreview({
             {step === "payment" ? "Payment details" : headers}
           </h2>
           {step === "form" && countryList.length > 1 ? (
-            <select
-              value={activeCurrency}
-              aria-label="Currency"
-              onChange={(event) => setCurrencyChoice(event.target.value)}
-              className="h-8 shrink-0 cursor-pointer rounded-full border border-[#dddddd] bg-[#f3f3f3] px-3 text-[0.75rem] font-semibold text-[#0a0a0a] outline-none focus:border-[#e32226]"
-            >
-              {countryList.map((code) => (
-                <option key={code} value={code}>
-                  {code}
-                </option>
-              ))}
-            </select>
+            <div className="relative shrink-0">
+              <select
+                value={activeCurrency}
+                aria-label="Currency"
+                onChange={(event) => setCurrencyChoice(event.target.value)}
+                className="h-8 cursor-pointer appearance-none rounded-lg border border-[#d9d9d9] bg-white pl-3 pr-8 text-[0.75rem] font-semibold text-[#0a0a0a] shadow-[0_1px_2px_rgba(10,10,10,0.04)] outline-none transition-colors hover:border-[#bdbdbd] focus:border-[#e32226]"
+              >
+                {countryList.map((code) => (
+                  <option key={code} value={code}>
+                    {code}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown
+                className="pointer-events-none absolute right-2.5 top-1/2 size-3.5 -translate-y-1/2 text-[#6B7280]"
+                aria-hidden="true"
+              />
+            </div>
           ) : null}
         </div>
 

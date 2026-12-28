@@ -1,8 +1,17 @@
 "use client";
 
+import { useState } from "react";
+import { MoreHorizontal, Trash2 } from "lucide-react";
+import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 /*
   The Preview / Publish / Discard draft row plus its badges.
@@ -21,6 +30,19 @@ const SimpleFormControls = ({
   onPreview,
   onDiscard,
 }) => {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDiscardOpen, setConfirmDiscardOpen] = useState(false);
+
+  async function handleDiscardConfirm() {
+    if (isBusy) return;
+    await onDiscard?.();
+    setConfirmDiscardOpen(false);
+  }
+
+  const discardDescription = publishedAt
+    ? "This will remove all your unpublished changes and restore the last live version of this form. This cannot be undone."
+    : "This will remove all your unpublished changes for this form. This cannot be undone.";
+
   return (
     <Card className=" gap-3 p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -50,9 +72,28 @@ const SimpleFormControls = ({
             Publish
           </Button>
 
-          <Button type="button" variant="ghost" onClick={onDiscard} disabled={isBusy || !hasDraft}>
-            Discard draft
-          </Button>
+          <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+            <DropdownMenuTrigger
+              aria-label="More actions"
+              disabled={isBusy}
+              className={buttonVariants({ variant: "outline", size: "icon" })}
+            >
+              <MoreHorizontal className="size-4" />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-48">
+              <DropdownMenuItem
+                disabled={isBusy || !hasDraft}
+                onClick={() => {
+                  setMenuOpen(false);
+                  setConfirmDiscardOpen(true);
+                }}
+                className="text-destructive focus:text-destructive"
+              >
+                <Trash2 className="size-4" />
+                Discard draft
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
@@ -68,6 +109,19 @@ const SimpleFormControls = ({
           {message}
         </p>
       ) : null}
+
+      <ConfirmDialog
+        open={confirmDiscardOpen}
+        title="Discard draft?"
+        description={discardDescription}
+        confirmText="Discard draft"
+        cancelText="Cancel"
+        loading={isBusy}
+        onConfirm={handleDiscardConfirm}
+        onClose={() => {
+          if (!isBusy) setConfirmDiscardOpen(false);
+        }}
+      />
     </Card>
   );
 };
