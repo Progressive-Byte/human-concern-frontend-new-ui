@@ -143,7 +143,7 @@ const FundPerformanceSection = ({ data, loading, flat = false }) => {
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead className={tableHeadClass}>Fund code</TableHead>
-                  <TableHead className={tableHeadClass}>Fund / cause</TableHead>
+                  <TableHead className={tableHeadClass}>Fund</TableHead>
                   <TableHead className={tableHeadRightClass}>Donations</TableHead>
                   <TableHead className={tableHeadRightClass}>Total</TableHead>
                   <TableHead className={tableHeadRightClass}>Split</TableHead>

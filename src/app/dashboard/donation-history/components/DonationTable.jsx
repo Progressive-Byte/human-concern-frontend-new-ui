@@ -30,7 +30,7 @@ const STATUS_TONES = {
 const HEADERS = [
   { label: "Date", className: "" },
   { label: "Campaign", className: "" },
-  { label: "Causes", className: "hidden sm:table-cell" },
+  { label: "Funds", className: "hidden sm:table-cell" },
   { label: "Base Amount", className: "" },
   { label: "Tip", className: "hidden sm:table-cell" },
   { label: "Total Amount", className: "" },

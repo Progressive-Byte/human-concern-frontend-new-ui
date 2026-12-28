@@ -850,7 +850,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="purposes"
           icon={HeartHandshake}
           title="Donation Purposes"
-          description="These come from your Causes list."
+          description="These come from your Funds list."
           status={purposesStatus}
         >
           <PurposePicker
@@ -961,7 +961,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="addons"
           icon={PackagePlus}
           title="Add-ons"
-          description="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and cause code stay there, so nothing is typed twice."
+          description="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and fund code stay there, so nothing is typed twice."
           status={addonsStatus}
         >
           <div className="flex max-h-[360px] flex-col gap-2 overflow-y-auto pr-1">

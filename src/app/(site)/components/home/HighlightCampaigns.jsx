@@ -43,7 +43,7 @@ const HighlightCampaigns = () => {
             </h2>
 
             <p className="text-xs md:text-left text-center sm:text-sm md:text-base font-normal mt-2 sm:mt-[10px] text-[#737373]">
-              {section?.subtitle || "Support causes that matter. Every donation makes a difference."}
+              {section?.subtitle || "Support funds that matter. Every donation makes a difference."}
             </p>
           </div>
 

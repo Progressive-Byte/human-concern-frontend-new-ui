@@ -337,7 +337,7 @@ const TransactionDetailClient = () => {
               </div>
 
               <div>
-                <div className="mb-2 text-xs font-medium text-muted-foreground">Causes &amp; add-ons</div>
+                <div className="mb-2 text-xs font-medium text-muted-foreground">Funds &amp; add-ons</div>
                 {giftAllocations.length || addons.length ? (
                   <div className="space-y-1">
                     {giftAllocations.map((a, i) => (
@@ -360,7 +360,7 @@ const TransactionDetailClient = () => {
                     ))}
                     {!giftAllocations.length ? (
                       <div className="py-1.5 text-sm text-muted-foreground">
-                        No causes recorded on this payment.
+                        No funds recorded on this payment.
                       </div>
                     ) : null}
                     {addons.map((a, i) => (
@@ -390,8 +390,8 @@ const TransactionDetailClient = () => {
                 ) : (
                   <div className="py-1 text-sm text-muted-foreground">
                     {transaction.installmentIndex && transaction.installmentIndex > 1
-                      ? "No causes recorded on this payment. Add-ons were charged with the first payment."
-                      : "No causes or add-ons recorded on this payment."}
+                      ? "No funds recorded on this payment. Add-ons were charged with the first payment."
+                      : "No funds or add-ons recorded on this payment."}
                   </div>
                 )}
               </div>

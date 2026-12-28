@@ -123,7 +123,7 @@ function ScheduleMobileCard({ row, currency = "USD", onOpen }) {
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
           {formName ? <span className="break-words text-foreground">{formName}</span> : null}
           {freq ? <span>Frequency: <span className="text-foreground">{freq}</span></span> : null}
-          {cause ? <span className="break-words">Cause: <span className="text-foreground">{cause}</span></span> : null}
+          {cause ? <span className="break-words">Fund: <span className="text-foreground">{cause}</span></span> : null}
           {totalAmount > 0 ? (
             <span>Total: <span className="text-foreground">{money(totalAmount)}</span></span>
           ) : null}
@@ -212,7 +212,7 @@ const SchedulesTable = ({
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Donor</TableHead>
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Form</TableHead>
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Source</TableHead>
-              <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Cause</TableHead>
+              <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Fund</TableHead>
               <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Frequency</TableHead>
               <SortableHead
                 label="Next Payment"

@@ -79,7 +79,7 @@ const DonorCausesModal = ({ open, donorKey, onClose }) => {
         setSummary(unwrapSummary(res));
       } catch (e) {
         if (!alive) return;
-        setError(e?.message || "Failed to load causes.");
+        setError(e?.message || "Failed to load funds.");
         setRows([]);
         setSummary(null);
       } finally {
@@ -98,7 +98,7 @@ const DonorCausesModal = ({ open, donorKey, onClose }) => {
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose?.(); }}>
       <DialogContent className="max-h-[calc(100vh-32px)] overflow-y-auto sm:max-w-[920px]">
         <DialogHeader>
-          <DialogTitle>Donation by Cause</DialogTitle>
+          <DialogTitle>Donation by Fund</DialogTitle>
           <DialogDescription>{key || "—"}</DialogDescription>
         </DialogHeader>
 
@@ -110,7 +110,7 @@ const DonorCausesModal = ({ open, donorKey, onClose }) => {
 
         {summary ? (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-            <SummaryTile label="Total Causes" value={Number(summary?.totalCauses || 0)} />
+            <SummaryTile label="Total Funds" value={Number(summary?.totalCauses || 0)} />
             <SummaryTile
               label="Total Donated"
               value={formatCurrency(Number(summary?.totalDonated || 0), summary?.currency || "USD")}
@@ -127,14 +127,14 @@ const DonorCausesModal = ({ open, donorKey, onClose }) => {
           </div>
         ) : rows.length === 0 ? (
           <Empty className="border-0 py-6">
-            <EmptyDescription>No causes.</EmptyDescription>
+            <EmptyDescription>No funds.</EmptyDescription>
           </Empty>
         ) : (
           <div className="w-full overflow-x-auto overflow-y-hidden">
             <Table>
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
-                  <TableHead className={tableHeadClass}>Cause</TableHead>
+                  <TableHead className={tableHeadClass}>Fund</TableHead>
                   <TableHead className={tableHeadClass}>Total Donated</TableHead>
                   <TableHead className={tableHeadClass}>Donations</TableHead>
                 </TableRow>

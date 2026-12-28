@@ -22,8 +22,8 @@ function buildMenu(status) {
 }
 
 function getConfirmCopy(action) {
-  if (action === "archive") return { title: "Archive cause?", description: "Archived causes are removed from active use. Causes used by active forms cannot be archived.", confirmText: "Archive" };
-  if (action === "restore") return { title: "Restore cause?", description: "This will restore the cause from archived state.", confirmText: "Restore" };
+  if (action === "archive") return { title: "Archive fund?", description: "Archived funds are removed from active use. Funds used by active forms cannot be archived.", confirmText: "Archive" };
+  if (action === "restore") return { title: "Restore fund?", description: "This will restore the fund from archived state.", confirmText: "Restore" };
   return { title: "Confirm action", description: "", confirmText: "Confirm" };
 }
 
@@ -53,7 +53,7 @@ const CauseRowActions = ({ item, onEdit, onArchive, onRestore, triggerClassName 
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={`Actions for ${item?.name || "cause"}`}
+          aria-label={`Actions for ${item?.name || "fund"}`}
           className={buttonVariants({
             variant: "ghost",
             size: "icon-sm",

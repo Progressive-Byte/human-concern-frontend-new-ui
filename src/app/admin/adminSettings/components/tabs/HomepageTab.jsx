@@ -376,7 +376,7 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
             renderRow={(row, setRow) => (
               <div className="space-y-2">
                 <Input value={row.eyebrow || ""} disabled={loading} placeholder="Sign up &" onChange={(e) => setRow({ eyebrow: e.target.value })} />
-                <Input value={row.title || ""} disabled={loading} placeholder="Choose Your Cause" onChange={(e) => setRow({ title: e.target.value })} />
+                <Input value={row.title || ""} disabled={loading} placeholder="Choose Your Fund" onChange={(e) => setRow({ title: e.target.value })} />
                 <Textarea value={row.description || ""} disabled={loading} onChange={(e) => setRow({ description: e.target.value })} />
                 <ImageField
                   label="Image"

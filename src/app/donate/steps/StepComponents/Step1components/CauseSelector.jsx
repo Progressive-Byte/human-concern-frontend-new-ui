@@ -85,7 +85,7 @@ const CauseSelector = ({ causes, selectedCauseIds, toggleCause, causeSplit, tota
   return (
     <div className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-[13px] font-semibold text-[#383838]">Select Cause</p>
+        <p className="text-[13px] font-semibold text-[#383838]">Select Fund</p>
         <div className="flex items-center gap-3">
           {showSplit ? (
             <button
@@ -138,7 +138,7 @@ const CauseSelector = ({ causes, selectedCauseIds, toggleCause, causeSplit, tota
               {active && showSplit && (
                 splitDisabled ? (
                   <div className="mt-2 rounded-lg bg-white/70 px-3 py-2 text-[11px] text-[#737373]">
-                    Enter a donation amount first to split causes.
+                    Enter a donation amount first to split funds.
                   </div>
                 ) : (
                   <CauseAmountInput
@@ -155,7 +155,7 @@ const CauseSelector = ({ causes, selectedCauseIds, toggleCause, causeSplit, tota
 
       {showSplit && !splitDisabled ? (
         <p className="text-[11px] leading-snug text-[#8C8C8C]">
-          Editing one cause adjusts the causes you have not edited. All amounts must add up to {money(total)}.
+          Editing one fund adjusts the funds you have not edited. All amounts must add up to {money(total)}.
         </p>
       ) : null}
 
@@ -169,7 +169,7 @@ const CauseSelector = ({ causes, selectedCauseIds, toggleCause, causeSplit, tota
           }`}
         >
           {over
-            ? `Cause amounts add up to ${money(allocated)} — ${money(difference)} more than your ${money(total)} donation. Lower a cause or increase the donation.`
+            ? `Fund amounts add up to ${money(allocated)} — ${money(difference)} more than your ${money(total)} donation. Lower a fund or increase the donation.`
             : `You still need to assign ${money(difference)} of your ${money(total)} donation.`}
         </div>
       ) : null}

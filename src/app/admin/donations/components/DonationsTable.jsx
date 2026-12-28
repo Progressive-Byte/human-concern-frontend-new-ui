@@ -298,7 +298,7 @@ const DonationsTable = ({
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Payment ID</TableHead>
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Campaign</TableHead>
             <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Source</TableHead>
-            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Cause</TableHead>
+            <TableHead className="h-11 px-3 text-xs font-semibold text-foreground">Fund</TableHead>
             <SortableHead label="Amount" field="amount" align="right" sort={sort} order={order} onSort={onSort} />
             <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">Covered fee</TableHead>
             <TableHead className="h-11 px-3 text-right text-xs font-semibold text-foreground">Processing fee</TableHead>

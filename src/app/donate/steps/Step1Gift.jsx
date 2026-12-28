@@ -330,7 +330,7 @@ const Step1Gift = ({ campaignSlug }) => {
         sym,
       });
     } else if (causes.length > 0 && selectedCauseIds.length === 0) {
-      giftError = "Please select at least one cause.";
+      giftError = "Please select at least one fund.";
     }
 
     if (giftError) {

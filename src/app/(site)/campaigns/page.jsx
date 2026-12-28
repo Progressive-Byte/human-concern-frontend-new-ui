@@ -317,7 +317,7 @@ const CampaignsPageInner = () => {
             {t("campaigns.title", "All Campaigns")}
           </h1>
           <p className="text-[13px] sm:text-sm text-white mb-6">
-            {t("campaigns.subtitle", "Browse active campaigns and find causes you want to support")}
+            {t("campaigns.subtitle", "Browse active campaigns and find funds you want to support")}
           </p>
 
           {/* Search + Filters + Sort */}
@@ -356,7 +356,7 @@ const CampaignsPageInner = () => {
                 options={causes}
                 value={activeCause}
                 onChange={handleCauseChange}
-                label={t("campaigns.causesLabel", "CAMPAIGN CAUSES")}
+                label={t("campaigns.causesLabel", "CAMPAIGN FUNDS")}
                 icon={FilterIcon}
                 showDot={!!activeCause}
                 maxHeight="260px"

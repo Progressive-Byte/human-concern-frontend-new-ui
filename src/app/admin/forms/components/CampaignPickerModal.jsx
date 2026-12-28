@@ -25,7 +25,7 @@ const FORM_KINDS = [
   {
     value: "complex",
     label: "Advanced Form",
-    description: "Everything: goals and dates, causes, objectives, add-ons, media and more.",
+    description: "Everything: goals and dates, funds, objectives, add-ons, media and more.",
   },
 ];
 

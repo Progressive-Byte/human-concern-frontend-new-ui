@@ -137,7 +137,7 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
                   Donation Purposes <span className="text-destructive">*</span>
                 </>
               }
-              description="These come from your Causes list."
+              description="These come from your Funds list."
             >
               <PurposePicker
                 selectedIds={causeIds}

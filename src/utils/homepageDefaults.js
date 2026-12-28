@@ -28,7 +28,7 @@ export const HOMEPAGE_DEFAULTS = {
     featured: {
       enabled: true,
       title: "Featured Campaigns",
-      subtitle: "Support causes that matter. Every donation makes a difference.",
+      subtitle: "Support funds that matter. Every donation makes a difference.",
       ctaLabel: "View All Campaigns",
       ctaHref: "/campaigns",
     },
@@ -46,7 +46,7 @@ export const HOMEPAGE_DEFAULTS = {
       steps: [
         {
           eyebrow: "Sign up &",
-          title: "Choose Your Cause",
+          title: "Choose Your Fund",
           description:
             "Select from Zakat, Sadaqah, emergency relief, or specific campaigns that align with your giving goals.",
           image: { path: "/images/cause-card.png", alt: "" },

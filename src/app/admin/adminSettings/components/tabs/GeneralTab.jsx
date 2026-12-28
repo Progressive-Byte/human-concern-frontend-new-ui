@@ -335,8 +335,8 @@ const GeneralTab = ({ value, initial, onChange, loading, saving, savingGroup, on
 
         <SettingsSectionCard
           icon={<ListChecks className="size-5" />}
-          title="Global Cause Dropdown"
-          subtitle="One dropdown shown below the cause section on every complex donation form"
+          title="Global Fund Dropdown"
+          subtitle="One dropdown shown below the fund section on every complex donation form"
         >
           <GlobalCauseDropdownEditor
             value={organization.causeDropdown || null}

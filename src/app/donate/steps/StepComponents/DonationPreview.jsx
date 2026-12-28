@@ -140,7 +140,7 @@ const DonationPreview = ({ currentStep, showHeading = true }) => {
           )}
 
           {data.causes?.length > 0 && (
-            <Section label="Causes">
+            <Section label="Funds">
               {data.causes.length > 1 && effectiveAmountTier > 0 ? (
                 <div className="flex flex-col gap-1">
                   {distributeAmount(effectiveAmountTier, data.causeSplit ?? {}).map(({ causeId, amount }) => {

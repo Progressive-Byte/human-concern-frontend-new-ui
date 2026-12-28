@@ -220,7 +220,7 @@ const OverviewSection = ({ overview, range, currency = "USD", loading, totalRais
           <CardHeader className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
             <div className="space-y-1">
               <CardTitle>Zakat Raised</CardTitle>
-              <CardDescription>Zakat-eligible causes only</CardDescription>
+              <CardDescription>Zakat-eligible funds only</CardDescription>
             </div>
             <div className="flex w-full items-start justify-between gap-2 sm:w-auto sm:justify-end">
               <div className="text-left text-base font-semibold tabular-nums text-foreground sm:text-right">

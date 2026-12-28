@@ -9,7 +9,7 @@ const TABS = [
   { href: "/admin/campaigns", label: "Campaigns", permission: "campaigns.read" },
   { href: "/admin/categories", label: "Categories", permission: "categories.read" },
   { href: "/admin/designations", label: "Designations", permission: "designations.read" },
-  { href: "/admin/causes", label: "Causes", permission: "causes.read" },
+  { href: "/admin/causes", label: "Funds", permission: "causes.read" },
   { href: "/admin/add-ons", label: "Add-ons", permission: "addons.read" },
 ];
 

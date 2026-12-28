@@ -346,7 +346,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
         const rawMessage = String(e?.message || "");
         const code = String(e?.code || "");
         if (code === "FUND_CODE_IN_USE" || rawMessage.includes("FUND_CODE_IN_USE")) {
-          nextErrors["internal.fundCode"] = "This cause code is already used. Choose a different one.";
+          nextErrors["internal.fundCode"] = "This fund code is already used. Choose a different one.";
         }
         if (code === "BENEFICIARY_ID_IN_USE" || rawMessage.includes("BENEFICIARY_ID_IN_USE")) {
           nextErrors["internal.beneficiaryId"] = "This beneficiary ID is already used. Choose a different one.";
@@ -424,7 +424,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
           {isInternalFieldVisible("fundCause") ? (
             <div className="space-y-1.5">
               <Label>
-                Fund Cause <span className="text-destructive">*</span>
+                Fund Name <span className="text-destructive">*</span>
               </Label>
               <Input
                 value={fundCause}
@@ -439,7 +439,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
           {isInternalFieldVisible("fundCode") ? (
             <div className="space-y-1.5">
               <Label>
-                Cause Code <span className="text-destructive">*</span>
+                Fund Code <span className="text-destructive">*</span>
               </Label>
               <Input
                 value={fundCode}

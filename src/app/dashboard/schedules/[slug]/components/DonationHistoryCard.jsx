@@ -77,7 +77,7 @@ function formatShortDate(value) {
   } catch { return ""; }
 }
 
-const HEADERS = ["Date", "Amount", "Cause", "Status", "Receipt"];
+const HEADERS = ["Date", "Amount", "Fund", "Status", "Receipt"];
 
 // Mirrors the API rules so we never offer an edit that would be rejected.
 const EDITABLE_ROW_STATUSES = new Set(["pending", "failed"]);

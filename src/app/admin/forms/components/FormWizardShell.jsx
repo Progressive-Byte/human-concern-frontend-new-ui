@@ -119,7 +119,7 @@ const FormWizardShell = ({
   const list = Array.isArray(steps) && steps.length ? steps : [
     { key: "basics", label: "Basics" },
     { key: "goals-dates", label: "Goals & Dates" },
-    { key: "causes", label: "Causes & Designation" },
+    { key: "causes", label: "Funds & Designation" },
     { key: "objectives", label: "Objectives" },
     { key: "addons", label: "Add-ons" },
     { key: "media", label: "Media" },

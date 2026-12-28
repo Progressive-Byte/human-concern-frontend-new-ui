@@ -470,7 +470,7 @@ const WizardContent = ({
           </BuilderSection>
 
           <BuilderSection
-            title="Causes"
+            title="Funds"
             sectionKey="causes"
             openSignal={sectionFocus.section === "causes" ? sectionFocus.nonce : 0}
             highlighted={highlightSection === "causes"}

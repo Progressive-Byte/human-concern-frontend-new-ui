@@ -151,7 +151,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
         setSelectedCauseIds([]);
         setAllDesignations([]);
         setSelectedDesignationIds([]);
-        setTopError(getFormErrorMessage(e, "We couldn’t load the causes. Please try again."));
+        setTopError(getFormErrorMessage(e, "We couldn’t load the funds. Please try again."));
       } finally {
         if (!alive) return;
         setLoading(false);
@@ -226,7 +226,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
     if (!silent) setSaving(true);
     try {
       await updateAdminFormCauses(formId, payload);
-      if (!silent) toast.success("Causes saved");
+      if (!silent) toast.success("Funds saved");
       onSaved?.();
 
       if (goNext) {
@@ -234,7 +234,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
       }
       return { ok: true };
     } catch (e) {
-      const msg = getFormErrorMessage(e, "We couldn’t save the causes. Please try again.");
+      const msg = getFormErrorMessage(e, "We couldn’t save the funds. Please try again.");
       if (!silent) {
         setTopError(msg);
         toast.error(msg);
@@ -266,8 +266,8 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
 
       {mode !== "page" ? (
       <SettingsGroup
-        title={<>Allowed donation causes <span className="text-destructive">*</span></>}
-        description="Select which donation causes apply to this form."
+        title={<>Allowed donation funds <span className="text-destructive">*</span></>}
+        description="Select which donation funds apply to this form."
         aside={
           <span className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{selectedCount} selected</span> of {causes.length}
@@ -277,7 +277,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
         {loading ? (
           <SkeletonGrid list />
         ) : causes.length === 0 ? (
-          <div className="py-8 text-center text-sm text-muted-foreground">No causes available.</div>
+          <div className="py-8 text-center text-sm text-muted-foreground">No funds available.</div>
         ) : (
           <div className="space-y-2.5">
             {causes.map((cause) => {
@@ -308,7 +308,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
 
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-foreground">{name || "Cause"}</span>
+                        <span className="text-sm font-semibold text-foreground">{name || "Fund"}</span>
                         {cause?.fundCode ? <Badge variant="secondary">{cause.fundCode}</Badge> : null}
                       </div>
                       {desc ? <div className="mt-0.5 text-xs leading-snug text-muted-foreground">{desc}</div> : null}
@@ -337,7 +337,7 @@ const WizardStepCauses = ({ campaignId, formId, onExit, onSaved, mode = "all", h
       {mode !== "donation" ? (
       <SettingsGroup
         title="Allowed designations"
-        description="Optional. Select one or more designations; they are independent of the causes above."
+        description="Optional. Select one or more designations; they are independent of the funds above."
         aside={
           <span className="text-sm text-muted-foreground">
             <span className="font-medium text-foreground">{selectedDesignationCount} selected</span> of {designations.length}

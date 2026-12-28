@@ -141,7 +141,7 @@ const AdminCausesPage = () => {
         setMeta(normalizeMeta(res));
       } catch (err) {
         if (!alive) return;
-        setError(err?.message || "Failed to load causes.");
+        setError(err?.message || "Failed to load funds.");
         setItems([]);
         setMeta(null);
       } finally {

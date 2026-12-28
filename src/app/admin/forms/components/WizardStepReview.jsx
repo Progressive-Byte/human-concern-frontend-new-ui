@@ -280,7 +280,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
               </div>
             </SummaryCard>
 
-            <SummaryCard label="Causes" onEdit={() => onExit?.({ nextStep: "causes" })} errors={errorsBySection?.causes}>
+            <SummaryCard label="Funds" onEdit={() => onExit?.({ nextStep: "causes" })} errors={errorsBySection?.causes}>
               <div className="flex flex-wrap gap-2">
                 {causes.length ? (
                   causes.map((c) => {
@@ -295,7 +295,7 @@ const WizardStepReview = ({ campaignId, formId, isRamadanForm, onExit, onSaved }
                     );
                   })
                 ) : (
-                  <div className="text-xs text-muted-foreground">No causes selected.</div>
+                  <div className="text-xs text-muted-foreground">No funds selected.</div>
                 )}
               </div>
             </SummaryCard>

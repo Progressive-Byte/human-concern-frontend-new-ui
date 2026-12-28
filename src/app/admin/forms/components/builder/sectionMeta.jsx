@@ -28,7 +28,7 @@ export const BUILDER_SECTION_META = {
   },
   causes: {
     Icon: HeartHandshake,
-    description: "Which causes donors can give to.",
+    description: "Which funds donors can give to.",
   },
   objectives: {
     Icon: Target,

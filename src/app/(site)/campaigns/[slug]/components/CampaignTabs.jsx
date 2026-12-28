@@ -54,7 +54,7 @@ const CampaignTabs = ({ campaign }) => {
 
           {campaign.causes?.length > 0 && (
             <div>
-              <h3 className="text-lg sm:text-[20px] font-bold text-[#383838] mb-3 sm:mb-4">Supported Causes</h3>
+              <h3 className="text-lg sm:text-[20px] font-bold text-[#383838] mb-3 sm:mb-4">Supported Funds</h3>
               <div className="flex flex-wrap gap-2">
                 {campaign.causes.map((cause) => (
                   <span

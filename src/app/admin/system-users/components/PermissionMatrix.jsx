@@ -13,7 +13,7 @@ const GROUP_LABELS = {
   campaigns: "Campaigns",
   forms: "Forms",
   categories: "FC Categories",
-  causes: "Causes",
+  causes: "Funds",
   designations: "Designations",
   objectives: "Objectives",
   addons: "Add-ons",

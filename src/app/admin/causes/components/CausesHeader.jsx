@@ -13,9 +13,9 @@ const CausesHeader = ({ onCreate }) => {
     <div className="hc-animate-fade-up flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
       <div className="flex items-start justify-between gap-3 md:block">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Causes</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">Funds</h1>
           <p className="mt-1 hidden text-sm text-muted-foreground sm:block">
-            Create and manage donation causes
+            Create and manage donation funds
           </p>
         </div>
         <div className="flex shrink-0 items-center md:hidden">
@@ -28,7 +28,7 @@ const CausesHeader = ({ onCreate }) => {
 
         <Button onClick={onCreate} className="gap-2">
           <Plus />
-          Create Cause
+          Create Fund
         </Button>
 
         <div className="hidden md:flex">

@@ -93,8 +93,8 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
   const [zakatEligible, setZakatEligible] = useState(false);
   const [enabled, setEnabled] = useState(true);
 
-  const title = useMemo(() => (isEdit ? "Edit Cause" : "Create Cause"), [isEdit]);
-  const primaryLabel = useMemo(() => (isEdit ? "Save Changes" : "Create Cause"), [isEdit]);
+  const title = useMemo(() => (isEdit ? "Edit Fund" : "Create Fund"), [isEdit]);
+  const primaryLabel = useMemo(() => (isEdit ? "Save Changes" : "Create Fund"), [isEdit]);
 
   useEffect(() => {
     if (!open) return;
@@ -133,7 +133,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
     };
 
     if (!payload.name) {
-      setError("Cause name is required.");
+      setError("Fund name is required.");
       return;
     }
     if (!payload.fundCode) {
@@ -149,12 +149,12 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
     try {
       if (isEdit) {
         const id = String(cause?.id || "");
-        if (!id) throw new Error("Missing cause id.");
+        if (!id) throw new Error("Missing fund id.");
         await updateAdminCause(id, payload);
-        toast.success("Cause updated");
+        toast.success("Fund updated");
       } else {
         await createAdminCause(payload);
-        toast.success("Cause created");
+        toast.success("Fund created");
       }
 
       onSuccess?.();
@@ -175,8 +175,8 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>
             {isEdit
-              ? "Update this cause's details."
-              : "Add a new donation cause to the platform."}
+              ? "Update this fund's details."
+              : "Add a new donation fund to the platform."}
           </DialogDescription>
         </DialogHeader>
 
@@ -188,7 +188,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="cause-name">Cause name</Label>
+            <Label htmlFor="cause-name">Fund name</Label>
             <Input
               id="cause-name"
               value={name}
@@ -214,7 +214,7 @@ const CauseUpsertModal = ({ open, mode, cause, onClose, onSuccess }) => {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               className="min-h-[96px] resize-none"
-              placeholder="Describe the cause..."
+              placeholder="Describe the fund..."
             />
           </div>
 

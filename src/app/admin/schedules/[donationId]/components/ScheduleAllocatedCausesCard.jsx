@@ -21,7 +21,7 @@ const ScheduleAllocatedCausesCard = ({ allocatedCauses, loading = false, currenc
   return (
     <Card className="ring-0">
       <CardHeader>
-        <CardTitle>Allocated causes</CardTitle>
+        <CardTitle>Allocated funds</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -31,13 +31,13 @@ const ScheduleAllocatedCausesCard = ({ allocatedCauses, loading = false, currenc
           </div>
         ) : causes.length === 0 ? (
           <Empty className="border-0 py-6">
-            <EmptyDescription>No causes allocated to this recurring payment.</EmptyDescription>
+            <EmptyDescription>No funds allocated to this recurring payment.</EmptyDescription>
           </Empty>
         ) : (
           <TooltipProvider delay={100}>
             <div className="space-y-2">
               {causes.map((c, idx) => {
-                const name = String(c?.name || c?.label || "Unnamed cause");
+                const name = String(c?.name || c?.label || "Unnamed fund");
                 const type = c?.causeType ? String(c.causeType) : "";
                 const amount = Number(c?.allocationAmount || 0);
                 return (

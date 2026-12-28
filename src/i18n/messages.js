@@ -23,7 +23,7 @@ export const UI_MESSAGES = {
   "campaigns.title": "All Campaigns",
   "campaigns.searchPlaceholder": "Search campaigns...",
   "campaigns.categoryLabel": "CAMPAIGN CATEGORY",
-  "campaigns.causesLabel": "CAMPAIGN CAUSES",
+  "campaigns.causesLabel": "CAMPAIGN FUNDS",
   "campaigns.sortLabel": "SORT BY",
   "campaigns.sort.newest": "Newest",
   "campaigns.sort.oldest": "Oldest",

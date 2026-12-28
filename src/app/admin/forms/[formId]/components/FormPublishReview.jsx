@@ -233,7 +233,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
       ? { key: "amount", label: "Donation amounts", hint: errorHint(errorsBySection?.amount), onEdit: () => goTo("gift", "amount") }
       : null,
     hasErrors(errorsBySection?.causes)
-      ? { key: "causes", label: "Causes", hint: errorHint(errorsBySection?.causes), onEdit: () => goTo("gift", "causes") }
+      ? { key: "causes", label: "Funds", hint: errorHint(errorsBySection?.causes), onEdit: () => goTo("gift", "causes") }
       : null,
     hasErrors(errorsBySection?.addons)
       ? { key: "addons", label: "Add-ons", hint: errorHint(errorsBySection?.addons), onEdit: () => goTo("gift", "addons") }
@@ -383,7 +383,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                 </div>
               </SummaryCard>
 
-              <SummaryCard label="Causes" errors={errorsBySection?.causes} onEdit={() => goTo("gift", "causes")}>
+              <SummaryCard label="Funds" errors={errorsBySection?.causes} onEdit={() => goTo("gift", "causes")}>
                 <div className="flex flex-wrap gap-2">
                   {causes.length ? (
                     causes.map((cause) => (
@@ -393,7 +393,7 @@ const FormPublishReview = ({ formId, campaignId, formKind, status, onBack, activ
                       </Chip>
                     ))
                   ) : (
-                    <span className="text-xs text-muted-foreground">No causes selected.</span>
+                    <span className="text-xs text-muted-foreground">No funds selected.</span>
                   )}
                 </div>
               </SummaryCard>

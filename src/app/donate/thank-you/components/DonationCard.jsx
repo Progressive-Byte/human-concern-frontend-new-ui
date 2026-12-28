@@ -72,7 +72,7 @@ const DonationCard = ({
 
         {causes.length > 0 && (
           <div className="flex items-start justify-between gap-3">
-            <span className="text-[12px] text-[#737373] shrink-0 pt-0.5">Cause</span>
+            <span className="text-[12px] text-[#737373] shrink-0 pt-0.5">Fund</span>
             <span
               className="text-[13px] font-semibold text-[#383838] text-right min-w-0 truncate"
               title={causes.join(", ")}

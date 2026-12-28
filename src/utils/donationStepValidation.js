@@ -134,7 +134,7 @@ export function validateGiftStep({
   if (base) return base;
 
   if (causesCount > 0 && causeIds.length === 0) {
-    return "Please select at least one cause.";
+    return "Please select at least one fund.";
   }
 
   if (causeIds.length > 0 && totalAmount > 0) {
@@ -144,13 +144,13 @@ export function validateGiftStep({
 
     const empty = causeIds.filter((id) => amountFor(id) < 0.005);
     if (empty.length) {
-      return "Every selected cause needs an amount. Give it one, or untick it.";
+      return "Every selected fund needs an amount. Give it one, or untick it.";
     }
     if (allocated - totalAmount > 0.005) {
-      return `Your cause amounts add up to ${fmt(allocated)}, which is more than your ${fmt(totalAmount)} donation.`;
+      return `Your fund amounts add up to ${fmt(allocated)}, which is more than your ${fmt(totalAmount)} donation.`;
     }
     if (totalAmount - allocated > 0.005) {
-      return `Your cause amounts add up to ${fmt(allocated)}, which is less than your ${fmt(totalAmount)} donation.`;
+      return `Your fund amounts add up to ${fmt(allocated)}, which is less than your ${fmt(totalAmount)} donation.`;
     }
   }
 

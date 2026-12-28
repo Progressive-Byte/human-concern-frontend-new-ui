@@ -38,8 +38,8 @@ const CausesFilters = ({
       <Input
         value={q}
         onChange={(event) => onChangeQ?.(event.target.value)}
-        placeholder="Search causes..."
-        aria-label="Search causes"
+        placeholder="Search funds..."
+        aria-label="Search funds"
         className="h-8 pl-9"
       />
     </div>
@@ -64,7 +64,7 @@ const CausesFilters = ({
             if (field && dir) onSortChange?.(field, dir);
           }}
           options={MOBILE_SORT_OPTIONS}
-          ariaLabel="Sort causes"
+          ariaLabel="Sort funds"
           className="h-8 w-full text-xs"
         />
       </div>

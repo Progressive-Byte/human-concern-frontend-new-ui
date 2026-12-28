@@ -86,7 +86,7 @@ const PurposePicker = ({ selectedIds = [], onChange, onCausesLoaded, onDirty, di
         </div>
       ) : causes.length === 0 ? (
         <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-          No causes available.
+          No funds available.
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ const PurposePicker = ({ selectedIds = [], onChange, onCausesLoaded, onDirty, di
                 className="min-h-11 sm:min-h-9"
               >
                 {emoji ? <span className="mr-1.5">{emoji}</span> : null}
-                {String(cause?.name || "Cause")}
+                {String(cause?.name || "Fund")}
               </Button>
             );
           })}

@@ -115,7 +115,7 @@ const ReportFilterBar = ({ filters, options, onChange, onReset }) => {
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <FilterSelect label="Group by" value={filters.bucket} onChange={set("bucket")} options={GROUP_BY} />
         <FilterSelect label="Fundraising campaign" value={filters.campaignId} onChange={set("campaignId")} options={campaignOptions} />
-        <FilterSelect label="Cause code" value={filters.fundCode} onChange={set("fundCode")} options={fundOptions} />
+        <FilterSelect label="Fund code" value={filters.fundCode} onChange={set("fundCode")} options={fundOptions} />
         <FilterSelect label="Designation" value={filters.designationId} onChange={set("designationId")} options={designationOptions} />
         <FilterSelect label="Donation type" value={filters.donationType} onChange={set("donationType")} options={DONATION_TYPES} />
         <FilterSelect label="Device" value={filters.device} onChange={set("device")} options={DEVICES} />

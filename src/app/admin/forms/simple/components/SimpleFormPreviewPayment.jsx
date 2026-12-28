@@ -110,7 +110,7 @@ export function PreviewPaymentStep({
         ) : null}
         {chosenPurposeNames.length > 0 ? (
           <div className="flex items-baseline justify-between gap-4">
-            <dt className="text-[#383838]">Causes</dt>
+            <dt className="text-[#383838]">Funds</dt>
             <dd className="max-w-[65%] text-right font-semibold text-[#0a0a0a]">
               {chosenPurposeNames.join(", ")}
             </dd>

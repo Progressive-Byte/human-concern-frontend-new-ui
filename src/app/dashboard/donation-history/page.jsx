@@ -92,7 +92,7 @@ function DonationHistoryPage() {
         const options = (Array.isArray(rawCauses) ? rawCauses : [])
           .map((c) => ({
             value: String(c?.key || "").trim(),
-            label: `${String(c?.label || "Cause")}${
+            label: `${String(c?.label || "Fund")}${
               typeof c?.count === "number" ? ` (${c.count})` : ""
             }`,
           }))

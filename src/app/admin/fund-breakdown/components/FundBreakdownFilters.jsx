@@ -69,7 +69,7 @@ const FundBreakdownFilters = ({
           <Input
             value={q}
             onChange={(e) => onChangeQ?.(e.target.value)}
-            placeholder="Search fund code or cause name..."
+            placeholder="Search fund code or fund name..."
             aria-label="Search funds"
             className="h-8 pl-9"
           />

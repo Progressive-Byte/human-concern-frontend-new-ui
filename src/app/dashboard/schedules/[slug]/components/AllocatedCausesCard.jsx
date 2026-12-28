@@ -14,7 +14,7 @@ export function AllocatedCausesCard({ loading, allocated, currency, perLabel }) 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Allocated Causes</CardTitle>
+        <CardTitle>Allocated Funds</CardTitle>
       </CardHeader>
       <CardContent>
         {loading ? (
@@ -41,7 +41,7 @@ export function AllocatedCausesCard({ loading, allocated, currency, perLabel }) 
             })}
           </div>
         ) : (
-          <div className="py-6 text-center text-sm text-muted-foreground">No causes available.</div>
+          <div className="py-6 text-center text-sm text-muted-foreground">No funds available.</div>
         )}
       </CardContent>
     </Card>

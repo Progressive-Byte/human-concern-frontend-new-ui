@@ -425,7 +425,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                   className="w-full"
                 />
                 <p className="text-xs text-muted-foreground">
-                  Defined on Causes. Cannot change per form.
+                  Defined on Funds. Cannot change per form.
                 </p>
               </div>
               <div className="space-y-1.5">

@@ -57,12 +57,12 @@ function CausesEmptyState({ hasActiveFilters, onClearFilters, onCreate }) {
   return (
     <div className="flex flex-col items-center justify-center py-10 text-center">
       <p className="text-base font-semibold text-foreground">
-        {hasActiveFilters ? "No causes found" : "No causes yet"}
+        {hasActiveFilters ? "No funds found" : "No funds yet"}
       </p>
       <p className="mt-1 text-sm text-muted-foreground">
         {hasActiveFilters
-          ? "No causes match these filters."
-          : "Create your first donation cause to get started."}
+          ? "No funds match these filters."
+          : "Create your first donation fund to get started."}
       </p>
       <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
         {hasActiveFilters ? (
@@ -72,7 +72,7 @@ function CausesEmptyState({ hasActiveFilters, onClearFilters, onCreate }) {
         ) : null}
         {onCreate ? (
           <Button type="button" size="sm" onClick={onCreate}>
-            Create Cause
+            Create Fund
           </Button>
         ) : null}
       </div>
@@ -133,15 +133,15 @@ function CauseMobileCard({ item, togglingId, onEdit, onArchive, onRestore, handl
             onCheckedChange={(next) => handleToggle(item, next)}
             aria-label={
               archived
-                ? `${item?.name || "Cause"} is archived and cannot be enabled`
-                : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "cause"}`
+                ? `${item?.name || "Fund"} is archived and cannot be enabled`
+                : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "fund"}`
             }
           />
         </div>
       </div>
 
       {archived ? (
-        <p className="text-xs text-muted-foreground">Restore the cause before enabling it.</p>
+        <p className="text-xs text-muted-foreground">Restore the fund before enabling it.</p>
       ) : null}
     </div>
   );
@@ -224,7 +224,7 @@ const CausesTable = ({
               >
                 <TableHeader>
                   <TableRow className="hover:bg-transparent">
-                    <SortableHead label="Cause" field="name" sort={sort} order={order} onSort={onSort} />
+                    <SortableHead label="Fund" field="name" sort={sort} order={order} onSort={onSort} />
                     <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Fund Code</TableHead>
                     <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Description</TableHead>
                     <TableHead className="h-11 px-4 text-xs font-semibold text-foreground">Zakat Eligible</TableHead>
@@ -234,7 +234,7 @@ const CausesTable = ({
                         <TooltipTrigger
                           render={<span tabIndex={0} className="cursor-help">Enabled</span>}
                         />
-                        <TooltipContent>Enabled causes are available in forms. Causes used by active forms cannot be disabled.</TooltipContent>
+                        <TooltipContent>Enabled funds are available in forms. Funds used by active forms cannot be disabled.</TooltipContent>
                       </Tooltip>
                     </TableHead>
                     <SortableHead label="Created On" field="createdAt" sort={sort} order={order} onSort={onSort} />
@@ -264,8 +264,8 @@ const CausesTable = ({
                           onCheckedChange={(next) => handleToggle(item, next)}
                           aria-label={
                             archived
-                              ? `${item?.name || "Cause"} is archived and cannot be enabled`
-                              : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "cause"}`
+                              ? `${item?.name || "Fund"} is archived and cannot be enabled`
+                              : `${item?.enabled ? "Disable" : "Enable"} ${item?.name || "fund"}`
                           }
                         />
                       );
@@ -323,7 +323,7 @@ const CausesTable = ({
                                 <TooltipTrigger
                                   render={<span className="inline-flex">{switchControl}</span>}
                                 />
-                                <TooltipContent>Archived causes stay disabled. Restore the cause to enable it.</TooltipContent>
+                                <TooltipContent>Archived funds stay disabled. Restore the fund to enable it.</TooltipContent>
                               </Tooltip>
                             ) : (
                               switchControl
@@ -368,7 +368,7 @@ const CausesTable = ({
           onNext={onNextPage}
           onPageChange={onPageChange}
           disabled={loading}
-          summary={<PaginationSummary page={page} limit={limit} total={total} label="causes" />}
+          summary={<PaginationSummary page={page} limit={limit} total={total} label="funds" />}
           pageSize={limit}
           onPageSizeChange={onPageSizeChange}
         />

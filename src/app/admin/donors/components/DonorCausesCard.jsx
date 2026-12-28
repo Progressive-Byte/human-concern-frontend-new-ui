@@ -28,7 +28,7 @@ const DonorCausesCard = ({ causes, loading, onViewAll }) => {
   return (
     <Card className="hc-animate-fade-up gap-0">
       <CardHeader className="px-5 py-4">
-        <CardTitle className="text-base">Donation by Cause</CardTitle>
+        <CardTitle className="text-base">Donation by Fund</CardTitle>
         <CardAction>
           <Button variant="secondary" size="sm" onClick={onViewAll} disabled={!onViewAll}>
             View All
@@ -39,7 +39,7 @@ const DonorCausesCard = ({ causes, loading, onViewAll }) => {
 
       {rows.length === 0 ? (
         <Empty className="border-0 py-8">
-          <EmptyDescription>No cause totals yet.</EmptyDescription>
+          <EmptyDescription>No fund totals yet.</EmptyDescription>
         </Empty>
       ) : (
         <CardContent className="px-5 py-4">
