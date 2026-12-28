@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { CircleDollarSign, CheckCircle2, FileText, HeartHandshake, Megaphone, Monitor, PackagePlus, SlidersHorizontal, Smartphone } from "lucide-react";
+import { CircleDollarSign, CheckCircle2, ExternalLink, FileText, HeartHandshake, Megaphone, Monitor, PackagePlus, SlidersHorizontal, Smartphone } from "lucide-react";
 import { useFormEditorGuard } from "@/app/admin/forms/components/FormEditorGuardProvider";
 import { getAdminAddOns, getAdminSettingsExchangeRates } from "@/services/admin";
 import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes } from "@/utils/currencies";
@@ -1051,7 +1051,15 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         <div className="relative z-10 min-w-0 xl:-mt-10">
           <div className="space-y-2 xl:sticky xl:top-4">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-medium text-foreground">Live preview</span>
+              <button
+                type="button"
+                onClick={() => preview()}
+                disabled={busy}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                Live preview
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </button>
               {saveState === "saving" ? (
                 <span className="text-xs text-muted-foreground">Updating preview…</span>
               ) : null}
@@ -1120,7 +1128,6 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           message={error || message?.text}
           messageTone={error ? "bad" : message?.tone}
           onPublish={() => handlePublishClick()}
-          onPreview={() => preview()}
           onDiscard={onDiscard}
         />
       </div>

@@ -173,7 +173,7 @@ const StepLayout = ({
         {/* Mobile: the running total leads this row in the brand red, with the summary trigger
             beside it. The "Step 1 of 3" text was removed — the progress dots already show the
             step, and the figure the donor cares about is what they are about to give. */}
-        {showPreview && (
+        {showPreview && !hideNav && (
           <div className="min-[1440px]:hidden mt-5 flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-col">
               {/* The red figure alone left it unclear what it counted. The label names it. */}
@@ -210,7 +210,7 @@ const StepLayout = ({
         </div>
         )}
 
-        {showPreview && (
+        {showPreview && !hideNav && (
           <SummarySheet
             open={summaryOpen}
             onClose={() => setSummaryOpen(false)}

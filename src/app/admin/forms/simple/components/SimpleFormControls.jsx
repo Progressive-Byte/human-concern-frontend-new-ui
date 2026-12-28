@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 /*
-  The Preview / Publish / Discard draft row plus its badges.
+  The Publish / Discard draft row plus its badges.
   Changes save automatically, so there is no Save draft button. Publish always saves first so it
   publishes exactly what is on screen.
 */
@@ -27,7 +27,6 @@ const SimpleFormControls = ({
   messageTone = "ok",
   saveState = "idle",
   onPublish,
-  onPreview,
   onDiscard,
 }) => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -64,10 +63,6 @@ const SimpleFormControls = ({
         </div>
 
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          <Button type="button" variant="outline" onClick={onPreview} disabled={isBusy}>
-            Preview
-          </Button>
-
           <Button type="button" onClick={onPublish} disabled={isBusy}>
             Publish
           </Button>
