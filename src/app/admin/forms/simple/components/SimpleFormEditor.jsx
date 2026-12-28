@@ -11,7 +11,7 @@ import SimpleFormPreview from "./SimpleFormPreview";
 import SimpleFormControls from "./SimpleFormControls";
 import CustomNotesEditor from "../../components/goalsDates/CustomNotesEditor";
 import FieldError from "../../components/FieldError";
-import { SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
+import { InfoHint, SettingsGroup, SettingsRow, SettingsRows } from "../../components/builder/SettingsBlocks";
 import { SectionHeader, sectionStatusMeta } from "../../components/builder/sectionMeta";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -132,19 +132,25 @@ function addOnPriceLabel(addOn) {
 }
 
 
-function SimpleSection({ value, icon, title, description, status, children }) {
+function SimpleSection({ value, icon, title, info, status, children }) {
+  const titleWithInfo = (
+    <span className="inline-flex items-center gap-1.5">
+      <span className="underline-offset-2 group-hover/accordion-trigger:underline">{title}</span>
+      {info ? <InfoHint text={info} as="span" label={`About ${title}`} /> : null}
+    </span>
+  );
+
   return (
     <AccordionItem
       value={value}
       id={`simple-section-${value}`}
-      className="scroll-mt-4 rounded-xl border px-3.5 sm:px-4"
+      className="scroll-mt-4 rounded-xl border bg-card px-3.5 sm:px-4"
     >
-      <AccordionTrigger className="py-3 hover:decoration-transparent">
+      <AccordionTrigger className="py-3 hover:no-underline">
         <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
           <SectionHeader
             icon={icon}
-            title={title}
-            description={description}
+            title={titleWithInfo}
             statusHint={status?.statusHint || ""}
           />
           <span className="flex shrink-0 items-center gap-1.5">
@@ -644,7 +650,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     }));
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 rounded-2xl border border-border bg-muted p-3 sm:p-4">
       {formId ? (
         <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
           <CheckCircle2 className="size-3.5" aria-hidden="true" />
@@ -659,7 +665,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="basics"
           icon={FileText}
           title="Basics"
-          description="Name and basic settings for this form."
+          info="Name and basic settings for this form."
           status={basicsStatus}
         >
           {!formId ? (
@@ -672,7 +678,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
 
           <SettingsGroup
             title={<>Form Name <span className="text-destructive">*</span></>}
-            description="This is the heading donors see on the form."
+            info="This is the heading donors see on the form."
           >
             <Input
               id="simple-form-name"
@@ -692,7 +698,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
 
           <SettingsGroup
             title="Form Goal"
-            description="Optional target for this form. It appears in the forms list only."
+            info="Optional target for this form. It appears in the forms list only."
           >
             <div className="max-w-[260px]">
               <div className="flex items-center gap-1 rounded-lg border bg-background px-3">
@@ -719,12 +725,12 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="amounts"
           icon={CircleDollarSign}
           title="Amounts, fees & currencies"
-          description="Currencies, preset amounts and platform fee."
+          info="Currencies, preset amounts and platform fee."
           status={amountsStatus}
         >
           <SettingsGroup
             title={<>Currencies <span className="text-destructive">*</span></>}
-            description="Tick every currency this form offers. The first one is the base. The amounts below are entered in the base currency and converted for the others using your saved rates."
+            info="Tick every currency this form offers. The first one is the base. The amounts below are entered in the base currency and converted for the others using your saved rates."
           >
             <div className="flex flex-wrap gap-2">
               {currencyOptions.map((code) => {
@@ -775,8 +781,9 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
             disabled={busy}
             collapsed={!allowRecurring}
             toggle={
-              <label className="flex h-8 cursor-pointer items-center gap-2 rounded-md px-1 text-sm text-foreground">
-                <Checkbox
+              <div className="flex h-8 items-center gap-2">
+                <Switch
+                  id="simple-allow-monthly"
                   checked={allowRecurring}
                   disabled={busy}
                   onCheckedChange={(next) => {
@@ -784,16 +791,19 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                     touch();
                   }}
                 />
-                <span className={allowRecurring ? "font-medium text-foreground" : "text-muted-foreground"}>
+                <Label
+                  htmlFor="simple-allow-monthly"
+                  className={`cursor-pointer text-sm ${allowRecurring ? "font-medium text-foreground" : "text-muted-foreground"}`}
+                >
                   Allow monthly donations
-                </span>
-              </label>
+                </Label>
+              </div>
             }
           />
 
           <SettingsGroup
             title="Platform Fee"
-            description="The fee slider. The donor can pick a percent between Min and Max, and Default is where it starts. Leave all three empty to show no slider."
+            info="The fee slider. The donor can pick a percent between Min and Max, and Default is where it starts. Leave all three empty to show no slider."
           >
             <div className="rounded-lg bg-muted/30 p-3">
               <div className="grid grid-cols-3 gap-3">
@@ -850,7 +860,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="purposes"
           icon={HeartHandshake}
           title="Donation Purposes"
-          description="These come from your Funds list."
+          info="These come from your Funds list."
           status={purposesStatus}
         >
           <PurposePicker
@@ -873,17 +883,14 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="marketing"
           icon={Megaphone}
           title="Marketing Opt-in"
-          description="How the “email updates” checkbox starts in this popup."
+          info="How the “email updates” checkbox starts in this popup."
           status={marketingStatus}
         >
-          <SettingsGroup
-            title="Consent default"
-            description="The “email updates” checkbox on this form's donation form."
-          >
+          <SettingsGroup>
             <SettingsRows>
               <SettingsRow
                 title="Show email updates consent"
-                description="When off, the checkbox is hidden and no consent is collected."
+                info="When off, the checkbox is hidden and no consent is collected."
                 control={
                   <Switch
                     checked={marketingConsentMode !== "hidden"}
@@ -961,7 +968,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="addons"
           icon={PackagePlus}
           title="Add-ons"
-          description="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and fund code stay there, so nothing is typed twice."
+          info="Optional extras shown beside the amount. Pick them from the platform's add-ons; their price and fund code stay there, so nothing is typed twice."
           status={addonsStatus}
         >
           <div className="flex max-h-[360px] flex-col gap-2 overflow-y-auto pr-1">
@@ -1023,7 +1030,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
           value="custom"
           icon={SlidersHorizontal}
           title="Custom Fields"
-          description="Extra questions asked at checkout. Give it a label and pick an answer type."
+          info="Extra questions asked at checkout. Give it a label and pick an answer type."
           status={customStatus}
         >
           <CustomNotesEditor
@@ -1041,7 +1048,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         </Accordion>
         </div>
 
-        <div className="min-w-0">
+        <div className="relative z-10 min-w-0 xl:-mt-10">
           <div className="space-y-2 xl:sticky xl:top-4">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm font-medium text-foreground">Live preview</span>
@@ -1073,7 +1080,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                 </Button>
               </div>
             </div>
-            <div className="overflow-hidden rounded-xl border bg-muted/40 p-3 sm:p-4">
+            <div className="overflow-hidden rounded-xl border bg-[#f3f3f3] p-3 sm:p-4">
               <div
                 className={`mx-auto h-[760px] max-h-[calc(100dvh-12rem)] min-h-[480px] overflow-y-auto rounded-2xl bg-[#f3f3f3] p-3 sm:p-4 ${
                   previewDevice === "mobile" ? "w-full max-w-[390px]" : "w-full"

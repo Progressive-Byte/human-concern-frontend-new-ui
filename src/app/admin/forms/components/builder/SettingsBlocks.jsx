@@ -1,14 +1,45 @@
 "use client";
 
+import { Info } from "lucide-react";
 import { cn } from "cn";
 import { Switch } from "@/components/ui/switch";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import useToggleRow from "./useToggleRow";
+
+export function InfoHint({ text, label = "More info", as = "button" }) {
+  if (!text) return null;
+  const triggerProps = {
+    "aria-label": label,
+    onClick: (event) => event.stopPropagation(),
+    onKeyDown: (event) => event.stopPropagation(),
+    className:
+      "inline-flex size-5 shrink-0 cursor-help items-center justify-center rounded-full text-muted-foreground underline-offset-2 transition-colors hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+  };
+  const trigger =
+    as === "span" ? (
+      <span role="button" tabIndex={0} {...triggerProps}>
+        <Info className="size-3.5" aria-hidden="true" />
+      </span>
+    ) : (
+      <button type="button" {...triggerProps}>
+        <Info className="size-3.5" aria-hidden="true" />
+      </button>
+    );
+  return (
+    <TooltipProvider delay={100}>
+      <Tooltip>
+        <TooltipTrigger render={trigger} />
+        <TooltipContent className="max-w-xs">{text}</TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  );
+}
 
 /**
  * A labelled feature group inside a builder section. Uses space and type for hierarchy, so it
  * does not add another bordered card around its content.
  */
-export function SettingsGroup({ title, description, aside, children, className }) {
+export function SettingsGroup({ title, description, info, aside, children, className }) {
   const hasHeader = Boolean(title || description || aside);
 
   return (
@@ -16,7 +47,12 @@ export function SettingsGroup({ title, description, aside, children, className }
       {hasHeader ? (
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            {title ? <h3 className="text-sm font-semibold text-foreground">{title}</h3> : null}
+            {title ? (
+              <h3 className="flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                {title}
+                {info ? <InfoHint text={info} label={typeof title === "string" ? `About ${title}` : "More info"} /> : null}
+              </h3>
+            ) : null}
             {description ? (
               <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{description}</p>
             ) : null}
@@ -30,7 +66,7 @@ export function SettingsGroup({ title, description, aside, children, className }
 }
 
 /** A parent setting: label and description on the left, its control on the right. */
-export function SettingsRow({ title, description, control, className }) {
+export function SettingsRow({ title, description, info, control, className }) {
   const { rowRef, onRowClick } = useToggleRow();
   const clickable = control?.type === Switch && !control?.props?.disabled;
 
@@ -45,7 +81,10 @@ export function SettingsRow({ title, description, control, className }) {
       )}
     >
       <div className="min-w-0">
-        <div className="text-sm font-medium text-foreground">{title}</div>
+        <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+          {title}
+          {info ? <InfoHint text={info} label={`About ${title}`} /> : null}
+        </div>
         {description ? (
           <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{description}</p>
         ) : null}

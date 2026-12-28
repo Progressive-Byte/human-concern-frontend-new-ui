@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { formatCurrency } from "@/utils/helpers";
 import { tableHeadClass, tableHeadRightClass } from "@/app/admin/components/AdminTableParts";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Empty, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,6 +31,10 @@ function formatDate(value) {
 const CampaignDonorsSection = ({ data, loading }) => {
   const currency = data?.currency || "USD";
   const donors = Array.isArray(data?.donors) ? data.donors : [];
+  const campaignId = String(data?.campaign?.id || "").trim();
+  const manageDonorsHref = campaignId
+    ? `/admin/donors?campaignId=${encodeURIComponent(campaignId)}`
+    : "/admin/donors";
 
   return (
     <Card className="hc-animate-fade-up gap-0 overflow-hidden p-0 ring-0">
@@ -38,6 +43,12 @@ const CampaignDonorsSection = ({ data, loading }) => {
           <CardTitle className="text-base">Donors</CardTitle>
           <CardDescription className="text-xs">Top donors for this campaign.</CardDescription>
         </div>
+        <Link
+          href={manageDonorsHref}
+          className={buttonVariants({ variant: "secondary", size: "sm", className: "h-8 shrink-0" })}
+        >
+          Manage donors
+        </Link>
       </CardHeader>
 
       {loading ? (

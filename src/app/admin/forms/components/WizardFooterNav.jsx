@@ -25,6 +25,7 @@ const WizardFooterNav = ({
   previewHref = "",
   previewDisabled,
   previewLabel = "Preview Donation Form",
+  embedded = false,
 }) => {
   const [moreOpen, setMoreOpen] = useState(false);
   const formStatus = useWizardFormStatus();
@@ -39,7 +40,13 @@ const WizardFooterNav = ({
   const saveIsDisabled = Boolean(saveDisabled || saving || saveBlockedReason);
 
   return (
-    <div className="sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:px-4 lg:py-3">
+    <div
+      className={
+        embedded
+          ? "sticky bottom-0 z-30 rounded-xl border bg-card px-3 py-2 backdrop-blur"
+          : "sticky bottom-0 z-30 -mx-3 border-t bg-background/95 px-3 py-2 backdrop-blur sm:-mx-4 sm:px-4 md:-mx-6 md:px-6 lg:mx-0 lg:px-4 lg:py-3"
+      }
+    >
       <div className={`flex items-center gap-2 ${hideBack ? "justify-end" : "justify-between"}`}>
         {hideBack ? null : (
         <Button

@@ -18,15 +18,6 @@ const TYPE_OPTIONS = [
   { value: "checkbox", label: "Checkbox" },
 ];
 
-function CheckField({ label, checked, onChange, disabled }) {
-  return (
-    <div className="flex h-10 items-center gap-2 rounded-lg border bg-background px-3">
-      <Checkbox checked={Boolean(checked)} onCheckedChange={onChange} disabled={disabled} />
-      <span className={`text-sm ${checked ? "font-semibold text-foreground" : "text-muted-foreground"}`}>{label}</span>
-    </div>
-  );
-}
-
 const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonClassName = "", title = "Custom Fields", hideDescription = false, hideHeading = false }) => {
   const notes = Array.isArray(value) ? value : [];
   const [advancedOpen, setAdvancedOpen] = useState({});
@@ -110,52 +101,28 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
 
               return (
                 <div key={n.id || idx} className="rounded-lg border bg-background p-3 transition hover:bg-muted/40">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="grid w-full grid-cols-1 gap-2 md:grid-cols-3">
-                      <div className="space-y-1.5 md:col-span-2">
-                        <Label>Field label <span className="text-destructive">*</span></Label>
-                        <Input
-                          value={String(n.label ?? "")}
-                          onChange={(e) => setNote(idx, { label: e.target.value })}
-                          placeholder="e.g. Zakat year"
-                          disabled={disabled}
-                        />
-                        <FieldError message={noteErrors.label} />
-                      </div>
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-[minmax(0,1fr)_200px_32px] md:items-end md:gap-x-3 md:gap-y-2">
+                    <div className="space-y-1.5">
+                      <Label>Field label <span className="text-destructive">*</span></Label>
+                      <Input
+                        value={String(n.label ?? "")}
+                        onChange={(e) => setNote(idx, { label: e.target.value })}
+                        placeholder="e.g. Zakat year"
+                        disabled={disabled}
+                      />
+                      <FieldError message={noteErrors.label} />
+                    </div>
 
-                      <div className="space-y-1.5 md:col-span-1">
-                        <Label>Answer type <span className="text-destructive">*</span></Label>
-                        <AdminSelect
-                          value={type}
-                          onChange={(next) => setNote(idx, { type: next })}
-                          options={TYPE_OPTIONS}
-                          disabled={disabled}
-                          className="w-full"
-                        />
-                        <FieldError message={noteErrors.type} />
-                      </div>
-
-                      <div className="space-y-1.5 md:col-span-2">
-                        <Label>Helper text (optional)</Label>
-                        <Input
-                          value={String(n.helpText ?? "")}
-                          onChange={(e) => setNote(idx, { helpText: e.target.value })}
-                          placeholder="Shown under the field at checkout"
-                          disabled={disabled}
-                        />
-                        <FieldError message={noteErrors.helpText} />
-                      </div>
-
-                      <div className="space-y-1.5 md:col-span-1">
-                        <Label>Required</Label>
-                        <CheckField
-                          label="Donor must fill this in"
-                          checked={Boolean(n.required)}
-                          onChange={(checked) => setNote(idx, { required: checked })}
-                          disabled={disabled}
-                        />
-                        <FieldError message={noteErrors.required} />
-                      </div>
+                    <div className="space-y-1.5">
+                      <Label>Answer type <span className="text-destructive">*</span></Label>
+                      <AdminSelect
+                        value={type}
+                        onChange={(next) => setNote(idx, { type: next })}
+                        options={TYPE_OPTIONS}
+                        disabled={disabled}
+                        className="w-full"
+                      />
+                      <FieldError message={noteErrors.type} />
                     </div>
 
                     <Button
@@ -165,9 +132,35 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                       onClick={() => removeNote(idx)}
                       disabled={disabled}
                       aria-label="Remove custom field"
+                      className="justify-self-start md:justify-self-end"
                     >
                       <Trash2 />
                     </Button>
+
+                    <div className="space-y-1.5">
+                      <Label>Helper text (optional)</Label>
+                      <Input
+                        value={String(n.helpText ?? "")}
+                        onChange={(e) => setNote(idx, { helpText: e.target.value })}
+                        placeholder="Shown under the field at checkout"
+                        disabled={disabled}
+                      />
+                      <FieldError message={noteErrors.helpText} />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="flex h-8 items-center gap-2">
+                        <Checkbox
+                          checked={Boolean(n.required)}
+                          onCheckedChange={(checked) => setNote(idx, { required: checked })}
+                          disabled={disabled}
+                        />
+                        <span className={n.required ? "text-sm font-semibold text-foreground" : "text-sm text-muted-foreground"}>
+                          Required
+                        </span>
+                      </div>
+                      <FieldError message={noteErrors.required} />
+                    </div>
                   </div>
 
                   {showOptions ? (

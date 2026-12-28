@@ -49,15 +49,15 @@ function BuilderSection({
         id={sectionKey ? `builder-section-${sectionKey}` : undefined}
         value="section"
         data-highlighted={highlighted || undefined}
-        className={`scroll-mt-4 rounded-xl border px-3.5 transition-shadow sm:px-4 ${
+        className={`scroll-mt-4 rounded-xl border bg-card px-3.5 transition-shadow sm:px-4 ${
           highlighted ? "border-primary ring-2 ring-primary/40" : ""
         }`}
       >
-        <AccordionTrigger className="py-3 hover:decoration-transparent">
+        <AccordionTrigger className="py-3 hover:no-underline">
           <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
             <SectionHeader
               icon={meta.Icon}
-              title={title}
+              title={<span className="underline-offset-2 group-hover/accordion-trigger:underline">{title}</span>}
               description={meta.description}
               statusHint={status?.statusHint || ""}
             />
@@ -522,6 +522,7 @@ const WizardContent = ({
           <WizardFooterNav
             saving={savingAll}
             hideSave={embedded}
+            embedded={embedded}
             backDisabled
             onBack={() => exitToForms()}
             onSave={async () => {
@@ -588,6 +589,7 @@ const WizardContent = ({
           <WizardFooterNav
             saving={savingAll}
             hideSave={embedded}
+            embedded={embedded}
             onBack={() => navigateToStep("gift", initialFormId)}
             onSave={async () => {
               const result = await flushAll();
@@ -618,6 +620,7 @@ const WizardContent = ({
           <WizardFooterNav
             saving={savingAll}
             hideSave={embedded}
+            embedded={embedded}
             onBack={() => navigateToStep("details", initialFormId)}
             onSave={async () => {
               const result = await flushAll();

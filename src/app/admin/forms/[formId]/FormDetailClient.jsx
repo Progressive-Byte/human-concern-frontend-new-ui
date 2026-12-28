@@ -172,10 +172,15 @@ function DetailsSection({
         <AccordionTrigger
           disabled={Boolean(disabledReason)}
           title={disabledReason || undefined}
-          className="py-3 hover:decoration-transparent disabled:opacity-60"
+          className="py-3 hover:no-underline disabled:opacity-60"
         >
           <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
-            <SectionHeader icon={meta.Icon} title={title} description={meta.description} statusHint={statusHint} />
+            <SectionHeader
+              icon={meta.Icon}
+              title={<span className="underline-offset-2 group-hover/accordion-trigger:underline">{title}</span>}
+              description={meta.description}
+              statusHint={statusHint}
+            />
             <span className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 pt-1">
               {disabledReason ? (
                 <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
@@ -1007,7 +1012,7 @@ const FormDetailClient = () => {
                   </div>
                   )}
 
-                  <div className={`grid grid-cols-1 gap-4 ${previewExpanded ? "" : "xl:grid-cols-2"}`}>
+                  <div className={`grid grid-cols-1 gap-4 rounded-2xl border border-border bg-muted p-3 sm:p-4 ${previewExpanded ? "" : "xl:grid-cols-2"}`}>
                   <div className={`min-w-0 ${previewExpanded ? "hidden" : mobilePane === "preview" ? "hidden xl:block" : ""}`}>
                     <WizardPageClient
                       basePath={basePath}
@@ -1102,7 +1107,7 @@ const FormDetailClient = () => {
                         src={previewUrl}
                         title="Form preview"
                         onLoad={() => setPreviewLoading(false)}
-                        className="h-full w-full rounded-xl border bg-background"
+                        className="h-full w-full rounded-xl border bg-[#f3f3f3]"
                       />
                     </div>
                   </div>

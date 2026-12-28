@@ -91,7 +91,7 @@ const PresetListEditor = ({
   return (
     <SettingsGroup
       title={title}
-      description={hint}
+      info={hint}
       aside={
         <div className="flex flex-wrap items-center justify-end gap-3">
           {collapsed ? null : (

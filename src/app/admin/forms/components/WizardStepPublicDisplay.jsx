@@ -276,10 +276,7 @@ const WizardStepPublicDisplay = ({ campaignId, formId, onExit, onSaved, mode = "
       ) : null}
 
       {mode !== "page" ? (
-      <SettingsGroup
-        title="Consent default"
-        description="The “email updates” checkbox on this form's donation form."
-      >
+      <SettingsGroup>
         <div className="space-y-4">
           <SwitchRow
             title="Show email updates consent"

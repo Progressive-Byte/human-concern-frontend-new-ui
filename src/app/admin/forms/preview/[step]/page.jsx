@@ -180,7 +180,7 @@ const EDITABLE_PREVIEW_REGIONS = new Set(Object.keys(PREVIEW_REGION_TO_BUILDER_S
 
 function PreviewFrame({ children }) {
   return (
-    <div className="fixed inset-0 z-[300] overflow-y-auto overscroll-contain bg-white">
+    <div className="fixed inset-0 z-[300] overflow-y-auto overscroll-contain bg-[#f3f3f3]">
       {children}
     </div>
   );
