@@ -4,29 +4,7 @@ import confetti from "canvas-confetti";
 import Stepper from "@/components/ui/Stepper";
 import Toggle from "@/components/ui/Toggle";
 
-function calcAddOnTotal(addOn, inputValues) {
-  const { pricing, amount } = addOn;
-  if (!pricing || pricing.type === "fixed") return amount ?? 0;
-  if (pricing.type === "formula") {
-    const base = pricing.baseUnitAmount ?? amount ?? 0;
-    return (pricing.inputs ?? []).reduce(
-      (acc, inp) => acc * (inputValues[inp.key] ?? inp.defaultValue ?? 1),
-      base
-    );
-  }
-  return amount ?? 0;
-}
-
-function buildFormulaLabel(addOn, inputValues, sym) {
-  const { pricing } = addOn;
-  if (!pricing?.formula || !pricing?.inputs) return null;
-  const parts = (pricing.inputs ?? []).map((inp) => {
-    const val = inputValues[inp.key] ?? inp.defaultValue ?? 1;
-    return `${val} ${inp.label.toLowerCase()}`;
-  });
-  const base = pricing.baseUnitAmount ?? addOn.amount ?? 0;
-  return `${parts.join(" × ")} × ${sym}${base}`;
-}
+import { buildAddOnFormulaLabel, calculateAddOnAmount } from "@/utils/addOnFormula";
 
 /*
   Each add-on is one row that stays compact until it is switched on. The amount is always on
@@ -51,8 +29,8 @@ const AddOnsList = ({ campaignAddOns, sym, addOnEnabled, setAddOnEnabled, addOnI
         const enabled      = addOnEnabled[addOn.id] ?? false;
         const inputs       = addOn.pricing?.inputs ?? [];
         const inputValues  = addOnInputs[addOn.id] ?? {};
-        const addOnTotal   = calcAddOnTotal(addOn, inputValues);
-        const formulaLabel = buildFormulaLabel(addOn, inputValues, sym);
+        const addOnTotal   = calculateAddOnAmount(addOn, inputValues);
+        const formulaLabel = buildAddOnFormulaLabel(addOn, inputValues, sym);
 
         return (
           <div key={addOn.id} className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0">

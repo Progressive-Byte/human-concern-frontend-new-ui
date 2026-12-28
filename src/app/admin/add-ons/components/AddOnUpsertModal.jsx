@@ -107,17 +107,17 @@ function validatePricing(mode, pricingState) {
   if (!formula) return "Formula is required when using formula pricing.";
 
   const inputs = Array.isArray(pricingState?.inputs) ? pricingState.inputs : [];
-  if (inputs.length === 0) return "At least one pricing input is required.";
+  if (inputs.length === 0) return "At least one variable is required.";
 
   const keyRe = /^[a-z][a-z0-9_]*$/;
   const keys = [];
   for (const inp of inputs) {
     const key = String(inp?.key || "").trim();
     const label = String(inp?.label || "").trim();
-    if (!key) return "Each pricing input must have a key.";
-    if (!keyRe.test(key)) return `Invalid input key: ${key}`;
-    if (keys.includes(key)) return `Duplicate input key: ${key}`;
-    if (!label) return `Input "${key}" must have a label.`;
+    if (!key) return "Each variable must have a key.";
+    if (!keyRe.test(key)) return `Invalid variable key: ${key}`;
+    if (keys.includes(key)) return `Duplicate variable key: ${key}`;
+    if (!label) return `Variable "${key}" must have a label.`;
     keys.push(key);
   }
 

@@ -3,18 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useDonation } from "@/context/DonationContext";
 
-function calcAddOnTotal(addOn, inputValues) {
-  const { pricing, amount } = addOn;
-  if (!pricing || pricing.type === "fixed") return amount ?? 0;
-  if (pricing.type === "formula") {
-    const base = pricing.baseUnitAmount ?? amount ?? 0;
-    return (pricing.inputs ?? []).reduce(
-      (acc, inp) => acc * (inputValues[inp.key] ?? inp.defaultValue ?? 1),
-      base
-    );
-  }
-  return amount ?? 0;
-}
+import { calculateAddOnAmount } from "@/utils/addOnFormula";
 
 // Add-ons live on Step 1 now. The chosen add-ons and their input values are kept in
 // the shared context so Step 3 can build the submit payload and the summary.
@@ -59,7 +48,7 @@ export function useCampaignAddOns() {
         id:        a.id,
         name:      a.name,
         iconEmoji: a.iconEmoji ?? "",
-        total:     calcAddOnTotal(a, addOnInputs[a.id] ?? {}),
+        total:     calculateAddOnAmount(a, addOnInputs[a.id] ?? {}),
         values:    addOnInputs[a.id] ?? {},
       })),
     [campaignAddOns, addOnEnabled, addOnInputs]
