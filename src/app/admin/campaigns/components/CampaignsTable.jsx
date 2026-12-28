@@ -132,11 +132,19 @@ function CampaignsEmptyState({ hasActiveFilters, onClearFilters, onCreate }) {
   );
 }
 
+function usdRaisedAmount(item, fallbackCurrency) {
+  if (Array.isArray(item?.raisedByCurrency) && item.raisedByCurrency.length) {
+    const usd = item.raisedByCurrency.find(
+      (part) => String(part?.currency || "").toUpperCase() === "USD",
+    );
+    return Number(usd?.amount || 0);
+  }
+  return String(fallbackCurrency || "").toUpperCase() === "USD" ? Number(item?.raisedAmount || 0) : 0;
+}
+
 function CampaignMobileCard({ item, currency, onEdit, onRefresh }) {
   const rowCurrency = String(item?.currency || currency || "USD");
-  const raisedParts = Array.isArray(item?.raisedByCurrency) && item.raisedByCurrency.length
-    ? [...item.raisedByCurrency].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))
-    : [{ currency: rowCurrency, amount: Number(item?.raisedAmount || 0) }];
+  const usdRaised = usdRaisedAmount(item, rowCurrency);
   const publishedAt = item?.publishedAt;
 
   return (
@@ -167,12 +175,8 @@ function CampaignMobileCard({ item, currency, onEdit, onRefresh }) {
       <div className="space-y-2">
         <div>
           <div className="text-xs text-muted-foreground">Raised</div>
-          <div className="mt-1 flex flex-col gap-0.5 text-sm font-semibold tabular-nums text-foreground">
-            {raisedParts.map((part, index) => (
-              <span key={`${part.currency}-${index}`}>
-                {formatCurrency(part.amount, part.currency || rowCurrency)}
-              </span>
-            ))}
+          <div className="mt-1 text-sm font-semibold tabular-nums text-foreground">
+            {formatCurrency(usdRaised, "USD")}
           </div>
         </div>
         <GoalProgressCell item={item} rowCurrency={rowCurrency} />
@@ -330,9 +334,7 @@ const CampaignsTable = ({
                 rows.map((item) => {
                   const publishedAt = item?.publishedAt;
                   const rowCurrency = String(item?.currency || currency || "USD");
-                  const raisedParts = Array.isArray(item?.raisedByCurrency) && item.raisedByCurrency.length
-                    ? [...item.raisedByCurrency].sort((a, b) => Number(b.amount || 0) - Number(a.amount || 0))
-                    : [{ currency: rowCurrency, amount: Number(item?.raisedAmount || 0) }];
+                  const usdRaised = usdRaisedAmount(item, rowCurrency);
 
                   return (
                     <TableRow key={item?.id || item?.slug || item?.name} className="group hover:bg-muted/50">
@@ -387,33 +389,7 @@ const CampaignsTable = ({
                       </TableCell>
 
                       <TableCell className="h-14 px-4 py-0 text-right tabular-nums">
-                        <div className="flex flex-col items-end gap-0.5 text-sm">
-                          {raisedParts.slice(0, 2).map((part, index) => (
-                            <span key={`${part.currency}-${index}`}>
-                              {formatCurrency(part.amount, part.currency || rowCurrency)}
-                            </span>
-                          ))}
-                          {raisedParts.length > 2 ? (
-                            <Tooltip>
-                              <TooltipTrigger
-                                render={
-                                  <span tabIndex={0} className="cursor-help text-xs text-muted-foreground">
-                                    +{raisedParts.length - 2} more
-                                  </span>
-                                }
-                              />
-                              <TooltipContent>
-                                <div className="flex flex-col gap-0.5">
-                                  {raisedParts.slice(2).map((part, index) => (
-                                    <span key={`${part.currency}-${index}`}>
-                                      {formatCurrency(part.amount, part.currency || rowCurrency)}
-                                    </span>
-                                  ))}
-                                </div>
-                              </TooltipContent>
-                            </Tooltip>
-                          ) : null}
-                        </div>
+                        <span className="whitespace-nowrap">{formatCurrency(usdRaised, "USD")}</span>
                       </TableCell>
 
                       <TableCell className="h-14 px-4 py-0">

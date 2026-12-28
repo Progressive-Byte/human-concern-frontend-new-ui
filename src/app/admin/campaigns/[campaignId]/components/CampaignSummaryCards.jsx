@@ -46,6 +46,9 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
   const campaign = data.campaign || {};
   const currency = data.currency || "USD";
   const money = (v) => formatCurrency(Number(v || 0), currency);
+  const collectedParts = Array.isArray(data.collectedByCurrency)
+    ? data.collectedByCurrency.filter((part) => Number(part?.amount || 0) !== 0)
+    : [];
   const hasGoal = s.goal !== null && s.goal !== undefined;
   const percent = Number(s.percentAchieved || 0);
   const startLabel = campaign.startAt ? formatDate(campaign.startAt) : "Not set";
@@ -58,9 +61,22 @@ const CampaignSummaryCards = ({ data, loading, onManageForms, description = "" }
         <div className="flex flex-col gap-5 md:flex-row md:items-start md:justify-between">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted-foreground">Amount raised</p>
-            <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
-              {money(s.collected)}
-            </p>
+            {collectedParts.length > 0 ? (
+              <div className="mt-1 flex flex-col gap-0.5">
+                {collectedParts.map((part, index) => (
+                  <p
+                    key={`${part.currency}-${index}`}
+                    className="break-words text-2xl font-semibold tracking-tight tabular-nums text-foreground sm:text-3xl"
+                  >
+                    {formatCurrency(Number(part.amount || 0), part.currency || currency)}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-1 text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+                {money(s.collected)}
+              </p>
+            )}
             <p className="mt-1 text-sm text-muted-foreground">
               {hasGoal ? `of ${money(s.goal)} campaign goal · ${percent}% achieved` : "No campaign goal set"}
             </p>
