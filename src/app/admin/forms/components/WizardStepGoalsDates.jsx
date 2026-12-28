@@ -711,6 +711,8 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
           sortOrder: Number.isFinite(sortOrderNum) ? sortOrderNum : (idx + 1) * 10,
           scheduleType,
           scheduleConfig: cfgOut,
+          ...(preset.uiMode ? { uiMode: preset.uiMode } : {}),
+          ...(preset.quickType ? { quickType: preset.quickType } : {}),
         });
       });
 

@@ -103,6 +103,11 @@ function formatPresetDate(date) {
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
+function formatPresetDayMonth(date) {
+  if (!date || Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+}
+
 function PresetIcon({ name }) {
   const common = {
     className: "h-4 w-4",
@@ -495,6 +500,21 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
   const cardErrors = errors && typeof errors === "object" ? errors : {};
   const endDateKey = String(config.endDate || "").slice(0, 10);
   const isExpired = Boolean(endDateKey && endDateKey < todayKey());
+  const quickType = String(v.quickType || config.frequency || "").trim();
+  const isDailyPreset = isQuickPreset && quickType === "daily";
+  const isWeeklyPreset = isQuickPreset && quickType === "weekly";
+  const isMonthlyPreset = isQuickPreset && quickType === "monthly";
+  const isYearlyPreset = isQuickPreset && quickType === "yearly";
+  const quickStart = parseDateInput(config.startDate) || quickStartDate(quickType, { campaignStartDate });
+  const quickEnd = parseDateInput(config.endDate);
+  const weeklyDayValue =
+    Array.isArray(config.daysOfWeek) && config.daysOfWeek.length
+      ? Number(config.daysOfWeek[0])
+      : null;
+  const weeklyDayLabel = WEEKDAYS.find((w) => w.value === weeklyDayValue)?.label;
+  const monthlyValue = quickStart ? quickStart.getUTCMonth() + 1 : null;
+  const campaignEndParsed = parseDateInput(campaignEndDate);
+  const isAfterCampaignEnd = (date) => Boolean(campaignEndParsed && date > campaignEndParsed);
   const frequencyLabel = FREQ_OPTIONS.find((item) => item.value === String(config.frequency || ""))?.label || "Custom";
   const summary = scheduleType === "specific_dates"
     ? `Specific dates · ${Array.isArray(config.dates) ? config.dates.length : 0} date(s)`
@@ -506,6 +526,45 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
 
   function setConfig(nextConfig) {
     setField({ scheduleConfig: nextConfig });
+  }
+
+  function setWeeklyDay(dayValue) {
+    const start = quickStartDate("weekly", { weekday: dayValue, campaignStartDate });
+    if (isAfterCampaignEnd(start)) return;
+    const end = quickEndDate(start, campaignEndDate);
+    const dayLabel = WEEKDAYS.find((w) => w.value === Number(dayValue))?.label || "Day";
+    const currentName = String(v.name || "").trim();
+    setField({
+      name:
+        !currentName || currentName.startsWith("Weekly – ")
+          ? `Weekly – ${dayLabel}`
+          : v.name,
+      scheduleConfig: {
+        ...config,
+        daysOfWeek: [Number(dayValue)],
+        startDate: start.toISOString(),
+        endDate: end ? end.toISOString() : undefined,
+      },
+    });
+  }
+
+  function setMonthlyStartMonth(monthValue) {
+    const start = quickStartDate("monthly", { month: monthValue, campaignStartDate });
+    if (isAfterCampaignEnd(start)) return;
+    const end = quickEndDate(start, campaignEndDate);
+    const monthLabel = MONTHS.find((m) => m.value === Number(monthValue))?.label || "Month";
+    const currentName = String(v.name || "").trim();
+    setField({
+      name:
+        !currentName || currentName.startsWith("Monthly – ")
+          ? `Monthly – ${monthLabel}`
+          : v.name,
+      scheduleConfig: {
+        ...config,
+        startDate: start.toISOString(),
+        endDate: end ? end.toISOString() : undefined,
+      },
+    });
   }
 
   return (
@@ -562,7 +621,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
       ) : null}
 
       {embedded || open ? (
-        <div className={embedded ? "pt-4" : "border-t p-4"}>
+        <div className={embedded ? "" : "border-t p-4"}>
           <div className="space-y-4">
             <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
               <div className="space-y-1.5 md:col-span-2">
@@ -577,7 +636,13 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               </div>
 
               <div className="space-y-1.5">
-                <Label>Sort Order</Label>
+                <div className="flex items-center gap-1.5">
+                  <Label>Display order</Label>
+                  <InfoHint
+                    text="Lower numbers appear first in the donor's list."
+                    label="About display order"
+                  />
+                </div>
                 <Input
                   value={v.sortOrder === null || v.sortOrder === undefined ? "" : String(v.sortOrder)}
                   onChange={(e) => setField({ sortOrder: e.target.value })}
@@ -605,7 +670,110 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               </div>
             ) : null}
 
-            {scheduleType === "date_range" ? (
+            {isDailyPreset && scheduleType === "date_range" ? (
+              <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground">
+                Runs daily from{" "}
+                <span className="font-medium text-foreground">{formatPresetDate(quickStart)}</span> until{" "}
+                {quickEnd ? (
+                  <span className="font-medium text-foreground">{formatPresetDate(quickEnd)}</span>
+                ) : (
+                  "cancelled"
+                )}
+                .
+              </div>
+            ) : isWeeklyPreset && scheduleType === "date_range" ? (
+              <div className="space-y-3">
+                <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground">
+                  Runs {weeklyDayLabel ? "every" : "weekly"}{" "}
+                  {weeklyDayLabel ? (
+                    <span className="font-medium text-foreground">{weeklyDayLabel}</span>
+                  ) : null}{" "}
+                  from <span className="font-medium text-foreground">{formatPresetDate(quickStart)}</span> until{" "}
+                  {quickEnd ? (
+                    <span className="font-medium text-foreground">{formatPresetDate(quickEnd)}</span>
+                  ) : (
+                    "cancelled"
+                  )}
+                  .
+                </div>
+                <div>
+                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">Day of the week</div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {WEEKDAYS.map((w) => {
+                      const start = quickStartDate("weekly", { weekday: w.value, campaignStartDate });
+                      const blocked = disabled || isAfterCampaignEnd(start);
+                      return (
+                        <Button
+                          key={w.value}
+                          type="button"
+                          size="sm"
+                          variant={weeklyDayValue === w.value ? "default" : "outline"}
+                          onClick={() => setWeeklyDay(w.value)}
+                          disabled={blocked}
+                        >
+                          {w.label}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                  <FieldError message={cardErrors.scheduleConfig?.daysOfWeek} />
+                </div>
+              </div>
+            ) : isMonthlyPreset && scheduleType === "date_range" ? (
+              <div className="space-y-3">
+                <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground">
+                  Runs monthly from{" "}
+                  <span className="font-medium text-foreground">{formatPresetDate(quickStart)}</span> until{" "}
+                  {quickEnd ? (
+                    <span className="font-medium text-foreground">{formatPresetDate(quickEnd)}</span>
+                  ) : (
+                    "cancelled"
+                  )}
+                  .
+                </div>
+                <div>
+                  <div className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    Starting month
+                    <InfoHint
+                      text="Starts on the 1st of that month and moves to next year if that date has already passed."
+                      label="About monthly preset start"
+                      as="span"
+                    />
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {MONTHS.map((m) => {
+                      const start = quickStartDate("monthly", { month: m.value, campaignStartDate });
+                      const blocked = disabled || isAfterCampaignEnd(start);
+                      return (
+                        <Button
+                          key={m.value}
+                          type="button"
+                          size="sm"
+                          variant={monthlyValue === m.value ? "default" : "outline"}
+                          onClick={() => setMonthlyStartMonth(m.value)}
+                          disabled={blocked}
+                          title={m.label}
+                        >
+                          {m.label.slice(0, 3)}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            ) : isYearlyPreset && scheduleType === "date_range" ? (
+              <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground">
+                Runs once a year on{" "}
+                <span className="font-medium text-foreground">{formatPresetDayMonth(quickStart)}</span> from{" "}
+                <span className="font-medium text-foreground">{formatPresetDate(quickStart)}</span> until{" "}
+                {quickEnd ? (
+                  <span className="font-medium text-foreground">{formatPresetDate(quickEnd)}</span>
+                ) : (
+                  "cancelled"
+                )}
+                .
+              </div>
+            ) : scheduleType === "date_range" ? (
               <DateRangeEditor
                 value={config}
                 onChange={setConfig}
@@ -821,17 +989,6 @@ const RecurringPresetsEditor = ({
     });
   }
 
-  function addCustomPreset() {
-    addPreset({
-      name: "",
-      enabled: true,
-      allowMissedMakeUp: false,
-      sortOrder: String((presets.length + 1) * 10),
-      scheduleType: "date_range",
-      uiMode: "custom",
-      scheduleConfig: {},
-    });
-  }
   function matchesQuickRow(p, type) {
     if (type === "custom") return p?.uiMode === "custom";
     return p?.uiMode === "quick" && presetQuickType(p) === type;
@@ -858,12 +1015,8 @@ const RecurringPresetsEditor = ({
     }
 
     if (type === "custom") {
-      if (!next) {
-        if (existing.length) setRowEnabled(type, false);
-        return;
-      }
-      if (!existing.length) addCustomPreset();
-      else setRowEnabled(type, true);
+      if (!existing.length) return;
+      setRowEnabled(type, next);
       return;
     }
 
@@ -874,6 +1027,36 @@ const RecurringPresetsEditor = ({
     if (!existing.length) addQuick(type);
     else setRowEnabled(type, true);
   }
+
+  function renderPresetCard(p, idx, embedded = false) {
+    return (
+      <PresetCard
+        key={p?.id || idx}
+        embedded={embedded}
+        innerRef={(el) => {
+          cardRefs.current[idx] = el;
+        }}
+        open={openIndex === idx}
+        onToggle={() => setOpenIndex((cur) => (cur === idx ? null : idx))}
+        value={p}
+        onChange={(next) => setPreset(idx, next)}
+        onRemove={() => removePreset(idx)}
+        onSetDefault={() => setDefault(idx)}
+        disabled={disabled}
+        errors={errors?.[idx]}
+        campaignStartDate={campaignStartDate}
+        campaignEndDate={campaignEndDate}
+      />
+    );
+  }
+
+  const quickTypes = ["daily", "weekly", "monthly", "yearly"];
+  const otherPresets = presets
+    .map((p, idx) => ({ p, idx }))
+    .filter(
+      ({ p }) =>
+        !(p?.uiMode === "custom" || (p?.uiMode === "quick" && quickTypes.includes(presetQuickType(p)))),
+    );
 
   return (
     <div className="space-y-4">
@@ -909,10 +1092,7 @@ const RecurringPresetsEditor = ({
       </div>
 
       {allowRecurringDonations ? (
-        <DependentBlock
-          title="Recurring options"
-          hint="These settings apply only while recurring donations are on."
-        >
+        <DependentBlock>
 
           <div className="space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
@@ -932,8 +1112,7 @@ const RecurringPresetsEditor = ({
               </div>
             </div>
 
-            <div className="rounded-md bg-background p-3">
-              <div className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background">
+            <div className="space-y-2.5">
                 {[
                   { type: "daily", label: "Daily", hint: hasQuickPreset("daily") ? "Already added" : "Every day", icon: "daily" },
                   { type: "weekly", label: "Weekly", hint: hasQuickPreset("weekly") ? "Already added" : "Pick a weekday", icon: "weekly" },
@@ -950,21 +1129,38 @@ const RecurringPresetsEditor = ({
                   const blockedStart =
                     (row.type === "daily" || row.type === "yearly") &&
                     afterFormEnd(quickStartDate(row.type, { campaignStartDate }));
-                  const switchDisabled =
-                    disabled || (!checked && (maxPresetsReached || blockedStart));
+                  const customComingSoon = row.type === "custom" && rowPresets.length === 0;
+                  const switchDisabled = customComingSoon
+                    ? true
+                    : disabled || (!checked && (maxPresetsReached || blockedStart));
+                  const hasExpanded =
+                    ((row.type === "weekly" || row.type === "monthly") && pending) ||
+                    (checked && rowPresets.length > 0);
 
                   return (
-                    <div key={row.type} className="p-3">
+                    <div
+                      key={row.type}
+                      className={`overflow-hidden rounded-lg border border-border ${
+                        customComingSoon ? "opacity-60" : ""
+                      }`}
+                    >
                       <ToggleClickArea
                         disabled={switchDisabled}
-                        className="flex items-center justify-between gap-3"
+                        className="flex items-center justify-between gap-3 p-3"
                       >
                         <div className="flex min-w-0 items-center gap-2.5">
                           <span className="text-muted-foreground">
                             <PresetIcon name={row.icon} />
                           </span>
                           <div className="min-w-0">
-                            <div className="text-sm font-semibold text-foreground">{row.label}</div>
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <div className="text-sm font-semibold text-foreground">{row.label}</div>
+                              {row.type === "custom" ? (
+                                <Badge variant="secondary" className="text-[10px]">
+                                  Coming soon
+                                </Badge>
+                              ) : null}
+                            </div>
                             <div className="text-xs text-muted-foreground">{row.hint}</div>
                           </div>
                         </div>
@@ -976,8 +1172,10 @@ const RecurringPresetsEditor = ({
                         />
                       </ToggleClickArea>
 
+                      {hasExpanded ? (
+                        <div className="space-y-3 border-t border-border bg-muted/25 p-3">
                       {row.type === "weekly" && pending ? (
-                        <div className="mt-3 rounded-md bg-muted/60 p-3">
+                        <div>
                           <div className="mb-2 text-xs font-semibold text-foreground">
                             Which day should the weekly preset start?
                           </div>
@@ -1015,7 +1213,7 @@ const RecurringPresetsEditor = ({
                       ) : null}
 
                       {row.type === "monthly" && pending ? (
-                        <div className="mt-3 rounded-md bg-muted/60 p-3">
+                        <div>
                           <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-foreground">
                             Which month should the monthly preset start?
                             <InfoHint
@@ -1058,14 +1256,15 @@ const RecurringPresetsEditor = ({
                       ) : null}
 
                       {checked && rowPresets.length ? (
-                        <div className="mt-3 space-y-2">
+                        <div className="space-y-2">
                           {rowPresets.map(({ p, idx }) => renderPresetCard(p, idx, true))}
+                        </div>
+                      ) : null}
                         </div>
                       ) : null}
                     </div>
                   );
                 })}
-              </div>
 
               {quickNotice ? (
                 <div
