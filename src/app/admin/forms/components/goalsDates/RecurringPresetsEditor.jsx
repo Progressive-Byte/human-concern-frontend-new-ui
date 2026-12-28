@@ -1112,7 +1112,8 @@ const RecurringPresetsEditor = ({
               </div>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="rounded-md p-3">
+              <div className="space-y-2.5">
                 {[
                   { type: "daily", label: "Daily", hint: hasQuickPreset("daily") ? "Already added" : "Every day", icon: "daily" },
                   { type: "weekly", label: "Weekly", hint: hasQuickPreset("weekly") ? "Already added" : "Pick a weekday", icon: "weekly" },
@@ -1140,7 +1141,7 @@ const RecurringPresetsEditor = ({
                   return (
                     <div
                       key={row.type}
-                      className={`overflow-hidden rounded-lg border border-border ${
+                      className={`overflow-hidden rounded-lg border border-border bg-card ${
                         customComingSoon ? "opacity-60" : ""
                       }`}
                     >
@@ -1173,7 +1174,7 @@ const RecurringPresetsEditor = ({
                       </ToggleClickArea>
 
                       {hasExpanded ? (
-                        <div className="space-y-3 border-t border-border bg-muted/25 p-3">
+                        <div className="space-y-3 border-t border-border p-3">
                       {row.type === "weekly" && pending ? (
                         <div>
                           <div className="mb-2 text-xs font-semibold text-foreground">
@@ -1265,6 +1266,7 @@ const RecurringPresetsEditor = ({
                     </div>
                   );
                 })}
+              </div>
 
               {quickNotice ? (
                 <div
