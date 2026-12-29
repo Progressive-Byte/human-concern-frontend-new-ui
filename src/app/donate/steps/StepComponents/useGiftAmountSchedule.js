@@ -40,11 +40,11 @@ export function useGiftAmountSchedule({
   }, []);
 
   const {
-    suggestedAmounts, suggestedAmountsData, allowRecurring, allowRecurringSplit, allowCustomRecurringSchedule,
+    suggestedAmounts, suggestedAmountsData, allowOneTime, allowRecurring, allowRecurringSplit, allowCustomRecurringSchedule,
     minDonation, maxDonation, recurringPresets, currenciesWithRates, campaignEndDate,
   } = useMemo(() => {
-    const fallbackPreview = { suggestedAmounts: [], suggestedAmountsData: [], allowRecurring: false, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 0, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
-    const fallbackDefault = { suggestedAmounts: [], suggestedAmountsData: [], allowRecurring: true, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 1, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
+    const fallbackPreview = { suggestedAmounts: [], suggestedAmountsData: [], allowOneTime: true, allowRecurring: false, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 0, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
+    const fallbackDefault = { suggestedAmounts: [], suggestedAmountsData: [], allowOneTime: true, allowRecurring: true, allowRecurringSplit: true, allowCustomRecurringSchedule: true, minDonation: 1, maxDonation: undefined, recurringPresets: [], currenciesWithRates: [] };
     try {
       const meta       = JSON.parse(sessionStorage.getItem("campaignData") || "{}");
       const goalsDates = meta.goalsDates ?? {};
@@ -58,6 +58,7 @@ export function useGiftAmountSchedule({
       return {
         suggestedAmounts:    normalizedSuggested,
         suggestedAmountsData: Array.isArray(meta.suggestedAmountsData) ? meta.suggestedAmountsData : [],
+        allowOneTime:        goalsDates.allowOneTimeDonations !== false,
         allowRecurring:      goalsDates.allowRecurringDonations ?? true,
         allowRecurringSplit: goalsDates.allowRecurringSplit     ?? true,
         allowCustomRecurringSchedule: goalsDates.allowCustomRecurringSchedule ?? true,
@@ -98,10 +99,20 @@ export function useGiftAmountSchedule({
   */
   const [paymentType, setPaymentType] = useState(() => {
     if (wantsRecurringLink) return "recurring";
-    if (linkPaymentType === "one-time") return "one-time";
+    if (allowOneTime && linkPaymentType === "one-time") return "one-time";
+    if (!allowOneTime && allowRecurring) return "recurring";
+    if (!allowRecurring) return "one-time";
     return data.paymentType ?? "one-time";
   });
   const isRecurring = paymentType === "recurring";
+
+  useEffect(() => {
+    if (!allowOneTime && allowRecurring && paymentType !== "recurring") {
+      setPaymentType("recurring");
+      update({ paymentType: "recurring" });
+    }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allowOneTime, allowRecurring, paymentType]);
 
   /*
     Query parameters outrank everything the session remembers: they are an explicit instruction
@@ -432,6 +443,7 @@ export function useGiftAmountSchedule({
     isEditMode,
     paymentType,
     isRecurring,
+    allowOneTime,
     allowRecurring,
     allowRecurringSplit,
     allowCustomRecurringSchedule,

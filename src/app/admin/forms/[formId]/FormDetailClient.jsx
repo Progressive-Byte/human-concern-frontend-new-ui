@@ -333,8 +333,11 @@ const FormDetailClient = () => {
     return Number.isFinite(n) && n > 0;
   });
   const allowOneTimeDonations = goals.allowOneTimeDonations !== false;
+  const allowRecurringDonations = Boolean(goals.allowRecurringDonations);
   const suggestedAmountError =
-    !isSimple && allowOneTimeDonations && !hasSuggestedAmount ? "Add at least one suggested amount." : "";
+    !isSimple && (allowOneTimeDonations || allowRecurringDonations) && !hasSuggestedAmount
+      ? "Add at least one suggested amount."
+      : "";
 
   const campaignId = String(meta?.campaignId || campaignIdParam || "");
   const displayName =

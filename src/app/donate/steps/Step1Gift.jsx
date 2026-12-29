@@ -77,6 +77,7 @@ const Step1Gift = ({ campaignSlug }) => {
     isEditMode,
     paymentType,
     isRecurring,
+    allowOneTime,
     allowRecurring,
     allowRecurringSplit,
     allowCustomRecurringSchedule,
@@ -464,7 +465,7 @@ const Step1Gift = ({ campaignSlug }) => {
           />
         </div>
 
-        {allowRecurring && (
+        {allowRecurring && allowOneTime && (
           <div className="flex flex-col">
             {/*
               The "How would you like to give?" heading was removed. The toggle names its own two

@@ -540,7 +540,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       errors.allowRecurringDonations = msg;
     }
 
-    if (oneTimeEnabled) {
+    if (oneTimeEnabled || recurringEnabled) {
       const suggestedItems = Array.isArray(suggestedAmounts) ? suggestedAmounts : [];
       const seenValues = new Set();
       let defaultAssigned = false;
@@ -821,7 +821,7 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
       // Always send the list while the feature is on, even when empty: omitting the key means
       // "leave unchanged" to the API, so deleting the last row would silently not stick (and the
       // post-save re-read would bring the rows back).
-      suggestedAmounts: oneTimeEnabled ? normalizedSuggested : undefined,
+      suggestedAmounts: normalizedSuggested,
       customNotes: normalizedNotes,
       allowRecurringDonations: Boolean(recurringEnabled),
       allowRecurringSplit: Boolean(allowRecurringSplit),
@@ -1156,23 +1156,23 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         <SettingsGroup>
           <SettingsRows>
             <SettingsRow
-              title="Allow one-time donations"
-              info="Let donors make a single payment."
-              control={
-                <Switch
-                  checked={allowOneTimeDonations}
-                  onCheckedChange={disabled ? () => {} : setAllowOneTimeDonations}
-                  disabled={disabled}
-                />
-              }
-            />
-            <SettingsRow
               title="Enable tipping"
               info="Allow donors to add a platform tip."
               control={
                 <Switch
                   checked={enableTipping}
                   onCheckedChange={disabled ? () => {} : setEnableTipping}
+                  disabled={disabled}
+                />
+              }
+            />
+            <SettingsRow
+              title="Allow one-time donations"
+              info="Let donors make a single payment."
+              control={
+                <Switch
+                  checked={allowOneTimeDonations}
+                  onCheckedChange={disabled ? () => {} : setAllowOneTimeDonations}
                   disabled={disabled}
                 />
               }
@@ -1221,10 +1221,9 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
         currencyLabel={primaryCurrency || selectedCurrencies.join(", ")}
         value={suggestedAmounts}
         onChange={setSuggestedAmounts}
-        disabled={disabled || !allowOneTimeDonations}
+        disabled={disabled}
         errors={shownSuggestedErrors}
-        required={Boolean(allowOneTimeDonations)}
-        extraInfo={!allowOneTimeDonations ? "These presets apply to one-time gifts. Turn on one-time donations above to edit them." : ""}
+        required={Boolean(allowOneTimeDonations || allowRecurringDonations)}
       />
       </>
       ) : null}
