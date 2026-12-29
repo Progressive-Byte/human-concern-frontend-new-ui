@@ -34,7 +34,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { CheckCircle2, ChevronLeft, ExternalLink, FileText, Lock, Maximize2, Minimize2, Monitor, Smartphone } from "lucide-react";
+import { CheckCircle2, ChevronLeft, ExternalLink, FileText, Lock, Maximize2, Minimize2, Monitor, RefreshCw, Smartphone } from "lucide-react";
 import { cn } from "cn";
 
 const TABS = [
@@ -1100,11 +1100,13 @@ const FormDetailClient = () => {
                         <Button
                           type="button"
                           variant="outline"
-                          size="sm"
+                          size="icon-sm"
                           onClick={() => refreshPreview(true)}
-                          className="min-h-11 sm:min-h-8"
+                          className="size-11 sm:size-7"
+                          aria-label="Refresh preview"
+                          title="Refresh preview"
                         >
-                          Refresh
+                          <RefreshCw className="size-4" />
                         </Button>
                       </div>
                     </div>

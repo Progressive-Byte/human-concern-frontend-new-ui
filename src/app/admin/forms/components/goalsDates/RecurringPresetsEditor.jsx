@@ -766,14 +766,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
             ) : isYearlyPreset && scheduleType === "date_range" ? (
               <div className="rounded-lg border border-border bg-background px-3 py-2.5 text-sm text-muted-foreground">
                 Runs once a year on{" "}
-                <span className="font-medium text-foreground">{formatPresetDayMonth(quickStart)}</span> from{" "}
-                <span className="font-medium text-foreground">{formatPresetDate(quickStart)}</span> until{" "}
-                {quickEnd ? (
-                  <span className="font-medium text-foreground">{formatPresetDate(quickEnd)}</span>
-                ) : (
-                  "cancelled"
-                )}
-                .
+                <span className="font-medium text-foreground">{formatPresetDayMonth(quickStart)}</span>.
               </div>
             ) : scheduleType === "date_range" ? (
               <DateRangeEditor
@@ -1182,7 +1175,7 @@ const RecurringPresetsEditor = ({
                           <div className="mb-2 text-xs font-semibold text-foreground">
                             Which day should the weekly preset start?
                           </div>
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+                          <div className="flex flex-wrap gap-2">
                             {WEEKDAYS.map((day) => {
                               const start = quickStartDate("weekly", { weekday: day.value, campaignStartDate });
                               const blocked = disabled || maxPresetsReached || afterFormEnd(start);
@@ -1193,12 +1186,12 @@ const RecurringPresetsEditor = ({
                                   variant="outline"
                                   onClick={() => addQuick("weekly", { weekday: day.value })}
                                   disabled={blocked}
-                                  className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
+                                  className="h-auto min-w-[88px] flex-1 basis-[88px] flex-col items-center gap-0.5 whitespace-normal px-3 py-2 text-center"
                                 >
                                   <span className="text-xs font-semibold text-foreground">{day.label}</span>
-                                  <span className="text-xs font-normal text-muted-foreground">
-                                    {blocked ? "After form end" : formatPresetDate(start)}
-                                  </span>
+                                  {blocked ? (
+                                    <span className="text-[10px] font-normal text-muted-foreground">After form end</span>
+                                  ) : null}
                                 </Button>
                               );
                             })}
@@ -1225,7 +1218,7 @@ const RecurringPresetsEditor = ({
                               as="span"
                             />
                           </div>
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 md:grid-cols-4">
+                          <div className="flex flex-wrap gap-2">
                             {MONTHS.map((month) => {
                               const start = quickStartDate("monthly", { month: month.value, campaignStartDate });
                               const blocked = disabled || maxPresetsReached || afterFormEnd(start);
@@ -1236,12 +1229,12 @@ const RecurringPresetsEditor = ({
                                   variant="outline"
                                   onClick={() => addQuick("monthly", { month: month.value })}
                                   disabled={blocked}
-                                  className="h-auto flex-col items-start gap-0.5 whitespace-normal px-3 py-2 text-left"
+                                  className="h-auto min-w-[112px] flex-1 basis-[112px] flex-col items-center gap-0.5 whitespace-normal px-3 py-2 text-center"
                                 >
                                   <span className="text-xs font-semibold text-foreground">{month.label}</span>
-                                  <span className="text-xs font-normal text-muted-foreground">
-                                    {blocked ? "After form end" : formatPresetDate(start)}
-                                  </span>
+                                  {blocked ? (
+                                    <span className="text-[10px] font-normal text-muted-foreground">After form end</span>
+                                  ) : null}
                                 </Button>
                               );
                             })}
