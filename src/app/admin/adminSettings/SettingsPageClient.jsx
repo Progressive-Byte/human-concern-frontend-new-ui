@@ -35,7 +35,7 @@ import {
   uploadAdminHomepageMedia,
 } from "@/services/admin";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ChevronLeft } from "lucide-react";
 import GeneralTab from "./components/tabs/GeneralTab";
 import NotificationsTab from "./components/tabs/NotificationsTab";
@@ -79,6 +79,20 @@ function diffList(prev, next) {
 }
 
 const tabs = ["general", "exchange-rates", "payment", "email", "notifications", "security", "branding", "homepage", "translation"];
+
+const UNSAVED_MESSAGE = "You have unsaved changes. Leave without saving?";
+
+const PAGE_HEADINGS = {
+  general: {
+    title: "General Settings",
+    subtitle: "Organization details, tipping, donation form fields, localization and integrations.",
+  },
+  homepage: {
+    title: "Homepage Settings",
+    subtitle: "Edit the text, images and links on your public homepage.",
+  },
+  default: { title: "Settings", subtitle: "Manage your platform settings and preferences" },
+};
 
 const SettingsPageClient = () => {
   const toast = useToast();
@@ -683,25 +697,39 @@ const SettingsPageClient = () => {
     [activeTab, general, generalInitial],
   );
 
+  const homepageDirty = useMemo(
+    () => activeTab === "homepage" && JSON.stringify(homepage) !== JSON.stringify(homepageInitial),
+    [activeTab, homepage, homepageInitial],
+  );
+  const hasUnsavedChanges = generalDirty || homepageDirty;
+
   useEffect(() => {
-    if (!generalDirty) return undefined;
+    if (!hasUnsavedChanges) return undefined;
     const handler = (event) => {
       event.preventDefault();
       event.returnValue = "";
     };
+    // Side menu links change the page without a browser reload, so ask here too.
+    const handleLinkClick = (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (!link || link.target === "_blank" || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (window.confirm(UNSAVED_MESSAGE)) return;
+      event.preventDefault();
+      event.stopPropagation();
+    };
     window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [generalDirty]);
+    document.addEventListener("click", handleLinkClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", handler);
+      document.removeEventListener("click", handleLinkClick, true);
+    };
+  }, [hasUnsavedChanges]);
 
-  const pageTitle = activeTab === "general" ? "General Settings" : "Settings";
-  const pageSubtitle =
-    activeTab === "general"
-      ? "Organization details, tipping, donation form fields, localization and integrations."
-      : "Manage your platform settings and preferences";
+  const { title: pageTitle, subtitle: pageSubtitle } = PAGE_HEADINGS[activeTab] || PAGE_HEADINGS.default;
 
   function goBackToSettings() {
-    if (generalDirty && typeof window !== "undefined") {
-      const leave = window.confirm("You have unsaved changes. Leave without saving?");
+    if (hasUnsavedChanges && typeof window !== "undefined") {
+      const leave = window.confirm(UNSAVED_MESSAGE);
       if (!leave) return;
     }
     router.push("/admin/settings");
@@ -727,6 +755,11 @@ const SettingsPageClient = () => {
         <div>
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-2xl font-semibold tracking-tight text-foreground">{pageTitle}</h1>
+            {activeTab === "homepage" ? (
+              <a href="/" target="_blank" rel="noreferrer" className={buttonVariants({ variant: "outline", size: "sm" })}>
+                View homepage
+              </a>
+            ) : null}
           </div>
           <p className="mt-2 text-sm text-muted-foreground">{pageSubtitle}</p>
         </div>
@@ -827,6 +860,7 @@ const SettingsPageClient = () => {
           value={homepage}
           onChange={setHomepage}
           loading={homepageLoading}
+          dirty={homepageDirty}
           saving={homepageSaving}
           onSave={saveHomepage}
           onUploadImage={uploadHomepageImage}
