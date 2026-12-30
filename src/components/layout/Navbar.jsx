@@ -30,9 +30,9 @@ const Navbar = () => {
 
   const showAuth = mounted && !loading;
   const displayName = user?.name || user?.firstName || "User";
-  // "Track Your Donation" is for guests only.
+  // Links hidden by the admin are skipped. "Track Your Donation" is for guests only.
   const visibleNavLinks = navLinks.filter(
-    (link) => !(isAuthenticated && String(link?.href || "") === "/track-donation")
+    (link) => link?.enabled !== false && !(isAuthenticated && String(link?.href || "") === "/track-donation")
   );
 
   return (

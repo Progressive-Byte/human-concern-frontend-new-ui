@@ -56,11 +56,11 @@ function Group({ value, title, subtitle, children }) {
   );
 }
 
-function EnabledRow({ enabled, onChange, disabled }) {
+function EnabledRow({ enabled, onChange, disabled, label = "Show this section" }) {
   return (
     <div className="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-4 py-3">
-      <span className="text-sm font-semibold text-foreground">Show this section</span>
-      <Switch aria-label="Show this section" checked={enabled} onCheckedChange={onChange} disabled={disabled} />
+      <span className="text-sm font-semibold text-foreground">{label}</span>
+      <Switch aria-label={label} checked={enabled} onCheckedChange={onChange} disabled={disabled} />
     </div>
   );
 }
@@ -447,13 +447,16 @@ const HomepageTab = ({ value, onChange, loading, saving, onSave, onUploadImage }
               items={header.navLinks}
               disabled={loading}
               max={10}
-              blank={{ label: "", href: "" }}
+              blank={{ label: "", href: "", enabled: true }}
               addLabel="Add link"
               onChange={(next) => set("header.navLinks", next)}
               renderRow={(row, setRow) => (
-                <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-                  <Input value={row.label || ""} disabled={loading} placeholder="Campaigns" onChange={(e) => setRow({ label: e.target.value })} />
-                  <Input value={row.href || ""} disabled={loading} placeholder="/campaigns" onChange={(e) => setRow({ href: e.target.value })} />
+                <div className="space-y-2">
+                  <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
+                    <Input value={row.label || ""} disabled={loading} placeholder="Campaigns" onChange={(e) => setRow({ label: e.target.value })} />
+                    <Input value={row.href || ""} disabled={loading} placeholder="/campaigns" onChange={(e) => setRow({ href: e.target.value })} />
+                  </div>
+                  <EnabledRow label="Show in menu" enabled={row.enabled !== false} onChange={(v) => setRow({ enabled: v })} disabled={loading} />
                 </div>
               )}
             />
