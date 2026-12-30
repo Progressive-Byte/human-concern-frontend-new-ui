@@ -41,6 +41,7 @@ import GeneralTab from "./components/tabs/GeneralTab";
 import NotificationsTab from "./components/tabs/NotificationsTab";
 import SecurityTab from "./components/tabs/SecurityTab";
 import BrandingTab from "./components/tabs/BrandingTab";
+import { resolveHomepageContent } from "@/utils/homepageDefaults";
 import HomepageTab from "./components/tabs/HomepageTab";
 import TranslationTab from "./components/tabs/TranslationTab";
 import PaymentTab from "./components/tabs/PaymentTab";
@@ -211,7 +212,8 @@ const SettingsPageClient = () => {
           const res = await getAdminSettingsHomepage();
           if (!alive) return;
           const data = normalizeObj(res);
-          const h = data?.homepage && typeof data.homepage === "object" ? data.homepage : data;
+          const h = resolveHomepageContent(data?.homepage && typeof data.homepage === "object" ? data.homepage : data);
+          // Show the same defaults the public site uses, so adding one link keeps the others.
           setHomepage(h);
           setHomepageInitial(h);
         }
@@ -486,7 +488,7 @@ const SettingsPageClient = () => {
       }
       const res = await updateAdminSettingsHomepage(payload);
       const data = normalizeObj(res);
-      const h = data?.homepage && typeof data.homepage === "object" ? data.homepage : data;
+      const h = resolveHomepageContent(data?.homepage && typeof data.homepage === "object" ? data.homepage : data);
       setHomepage(h);
       setHomepageInitial(h);
       toast.success("Saved");
