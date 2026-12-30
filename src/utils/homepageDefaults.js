@@ -93,6 +93,7 @@ export const HOMEPAGE_DEFAULTS = {
     navLinks: [
       { label: "Home", href: "/" },
       { label: "Campaigns", href: "/campaigns" },
+      { label: "Zakat Calculator", href: "/zakat-calculator" },
       { label: "Track Your Donation", href: "/track-donation" },
     ],
     noticeBar: {

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useHomepageContent } from "@/context/HomepageContentContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { resolveHomepageImage } from "@/utils/homepageDefaults";
 
 const overlay = "absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-in-out bg-gradient-to-br from-[#055A46]/10 to-transparent pointer-events-none z-[1]";
@@ -55,6 +57,20 @@ const CARD_LAYOUT = [
     imgClass: "w-full",
   },
 ];
+
+// The title may be translated, so the default Zakat image also marks the card.
+const isZakatCard = (card) =>
+  String(card?.title || "").trim().toLowerCase() === "zakat" || card?.image?.path === "/images/zakat.png";
+
+const ZakatLink = ({ card }) => {
+  const { t } = useLanguage();
+  if (!isZakatCard(card)) return null;
+  return (
+    <Link href="/zakat-calculator" className="relative z-[2] mt-3 inline-block text-[14px] xl:text-[16px] font-semibold text-[#EA3335] underline">
+      {t("zakat.cardLink", "Calculate your Zakat")}
+    </Link>
+  );
+};
 
 const WaysToGive = () => {
   const content = useHomepageContent();
@@ -124,6 +140,7 @@ const WaysToGive = () => {
                             <p className={`text-[13px] xl:text-[18px] md:text-[15px] font-semibold text-[#38383899] ${cfg.bodyText || ""}`}>
                                 {card.description}
                             </p>
+                            <ZakatLink card={card} />
                         </div>
                         <div className={cfg.imgWrap}>
                             <div className={cfg.imgBox} style={{ animationDelay: cfg.imgDelay }}>
@@ -142,6 +159,7 @@ const WaysToGive = () => {
                       <p className="text-[13px] lg:text-[18px] font-semibold text-[#38383899]">
                           {last.description}
                       </p>
+                      <ZakatLink card={last} />
                       </div>
                       <div className="flex-[0_0_auto] md:flex-1 flex items-end justify-center md:justify-end pt-2 md:pt-4 shrink-0 max-h-[200px] md:max-h-[260px] w-full md:w-auto self-end">
                       <div className="hc-float-soft-3 motion-reduce:animate-none w-full md:w-auto flex justify-center md:justify-end" style={{ animationDelay: "420ms" }}>
