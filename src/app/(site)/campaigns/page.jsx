@@ -309,7 +309,7 @@ const CampaignsPageInner = () => {
 
       {/* Hero banner */}
       <div className="relative z-10 overflow-visible bg-[url('/images/bg/cta-bg.png')] bg-cover bg-center bg-no-repeat w-full">
-        <div className="absolute inset-0 pointer-events-none opacity-70">
+        <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-70">
           <div className="absolute inset-0 hc-aurora" aria-hidden="true" />
         </div>
         <div className="max-w-[1611px] mx-auto pt-[140px] pb-[92px] px-4 sm:px-6">
