@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-function buildMenu({ isSelf, status }) {
+function buildMenu({ isSelf, status, canResetTwoFactor }) {
   const items = [{ key: "edit", label: "Edit" }];
 
   if (!isSelf) {
@@ -22,6 +22,7 @@ function buildMenu({ isSelf, status }) {
       items.push({ key: "activate", label: "Activate" });
     }
     items.push({ key: "reset-password", label: "Reset Password" });
+    if (canResetTwoFactor) items.push({ key: "reset-two-factor", label: "Reset two-factor" });
   }
 
   return items;
@@ -42,17 +43,31 @@ function getConfirmCopy(action) {
       confirmText: "Activate",
     };
   }
+  if (action === "reset-two-factor") {
+    return {
+      title: "Reset two-factor login?",
+      description: "Their app and backup codes will stop working. If two-factor login is on, they set up a new app at their next sign-in.",
+      confirmText: "Reset",
+    };
+  }
   return { title: "Confirm action", description: "", confirmText: "Confirm" };
 }
 
-const UserRowActions = ({ item, onEdit, onResetPassword, onSetStatus }) => {
+const UserRowActions = ({ item, onEdit, onResetPassword, onResetTwoFactor, onSetStatus }) => {
   const { admin } = useAdminAuth();
 
   const [confirmAction, setConfirmAction] = useState("");
   const [loading, setLoading] = useState(false);
 
   const isSelf = Boolean(admin?.id && item?.id && String(admin.id) === String(item.id));
-  const menu = useMemo(() => buildMenu({ isSelf, status: item?.status }), [isSelf, item?.status]);
+  // Only a super admin may reset a super admin. The API checks this too.
+  const targetIsSuperAdmin = Boolean(item?.roles?.some((role) => role.key === "super-admin"));
+  const canResetTwoFactor =
+    Boolean(item?.twoFactorConfigured) && (!targetIsSuperAdmin || Boolean(admin?.roles?.includes("super-admin")));
+  const menu = useMemo(
+    () => buildMenu({ isSelf, status: item?.status, canResetTwoFactor }),
+    [isSelf, item?.status, canResetTwoFactor],
+  );
 
   async function runAction(action) {
     if (!item?.id) return;
@@ -60,6 +75,7 @@ const UserRowActions = ({ item, onEdit, onResetPassword, onSetStatus }) => {
     try {
       if (action === "activate") await onSetStatus?.(item, "active");
       if (action === "deactivate") await onSetStatus?.(item, "disabled");
+      if (action === "reset-two-factor") await onResetTwoFactor?.(item);
     } finally {
       setLoading(false);
       setConfirmAction("");

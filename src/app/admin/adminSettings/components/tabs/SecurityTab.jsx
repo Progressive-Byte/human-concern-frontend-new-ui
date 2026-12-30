@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import { Shield } from "lucide-react";
 import SettingsSectionCard from "../SettingsSectionCard";
+import TwoFactorCard from "../TwoFactorCard";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -12,6 +14,7 @@ const SecurityTab = ({ value, onChange, loading, saving, passwordForm, onChangeP
   const v = value || {};
   const sessionTimeoutMinutes = v.sessionTimeoutMinutes ?? "";
   const twoFactorEnabled = Boolean(v.twoFactorEnabled);
+  const [appReady, setAppReady] = useState(false);
 
   const timeouts = [5, 10, 15, 30, 60, 120, 240, 480, 720, 1440];
 
@@ -22,15 +25,21 @@ const SecurityTab = ({ value, onChange, loading, saving, passwordForm, onChangeP
       subtitle="Configure security and authentication options"
     >
       <div className="space-y-6">
+        <TwoFactorCard onStatus={setAppReady} />
+
         <div className="flex items-center justify-between gap-6 border-b pb-5">
           <div className="min-w-0">
-            <div className="text-sm font-semibold text-foreground">Two-Factor Authentication</div>
-            <div className="mt-1 text-xs text-muted-foreground">Add an extra layer of security</div>
+            <div className="text-sm font-semibold text-foreground">Two-factor login for all admins</div>
+            <div className="mt-1 text-xs text-muted-foreground">
+              {appReady || twoFactorEnabled
+                ? "Every admin and super admin must enter a code from their phone app when they sign in."
+                : "Set up your own authenticator app first. Then you can turn this on."}
+            </div>
           </div>
           <Switch
-            aria-label="Two-Factor Authentication"
+            aria-label="Two-factor login for all admins"
             checked={twoFactorEnabled}
-            disabled={loading}
+            disabled={loading || (!appReady && !twoFactorEnabled)}
             onCheckedChange={(next) => onChange?.((prev) => ({ ...(prev || {}), twoFactorEnabled: Boolean(next) }))}
           />
         </div>

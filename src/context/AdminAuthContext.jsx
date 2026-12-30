@@ -15,16 +15,21 @@ export function AdminAuthProvider({ children }) {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
+  function completeLogin({ admin, accessToken }) {
+    clearAdminCache();
+    setCookie("adminToken", accessToken);
+    setAdmin(admin);
+    // Land on the first page this role may actually open.
+    router.push(firstAllowedAdminHref(admin) || "/admin");
+  }
+
+  // With two-factor login on, the answer has `twoFactor` and no token. The login page then asks
+  // for the code and calls `completeLogin`.
   async function login(credentials) {
     setLoading(true);
     try {
       const res = await apiAdminLogin(credentials);
-      const { admin, accessToken } = res.data;
-      clearAdminCache();
-      setCookie("adminToken", accessToken);
-      setAdmin(admin);
-      // Land on the first page this role may actually open.
-      router.push(firstAllowedAdminHref(admin) || "/admin");
+      if (!res.data.twoFactor) completeLogin(res.data);
       return res;
     } finally {
       setLoading(false);
@@ -70,7 +75,7 @@ export function AdminAuthProvider({ children }) {
   }, []);
 
   return (
-    <AdminAuthContext.Provider value={{ admin, loading, isAuthenticated: Boolean(admin), login, logout }}>
+    <AdminAuthContext.Provider value={{ admin, loading, isAuthenticated: Boolean(admin), login, completeLogin, logout }}>
       {children}
     </AdminAuthContext.Provider>
   );

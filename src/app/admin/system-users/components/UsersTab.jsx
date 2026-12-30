@@ -7,6 +7,7 @@ import {
   getAdminSystemUsers,
   activateAdminSystemUser,
   deactivateAdminSystemUser,
+  resetAdminSystemUserTwoFactor,
 } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { AlertIcon } from "@/components/common/SvgIcon";
@@ -44,6 +45,7 @@ function normalizeUser(raw) {
     email: String(raw?.email || ""),
     status: String(raw?.status || ""),
     lastLoginAt: raw?.lastLoginAt || null,
+    twoFactorConfigured: Boolean(raw?.twoFactorConfigured),
     roles: roles.map((r) => ({
       id: String(r?.id || r?._id || ""),
       key: String(r?.key || ""),
@@ -187,6 +189,16 @@ const UsersTab = () => {
     }
   }
 
+  async function handleResetTwoFactor(user) {
+    try {
+      await resetAdminSystemUserTwoFactor(user.id);
+      toast.success("Two-factor login reset");
+      refresh();
+    } catch (e) {
+      toast.error(e?.message || "Action failed.");
+    }
+  }
+
   const pagination = meta?.pagination || meta?.meta?.pagination || null;
 
   function setPage(next) {
@@ -241,6 +253,7 @@ const UsersTab = () => {
         onPageSizeChange={(next) => setFilters((prev) => ({ ...prev, page: "1", limit: String(next) }))}
         onEdit={openEdit}
         onResetPassword={openReset}
+        onResetTwoFactor={handleResetTwoFactor}
         onSetStatus={handleSetStatus}
       />
 

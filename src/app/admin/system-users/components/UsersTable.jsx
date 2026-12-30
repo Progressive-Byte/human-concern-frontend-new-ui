@@ -30,7 +30,7 @@ function formatDateTime(value) {
 }
 
 
-const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPageChange, onPageSizeChange, onEdit, onResetPassword, onSetStatus }) => {
+const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPageChange, onPageSizeChange, onEdit, onResetPassword, onResetTwoFactor, onSetStatus }) => {
   const rows = Array.isArray(items) ? items : [];
   const page = Number(pagination?.page || 1);
   const totalPages = Number(pagination?.totalPages || 1);
@@ -96,6 +96,7 @@ const UsersTable = ({ items, loading, pagination, onPrevPage, onNextPage, onPage
                     item={item}
                     onEdit={onEdit}
                     onResetPassword={onResetPassword}
+                    onResetTwoFactor={onResetTwoFactor}
                     onSetStatus={onSetStatus}
                   />
                 </AdminTableActionCell>

@@ -4,10 +4,12 @@ import { useState } from "react";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
+import { adminStartTwoFactorSetup } from "@/services/adminAuthService";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import TwoFactorStep from "./TwoFactorStep";
 
 function validate(values) {
   const errors = {};
@@ -21,7 +23,7 @@ function validate(values) {
 }
 
 const AdminLoginPage = () => {
-  const { login } = useAdminAuth();
+  const { login, completeLogin } = useAdminAuth();
 
   const [values, setValues] = useState({ email: "", password: "" });
   const [touched, setTouched] = useState({});
@@ -29,6 +31,7 @@ const AdminLoginPage = () => {
   const [serverError, setServerError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [twoFactor, setTwoFactor] = useState(null);
 
   function handleChange(e) {
     const { name, value } = e.target;
@@ -53,7 +56,14 @@ const AdminLoginPage = () => {
     setIsLoading(true);
     setServerError("");
     try {
-      await login({ email: values.email, password: values.password });
+      const res = await login({ email: values.email, password: values.password });
+      const step = res.data.twoFactor;
+      if (!step) return;
+      // First time: get the QR code before the next screen opens.
+      const setup = step.setupRequired
+        ? (await adminStartTwoFactorSetup({ challengeToken: step.challengeToken })).data
+        : null;
+      setTwoFactor({ ...step, setup });
     } catch (err) {
       setServerError(err.message || "Login failed. Please check your credentials.");
     } finally {
@@ -62,6 +72,20 @@ const AdminLoginPage = () => {
   }
 
   const fieldError = (name) => (touched[name] ? errors[name] : undefined);
+
+  if (twoFactor) {
+    return (
+      <TwoFactorStep
+        twoFactor={twoFactor}
+        onDone={completeLogin}
+        onBack={() => {
+          setTwoFactor(null);
+          setValues((prev) => ({ ...prev, password: "" }));
+          setTouched({});
+        }}
+      />
+    );
+  }
 
   return (
     <div>

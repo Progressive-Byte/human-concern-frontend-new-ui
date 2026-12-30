@@ -1161,6 +1161,10 @@ export function deactivateAdminSystemUser(userId) {
   return adminApiRequest(`/admin/system-users/${userId}/deactivate`, { method: "POST" });
 }
 
+export function resetAdminSystemUserTwoFactor(userId) {
+  return adminApiRequest(`/admin/system-users/${userId}/reset-two-factor`, { method: "POST" });
+}
+
 export function resetAdminSystemUserPassword(userId, newPassword) {
   return adminApiRequest(`/admin/system-users/${userId}/reset-password`, {
     method: "POST",
