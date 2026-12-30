@@ -19,6 +19,7 @@ import CampaignGoalChart from "./components/CampaignGoalChart";
 import CampaignBreakdownsSection from "./components/CampaignBreakdownsSection";
 import CampaignDonorsSection from "./components/CampaignDonorsSection";
 import CampaignFormsTab from "./components/CampaignFormsTab";
+import CampaignUpdatesTab from "./components/CampaignUpdatesTab";
 import TrendChart from "@/app/admin/components/reports/TrendChart";
 import FundPerformanceSection from "@/app/admin/components/reports/FundPerformanceSection";
 import ThankYouAppealsClient from "@/app/admin/forms/thank-you-appeals/ThankYouAppealsClient";
@@ -34,6 +35,7 @@ import { ChevronLeft, Copy } from "lucide-react";
 const TABS = [
   { value: "overview", label: "Overview" },
   { value: "forms", label: "Forms" },
+  { value: "updates", label: "Updates" },
   { value: "thank-you", label: "Thank-you Appeals" },
 ];
 
@@ -67,7 +69,7 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("tab");
-    if (["overview", "forms", "thank-you"].includes(requested)) setTab(requested);
+    if (TABS.some((item) => item.value === requested)) setTab(requested);
   }, []);
 
   const status = data?.status;
@@ -360,6 +362,10 @@ const AdminCampaignDetailsPage = ({ params }) => {
 
         <TabsContent value="forms" className="pt-2">
           <CampaignFormsTab campaignId={campaignId} />
+        </TabsContent>
+
+        <TabsContent value="updates" className="pt-2">
+          <CampaignUpdatesTab campaignId={campaignId} />
         </TabsContent>
 
         <TabsContent value="thank-you" className="pt-2">

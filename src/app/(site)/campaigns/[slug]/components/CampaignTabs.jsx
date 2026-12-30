@@ -2,18 +2,19 @@
 
 import { useState } from "react";
 import { CircleCheckIcon } from "@/components/common/SvgIcon";
+import { siteUrl } from "@/utils/constants";
 import { sanitizeHtml } from "@/utils/richText";
-
-const TABS = ["About", "Updates", "Donors"];
 
 const CampaignTabs = ({ campaign }) => {
   const [activeTab, setActiveTab] = useState("About");
+  const updates = campaign.updates ?? [];
+  const tabs = updates.length > 0 ? ["About", "Updates", "Donors"] : ["About", "Donors"];
 
   return (
     <div>
       {/* Tab bar */}
       <div className="flex flex-wrap gap-x-6 gap-y-2 border-b border-gray-200 mb-6">
-        {TABS.map((tab) => (
+        {tabs.map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -79,7 +80,28 @@ const CampaignTabs = ({ campaign }) => {
 
       {/* Updates */}
       {activeTab === "Updates" && (
-        <p className="text-sm sm:text-[16px] text-[#737373]">No updates yet.</p>
+        <ul className="flex flex-col gap-6 sm:gap-8">
+          {updates.map((update) => (
+            <li key={update.id} className="border-b border-[#EBEBEB] pb-6 sm:pb-8 last:border-b-0">
+              <p className="text-[13px] text-[#737373]">
+                {new Date(update.publishedAt).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })}
+              </p>
+              <h3 className="mt-1 break-words text-lg sm:text-[20px] font-bold text-[#383838]">{update.title}</h3>
+              {update.imagePath && (
+                <img
+                  src={`${siteUrl}${update.imagePath}`}
+                  alt=""
+                  loading="lazy"
+                  className="mt-3 max-h-[480px] w-full rounded-xl object-cover"
+                />
+              )}
+              <div
+                className="hc-rich-text mt-3 break-words text-[15px] sm:text-[17px] text-[#383838] leading-relaxed"
+                dangerouslySetInnerHTML={{ __html: sanitizeHtml(update.body) }}
+              />
+            </li>
+          ))}
+        </ul>
       )}
 
       {/* Donors */}

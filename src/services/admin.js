@@ -53,6 +53,36 @@ export function restoreAdminCampaign(campaignId) {
   return adminApiRequest(`/admin/campaigns/${campaignId}/restore`, { method: "POST" });
 }
 
+export function getAdminCampaignUpdates(campaignId) {
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates`, { method: "GET", cache: "no-store" });
+}
+
+export function createAdminCampaignUpdate(campaignId, payload) {
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates`, { method: "POST", body: JSON.stringify(payload) });
+}
+
+export function editAdminCampaignUpdate(campaignId, updateId, payload) {
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates/${updateId}`, { method: "PATCH", body: JSON.stringify(payload) });
+}
+
+export function publishAdminCampaignUpdate(campaignId, updateId) {
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates/${updateId}/publish`, { method: "POST" });
+}
+
+export function unpublishAdminCampaignUpdate(campaignId, updateId) {
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates/${updateId}/unpublish`, { method: "POST" });
+}
+
+export function deleteAdminCampaignUpdate(campaignId, updateId) {
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates/${updateId}`, { method: "DELETE" });
+}
+
+export function uploadAdminCampaignUpdateImage(campaignId, file) {
+  const body = new FormData();
+  body.append("file", file);
+  return adminApiRequest(`/admin/campaigns/${campaignId}/updates/image`, { method: "POST", body });
+}
+
 // -----------------------------
 // Forms
 // -----------------------------
