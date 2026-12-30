@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Shield } from "lucide-react";
 import SettingsSectionCard from "../SettingsSectionCard";
 import TwoFactorCard from "../TwoFactorCard";
+import TwoFactorReset from "../TwoFactorReset";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -15,6 +16,7 @@ const SecurityTab = ({ value, onChange, loading, saving, passwordForm, onChangeP
   const sessionTimeoutMinutes = v.sessionTimeoutMinutes ?? "";
   const twoFactorEnabled = Boolean(v.twoFactorEnabled);
   const [appReady, setAppReady] = useState(false);
+  const [resetCount, setResetCount] = useState(0);
 
   const timeouts = [5, 10, 15, 30, 60, 120, 240, 480, 720, 1440];
 
@@ -25,7 +27,8 @@ const SecurityTab = ({ value, onChange, loading, saving, passwordForm, onChangeP
       subtitle="Configure security and authentication options"
     >
       <div className="space-y-6">
-        <TwoFactorCard onStatus={setAppReady} />
+        {/* A new key loads the status again after a reset. */}
+        <TwoFactorCard key={resetCount} onStatus={setAppReady} />
 
         <div className="flex items-center justify-between gap-6 border-b pb-5">
           <div className="min-w-0">
@@ -43,6 +46,8 @@ const SecurityTab = ({ value, onChange, loading, saving, passwordForm, onChangeP
             onCheckedChange={(next) => onChange?.((prev) => ({ ...(prev || {}), twoFactorEnabled: Boolean(next) }))}
           />
         </div>
+
+        <TwoFactorReset onReset={() => setResetCount((n) => n + 1)} />
 
         <div className="flex flex-col gap-3 border-b pb-5 md:flex-row md:items-center md:justify-between">
           <div className="min-w-0">

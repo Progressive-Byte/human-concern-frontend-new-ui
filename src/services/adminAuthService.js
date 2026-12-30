@@ -16,6 +16,10 @@ export function adminConfirmTwoFactorSetup(payload) {
   return adminApiRequest("/admin/auth/two-factor/setup/confirm", { method: "POST", body: JSON.stringify(payload) });
 }
 
+export function adminResetTwoFactorGroup(payload) {
+  return adminApiRequest("/admin/auth/two-factor/reset-group", { method: "POST", body: JSON.stringify(payload) });
+}
+
 export function adminGetTwoFactorStatus() {
   return adminApiRequest("/admin/auth/two-factor/status", { method: "GET", cache: "no-store" });
 }
