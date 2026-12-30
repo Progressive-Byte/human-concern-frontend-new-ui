@@ -161,7 +161,7 @@ const FormWizardShell = ({
                 </p>
                 {statusKey === "published" && onMoveToDraft ? (
                   <Button type="button" variant="outline" size="sm" onClick={() => setMoveOpen(true)}>
-                    Move to Draft
+                    Move to Draft and Edit
                   </Button>
                 ) : null}
               </div>
@@ -178,6 +178,7 @@ const FormWizardShell = ({
             )}
           </div>
         ) : (
+        <>
         <header className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
@@ -190,7 +191,7 @@ const FormWizardShell = ({
             </div>
             <p className="mt-1 text-sm leading-snug text-muted-foreground">
               {statusKey === "published"
-                ? "Published forms are read-only here. Move the form to Draft to edit."
+                ? "Published forms are read-only."
                 : statusKey === "archived"
                 ? "Archived forms are read-only here."
                 : (
@@ -215,6 +216,23 @@ const FormWizardShell = ({
             <SaveStatusChip state={guard?.saveState} />
           )}
         </header>
+
+        {statusKey === "published" && onMoveToDraft ? (
+          <div className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">This form is live.</span>{" "}
+              Move it to Draft to edit it. Donors will not see it until you publish again.
+            </p>
+            <Button
+              type="button"
+              onClick={() => setMoveOpen(true)}
+              className="shrink-0 max-sm:w-full"
+            >
+              Move to Draft and Edit
+            </Button>
+          </div>
+        ) : null}
+        </>
         )}
 
         <div className="flex items-start gap-4 lg:gap-6">
@@ -311,7 +329,7 @@ const FormWizardShell = ({
         open={moveOpen}
         title="Move this form to Draft?"
         description="Donors will no longer see it until you publish again. This unlocks the form for editing."
-        confirmText="Move to Draft"
+        confirmText="Move to Draft and Edit"
         cancelText="Cancel"
         loading={moving}
         onConfirm={confirmMoveToDraft}

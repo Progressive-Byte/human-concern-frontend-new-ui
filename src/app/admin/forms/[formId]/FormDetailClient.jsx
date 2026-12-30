@@ -8,7 +8,10 @@ import {
   getAdminFormById,
   getAdminFormReview,
   getAdminFormSimple,
+  unpublishAdminForm,
 } from "@/services/admin";
+import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
+import ConfirmDialog from "@/app/admin/campaigns/components/ConfirmDialog";
 import { formatCurrency } from "@/utils/helpers";
 import StatusPill from "../components/StatusPill";
 import SimpleFormPageClient from "../simple/new/SimpleFormPageClient";
@@ -260,7 +263,10 @@ const FormDetailClient = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [createdFormId, setCreatedFormId] = useState("");
+  const [moveOpen, setMoveOpen] = useState(false);
+  const [moving, setMoving] = useState(false);
   const refreshTimerRef = useRef(null);
+  const toast = useToast();
 
   const formId = routeFormId || String(searchParams.get("formId") || "") || createdFormId;
   const basePath = isCreate ? "/admin/forms/new" : `/admin/forms/${routeFormId}`;
@@ -628,6 +634,22 @@ const FormDetailClient = () => {
     }, 300);
   }
 
+  async function moveToDraft() {
+    if (!formId) return;
+    setMoving(true);
+    try {
+      await unpublishAdminForm(formId);
+      setMeta((prev) => (prev ? { ...prev, status: "draft" } : prev));
+      setMoveOpen(false);
+      toast.success("Form moved to Draft. You can edit it now.");
+      refreshDetailsState(formId);
+    } catch (e) {
+      toast.error(e?.message || "Could not move this form to Draft.");
+    } finally {
+      setMoving(false);
+    }
+  }
+
   function handleFormCreated(nextFormId) {
     const id = String(nextFormId || "").trim();
     if (!isCreate || !id) return;
@@ -749,6 +771,22 @@ const FormDetailClient = () => {
           ) : null}
         </p>
       </div>
+
+      {!isSimple && formStatus === "published" && formId && (tab === "overview" || tab === "details") ? (
+        <div className="flex flex-col gap-3 rounded-lg border bg-card px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">This form is live.</span>{" "}
+            Move it to Draft to edit it. Donors will not see it until you publish again.
+          </p>
+          <Button
+            type="button"
+            onClick={() => setMoveOpen(true)}
+            className="shrink-0 max-sm:w-full"
+          >
+            Move to Draft and Edit
+          </Button>
+        </div>
+      ) : null}
 
       {error ? (
         <Alert variant="destructive">
@@ -1156,6 +1194,19 @@ const FormDetailClient = () => {
           )}
         </TabsContent>
       </Tabs>
+
+      <ConfirmDialog
+        open={moveOpen}
+        title="Move this form to Draft?"
+        description="Donors will no longer see it until you publish again. This unlocks the form for editing."
+        confirmText="Move to Draft and Edit"
+        cancelText="Cancel"
+        loading={moving}
+        onConfirm={moveToDraft}
+        onClose={() => {
+          if (!moving) setMoveOpen(false);
+        }}
+      />
     </main>
   );
 };
