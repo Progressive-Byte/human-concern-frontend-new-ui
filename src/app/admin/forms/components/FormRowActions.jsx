@@ -24,6 +24,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { archiveAdminForm, publishAdminForm, restoreAdminForm, unpublishAdminForm } from "@/services/admin";
 import { hcusaSiteUrl, home } from "@/utils/constants";
+import QrCodeDialog from "./QrCodeDialog";
 
 function buildMenu(status, formKind) {
   const s = String(status || "").toLowerCase();
@@ -33,6 +34,7 @@ function buildMenu(status, formKind) {
   // The public link only resolves once the form is published. A simple form opens on the HCUSA
   // site's standalone page; a complex one on this platform's own campaign page.
   items.push({ key: "copyUrl", label: "Copy Form URL", disabled: s !== "published" });
+  items.push({ key: "qrCode", label: "QR Code", disabled: s !== "published" });
   // Only a simple form has an embed page; the complex wizard is not built to sit in an iframe.
   if (formKind === "simple") {
     items.push({ key: "embed", label: "Embed Code", disabled: s !== "published" });
@@ -58,6 +60,7 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
 
   const [confirmAction, setConfirmAction] = useState("");
   const [embedOpen, setEmbedOpen] = useState(false);
+  const [qrOpen, setQrOpen] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const id = item?.id || item?.formId || item?._id;
@@ -75,17 +78,22 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
    * A simple form is drawn by the HCUSA site, on its standalone page: {hcusaSiteUrl}/donate/form.
    * `siteUrl` is the API and would be wrong for both.
    */
-  async function copyFormUrl() {
+  function buildFormUrl() {
     const slug = String(item?.slug || "").trim();
-    if (!slug) {
+    if (!slug) return "";
+
+    return formKind === "simple"
+      ? `${hcusaSiteUrl}/donate/form?slug=${encodeURIComponent(slug)}`
+      : `${home}/${encodeURIComponent(slug)}/1`;
+  }
+
+  async function copyFormUrl() {
+    const url = buildFormUrl();
+    if (!url) {
       toast.error("This form has no public link yet.");
       return;
     }
 
-    const url =
-      formKind === "simple"
-        ? `${hcusaSiteUrl}/donate/form?slug=${encodeURIComponent(slug)}`
-        : `${home}/${encodeURIComponent(slug)}/1`;
     try {
       await navigator.clipboard.writeText(url);
       toast.success("Form URL copied");
@@ -223,6 +231,11 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
                   copyFormUrl();
                   return;
                 }
+                if (m.key === "qrCode") {
+                  if (buildFormUrl()) setQrOpen(true);
+                  else toast.error("This form has no public link yet.");
+                  return;
+                }
                 if (m.key === "embed") {
                   setEmbedOpen(true);
                   return;
@@ -245,6 +258,15 @@ const FormRowActions = ({ item, onRefresh, campaignIdFilter = "" }) => {
         onClose={() => setConfirmAction("")}
         onConfirm={() => runAction(confirmAction)}
       />
+
+      {qrOpen ? (
+        <QrCodeDialog
+          formUrl={buildFormUrl()}
+          formName={item?.basics?.public?.displayName || item?.public?.displayName || item?.name || "Donate"}
+          slug={String(item?.slug || "").trim()}
+          onClose={() => setQrOpen(false)}
+        />
+      ) : null}
 
       <Dialog open={embedOpen} onOpenChange={setEmbedOpen}>
         <DialogContent className="sm:max-w-[560px]">
