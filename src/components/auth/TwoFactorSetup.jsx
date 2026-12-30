@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { adminConfirmTwoFactorSetup } from "@/services/adminAuthService";
+import { getTwoFactorCodeError } from "@/utils/twoFactorCode";
 
 function BackupCodes({ codes, onDone }) {
   const [saved, setSaved] = useState(false);
@@ -66,6 +67,11 @@ const TwoFactorSetup = ({ setup, challengeToken, onDone }) => {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const codeError = getTwoFactorCodeError(code, "app");
+    if (codeError) {
+      setError(codeError);
+      return;
+    }
     setLoading(true);
     setError("");
     try {

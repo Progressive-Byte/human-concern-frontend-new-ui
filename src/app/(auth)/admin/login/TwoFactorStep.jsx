@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import TwoFactorSetup from "@/components/auth/TwoFactorSetup";
 import { adminVerifyTwoFactor } from "@/services/adminAuthService";
+import { getTwoFactorCodeError } from "@/utils/twoFactorCode";
 
 function CodeForm({ challengeToken, onDone }) {
   const [useBackup, setUseBackup] = useState(false);
@@ -16,6 +17,11 @@ function CodeForm({ challengeToken, onDone }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    const codeError = getTwoFactorCodeError(code, useBackup ? "backup" : "app");
+    if (codeError) {
+      setError(codeError);
+      return;
+    }
     setLoading(true);
     setError("");
     try {

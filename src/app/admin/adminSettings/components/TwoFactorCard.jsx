@@ -15,6 +15,7 @@ import {
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { adminGetTwoFactorStatus, adminStartTwoFactorSetup } from "@/services/adminAuthService";
+import { getTwoFactorCodeError } from "@/utils/twoFactorCode";
 
 /** The signed-in admin's own authenticator app. `onStatus` tells the parent if an app is set up. */
 const TwoFactorCard = ({ onStatus }) => {
@@ -62,6 +63,11 @@ const TwoFactorCard = ({ onStatus }) => {
 
   async function handleStart(e) {
     e.preventDefault();
+    const codeError = configured ? getTwoFactorCodeError(code, "any") : "";
+    if (codeError) {
+      setError(codeError);
+      return;
+    }
     setLoading(true);
     setError("");
     try {
