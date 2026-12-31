@@ -77,28 +77,33 @@ function SortableHead({ label, field, align = "left", sort, order, onSort }) {
   );
 }
 
-const RING_RADIUS = 15;
+const RING_RADIUS = 18;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 function ProgressRing({ percent }) {
   const filled = Math.max(0, Math.min(100, percent));
 
   return (
-    <svg viewBox="0 0 36 36" className="size-6 shrink-0 -rotate-90" aria-hidden="true">
-      <circle cx="18" cy="18" r={RING_RADIUS} fill="none" strokeWidth="5" className="stroke-muted" />
-      {filled > 0 ? (
-        <circle
-          cx="18"
-          cy="18"
-          r={RING_RADIUS}
-          fill="none"
-          strokeWidth="5"
-          strokeLinecap="round"
-          strokeDasharray={`${(filled / 100) * RING_LENGTH} ${RING_LENGTH}`}
-          className="stroke-primary"
-        />
-      ) : null}
-    </svg>
+    <span className="relative inline-flex size-10 shrink-0 items-center justify-center" aria-hidden="true">
+      <svg viewBox="0 0 40 40" className="absolute inset-0 size-full -rotate-90">
+        <circle cx="20" cy="20" r={RING_RADIUS} fill="none" strokeWidth="3" className="stroke-muted" />
+        {filled > 0 ? (
+          <circle
+            cx="20"
+            cy="20"
+            r={RING_RADIUS}
+            fill="none"
+            strokeWidth="3"
+            strokeLinecap="round"
+            strokeDasharray={`${(filled / 100) * RING_LENGTH} ${RING_LENGTH}`}
+            className="stroke-primary"
+          />
+        ) : null}
+      </svg>
+      <span className="relative text-[10px] font-medium leading-none text-foreground">
+        {percent > 999 ? "999+" : `${percent}%`}
+      </span>
+    </span>
   );
 }
 
