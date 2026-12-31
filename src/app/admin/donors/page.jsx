@@ -68,9 +68,19 @@ const DEFAULT_FILTERS = {
   type: "",
   campaignId: "",
   formId: "",
+  recurring: "",
+  minTotal: "",
+  maxTotal: "",
+  lastDonation: "",
 };
 
 const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
+
+// The amount box can hold a half-typed number such as "12.", which the API refuses.
+function toAmountParam(value) {
+  const amount = Number(value);
+  return value !== "" && Number.isFinite(amount) && amount >= 0 ? String(amount) : "";
+}
 
 function normalizeDonor(raw) {
   const key = String(raw?.key || raw?.donorKey || raw?.id || raw?._id || "");
@@ -99,6 +109,8 @@ const AdminDonorsPage = () => {
   const [filters, setFilters] = useState(() => ({ ...DEFAULT_FILTERS }));
   const [urlReady, setUrlReady] = useState(false);
   const debouncedQ = useDebouncedValue(filters.q, 300);
+  const minTotal = useDebouncedValue(toAmountParam(filters.minTotal), 300);
+  const maxTotal = useDebouncedValue(toAmountParam(filters.maxTotal), 300);
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -214,6 +226,10 @@ const AdminDonorsPage = () => {
           type: filters.type,
           campaignId: filters.campaignId || undefined,
           formId: filters.formId || undefined,
+          recurring: filters.recurring,
+          minTotal,
+          maxTotal,
+          lastDonation: filters.lastDonation,
         });
 
         if (!alive) return;
@@ -237,7 +253,7 @@ const AdminDonorsPage = () => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, filters.campaignId, filters.formId, refreshKey, urlReady]);
+  }, [filters.page, filters.limit, filters.sort, filters.order, debouncedQ, filters.status, filters.type, filters.campaignId, filters.formId, filters.recurring, minTotal, maxTotal, filters.lastDonation, refreshKey, urlReady]);
 
 
   const returnQuery = useMemo(() => {
@@ -258,6 +274,10 @@ const AdminDonorsPage = () => {
     filters.type ||
     filters.campaignId ||
     filters.formId ||
+    filters.recurring ||
+    filters.minTotal ||
+    filters.maxTotal ||
+    filters.lastDonation ||
     filters.sort !== DEFAULT_FILTERS.sort ||
     filters.order !== DEFAULT_FILTERS.order
   );
@@ -352,6 +372,8 @@ const AdminDonorsPage = () => {
           });
         }}
         onChangeForm={(next) => setFilters((prev) => ({ ...prev, page: "1", formId: String(next || "") }))}
+        moreFilters={filters}
+        onChangeMoreFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch, page: "1" }))}
         onChangeSort={(field, order) =>
           setFilters((prev) => ({ ...prev, page: "1", sort: field, order }))
         }

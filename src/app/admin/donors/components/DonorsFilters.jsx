@@ -7,6 +7,7 @@ import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import FilterSelectPill from "@/app/admin/finance/analytics/FilterSelectPill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import DonorsMoreFilters from "./DonorsMoreFilters";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
@@ -40,12 +41,14 @@ const DonorsFilters = ({
   campaigns = [],
   forms = [],
   campaignsLoading = false,
+  moreFilters,
   hasActiveFilters = false,
   onChangeQ,
   onChangeStatus,
   onChangeType,
   onChangeCampaign,
   onChangeForm,
+  onChangeMoreFilters,
   onChangeSort,
   onClearFilters,
 }) => {
@@ -157,9 +160,11 @@ const DonorsFilters = ({
             disabled={campaignsLoading}
             className="h-8 w-[160px]"
           />
-
-          {clearButton}
         </div>
+
+        <DonorsMoreFilters values={moreFilters} onChange={onChangeMoreFilters} />
+
+        {clearButton ? <div className="hidden sm:block">{clearButton}</div> : null}
       </div>
 
       <div className="hidden shrink-0 items-center gap-2 sm:flex">

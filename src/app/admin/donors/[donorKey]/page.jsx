@@ -73,7 +73,21 @@ const AdminDonorDetailPage = () => {
     if (typeof window !== "undefined") {
       const current = new URLSearchParams(window.location.search);
       const sp = new URLSearchParams();
-      ["q", "status", "type", "sort", "order", "page", "limit"].forEach((key) => {
+      [
+        "q",
+        "status",
+        "type",
+        "campaignId",
+        "formId",
+        "recurring",
+        "minTotal",
+        "maxTotal",
+        "lastDonation",
+        "sort",
+        "order",
+        "page",
+        "limit",
+      ].forEach((key) => {
         const value = current.get(key);
         if (value) sp.set(key, value);
       });
