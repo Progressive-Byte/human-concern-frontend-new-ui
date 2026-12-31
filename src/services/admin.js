@@ -8,7 +8,7 @@ import { apiBase } from "@/utils/constants";
 // -----------------------------
 // Campaigns
 // -----------------------------
-export function getAdminCampaigns({ page, limit, sort, order, q, status, options } = {}) {
+export function getAdminCampaigns({ page, limit, sort, order, q, status, options, ...filters } = {}) {
   const params = new URLSearchParams();
 
   if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
@@ -18,6 +18,9 @@ export function getAdminCampaigns({ page, limit, sort, order, q, status, options
   if (typeof q === "string" && q.trim()) params.set("q", q.trim());
   if (typeof status === "string" && status.trim()) params.set("status", status.trim());
   if (options === true || options === "true") params.set("options", "true");
+  for (const key of ["designationId", "causeId", "zakat", "formKind", "goal", "createdFrom", "createdTo"]) {
+    if (filters[key]) params.set(key, String(filters[key]));
+  }
 
   const query = params.toString();
   const endpoint = query ? `/admin/campaigns?${query}` : "/admin/campaigns";

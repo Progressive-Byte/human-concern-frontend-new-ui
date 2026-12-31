@@ -4,9 +4,11 @@ import { Search, X } from "lucide-react";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import AdminSelect from "@/app/admin/components/AdminSelect";
+import FilterMultiSelectPill from "@/app/admin/finance/analytics/FilterMultiSelectPill";
 import FilterSelectPill from "@/app/admin/finance/analytics/FilterSelectPill";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import CampaignsMoreFilters from "./CampaignsMoreFilters";
 
 const MOBILE_SORT_OPTIONS = [
   { value: "createdAt:desc", label: "Newest first" },
@@ -24,11 +26,17 @@ const STATUS_OPTIONS = [
   { value: "archived", label: "Archived" },
 ];
 
+const toList = (value) => String(value || "").split(",").filter(Boolean);
+
 const CampaignsFilters = ({
   q,
   status,
   onChangeQ,
   onChangeStatus,
+  filters,
+  designationOptions = [],
+  causeOptions = [],
+  onChangeFilters,
   hasActiveFilters = false,
   onClearFilters,
   sort = "createdAt",
@@ -81,6 +89,37 @@ const CampaignsFilters = ({
         options={STATUS_OPTIONS}
       />
     </div>
+
+    {designationOptions.length ? (
+      <div className="hidden sm:inline-flex">
+        <FilterMultiSelectPill
+          label="Designation"
+          values={toList(filters.designationId)}
+          options={designationOptions}
+          allOptionLabel="All designations"
+          onChange={(next) => onChangeFilters?.({ designationId: next.join(",") })}
+        />
+      </div>
+    ) : null}
+
+    {causeOptions.length ? (
+      <div className="hidden sm:inline-flex">
+        <FilterMultiSelectPill
+          label="Cause"
+          values={toList(filters.causeId)}
+          options={causeOptions}
+          allOptionLabel="All causes"
+          onChange={(next) => onChangeFilters?.({ causeId: next.join(",") })}
+        />
+      </div>
+    ) : null}
+
+    <CampaignsMoreFilters
+      filters={filters}
+      designationOptions={designationOptions}
+      causeOptions={causeOptions}
+      onChange={onChangeFilters}
+    />
 
     {hasActiveFilters ? (
       <Button
