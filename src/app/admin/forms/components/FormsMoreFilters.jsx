@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SlidersHorizontal } from "lucide-react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import { getAdminCauses, getAdminDesignations } from "@/services/admin";
-import AdminSelect from "@/app/admin/components/AdminSelect";
+import { filterTriggerClass } from "@/app/admin/components/filterTriggerClass";
 import FilterMultiSelectPill from "@/app/admin/finance/analytics/FilterMultiSelectPill";
-import { buttonVariants } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import FilterSelectPill from "@/app/admin/finance/analytics/FilterSelectPill";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 const ZAKAT_OPTIONS = [
   { value: "", label: "All forms" },
-  { value: "true", label: "Zakat eligible" },
+  { value: "true", label: "Eligible only" },
 ];
+
+// Fills the row and pushes the arrow to the right edge.
+const FULL_WIDTH = "w-full justify-start [&>*:last-child]:ml-auto";
 
 const toList = (value) => String(value || "").split(",").filter(Boolean);
 
@@ -49,53 +51,45 @@ const FormsMoreFilters = ({ designationId, causeId, zakat, onChange }) => {
     <Popover>
       <PopoverTrigger
         type="button"
-        className={buttonVariants({
-          variant: "outline",
-          size: "sm",
-          className: "h-8 gap-1.5 rounded-lg text-xs",
-        })}
+        className={filterTriggerClass}
       >
-        <SlidersHorizontal className="size-3.5" />
+        <SlidersHorizontal className="size-4 text-muted-foreground" />
         More filters
         {activeCount ? (
           <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
             {activeCount}
           </span>
         ) : null}
+        <ChevronDown className="size-4 text-muted-foreground" />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[300px] max-w-[calc(100vw-2rem)] gap-3 p-4">
-        {designationOptions.length || fundOptions.length ? (
-          <div className="flex flex-wrap gap-2">
-            {designationOptions.length ? (
-              <FilterMultiSelectPill
-                label="Designation"
-                values={toList(designationId)}
-                options={designationOptions}
-                allOptionLabel="All designations"
-                onChange={(next) => onChange?.({ designationId: next.join(",") })}
-              />
-            ) : null}
-            {fundOptions.length ? (
-              <FilterMultiSelectPill
-                label="Fund"
-                values={toList(causeId)}
-                options={fundOptions}
-                allOptionLabel="All funds"
-                onChange={(next) => onChange?.({ causeId: next.join(",") })}
-              />
-            ) : null}
-          </div>
-        ) : null}
-        <div className="space-y-1.5">
-          <Label className="text-xs font-medium text-muted-foreground">Zakat</Label>
-          <AdminSelect
-            value={zakat}
-            onChange={(next) => onChange?.({ zakat: next })}
-            options={ZAKAT_OPTIONS}
-            ariaLabel="Zakat"
-            className="h-8 w-full text-xs"
+      <PopoverContent align="start" className="w-[280px] max-w-[calc(100vw-2rem)] gap-2">
+        {designationOptions.length ? (
+          <FilterMultiSelectPill
+            label="Designation"
+            values={toList(designationId)}
+            options={designationOptions}
+            allOptionLabel="All designations"
+            onChange={(next) => onChange?.({ designationId: next.join(",") })}
+            className={FULL_WIDTH}
           />
-        </div>
+        ) : null}
+        {fundOptions.length ? (
+          <FilterMultiSelectPill
+            label="Fund"
+            values={toList(causeId)}
+            options={fundOptions}
+            allOptionLabel="All funds"
+            onChange={(next) => onChange?.({ causeId: next.join(",") })}
+            className={FULL_WIDTH}
+          />
+        ) : null}
+        <FilterSelectPill
+          label="Zakat"
+          value={zakat}
+          onChange={(next) => onChange?.({ zakat: next })}
+          options={ZAKAT_OPTIONS}
+          className={FULL_WIDTH}
+        />
       </PopoverContent>
     </Popover>
   );

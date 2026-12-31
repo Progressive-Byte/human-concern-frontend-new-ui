@@ -34,7 +34,7 @@ const LogsFilters = ({
           onChange={(e) => onChangeQ?.(e.target.value)}
           placeholder="Search action, actor, target, request id, ip..."
           aria-label="Search logs"
-          className="h-10 pl-9"
+          className="h-8 pl-9"
         />
       </div>
 

@@ -3,9 +3,10 @@
 import { Alert, AlertDescription } from "@/components/ui/alert";
 
 import { useState } from "react";
-import { Check, RotateCcw, SlidersHorizontal, X } from "lucide-react";
+import { Check, ChevronDown, RotateCcw, SlidersHorizontal, X } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
-import { Button, buttonVariants } from "@/components/ui/button";
+import { filterTriggerClass } from "@/app/admin/components/filterTriggerClass";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import FilterSelectPill from "./FilterSelectPill";
@@ -231,19 +232,16 @@ const AnalyticsFilterBar = ({ filters, options, onChange, onReset, optionsError,
 
         <Popover open={open} onOpenChange={handleOpenChange}>
           <PopoverTrigger
-            className={buttonVariants({
-              variant: "outline",
-              size: "sm",
-              className: "h-8 gap-1.5 rounded-lg text-xs",
-            })}
+            className={filterTriggerClass}
           >
-            <SlidersHorizontal className="size-3.5" />
+            <SlidersHorizontal className="size-4 text-muted-foreground" />
             More filters
             {moreActiveCount ? (
               <span className="ml-0.5 rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-foreground">
                 {moreActiveCount}
               </span>
             ) : null}
+            <ChevronDown className="size-4 text-muted-foreground" />
           </PopoverTrigger>
           <PopoverContent align="start" className="w-[440px] max-w-[calc(100vw-2rem)] p-0">
             <div className="px-4 py-3">

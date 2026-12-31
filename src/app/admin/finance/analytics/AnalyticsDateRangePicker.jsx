@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { filterTriggerClass } from "@/app/admin/components/filterTriggerClass";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
@@ -174,10 +175,10 @@ const AnalyticsDateRangePicker = ({ filters, onChange }) => {
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger
-        className="flex h-8 w-fit items-center gap-2 rounded-lg border border-input bg-background px-2.5 text-xs whitespace-nowrap text-foreground shadow-sm transition-[color,box-shadow,background-color] outline-none hover:bg-accent/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40"
+        className={filterTriggerClass}
       >
         <span className="text-muted-foreground">Date range</span>
-        <span className="font-semibold text-foreground">{triggerLabel}</span>
+        <span className="font-medium text-foreground">{triggerLabel}</span>
         <ChevronDown className="size-4 text-muted-foreground" />
       </PopoverTrigger>
 

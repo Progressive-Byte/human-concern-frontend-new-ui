@@ -44,7 +44,7 @@ const FilterSelectPill = ({
       <SelectTrigger
         aria-label={label}
         className={cn(
-          "h-8 w-fit gap-1.5 rounded-lg px-2.5 text-xs",
+          "h-8 w-fit gap-1.5 rounded-lg px-2.5 text-sm max-sm:text-xs",
           hasValue && !alwaysShowValue ? "border-primary/40 bg-primary/5" : "",
           className
         )}

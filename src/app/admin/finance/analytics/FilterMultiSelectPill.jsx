@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Check, ChevronDown, ListChecks } from "lucide-react";
+import { filterTriggerClass } from "@/app/admin/components/filterTriggerClass";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +22,7 @@ const FilterMultiSelectPill = ({
   options = [],
   onChange,
   allOptionLabel = "",
+  className = "",
 }) => {
   const applied = normalize(values);
   const [open, setOpen] = useState(false);
@@ -66,8 +68,9 @@ const FilterMultiSelectPill = ({
         type="button"
         aria-label={label}
         className={cn(
-          "flex h-8 w-fit items-center justify-between gap-2 rounded-lg border border-input bg-background px-2.5 text-xs whitespace-nowrap text-foreground shadow-sm transition-[color,box-shadow,background-color] outline-none select-none hover:bg-accent/40 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/40 aria-expanded:border-ring aria-expanded:ring-[3px] aria-expanded:ring-ring/30",
-          hasValue ? "border-primary/50 bg-primary/5" : ""
+          filterTriggerClass,
+          hasValue ? "border-primary/40 bg-primary/5" : "",
+          className
         )}
       >
         {hasValue ? (

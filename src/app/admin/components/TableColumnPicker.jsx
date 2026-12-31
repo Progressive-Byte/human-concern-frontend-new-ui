@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { ChevronDown, Columns3, RotateCcw } from "lucide-react";
+import { filterTriggerClass } from "@/app/admin/components/filterTriggerClass";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -118,10 +119,10 @@ export default function TableColumnPicker({ tableKey, columns = [], className = 
         <Popover>
           <PopoverTrigger
             aria-label={`Choose columns (${visibleCount} of ${columns.length} visible)`}
-            className="flex h-8 w-fit items-center justify-between gap-1.5 rounded-lg border border-input bg-transparent py-2 pr-2 pl-2.5 text-sm whitespace-nowrap transition-colors outline-none select-none hover:bg-muted/60 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
+            className={filterTriggerClass}
           >
             <span className="inline-flex items-center gap-1.5">
-              <Columns3 className="size-4" />
+              <Columns3 className="size-4 text-muted-foreground" />
               Columns
               <span className="text-xs text-muted-foreground">
                 ({visibleCount}/{columns.length})

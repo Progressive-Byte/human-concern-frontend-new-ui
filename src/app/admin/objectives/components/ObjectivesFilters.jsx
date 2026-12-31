@@ -23,7 +23,7 @@ const ObjectivesFilters = ({
           onChange={(e) => onChangeQ?.(e.target.value)}
           placeholder="Search objectives..."
           aria-label="Search objectives"
-          className="h-10 pl-9"
+          className="h-8 pl-9"
         />
       </div>
 

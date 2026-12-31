@@ -53,7 +53,7 @@ const AdminDatePicker = ({
         type="button"
         disabled={disabled}
         aria-label={ariaLabel}
-        className={cn(buttonVariants({ variant: "outline", className: "w-full justify-start gap-2 font-normal" }), className)}
+        className={cn(buttonVariants({ variant: "outline", className: "w-full justify-start gap-2 border-input font-normal shadow-sm" }), className)}
       >
         <CalendarIcon className="size-4 text-muted-foreground" />
         <span className={selected ? "text-foreground" : "text-muted-foreground"}>

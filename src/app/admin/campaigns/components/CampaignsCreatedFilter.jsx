@@ -1,8 +1,8 @@
 "use client";
 
-import { CalendarIcon } from "lucide-react";
+import { CalendarIcon, ChevronDown } from "lucide-react";
 import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
-import { buttonVariants } from "@/components/ui/button";
+import { filterTriggerClass } from "@/app/admin/components/filterTriggerClass";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { cn } from "@/lib/utils";
@@ -21,15 +21,12 @@ const CampaignsCreatedFilter = ({ from, to, onChange }) => {
     <Popover>
       <PopoverTrigger
         type="button"
-        className={cn(
-          buttonVariants({ variant: "outline", size: "sm" }),
-          "h-8 gap-1.5 rounded-lg px-2.5 text-xs font-normal",
-          label ? "border-primary/40 bg-primary/5" : ""
-        )}
+        className={cn(filterTriggerClass, label ? "border-primary/40 bg-primary/5" : "")}
       >
-        <CalendarIcon className="size-3.5 text-muted-foreground" />
+        <CalendarIcon className="size-4 text-muted-foreground" />
         <span className={label ? "text-muted-foreground" : ""}>Created</span>
         {label ? <span className="font-medium text-foreground">{label}</span> : null}
+        <ChevronDown className="size-4 text-muted-foreground" />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[320px] max-w-[calc(100vw-2rem)]">
         <div className="grid grid-cols-2 gap-3">

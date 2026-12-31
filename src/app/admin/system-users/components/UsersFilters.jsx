@@ -18,7 +18,7 @@ const UsersFilters = ({ q, roleId, status, roles, onChangeQ, onChangeRoleId, onC
           onChange={(e) => onChangeQ?.(e.target.value)}
           placeholder="Search by name or email..."
           aria-label="Search users"
-          className="h-10 pl-9"
+          className="h-8 pl-9"
         />
       </div>
 
