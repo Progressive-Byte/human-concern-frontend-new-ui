@@ -1175,7 +1175,7 @@ const RecurringPresetsEditor = ({
                           <div className="mb-2 text-xs font-semibold text-foreground">
                             Which day should the weekly preset start?
                           </div>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-2">
                             {WEEKDAYS.map((day) => {
                               const start = quickStartDate("weekly", { weekday: day.value, campaignStartDate });
                               const blocked = disabled || maxPresetsReached || afterFormEnd(start);
@@ -1186,7 +1186,7 @@ const RecurringPresetsEditor = ({
                                   variant="outline"
                                   onClick={() => addQuick("weekly", { weekday: day.value })}
                                   disabled={blocked}
-                                  className="h-auto min-w-[88px] flex-1 basis-[88px] flex-col items-center gap-0.5 whitespace-normal px-3 py-2 text-center"
+                                  className="h-auto flex-col items-center gap-0.5 whitespace-normal px-3 py-2 text-center"
                                 >
                                   <span className="text-xs font-semibold text-foreground">{day.label}</span>
                                   {blocked ? (
@@ -1218,7 +1218,7 @@ const RecurringPresetsEditor = ({
                               as="span"
                             />
                           </div>
-                          <div className="flex flex-wrap gap-2">
+                          <div className="grid grid-cols-[repeat(auto-fill,minmax(112px,1fr))] gap-2">
                             {MONTHS.map((month) => {
                               const start = quickStartDate("monthly", { month: month.value, campaignStartDate });
                               const blocked = disabled || maxPresetsReached || afterFormEnd(start);
@@ -1229,7 +1229,7 @@ const RecurringPresetsEditor = ({
                                   variant="outline"
                                   onClick={() => addQuick("monthly", { month: month.value })}
                                   disabled={blocked}
-                                  className="h-auto min-w-[112px] flex-1 basis-[112px] flex-col items-center gap-0.5 whitespace-normal px-3 py-2 text-center"
+                                  className="h-auto flex-col items-center gap-0.5 whitespace-normal px-3 py-2 text-center"
                                 >
                                   <span className="text-xs font-semibold text-foreground">{month.label}</span>
                                   {blocked ? (
