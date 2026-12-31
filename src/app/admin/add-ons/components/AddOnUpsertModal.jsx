@@ -6,6 +6,7 @@ import { ChevronDown } from "lucide-react";
 import { createAdminAddOn, updateAdminAddOn, getAdminCauses, getAdminDesignations } from "@/services/admin";
 import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import PricingBuilder from "./PricingBuilder";
+import { blocksToFormula, emptyPricing, findFormulaProblem, pricingFromAddOn } from "./formulaBlocks";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -98,14 +99,12 @@ function buildPricingPayload(mode, pricingState, amountNumber) {
     return { type: "fixed", formula: "", inputs: [] };
   }
 
-  const formula = String(pricingState?.formula || "").trim();
-  const inputs = Array.isArray(pricingState?.inputs) ? pricingState.inputs : [];
-
+  const { inputs } = pricingState;
   const payload = { type: "formula" };
 
   if (Number.isFinite(amountNumber) && amountNumber > 0) payload.baseUnitAmount = amountNumber;
 
-  payload.formula = formula;
+  payload.formula = blocksToFormula(pricingState);
 
   payload.inputs = inputs.map((inp) => {
     return {
@@ -120,7 +119,7 @@ function buildPricingPayload(mode, pricingState, amountNumber) {
 function validatePricing(mode, pricingState) {
   if (mode !== "formula") return "";
 
-  const inputs = Array.isArray(pricingState?.inputs) ? pricingState.inputs : [];
+  const { inputs } = pricingState;
   if (inputs.length === 0) return "At least one variable is required.";
 
   const keyRe = /^[a-z][a-z0-9_]*$/;
@@ -135,10 +134,7 @@ function validatePricing(mode, pricingState) {
     keys.push(key);
   }
 
-  const formula = String(pricingState?.formula || "").trim();
-  if (!formula) return "Formula is required when using formula pricing.";
-
-  return "";
+  return findFormulaProblem(pricingState)?.message || "";
 }
 
 const FIELD_FOCUS_ORDER = [
@@ -188,7 +184,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
   const [optionsReloadKey, setOptionsReloadKey] = useState(0);
 
   const [pricingMode, setPricingMode] = useState("fixed");
-  const [pricingState, setPricingState] = useState({ formula: "", inputs: [] });
+  const [pricingState, setPricingState] = useState(emptyPricing);
 
   const title = useMemo(() => (isEdit ? "Edit add-on" : "Create add-on"), [isEdit]);
   const primaryLabel = useMemo(() => (isEdit ? "Save changes" : "Create add-on"), [isEdit]);
@@ -269,7 +265,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
       setFundCode("");
       setDesignationCode("");
       setPricingMode("fixed");
-      setPricingState({ formula: "", inputs: [] });
+      setPricingState(emptyPricing());
       return;
     }
 
@@ -284,21 +280,13 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
     setDesignationCode(String(addOn?.designationCode || ""));
 
     const type = String(addOn?.pricing?.type || "").toLowerCase();
-    const formulaInputs = Array.isArray(addOn?.pricing?.inputs)
-      ? addOn.pricing.inputs.map((input) => ({
-          key: String(input?.key || ""),
-          label: String(input?.label || ""),
-        }))
-      : [];
-    if (type === "formula" && formulaInputs.length > 0) {
+    const savedPricing = pricingFromAddOn(addOn?.pricing);
+    if (type === "formula" && savedPricing.inputs.length > 0) {
       setPricingMode("formula");
-      setPricingState({
-        formula: String(addOn?.pricing?.formula || ""),
-        inputs: formulaInputs,
-      });
+      setPricingState(savedPricing);
     } else {
       setPricingMode("fixed");
-      setPricingState({ formula: "", inputs: [] });
+      setPricingState(emptyPricing());
     }
   }, [open, isEdit, addOn]);
 
@@ -579,8 +567,7 @@ const AddOnUpsertModal = ({ open, mode, addOn, onClose, onSuccess }) => {
                   pricing={pricingState}
                   baseUnitAmount={amount}
                   onChangePricing={(next) => {
-                    const nextInputs = Array.isArray(next?.inputs) ? next.inputs : [];
-                    setPricingMode(nextInputs.length > 0 ? "formula" : "fixed");
+                    setPricingMode(next.inputs.length > 0 ? "formula" : "fixed");
                     setPricingState(next);
                     setDirty(true);
                     clearFieldError("pricing");
