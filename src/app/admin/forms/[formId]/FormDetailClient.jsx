@@ -271,6 +271,7 @@ const FormDetailClient = () => {
   const [mobilePane, setMobilePane] = useState("form");
   const [builderFocus, setBuilderFocus] = useState({ section: "", nonce: 0 });
   const [reviewCheck, setReviewCheck] = useState("idle"); // idle | ready | blocked
+  const [showStepCounts, setShowStepCounts] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [createdFormId, setCreatedFormId] = useState("");
@@ -727,6 +728,12 @@ const FormDetailClient = () => {
     setBuilderFocus((prev) => ({ section: detailsSection, nonce: prev.nonce + 1 }));
   }, [tab, detailsSection]);
 
+  // The missing list belongs to one click on Review & Publish, so moving to another step hides it.
+  // The counts on the step buttons stay until the sections are filled.
+  useEffect(() => {
+    setReviewCheck("idle");
+  }, [tab, currentStep]);
+
   useEffect(() => {
     if (reviewCheck !== "ready") return undefined;
     if (!lockReviewForBuilder) {
@@ -735,6 +742,7 @@ const FormDetailClient = () => {
       return undefined;
     }
     setReviewCheck("blocked");
+    setShowStepCounts(true);
     window.setTimeout(() => {
       document.getElementById(MISSING_NOTICE_ID)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }, 50);
@@ -1066,7 +1074,10 @@ const FormDetailClient = () => {
                     className="flex flex-wrap items-center justify-center gap-2"
                   >
                     {BUILDER_STEPS.map((item, index) => {
-                      const stepLeft = missingBuilderSections.filter((section) => section.step === item.key).length;
+                      const stepLeft =
+                        showStepCounts
+                          ? missingBuilderSections.filter((section) => section.step === item.key).length
+                          : 0;
                       return (
                       <Button
                         key={item.key}
