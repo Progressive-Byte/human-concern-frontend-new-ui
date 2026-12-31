@@ -641,7 +641,7 @@ export function sendTransactionReceipt({ donationId, transactionId } = {}) {
   });
 }
 
-export function getAdminSchedules({ page, limit, sort, order, q, status } = {}) {
+export function getAdminSchedules({ page, limit, sort, order, q, status, ...filters } = {}) {
   const params = new URLSearchParams();
 
   if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
@@ -650,6 +650,10 @@ export function getAdminSchedules({ page, limit, sort, order, q, status } = {}) 
   if (typeof order === "string" && order.trim()) params.set("order", order.trim());
   if (typeof q === "string" && q.trim()) params.set("q", q.trim());
   if (typeof status === "string" && status.trim()) params.set("status", status.trim());
+
+  for (const key of ["campaignId", "formId", "causeId", "designationId", "frequency", "nextDue", "currency", "source"]) {
+    if (filters[key]) params.set(key, String(filters[key]));
+  }
 
   const query = params.toString();
   const endpoint = query ? `/admin/schedules?${query}` : "/admin/schedules";

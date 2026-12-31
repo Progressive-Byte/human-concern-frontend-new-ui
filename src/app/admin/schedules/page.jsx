@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getAdminSchedules } from "@/services/admin";
+import { useCampaignFormOptions } from "@/app/admin/components/useCampaignFormOptions";
 import SchedulesHeader from "./components/SchedulesHeader";
 import SchedulesFilters from "./components/SchedulesFilters";
 import SchedulesTable from "./components/SchedulesTable";
@@ -15,7 +16,28 @@ const DEFAULT_FILTERS = {
   order: "desc",
   q: "",
   status: "",
+  campaignId: "",
+  formId: "",
+  causeId: "",
+  designationId: "",
+  frequency: "",
+  nextDue: "",
+  // Sent to the API as `currency` and `source`. Other Finance tabs already use those two names in
+  // the shared page link.
+  currencies: "",
+  site: "",
 };
+
+const EXTRA_FILTER_KEYS = ["campaignId", "formId", "causeId", "designationId", "frequency", "nextDue", "currencies", "site"];
+const STATUSES = ["active", "completed", "cancelled"];
+
+// The Finance tabs share one page link. Another tab can leave a status this list does not have, or
+// several campaigns or forms where this list takes one.
+function canUseFromLink(key, value) {
+  if (key === "status") return STATUSES.includes(value);
+  if (key === "campaignId" || key === "formId") return !value.includes(",");
+  return true;
+}
 
 const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
 
@@ -113,10 +135,25 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
     setRefreshKey((v) => v + 1);
   }
 
-  const hasActiveFilters = Boolean(filters.q || filters.status);
+  const { campaignOptions, formOptions, optionsLoading } = useCampaignFormOptions();
+
+  // Forms follow the chosen campaign.
+  const visibleForms = filters.campaignId
+    ? formOptions.filter((form) => form.campaignId === filters.campaignId)
+    : formOptions;
+
+  const hasActiveFilters = Boolean(
+    filters.q || filters.status || EXTRA_FILTER_KEYS.some((key) => filters[key])
+  );
 
   function clearFilters() {
-    setFilters((prev) => ({ ...prev, page: "1", q: "", status: "" }));
+    setFilters((prev) => ({
+      ...prev,
+      page: "1",
+      q: "",
+      status: "",
+      ...Object.fromEntries(EXTRA_FILTER_KEYS.map((key) => [key, ""])),
+    }));
   }
 
   useEffect(() => {
@@ -126,7 +163,7 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
     for (const key of URL_FILTER_KEYS) {
       if (sp.has(key)) {
         const raw = sp.get(key);
-        if (raw !== null) next[key] = raw;
+        if (raw !== null && canUseFromLink(key, raw)) next[key] = raw;
       }
     }
     setFilters(next);
@@ -162,6 +199,14 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
           order: filters.order,
           q: debouncedQ,
           status: filters.status,
+          campaignId: filters.campaignId,
+          formId: filters.formId,
+          causeId: filters.causeId,
+          designationId: filters.designationId,
+          frequency: filters.frequency,
+          nextDue: filters.nextDue,
+          currency: filters.currencies,
+          source: filters.site,
         });
 
         if (!alive) return;
@@ -185,7 +230,24 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, debouncedQ, refreshKey, refreshSignal]);
+  }, [
+    filters.page,
+    filters.limit,
+    filters.sort,
+    filters.order,
+    filters.status,
+    filters.campaignId,
+    filters.formId,
+    filters.causeId,
+    filters.designationId,
+    filters.frequency,
+    filters.nextDue,
+    filters.currencies,
+    filters.site,
+    debouncedQ,
+    refreshKey,
+    refreshSignal,
+  ]);
 
   const currency = useMemo(() => String(items?.[0]?.currency || "USD"), [items]);
 
@@ -208,6 +270,20 @@ const AdminSchedulesPage = ({ embedded = false, refreshSignal = 0 }) => {
       <SchedulesFilters
         q={filters.q}
         status={filters.status}
+        filters={filters}
+        campaigns={campaignOptions}
+        forms={visibleForms}
+        optionsLoading={optionsLoading}
+        onChangeFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch, page: "1" }))}
+        onChangeCampaign={(next) =>
+          setFilters((prev) => {
+            const campaignId = String(next || "");
+            const formStillValid = formOptions.some(
+              (form) => form.value === prev.formId && (!campaignId || form.campaignId === campaignId)
+            );
+            return { ...prev, page: "1", campaignId, formId: formStillValid ? prev.formId : "" };
+          })
+        }
         sort={filters.sort}
         order={filters.order}
         hasActiveFilters={hasActiveFilters}

@@ -2,6 +2,7 @@
 
 import { Search, X } from "lucide-react";
 import AdminSelect from "@/app/admin/components/AdminSelect";
+import FinanceMoreFilters from "@/app/admin/components/FinanceMoreFilters";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import { Button } from "@/components/ui/button";
@@ -23,14 +24,46 @@ const SORT_OPTIONS = [
   { value: "scheduleStatus:asc", label: "Status A–Z" },
 ];
 
+const MORE_SELECT_FILTERS = [
+  {
+    key: "frequency",
+    label: "Frequency",
+    options: [
+      { value: "", label: "All frequencies" },
+      { value: "daily", label: "Daily" },
+      { value: "weekly", label: "Weekly" },
+      { value: "monthly", label: "Monthly" },
+      { value: "yearly", label: "Yearly" },
+      { value: "interval", label: "Every few days" },
+      { value: "custom", label: "Custom" },
+    ],
+  },
+  {
+    key: "nextDue",
+    label: "Next payment",
+    options: [
+      { value: "", label: "Any date" },
+      { value: "next7", label: "Next 7 days" },
+      { value: "next30", label: "Next 30 days" },
+      { value: "late", label: "Late" },
+    ],
+  },
+];
+
 const SchedulesFilters = ({
   q,
   status,
+  filters,
+  campaigns = [],
+  forms = [],
+  optionsLoading = false,
   sort = "createdAt",
   order = "desc",
   hasActiveFilters = false,
   onChangeQ,
   onChangeStatus,
+  onChangeCampaign,
+  onChangeFilters,
   onChangeSort,
   onClearFilters,
 }) => {
@@ -77,6 +110,22 @@ const SchedulesFilters = ({
             className="h-8 w-full text-xs"
           />
           <AdminSelect
+            value={filters.campaignId}
+            onChange={(next) => onChangeCampaign?.(next)}
+            options={[{ value: "", label: "All campaigns" }, ...campaigns]}
+            ariaLabel="Campaign"
+            disabled={optionsLoading}
+            className="h-8 w-full text-xs"
+          />
+          <AdminSelect
+            value={filters.formId}
+            onChange={(next) => onChangeFilters?.({ formId: next })}
+            options={[{ value: "", label: "All forms" }, ...forms]}
+            ariaLabel="Form"
+            disabled={optionsLoading}
+            className="h-8 w-full text-xs"
+          />
+          <AdminSelect
             value={sortValue}
             onChange={handleSortChange}
             options={SORT_OPTIONS}
@@ -94,8 +143,27 @@ const SchedulesFilters = ({
             ariaLabel="Status"
             className="h-8 w-[150px]"
           />
-          {clearButton}
+          <AdminSelect
+            value={filters.campaignId}
+            onChange={(next) => onChangeCampaign?.(next)}
+            options={[{ value: "", label: "All campaigns" }, ...campaigns]}
+            ariaLabel="Campaign"
+            disabled={optionsLoading}
+            className="h-8 w-[160px]"
+          />
+          <AdminSelect
+            value={filters.formId}
+            onChange={(next) => onChangeFilters?.({ formId: next })}
+            options={[{ value: "", label: "All forms" }, ...forms]}
+            ariaLabel="Form"
+            disabled={optionsLoading}
+            className="h-8 w-[160px]"
+          />
         </div>
+
+        <FinanceMoreFilters values={filters} selectFilters={MORE_SELECT_FILTERS} onChange={onChangeFilters} />
+
+        {clearButton ? <div className="hidden sm:block">{clearButton}</div> : null}
       </div>
 
       <div className="hidden items-center gap-2 sm:flex">

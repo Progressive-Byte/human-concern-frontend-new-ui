@@ -3,9 +3,9 @@
 import { Search, X } from "lucide-react";
 import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import AdminSelect from "@/app/admin/components/AdminSelect";
+import FinanceMoreFilters from "@/app/admin/components/FinanceMoreFilters";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import DonationsMoreFilters from "./DonationsMoreFilters";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
@@ -31,6 +31,28 @@ const SORT_OPTIONS = [
   { value: "amount:asc", label: "Amount low to high" },
   { value: "status:asc", label: "Status A–Z" },
   { value: "status:desc", label: "Status Z–A" },
+];
+
+const MORE_SELECT_FILTERS = [
+  {
+    key: "paymentType",
+    label: "Payment type",
+    options: [
+      { value: "", label: "All types" },
+      { value: "one_time", label: "One-time" },
+      { value: "recurring", label: "Recurring" },
+    ],
+  },
+  {
+    key: "provider",
+    label: "Provider",
+    options: [
+      { value: "", label: "All providers" },
+      { value: "stripe", label: "Stripe" },
+      { value: "paypal", label: "PayPal" },
+      { value: "bank_transfer", label: "Bank transfer" },
+    ],
+  },
 ];
 
 const DonationsFilters = ({
@@ -173,7 +195,7 @@ const DonationsFilters = ({
             />
           </div>
 
-          <DonationsMoreFilters values={moreFilters} onChange={onChangeMoreFilters} />
+          <FinanceMoreFilters values={moreFilters} selectFilters={MORE_SELECT_FILTERS} onChange={onChangeMoreFilters} />
 
           {clearButton ? <div className="hidden sm:block">{clearButton}</div> : null}
         </div>

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { AlertIcon } from "@/components/common/SvgIcon";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { getAdminTransactions, getAdminCampaigns, getAdminForms } from "@/services/admin";
+import { getAdminTransactions } from "@/services/admin";
+import { useCampaignFormOptions } from "@/app/admin/components/useCampaignFormOptions";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
 import DonationsHeader from "./components/DonationsHeader";
@@ -215,9 +216,7 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
 
   const debouncedQ = useDebouncedValue(filters.q, 300);
 
-  const [campaignOptions, setCampaignOptions] = useState([]);
-  const [formOptions, setFormOptions] = useState([]);
-  const [optionsLoading, setOptionsLoading] = useState(false);
+  const { campaignOptions, formOptions, optionsLoading } = useCampaignFormOptions();
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -285,53 +284,6 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
     const current = `${window.location.pathname}${window.location.search}`;
     if (next !== current) window.history.replaceState(null, "", next);
   }, [filters, urlReady]);
-
-  useEffect(() => {
-    let alive = true;
-    setOptionsLoading(true);
-
-    Promise.all([
-      getAdminCampaigns({ page: "1", limit: "200", order: "desc", options: true }),
-      getAdminForms({ page: "1", limit: "500", order: "desc", options: true }),
-    ])
-      .then(([campaignsRes, formsRes]) => {
-        if (!alive) return;
-
-        const cItems = campaignsRes?.data?.items || campaignsRes?.items || [];
-        const fItems = formsRes?.data?.items || formsRes?.items || [];
-
-        setCampaignOptions(
-          (Array.isArray(cItems) ? cItems : [])
-            .map((c) => ({
-              value: String(c?.id || c?._id || ""),
-              label: String(c?.name || c?.slug || "—"),
-            }))
-            .filter((o) => o.value)
-        );
-
-        setFormOptions(
-          (Array.isArray(fItems) ? fItems : [])
-            .map((f) => ({
-              value: String(f?.id || f?._id || ""),
-              label: String(f?.name || f?.title || "—"),
-              campaignId: String(f?.campaignId || f?.campaign?._id || f?.campaign || ""),
-            }))
-            .filter((o) => o.value)
-        );
-      })
-      .catch(() => {
-        if (!alive) return;
-        setCampaignOptions([]);
-        setFormOptions([]);
-      })
-      .finally(() => {
-        if (alive) setOptionsLoading(false);
-      });
-
-    return () => {
-      alive = false;
-    };
-  }, []);
 
   useEffect(() => {
     let alive = true;
