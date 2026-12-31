@@ -18,7 +18,7 @@ export function getAdminCampaigns({ page, limit, sort, order, q, status, options
   if (typeof q === "string" && q.trim()) params.set("q", q.trim());
   if (typeof status === "string" && status.trim()) params.set("status", status.trim());
   if (options === true || options === "true") params.set("options", "true");
-  for (const key of ["designationId", "causeId", "zakat", "formKind", "goal", "createdFrom", "createdTo"]) {
+  for (const key of ["goal", "createdFrom", "createdTo"]) {
     if (filters[key]) params.set(key, String(filters[key]));
   }
 
@@ -89,7 +89,7 @@ export function uploadAdminCampaignUpdateImage(campaignId, file) {
 // -----------------------------
 // Forms
 // -----------------------------
-export function getAdminForms({ page, limit, sort, order, q, status, campaignId, formKind, options } = {}) {
+export function getAdminForms({ page, limit, sort, order, q, status, campaignId, formKind, options, ...filters } = {}) {
   const params = new URLSearchParams();
 
   if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
@@ -101,6 +101,9 @@ export function getAdminForms({ page, limit, sort, order, q, status, campaignId,
   if (typeof campaignId === "string" && campaignId.trim()) params.set("campaignId", campaignId.trim());
   if (typeof formKind === "string" && formKind.trim()) params.set("formKind", formKind.trim());
   if (options === true || options === "true") params.set("options", "true");
+  for (const key of ["designationId", "causeId", "zakat"]) {
+    if (filters[key]) params.set(key, String(filters[key]));
+  }
 
   const query = params.toString();
   const endpoint = query ? `/admin/forms?${query}` : "/admin/forms";

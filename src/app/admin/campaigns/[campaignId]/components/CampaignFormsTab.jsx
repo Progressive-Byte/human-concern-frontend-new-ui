@@ -44,6 +44,9 @@ const DEFAULT_FILTERS = {
   q: "",
   status: "",
   formKind: "",
+  designationId: "",
+  causeId: "",
+  zakat: "",
 };
 
 const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
@@ -106,6 +109,9 @@ const CampaignFormsTab = ({ campaignId }) => {
           q: debouncedQ,
           status: filters.status,
           formKind: filters.formKind,
+          designationId: filters.designationId,
+          causeId: filters.causeId,
+          zakat: filters.zakat,
           campaignId,
         });
         if (!alive) return;
@@ -133,6 +139,9 @@ const CampaignFormsTab = ({ campaignId }) => {
     filters.order,
     filters.status,
     filters.formKind,
+    filters.designationId,
+    filters.causeId,
+    filters.zakat,
     debouncedQ,
     refreshKey,
     urlReady,
@@ -146,6 +155,9 @@ const CampaignFormsTab = ({ campaignId }) => {
     filters.q ||
     filters.status ||
     filters.formKind ||
+    filters.designationId ||
+    filters.causeId ||
+    filters.zakat ||
     filters.sort !== DEFAULT_FILTERS.sort ||
     filters.order !== DEFAULT_FILTERS.order
   );
@@ -197,6 +209,10 @@ const CampaignFormsTab = ({ campaignId }) => {
             q={filters.q}
             status={filters.status}
             formKind={filters.formKind}
+            designationId={filters.designationId}
+            causeId={filters.causeId}
+            zakat={filters.zakat}
+            onChangeContentFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch, page: "1" }))}
             sort={filters.sort}
             order={filters.order}
             campaigns={[]}

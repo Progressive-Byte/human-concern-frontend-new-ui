@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
+import FormsContentFilters from "./FormsContentFilters";
 
 const SORT_OPTIONS = [
   { value: "createdAt:desc", label: "Newest first" },
@@ -34,6 +35,9 @@ const FormsFilters = ({
   status,
   formKind,
   campaignId,
+  designationId,
+  causeId,
+  zakat,
   sort,
   order,
   campaigns = [],
@@ -41,6 +45,7 @@ const FormsFilters = ({
   onChangeStatus,
   onChangeFormKind,
   onChangeCampaignId,
+  onChangeContentFilters,
   onChangeSort,
   onChangeOrder,
   showCampaignFilter = true,
@@ -129,7 +134,7 @@ const FormsFilters = ({
         ) : null}
       </div>
 
-      <div className="hidden items-center gap-2 sm:flex">
+      <div className="hidden flex-wrap items-center gap-2 sm:flex">
         <AdminSelect
           value={status}
           onChange={(next) => onChangeStatus(next)}
@@ -167,6 +172,13 @@ const FormsFilters = ({
           <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} />
         ) : null}
       </div>
+
+      <FormsContentFilters
+        designationId={designationId}
+        causeId={causeId}
+        zakat={zakat}
+        onChange={onChangeContentFilters}
+      />
 
       {hasActiveFilters && onClearFilters ? (
         <Button

@@ -47,6 +47,9 @@ const FormsPageClient = () => {
     status: "",
     campaignId: initialCampaignId,
     formKind: "",
+    designationId: "",
+    causeId: "",
+    zakat: "",
   });
 
   const debouncedQ = useDebouncedValue(filters.q, 300);
@@ -102,6 +105,9 @@ const FormsPageClient = () => {
           status: filters.status,
           campaignId: filters.campaignId,
           formKind: filters.formKind,
+          designationId: filters.designationId,
+          causeId: filters.causeId,
+          zakat: filters.zakat,
         });
         if (!alive) return;
         setItems(parseItems(res));
@@ -121,7 +127,7 @@ const FormsPageClient = () => {
     return () => {
       alive = false;
     };
-  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, filters.campaignId, filters.formKind, debouncedQ, refreshKey]);
+  }, [filters.page, filters.limit, filters.sort, filters.order, filters.status, filters.campaignId, filters.formKind, filters.designationId, filters.causeId, filters.zakat, debouncedQ, refreshKey]);
 
 
   const campaignLabel = useMemo(() => {
@@ -132,6 +138,30 @@ const FormsPageClient = () => {
 
   function setPage(next) {
     setFilters((prev) => ({ ...prev, page: String(next) }));
+  }
+
+  const hasActiveFilters = Boolean(
+    filters.q ||
+    filters.status ||
+    filters.campaignId ||
+    filters.formKind ||
+    filters.designationId ||
+    filters.causeId ||
+    filters.zakat
+  );
+
+  function clearFilters() {
+    setFilters((prev) => ({
+      ...prev,
+      page: "1",
+      q: "",
+      status: "",
+      campaignId: "",
+      formKind: "",
+      designationId: "",
+      causeId: "",
+      zakat: "",
+    }));
   }
 
   function openCreate() {
@@ -226,10 +256,16 @@ const FormsPageClient = () => {
         q={filters.q}
         status={filters.status}
         formKind={filters.formKind}
+        designationId={filters.designationId}
+        causeId={filters.causeId}
+        zakat={filters.zakat}
+        onChangeContentFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch, page: "1" }))}
         campaignId={filters.campaignId}
         sort={filters.sort}
         order={filters.order}
         campaigns={campaignsLoading ? [] : campaigns}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
         onChangeQ={(next) => setFilters((prev) => ({ ...prev, page: "1", q: next }))}
         onChangeStatus={(next) =>
           setFilters((prev) => ({
@@ -257,6 +293,8 @@ const FormsPageClient = () => {
         loading={loading}
         pagination={pagination}
         campaignIdFilter={filters.campaignId}
+        hasActiveFilters={hasActiveFilters}
+        onClearFilters={clearFilters}
         onRefresh={() => setRefreshKey((k) => k + 1)}
         onPrevPage={() => setPage(Math.max(1, Number(pagination?.page || 1) - 1))}
         onNextPage={() => setPage(Number(pagination?.page || 1) + 1)}
