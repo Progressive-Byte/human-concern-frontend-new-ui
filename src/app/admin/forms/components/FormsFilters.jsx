@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import TableColumnPicker from "@/app/admin/components/TableColumnPicker";
 import { getTableColumns } from "@/app/admin/components/tableColumnConfigs";
-import FormsContentFilters from "./FormsContentFilters";
+import FormsMoreFilters from "./FormsMoreFilters";
 
 const SORT_OPTIONS = [
   { value: "createdAt:desc", label: "Newest first" },
@@ -168,17 +168,20 @@ const FormsFilters = ({
           ariaLabel="Sort forms"
           className="h-8 w-[150px]"
         />
-        {showColumnPicker ? (
-          <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} />
-        ) : null}
       </div>
 
-      <FormsContentFilters
+      <FormsMoreFilters
         designationId={designationId}
         causeId={causeId}
         zakat={zakat}
         onChange={onChangeContentFilters}
       />
+
+      {showColumnPicker ? (
+        <div className="hidden sm:block">
+          <TableColumnPicker tableKey="forms" columns={getTableColumns("forms")} />
+        </div>
+      ) : null}
 
       {hasActiveFilters && onClearFilters ? (
         <Button
