@@ -351,11 +351,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
     <div className="space-y-4 md:space-y-6">
       <StepErrorSummary topError={topError} errors={[shownErrors]} />
 
-      <SettingsGroup
-        title="Internal basics"
-        description="Internal configuration used by the admin system."
-        aside={formId ? <span className="text-xs text-muted-foreground">Form ID: {formId}</span> : null}
-      >
+      <SettingsGroup>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Internal Form ID <span className="text-destructive">*</span></Label>
@@ -449,10 +445,7 @@ const WizardStepBasics = ({ campaignId, initialFormId = "", onExit, onSaved, hid
 
       <Separator />
 
-      <SettingsGroup
-        title="Public basics"
-        description="Public-facing information for this form."
-      >
+      <SettingsGroup>
         <div className="space-y-6">
           <div className="space-y-5">
             <div className="space-y-1.5">

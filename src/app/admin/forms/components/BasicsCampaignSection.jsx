@@ -18,11 +18,8 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsGroup } from "./builder/SettingsBlocks";
 import useToggleRow from "./builder/useToggleRow";
 
-const SPECIAL_TYPES = [
-  { value: "ramadan", label: "Ramadan Campaign", hint: "Extra requirements apply" },
-  { value: "qurbani", label: "Qurbani Campaign", hint: "Coming soon", disabled: true },
-  { value: "other", label: "Other Special Campaign", hint: "Coming soon", disabled: true },
-];
+// Special campaigns cannot be chosen yet. A form saved as one before keeps its type.
+const SPECIAL_TYPE_LABELS = { ramadan: "Ramadan Campaign", qurbani: "Qurbani Campaign" };
 
 function normalizeBasicsResponse(res) {
   return res?.data?.data || res?.data?.item || res?.data?.basics || res?.data || {};
@@ -55,10 +52,8 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
   const [fieldErrors, setFieldErrors] = useState({});
 
   const [campaignType, setCampaignType] = useState("normal");
-  const [specialOpen, setSpecialOpen] = useState(false);
-  const isSpecialType = campaignType === "ramadan" || campaignType === "qurbani";
-  const specialActive = specialOpen || isSpecialType;
-  const normalActive = !specialActive;
+  const savedSpecialLabel = SPECIAL_TYPE_LABELS[campaignType] || "";
+  const normalActive = !savedSpecialLabel;
 
   const [categoryIds, setCategoryIds] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -100,7 +95,6 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
         const image = readOrgImage(pub?.collaborationOrganizationImage);
         const storedType = String(pub?.campaignType || "normal");
         setCampaignType(storedType === "seasonal" || storedType === "ongoing" ? "normal" : storedType);
-        setSpecialOpen(storedType === "ramadan" || storedType === "qurbani");
         setCategoryIds(Array.isArray(pub?.categoryIds) ? pub.categoryIds.map((x) => String(x).trim()).filter(Boolean) : []);
         setOrganizationName(name);
         setOrganizationImage(image);
@@ -314,10 +308,7 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
             type="button"
             variant="outline"
             aria-pressed={normalActive}
-            onClick={() => {
-              setCampaignType("normal");
-              setSpecialOpen(false);
-            }}
+            onClick={() => setCampaignType("normal")}
             disabled={disabled}
             className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
               normalActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
@@ -329,52 +320,23 @@ const BasicsCampaignSection = ({ formId = "", onSaved }) => {
           <Button
             type="button"
             variant="outline"
-            aria-pressed={specialActive}
-            onClick={() => {
-              setSpecialOpen(true);
-              if (!isSpecialType) setCampaignType("normal");
-            }}
-            disabled={disabled}
-            className={`h-auto flex-col items-start gap-1 whitespace-normal rounded-lg px-3 py-2.5 text-left ${
-              specialActive ? "border-primary/40 bg-primary/5" : "bg-background hover:bg-muted/50"
+            aria-pressed={Boolean(savedSpecialLabel)}
+            disabled
+            title="Coming soon"
+            className={`h-auto cursor-not-allowed flex-col items-start gap-1 whitespace-normal rounded-lg border-dashed px-3 py-2.5 text-left opacity-75 disabled:pointer-events-auto disabled:cursor-not-allowed ${
+              savedSpecialLabel ? "border-primary/40 bg-primary/5" : "bg-muted/40"
             }`}
           >
-            <div className="text-sm font-medium text-foreground">Special Campaign</div>
-            <div className="text-xs font-normal text-muted-foreground">Ramadan, Qurbani and other special campaigns</div>
+            <div className="flex w-full items-start justify-between gap-2">
+              <div className="text-sm font-medium text-foreground">Special Campaign</div>
+              <Badge variant="secondary" className="shrink-0 text-[10px]">Coming soon</Badge>
+            </div>
+            <div className="text-xs font-normal text-muted-foreground">
+              {savedSpecialLabel ? `Saved as ${savedSpecialLabel}` : "Ramadan, Qurbani and other special campaigns"}
+            </div>
           </Button>
         </div>
 
-        {specialOpen ? (
-          <div className="rounded-lg bg-muted/40 p-2.5">
-            <div className="mb-1.5 text-xs font-medium text-muted-foreground">Choose a special type</div>
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-3">
-              {SPECIAL_TYPES.map((type) => (
-                <Button
-                  key={type.value}
-                  type="button"
-                  variant="outline"
-                  aria-pressed={campaignType === type.value}
-                  onClick={() => {
-                    if (type.disabled) return;
-                    setCampaignType(type.value);
-                  }}
-                  disabled={disabled || type.disabled}
-                  title={type.disabled ? "Not available yet" : undefined}
-                  className={`h-auto flex-col items-start gap-0.5 whitespace-normal rounded-md px-2.5 py-2 text-left ${
-                    type.disabled
-                      ? "opacity-60"
-                      : campaignType === type.value
-                        ? "border-primary/40 bg-primary/5"
-                        : "bg-background hover:bg-muted/50"
-                  }`}
-                >
-                  <div className="text-xs font-medium text-foreground">{type.label}</div>
-                  <div className="text-[11px] font-normal text-muted-foreground">{type.hint}</div>
-                </Button>
-              ))}
-            </div>
-          </div>
-        ) : null}
         <FieldError message={fieldErrors.campaignType} />
       </SettingsGroup>
 
