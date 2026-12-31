@@ -23,6 +23,19 @@ async function loadZakatCampaigns() {
   );
 }
 
+/* The form the admin chose for the calculator. Null shows the campaign list instead. */
+async function loadZakatForm() {
+  try {
+    const settings = await apiRequest("settings/homepage", { cache: "no-store" });
+    const slug = settings?.data?.homepage?.zakat?.formSlug;
+    if (!slug) return null;
+    const form = (await apiRequest(`campaigns/${encodeURIComponent(slug)}`))?.data;
+    return form?.donationsOpen ? { slug } : null;
+  } catch {
+    return null;
+  }
+}
+
 /* A campaign can mix causes, so the form opens with a Zakat eligible one selected. */
 async function findZakatCause(slug) {
   try {
@@ -35,15 +48,27 @@ async function findZakatCause(slug) {
 
 const ZakatCampaigns = ({ amount, text }) => {
   const router = useRouter();
+  const [zakatForm, setZakatForm] = useState(null);
   const [campaigns, setCampaigns] = useState(null);
   const [failed, setFailed] = useState(false);
   const [openingSlug, setOpeningSlug] = useState("");
 
   useEffect(() => {
     let alive = true;
-    loadZakatCampaigns()
-      .then((items) => alive && setCampaigns(items))
-      .catch(() => alive && setFailed(true));
+    (async () => {
+      const form = await loadZakatForm();
+      if (!alive) return;
+      if (form) {
+        setZakatForm(form);
+        return;
+      }
+      try {
+        const items = await loadZakatCampaigns();
+        if (alive) setCampaigns(items);
+      } catch {
+        if (alive) setFailed(true);
+      }
+    })();
     return () => {
       alive = false;
     };
@@ -70,6 +95,26 @@ const ZakatCampaigns = ({ amount, text }) => {
     router.push(`/${slug}/1?${params}`);
   };
 
+  const donateButton = (slug, className) => (
+    <button
+      type="button"
+      disabled={Boolean(openingSlug)}
+      onClick={() => handleDonate(slug)}
+      className={`${className} cursor-pointer rounded-full border-none bg-[#EA3335] px-5 py-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60`}
+    >
+      {openingSlug === slug ? text("opening") : text("donateAmount").replace("{amount}", () => formatMoney(amount))}
+    </button>
+  );
+
+  if (zakatForm) {
+    return (
+      <section className="mt-10">
+        <h2 className="mt-0 mb-5 text-[22px] font-bold text-[#383838]">{text("giveTitle")}</h2>
+        {donateButton(zakatForm.slug, "w-full sm:w-auto sm:min-w-[260px]")}
+      </section>
+    );
+  }
+
   let message = "";
   if (failed) message = text("campaignsFailed");
   else if (campaigns === null) message = text("campaignsLoading");
@@ -85,16 +130,7 @@ const ZakatCampaigns = ({ amount, text }) => {
           {campaigns.map((c) => (
             <li key={c.id} className="flex flex-col rounded-3xl border border-[#EBEBEB] bg-white p-6">
               <h3 className="mt-0 mb-5 text-[17px] font-bold text-[#383838]">{c.name}</h3>
-              <button
-                type="button"
-                disabled={Boolean(openingSlug)}
-                onClick={() => handleDonate(c.slug)}
-                className="mt-auto w-full cursor-pointer rounded-full border-none bg-[#EA3335] px-5 py-3 text-[15px] font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-60"
-              >
-                {openingSlug === c.slug
-                  ? text("opening")
-                  : text("donateAmount").replace("{amount}", () => formatMoney(amount))}
-              </button>
+              {donateButton(c.slug, "mt-auto w-full")}
             </li>
           ))}
         </ul>

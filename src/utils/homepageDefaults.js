@@ -123,6 +123,7 @@ export const HOMEPAGE_DEFAULTS = {
     newsletter: { title: "", subtitle: "", buttonLabel: "Subscribe" },
     copyrightName: "HC USA",
   },
+  zakat: { formId: "" },
 };
 
 /**

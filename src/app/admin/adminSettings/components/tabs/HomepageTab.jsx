@@ -5,6 +5,7 @@ import { ArrowDown, ArrowUp, Home, Plus, Save, X } from "lucide-react";
 import { HOMEPAGE_DEFAULTS, resolveHomepageImage } from "@/utils/homepageDefaults";
 import { getHomepageErrors, sectionOfPath } from "../../homepageValidation";
 import SettingsSectionCard from "../SettingsSectionCard";
+import ZakatFormField from "../ZakatFormField";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import {
   Accordion,
@@ -595,6 +596,14 @@ const HomepageTab = ({ value, onChange, loading, saving, dirty, onSave, onUpload
             <ButtonFields prefix="Primary button" button={ctaBanner.primaryButton} linkError={errors["sections.ctaBanner.primaryButton.href"]} disabled={loading} onChange={(patch) => set("sections.ctaBanner.primaryButton", { ...(ctaBanner.primaryButton || {}), ...patch })} />
             <ButtonFields prefix="Secondary button" button={ctaBanner.secondaryButton} linkError={errors["sections.ctaBanner.secondaryButton.href"]} disabled={loading} onChange={(patch) => set("sections.ctaBanner.secondaryButton", { ...(ctaBanner.secondaryButton || {}), ...patch })} />
             <ImageField label="Background image" size="1920 × 600" {...imageProps("sections.ctaBanner.backgroundImage")} />
+          </Group>
+
+          <Group value="zakat" title="Zakat calculator">
+            <ZakatFormField
+              value={homepage.zakat?.formId || ""}
+              disabled={loading}
+              onChange={(formId) => set("zakat.formId", formId)}
+            />
           </Group>
 
           <Group value="footer" title="Footer">
