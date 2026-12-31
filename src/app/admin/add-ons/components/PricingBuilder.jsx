@@ -193,7 +193,7 @@ const PricingBuilder = ({ pricing, baseUnitAmount, onChangePricing }) => {
             }}
           >
             <Plus className="size-3.5" />
-            Add variable
+            Advanced variable
           </Button>
         </div>
       </div>
