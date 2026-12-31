@@ -994,7 +994,7 @@ const FormDetailClient = () => {
           )}
         </TabsContent>
 
-        <TabsContent value="edit" className="pt-2">
+        <TabsContent value="edit" className={isSimple ? "-mt-[9px]" : "pt-2"}>
           {tab === "edit" ? (
             <Suspense
               fallback={
@@ -1009,7 +1009,7 @@ const FormDetailClient = () => {
               ) : !formId ? (
                 <DraftRequiredState
                   title="Fill in Basics first"
-                  description="Fill in the Basics section. Then the builder and live preview will show here."
+                  description="Fill in the Basics section. Then the builder and preview will show here."
                   onGoToDetails={() => openTab("details")}
                 />
               ) : (
@@ -1067,8 +1067,8 @@ const FormDetailClient = () => {
                   </div>
                   )}
 
-                  <div className={`grid grid-cols-1 gap-4 rounded-2xl border border-border bg-muted p-3 sm:p-4 ${previewExpanded ? "" : "xl:grid-cols-2"}`}>
-                  <div className={`min-w-0 ${previewExpanded ? "hidden" : mobilePane === "preview" ? "hidden xl:block" : ""}`}>
+                  <div className={`-mx-4 grid grid-cols-1 gap-4 border-y border-border bg-muted/60 px-4 py-4 md:-mx-6 md:px-6 ${previewExpanded ? "" : "xl:grid-cols-2"}`}>
+                  <div className={`min-w-0 xl:-my-4 xl:border-r xl:border-border xl:py-4 xl:pr-4 ${previewExpanded ? "hidden" : mobilePane === "preview" ? "hidden xl:block" : ""}`}>
                     <WizardPageClient
                       basePath={basePath}
                       embedded
@@ -1093,7 +1093,7 @@ const FormDetailClient = () => {
                         aria-label="Open preview in a new tab"
                         title="Open preview in a new tab"
                       >
-                        Live preview
+                        Preview
                         <ExternalLink className="size-3.5" aria-hidden="true" />
                       </a>
                       {!previewFrameReady ? (
@@ -1163,7 +1163,7 @@ const FormDetailClient = () => {
                         src={previewUrl}
                         title="Form preview"
                         onLoad={() => setPreviewLoading(false)}
-                        className="h-full w-full rounded-xl border bg-[#f3f3f3]"
+                        className="h-full w-full bg-[#f9f9f9]"
                       />
                     </div>
                   </div>

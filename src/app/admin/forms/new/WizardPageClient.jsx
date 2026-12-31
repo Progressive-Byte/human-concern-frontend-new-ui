@@ -49,8 +49,8 @@ function BuilderSection({
         id={sectionKey ? `builder-section-${sectionKey}` : undefined}
         value="section"
         data-highlighted={highlighted || undefined}
-        className={`scroll-mt-4 rounded-xl border bg-card px-3.5 transition-shadow sm:px-4 ${
-          highlighted ? "border-primary ring-2 ring-primary/40" : ""
+        className={`scroll-mt-4 rounded-xl bg-card px-3.5 transition-shadow sm:px-4 ${
+          highlighted ? "ring-2 ring-primary/40" : ""
         }`}
       >
         <AccordionTrigger className="py-3 hover:no-underline">

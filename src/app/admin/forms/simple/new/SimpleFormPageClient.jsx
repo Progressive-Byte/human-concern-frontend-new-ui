@@ -291,7 +291,7 @@ function SimpleFormHost({ embedded = false, formIdProp = "", campaignIdProp = ""
 
   if (loading) {
     return (
-      <div className={embedded ? "space-y-3" : "p-4 md:p-6"}>
+      <div className={embedded ? "space-y-3 pt-6" : "p-4 md:p-6"}>
         <Skeleton className="h-6 w-48" />
       </div>
     );
@@ -319,7 +319,7 @@ function SimpleFormHost({ embedded = false, formIdProp = "", campaignIdProp = ""
     return (
       <div className="space-y-4">
         {error ? (
-          <Alert variant="destructive">
+          <Alert variant="destructive" className="mt-6">
             <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}

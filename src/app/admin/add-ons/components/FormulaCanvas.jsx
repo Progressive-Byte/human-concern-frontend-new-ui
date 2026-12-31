@@ -17,10 +17,10 @@ import {
 const DRAG_START_DISTANCE = 5;
 
 const BLOCK_STYLES = {
-  base: "border-primary/40 bg-primary/10 text-foreground",
+  base: "border-border bg-background font-medium text-foreground",
   variable: "border-border bg-background text-foreground",
   number: "border-border bg-background text-foreground",
-  symbol: "border-border bg-muted font-mono text-foreground",
+  symbol: "border-transparent bg-muted text-muted-foreground",
   unknown: "border-destructive bg-destructive/10 text-destructive",
 };
 
@@ -140,13 +140,13 @@ const FormulaCanvas = ({ blocks, inputs, baseUnitAmount, onChangeBlocks }) => {
         role="group"
         aria-label="Formula canvas"
         className={cn(
-          "flex min-h-32 flex-wrap content-start items-center gap-2 rounded-xl border border-dashed bg-background p-3",
+          "flex min-h-24 flex-wrap content-center items-center gap-2 rounded-xl border bg-background p-4",
           "bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:16px_16px]",
           drag && drag.index !== null ? "border-primary" : "border-border"
         )}
       >
         {blocks.length === 0 ? (
-          <p className="w-full py-8 text-center text-xs text-muted-foreground">Drop blocks here</p>
+          <p className="w-full text-center text-xs text-muted-foreground">Drop blocks here</p>
         ) : null}
 
         {blocks.map((block, index) => {
@@ -157,15 +157,15 @@ const FormulaCanvas = ({ blocks, inputs, baseUnitAmount, onChangeBlocks }) => {
               key={block.id}
               data-formula-block
               className={cn(
-                "relative flex h-10 items-center rounded-lg border text-sm shadow-xs",
+                "group relative flex h-9 items-center rounded-lg border text-sm",
                 BLOCK_STYLES[block.kind],
-                problem?.blockId === block.id ? "border-destructive ring-2 ring-destructive/20" : "",
+                problem?.blockId === block.id ? "border-destructive/60" : "",
                 drag?.block.id === block.id ? "opacity-40" : ""
               )}
             >
-              {drag?.index === index ? <span className="absolute -left-1.5 h-10 w-1 rounded bg-primary" /> : null}
+              {drag?.index === index ? <span className="absolute -left-1.5 h-9 w-0.5 rounded bg-primary" /> : null}
               {isLast && drag?.index === blocks.length ? (
-                <span className="absolute -right-1.5 h-10 w-1 rounded bg-primary" />
+                <span className="absolute -right-1.5 h-9 w-0.5 rounded bg-primary" />
               ) : null}
 
               <DragButton
@@ -174,7 +174,7 @@ const FormulaCanvas = ({ blocks, inputs, baseUnitAmount, onChangeBlocks }) => {
                 onDragMove={(x, y) => setDrag({ block, x, y, index: dropIndexAt(x, y) })}
                 onDrop={(x, y) => dropBlock(block, x, y)}
                 onDragCancel={() => setDrag(null)}
-                className="h-full rounded-l-lg pl-2.5 pr-1"
+                className="h-full min-w-9 rounded-lg px-3"
               >
                 {label}
               </DragButton>
@@ -182,9 +182,9 @@ const FormulaCanvas = ({ blocks, inputs, baseUnitAmount, onChangeBlocks }) => {
                 type="button"
                 onClick={() => removeBlock(block.id)}
                 aria-label={`Remove ${label}`}
-                className="flex h-full w-7 items-center justify-center rounded-r-lg text-muted-foreground hover:text-destructive"
+                className="absolute -right-2 -top-2 flex size-5 items-center justify-center rounded-full border border-border bg-background text-muted-foreground opacity-0 transition-opacity hover:text-destructive focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
               >
-                <X className="size-3.5" />
+                <X className="size-3" />
               </button>
             </div>
           );
@@ -195,8 +195,7 @@ const FormulaCanvas = ({ blocks, inputs, baseUnitAmount, onChangeBlocks }) => {
         <p role="status" className="text-xs text-muted-foreground">{problem.message}</p>
       ) : null}
 
-      <div className="space-y-1.5">
-        <p className="text-xs text-muted-foreground">Drag a block onto the canvas, or click it to add it at the end.</p>
+      <div className="space-y-2">
         <div className="flex flex-wrap gap-1.5">
           {palette.map((item) => (
             <DragButton
@@ -212,13 +211,14 @@ const FormulaCanvas = ({ blocks, inputs, baseUnitAmount, onChangeBlocks }) => {
             </DragButton>
           ))}
         </div>
+        <p className="text-xs text-muted-foreground">
+          Drag or click a block to add it. × and ÷ are calculated first. Use ( ) to change that.
+        </p>
       </div>
 
       {problem ? null : (
-        <div className="space-y-3 rounded-xl border border-border bg-background p-3">
-          <p className="text-xs text-muted-foreground">
-            Test the price. These numbers are not saved. Base amount is ${baseAmount}.
-          </p>
+        <div className="space-y-2 border-t border-border pt-3">
+          <p className="text-xs font-medium text-foreground">Test the price</p>
           <div className="flex flex-wrap items-end gap-3">
             {inputs.map((input, index) => (
               <div key={input.id} className="space-y-1">

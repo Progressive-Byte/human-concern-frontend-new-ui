@@ -108,7 +108,6 @@ const PricingBuilder = ({ pricing, baseUnitAmount, onChangePricing }) => {
             baseUnitAmount={baseUnitAmount}
             onChangeBlocks={(nextBlocks) => onChangePricing({ inputs, blocks: nextBlocks })}
           />
-          <p className="text-xs text-muted-foreground">× and ÷ are calculated before + and −. Use ( ) to change that.</p>
 
           <div className="overflow-hidden rounded-xl border border-border bg-background">
             {inputs.map((input, index) => (

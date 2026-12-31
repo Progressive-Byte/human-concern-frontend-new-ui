@@ -107,7 +107,7 @@ export function findFormulaProblem({ blocks, inputs }) {
     previous = block;
   }
 
-  if (needsValue) return { message: "Add a variable at the end.", blockId: previous.id };
+  if (needsValue) return { message: "Add a variable at the end." };
   if (openBrackets) return { message: "Add a ) to close the (." };
 
   const incompleteIndex = inputs.findIndex((input) => !isVariableComplete(input));

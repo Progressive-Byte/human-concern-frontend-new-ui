@@ -137,7 +137,7 @@ function SimpleSection({ value, icon, title, description, status, children }) {
     <AccordionItem
       value={value}
       id={`simple-section-${value}`}
-      className="scroll-mt-4 rounded-xl border bg-card px-3.5 sm:px-4"
+      className="scroll-mt-4 rounded-xl bg-card not-last:border-b-0 px-3.5 sm:px-4"
     >
       <AccordionTrigger className="py-3 hover:no-underline">
         <span className="flex min-w-0 flex-1 items-start justify-between gap-3 pr-1">
@@ -644,16 +644,15 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
     }));
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-muted p-3 sm:p-4">
-      {formId ? (
-        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
-          <CheckCircle2 className="size-3.5" aria-hidden="true" />
-          Changes are saved automatically. You can leave and come back anytime.
-        </p>
-      ) : null}
-
+    <div className="-mx-4 space-y-4 border-y border-border bg-muted/60 px-4 py-4 md:-mx-6 md:px-6">
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
-        <div className="min-w-0 space-y-3">
+        <div className="min-w-0 space-y-3 xl:-mt-4 xl:border-r xl:border-border xl:pr-4 xl:pt-4">
+        {formId ? (
+          <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <CheckCircle2 className="size-3.5" aria-hidden="true" />
+            Changes are saved automatically. You can leave and come back anytime.
+          </p>
+        ) : null}
         <Accordion multiple value={openSections} onValueChange={setOpenSections} className="space-y-3">
         <SimpleSection
           value="basics"
@@ -1042,7 +1041,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
         </Accordion>
         </div>
 
-        <div className="relative z-10 min-w-0 xl:-mt-10">
+        <div className="relative z-10 min-w-0">
           <div className="space-y-2 xl:sticky xl:top-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
@@ -1051,7 +1050,7 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                 disabled={busy}
                 className="inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline-offset-4 transition-colors hover:underline disabled:cursor-not-allowed disabled:opacity-50"
               >
-                Live preview
+                Preview
                 <ExternalLink className="size-3.5" aria-hidden="true" />
               </button>
               {saveState === "saving" ? (
@@ -1082,9 +1081,9 @@ const SimpleFormEditor = ({ initial, busy, hasDraft, publishedAt, message, formI
                 </Button>
               </div>
             </div>
-            <div className="overflow-hidden rounded-xl border bg-[#f3f3f3] p-3 sm:p-4">
+            <div>
               <div
-                className={`mx-auto h-[760px] max-h-[calc(100dvh-12rem)] min-h-[480px] overflow-y-auto rounded-2xl bg-[#f3f3f3] p-3 sm:p-4 ${
+                className={`mx-auto h-[760px] max-h-[calc(100dvh-12rem)] min-h-[480px] overflow-y-auto p-3 sm:p-4 ${
                   previewDevice === "mobile" ? "w-full max-w-[390px]" : "w-full"
                 }`}
               >
