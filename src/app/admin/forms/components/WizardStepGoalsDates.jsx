@@ -12,6 +12,7 @@ import WizardFooterNav from "./WizardFooterNav";
 import SuggestedAmountsEditor from "./goalsDates/SuggestedAmountsEditor";
 import CustomNotesEditor from "./goalsDates/CustomNotesEditor";
 import RecurringPresetsEditor from "./goalsDates/RecurringPresetsEditor";
+import PaymentMethodsPicker from "./goalsDates/PaymentMethodsPicker";
 import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import { getSupportedCurrencyOptionsForCodes, normalizeSupportedCurrencyCodes, SUPPORTED_FORM_CURRENCY_OPTIONS } from "@/utils/currencies";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
@@ -205,14 +206,6 @@ function normalizeCustomNotesState(value) {
   }));
 }
 
-function getPaymentProviderLabel(provider) {
-  const p = String(provider || "").toLowerCase();
-  if (p === "bank_transfer") return "Bank Transfer";
-  if (p === "paypal") return "PayPal";
-  if (p === "stripe") return "Stripe";
-  return p ? p[0].toUpperCase() + p.slice(1) : "Provider";
-}
-
 function normalizePaymentMethodsState(value) {
   if (!Array.isArray(value)) return [];
   return value
@@ -247,7 +240,7 @@ function buildEnabledPaymentMethodOptions(paymentSettings) {
           : Boolean(providerEnabled && activeId && configurationId === activeId);
       if (!enabled) return;
       const name = String(cfg?.name || "").trim();
-      out.push({ provider, configurationId, name });
+      out.push({ provider, configurationId, name, isDefault: cfg?.isDefault === true });
     });
   });
 
@@ -265,7 +258,8 @@ function filterPaymentMethodsToOptions(selected, options) {
   const map = new Map((Array.isArray(options) ? options : []).map((o) => [`${o.provider}:${o.configurationId}`, o]));
   return normalized
     .map((m) => map.get(`${m.provider}:${m.configurationId}`) || null)
-    .filter(Boolean);
+    .filter(Boolean)
+    .map(({ provider, configurationId, name }) => ({ provider, configurationId, name }));
 }
 
 function toIsoDateString(value) {
@@ -1259,47 +1253,12 @@ const WizardStepGoalsDates = ({ campaignId, formId, onExit, onSaved, backDisable
 
       {showPayment ? (
         <>
-        <div className="space-y-2">
-        <p className="text-sm text-muted-foreground">
-          Optional. Choose which payment methods this form can use. If selected, checkout only uses these methods and orchestration picks the best one. If none are selected, all enabled methods from Settings can be used.
-        </p>
-        {paymentMethodOptions.length ? (
-            <div className="flex flex-wrap gap-2">
-              {paymentMethodOptions.map((method) => {
-                const key = `${method.provider}:${method.configurationId}`;
-                const selected = Array.isArray(paymentMethods)
-                  ? paymentMethods.some((m) => String(m?.provider || "").toLowerCase() === method.provider && String(m?.configurationId || "").trim() === method.configurationId)
-                  : false;
-
-                return (
-                  <Button
-                    key={key}
-                    type="button"
-                    variant={selected ? "default" : "outline"}
-                    aria-pressed={selected}
-                    onClick={() =>
-                      setPaymentMethods((prev) => {
-                        const list = normalizePaymentMethodsState(prev);
-                        const exists = list.some((m) => m.provider === method.provider && m.configurationId === method.configurationId);
-                        if (exists) return list.filter((m) => !(m.provider === method.provider && m.configurationId === method.configurationId));
-                        return [...list, { provider: method.provider, configurationId: method.configurationId, name: method.name }];
-                      })
-                    }
-                    disabled={disabled}
-                    title={method.configurationId}
-                    className="min-h-11 sm:min-h-9"
-                  >
-                    {getPaymentProviderLabel(method.provider)} · {method.name || "Unnamed"}
-                  </Button>
-                );
-              })}
-            </div>
-        ) : (
-          <div className="rounded-lg bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-            No enabled payment methods available. Enable a gateway configuration in Settings → Payment first.
-          </div>
-        )}
-        </div>
+        <PaymentMethodsPicker
+          options={paymentMethodOptions}
+          value={paymentMethods}
+          onChange={(next) => setPaymentMethods(normalizePaymentMethodsState(next))}
+          disabled={disabled}
+        />
 
         <SettingsGroup>
           <SettingsRows>
