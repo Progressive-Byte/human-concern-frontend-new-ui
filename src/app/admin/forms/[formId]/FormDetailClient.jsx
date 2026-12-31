@@ -28,6 +28,7 @@ import WizardStepCauses from "../components/WizardStepCauses";
 import WizardStepPublicDisplay from "../components/WizardStepPublicDisplay";
 import WizardStepMedia from "../components/WizardStepMedia";
 import WizardStepUnavailable from "../components/WizardStepUnavailable";
+import MissingSectionsNotice from "../components/builder/MissingSectionsNotice";
 import { DETAILS_SECTION_META, SectionHeader, refineCampaignDetailsErrors, routeGoalAmountErrors, sectionErrorMessages, sectionStatusMeta } from "../components/builder/sectionMeta";
 import AdminTabBar from "@/app/admin/components/AdminTabBar";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -54,6 +55,15 @@ const SECTION_KEYS = {
   simple: ["basics", "goalsDates", "causes"],
   complex: ["basics", "goalsDates", "causes", "objectives", "addons", "media"],
 };
+
+// Builder sections that can block Review & Publish, and the step where each one is edited.
+const BUILDER_REQUIRED_SECTIONS = [
+  { key: "amount", step: "gift", title: "Amounts, fees & currencies", message: "Set the currency and the minimum donation." },
+  { key: "recurring", step: "gift", title: "Recurring donations", message: "Add at least one preset, or turn off recurring donations." },
+  { key: "causes", step: "gift", title: "Funds", message: "Choose at least one fund." },
+  { key: "objectives", step: "gift", title: "Objectives", message: "Choose at least one objective." },
+];
+const MISSING_NOTICE_ID = "builder-missing-sections";
 
 const DETAILS_REQUIRED_KEYS = ["basics", "campaign-details", "goals", "media"];
 
@@ -260,6 +270,7 @@ const FormDetailClient = () => {
   const pendingPreviewForceRef = useRef(false);
   const [mobilePane, setMobilePane] = useState("form");
   const [builderFocus, setBuilderFocus] = useState({ section: "", nonce: 0 });
+  const [reviewCheck, setReviewCheck] = useState("idle"); // idle | ready | blocked
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [createdFormId, setCreatedFormId] = useState("");
@@ -492,9 +503,11 @@ const FormDetailClient = () => {
     notes: sectionStatusMeta({ required: false, complete: goalCustomNotes.length > 0, errors: null }),
     payment: sectionStatusMeta({ required: false, complete: goalPaymentMethods.length > 0, errors: null }),
   };
-  const builderRequiredLeft = ["amount", "recurring", "causes", "objectives"].filter(
-    (key) => builderSectionStatuses[key]?.required && builderSectionStatuses[key]?.statusLabel !== "Complete",
-  ).length;
+  const missingBuilderSections = BUILDER_REQUIRED_SECTIONS.filter(({ key }) => {
+    const status = builderSectionStatuses[key];
+    return status?.required && status?.statusLabel !== "Complete";
+  }).map((item) => ({ ...item, message: builderSectionStatuses[item.key]?.statusHint || item.message }));
+  const builderRequiredLeft = missingBuilderSections.length;
 
   const detailRequiredLeft = DETAILS_REQUIRED_KEYS.filter(
     (key) => detailsSectionStatus[key]?.statusLabel !== "Complete"
@@ -612,26 +625,35 @@ const FormDetailClient = () => {
     { key: "payment", label: "Payment" },
   ];
 
+  async function loadDetailsState(id) {
+    try {
+      const res = await getAdminFormById(id);
+      setMeta(readMeta(res));
+    } catch {
+      // Keep the last known state when a background refresh fails.
+    }
+    if (!isSimple) {
+      try {
+        const body = await getAdminFormReview(id).then(readBody);
+        if (body) setReview(body);
+      } catch {
+        // Keep the last known review when a background refresh fails.
+      }
+    }
+  }
+
   function refreshDetailsState(targetId = formId) {
     const id = String(targetId || "").trim();
     if (!id) return;
     window.clearTimeout(refreshTimerRef.current);
-    refreshTimerRef.current = window.setTimeout(async () => {
-      try {
-        const res = await getAdminFormById(id);
-        setMeta(readMeta(res));
-      } catch {
-        // Keep the last known state when a background refresh fails.
-      }
-      if (!isSimple) {
-        try {
-          const body = await getAdminFormReview(id).then(readBody);
-          if (body) setReview(body);
-        } catch {
-          // Keep the last known review when a background refresh fails.
-        }
-      }
-    }, 300);
+    refreshTimerRef.current = window.setTimeout(() => loadDetailsState(id), 300);
+  }
+
+  // The sections were just saved, so read the newest state before deciding what is missing.
+  async function requestReview() {
+    window.clearTimeout(refreshTimerRef.current);
+    await loadDetailsState(formId);
+    setReviewCheck("ready");
   }
 
   async function moveToDraft() {
@@ -704,6 +726,21 @@ const FormDetailClient = () => {
     if (tab !== "edit" || !detailsSection) return;
     setBuilderFocus((prev) => ({ section: detailsSection, nonce: prev.nonce + 1 }));
   }, [tab, detailsSection]);
+
+  useEffect(() => {
+    if (reviewCheck !== "ready") return undefined;
+    if (!lockReviewForBuilder) {
+      setReviewCheck("idle");
+      openTab("review");
+      return undefined;
+    }
+    setReviewCheck("blocked");
+    window.setTimeout(() => {
+      document.getElementById(MISSING_NOTICE_ID)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    }, 50);
+    return undefined;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewCheck]);
 
   useEffect(() => {
     if (tab === "edit" && currentStep === "review") openTab("review");
@@ -1028,7 +1065,9 @@ const FormDetailClient = () => {
                     aria-label="Builder steps"
                     className="flex flex-wrap items-center justify-center gap-2"
                   >
-                    {BUILDER_STEPS.map((item, index) => (
+                    {BUILDER_STEPS.map((item, index) => {
+                      const stepLeft = missingBuilderSections.filter((section) => section.step === item.key).length;
+                      return (
                       <Button
                         key={item.key}
                         type="button"
@@ -1048,8 +1087,14 @@ const FormDetailClient = () => {
                           {index + 1}
                         </span>
                         {item.label}
+                        {stepLeft > 0 ? (
+                          <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-700">
+                            {stepLeft} left
+                          </Badge>
+                        ) : null}
                       </Button>
-                    ))}
+                      );
+                    })}
                   </nav>
 
                   {previewExpanded ? null : (
@@ -1089,7 +1134,16 @@ const FormDetailClient = () => {
                         refreshPreview();
                         refreshDetailsState();
                       }}
-                      onRequestReview={() => openTab("review")}
+                      onRequestReview={requestReview}
+                      reviewNotice={
+                        reviewCheck === "blocked" ? (
+                          <MissingSectionsNotice
+                            id={MISSING_NOTICE_ID}
+                            items={missingBuilderSections}
+                            onFix={(item) => goBuilderStep(item.step, item.key)}
+                          />
+                        ) : null
+                      }
                     />
                   </div>
 

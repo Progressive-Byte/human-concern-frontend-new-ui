@@ -106,6 +106,7 @@ const WizardContent = ({
   focusSection = "",
   focusNonce = 0,
   sectionStatuses = null,
+  reviewNotice = null,
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -173,8 +174,16 @@ const WizardContent = ({
   async function nextToReview() {
     const result = await flushAll();
     if (result && result.ok === false) return;
-    if (onRequestReview) onRequestReview();
-    else exitToForms();
+    if (!onRequestReview) {
+      exitToForms();
+      return;
+    }
+    setSavingAll(true);
+    try {
+      await onRequestReview();
+    } finally {
+      setSavingAll(false);
+    }
   }
 
   useEffect(() => {
@@ -617,6 +626,7 @@ const WizardContent = ({
             onExit={() => undefined}
           />
           </BuilderSection>
+          {reviewNotice}
           <WizardFooterNav
             saving={savingAll}
             hideSave={embedded}
@@ -795,6 +805,7 @@ const WizardPageClient = ({
   focusSection = "",
   focusNonce = 0,
   sectionStatuses = null,
+  reviewNotice = null,
 }) => (
   <FormEditorGuardProvider>
     <WizardContent
@@ -805,6 +816,7 @@ const WizardPageClient = ({
       focusSection={focusSection}
       focusNonce={focusNonce}
       sectionStatuses={sectionStatuses}
+      reviewNotice={reviewNotice}
     />
   </FormEditorGuardProvider>
 );
