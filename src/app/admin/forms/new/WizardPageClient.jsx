@@ -432,7 +432,7 @@ const WizardContent = ({
       onMoveToDraft={moveToDraft}
     >
       {step === "gift" ? (
-        <div className="space-y-2">
+        <div key="gift" className="space-y-2">
           <BuilderSection
             title="Amounts, fees & currencies"
             sectionKey="amount"
@@ -533,7 +533,7 @@ const WizardContent = ({
           />
         </div>
       ) : step === "details" ? (
-        <div className="space-y-2">
+        <div key="details" className="space-y-2">
           <BuilderSection
             title="Marketing opt-in"
             sectionKey="marketing"
@@ -599,7 +599,7 @@ const WizardContent = ({
           />
         </div>
       ) : step === "payment" ? (
-        <div className="space-y-2">
+        <div key="payment" className="space-y-2">
           <BuilderSection
             title="Payment methods"
             sectionKey="payment"

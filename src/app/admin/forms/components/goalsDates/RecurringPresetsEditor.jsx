@@ -1317,8 +1317,7 @@ const RecurringPresetsEditor = ({
               }
             />
             <SettingsRow
-              title="Show custom recurring option"
-              info="Let donors build their own recurring schedule instead of choosing a preset."
+              title="Let donors build their own recurring schedule"
               control={
                 <Switch
                   checked={Boolean(allowCustomRecurringSchedule)}
