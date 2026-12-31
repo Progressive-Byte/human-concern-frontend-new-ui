@@ -21,7 +21,6 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import ProgressBar from "@/app/admin/components/ProgressBar";
 import StatusPill from "./StatusPill";
 import CampaignsPagination from "./CampaignsPagination";
 import CampaignRowActions from "./CampaignRowActions";
@@ -78,6 +77,41 @@ function SortableHead({ label, field, align = "left", sort, order, onSort }) {
   );
 }
 
+const RING_RADIUS = 15;
+const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
+
+function ProgressRing({ percent }) {
+  const filled = Math.max(0, Math.min(100, percent));
+
+  return (
+    <svg viewBox="0 0 36 36" className="size-6 shrink-0 -rotate-90" aria-hidden="true">
+      <circle cx="18" cy="18" r={RING_RADIUS} fill="none" strokeWidth="5" className="stroke-muted" />
+      {filled > 0 ? (
+        <circle
+          cx="18"
+          cy="18"
+          r={RING_RADIUS}
+          fill="none"
+          strokeWidth="5"
+          strokeLinecap="round"
+          strokeDasharray={`${(filled / 100) * RING_LENGTH} ${RING_LENGTH}`}
+          className="stroke-primary"
+        />
+      ) : null}
+    </svg>
+  );
+}
+
+function formatShortAmount(value, currency) {
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency,
+    notation: "compact",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 1,
+  }).format(Math.round(Number(value) || 0));
+}
+
 function GoalProgressCell({ item, rowCurrency }) {
   const percent = item?.progressPercent;
   const hasPercent = percent !== null && percent !== undefined && !Number.isNaN(Number(percent));
@@ -88,22 +122,27 @@ function GoalProgressCell({ item, rowCurrency }) {
     return <span className="text-xs text-muted-foreground">No goal</span>;
   }
 
-  const target = goalAmount > 0
-    ? formatCurrency(goalAmount, rowCurrency)
-    : formGoal > 0
-      ? `${formatCurrency(formGoal, rowCurrency)} forms goal`
-      : "";
+  const target = goalAmount > 0 ? goalAmount : formGoal;
+  const details = `${formatCurrency(item?.raisedAmount, rowCurrency)} of ${formatCurrency(target, rowCurrency)} ${
+    goalAmount > 0 ? "campaign goal" : "forms goal"
+  } (${Number(percent)}%)`;
 
   return (
-    <div className="min-w-[160px] space-y-1.5">
-      <div className="flex items-center gap-2.5">
-        <div className="w-[110px]">
-          <ProgressBar value={Number(percent)} />
-        </div>
-        <span className="text-xs font-semibold tabular-nums text-foreground">{Number(percent)}%</span>
-      </div>
-      {target ? <div className="text-xs text-muted-foreground">of {target}</div> : null}
-    </div>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span tabIndex={0} className="inline-flex items-center gap-2.5 whitespace-nowrap text-sm tabular-nums">
+            <ProgressRing percent={Number(percent)} />
+            <span className="text-foreground">
+              {formatShortAmount(item?.raisedAmount, rowCurrency)}
+              <span className="text-muted-foreground"> / {formatShortAmount(target, rowCurrency)}</span>
+            </span>
+            <span className="sr-only">{details}</span>
+          </span>
+        }
+      />
+      <TooltipContent>{details}</TooltipContent>
+    </Tooltip>
   );
 }
 
