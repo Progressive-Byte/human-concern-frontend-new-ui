@@ -13,7 +13,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Switch } from "@/components/ui/switch";
 import { WEEKDAYS, recurringFrequencyHint } from "@/utils/recurringFrequency";
 import { DependentBlock, InfoHint, SettingsGroup, SettingsRow, SettingsRows, ToggleClickArea } from "../builder/SettingsBlocks";
@@ -377,7 +377,7 @@ function DateRangeEditor({ value, onChange, disabled, errors, campaignStartDate,
       {showWeekDays ? (
         <div>
           <div className="mb-2 text-sm font-semibold text-foreground">
-            Day of the week <span className="text-destructive">*</span>
+            Start of the week <span className="text-destructive">*</span>
           </div>
           <div className="flex flex-wrap gap-2">
             {WEEKDAYS.map((w) => {
@@ -699,7 +699,7 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
                   .
                 </div>
                 <div>
-                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">Day of the week</div>
+                  <div className="mb-1.5 text-xs font-medium text-muted-foreground">Start of the week</div>
                   <div className="flex flex-wrap gap-1.5">
                     {WEEKDAYS.map((w) => {
                       const start = quickStartDate("weekly", { weekday: w.value, campaignStartDate });
@@ -835,20 +835,20 @@ function PresetCard({ value, onChange, onRemove, onSetDefault, disabled, errors,
               ) : null}
 
               <div className="flex h-11 items-center rounded-lg border border-border bg-background px-3">
-                <RadioGroup
-                  value={v.isDefault ? "default" : ""}
-                  onValueChange={() => onSetDefault?.()}
-                  disabled={disabled}
-                  className="flex items-center gap-2"
-                >
-                  <RadioGroupItem value="default" id={`preset-default-${String(v.id || "")}`} disabled={disabled} />
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    id={`preset-default-${String(v.id || "")}`}
+                    checked={Boolean(v.isDefault)}
+                    onCheckedChange={(next) => onSetDefault?.(Boolean(next))}
+                    disabled={disabled}
+                  />
                   <Label
                     htmlFor={`preset-default-${String(v.id || "")}`}
                     className={v.isDefault ? "font-semibold" : "text-muted-foreground"}
                   >
                     Use as default
                   </Label>
-                </RadioGroup>
+                </div>
               </div>
             </div>
           </div>
@@ -885,15 +885,15 @@ const RecurringPresetsEditor = ({
     onChange?.(presets.map((p, i) => (i === idx ? { ...(p || {}), ...(patch || {}) } : p)));
   }
 
-  function setDefault(idx) {
-    onChange?.(presets.map((p, i) => ({ ...(p || {}), isDefault: i === idx })));
+  function setDefault(idx, on) {
+    onChange?.(presets.map((p, i) => ({ ...(p || {}), isDefault: on && i === idx })));
   }
 
   function removePreset(idx) {
     const next = presets.filter((_, i) => i !== idx);
-    // Keep exactly one default when presets remain — move it to the first row if the
-    // defaulted row was the one removed.
-    if (next.length && !next.some((p) => Boolean(p?.isDefault))) {
+    // Move the default to the first row only when the removed row was the default.
+    // A form may have no default at all, so never add one otherwise.
+    if (next.length && presets[idx]?.isDefault) {
       next[0] = { ...(next[0] || {}), isDefault: true };
     }
     setOpenIndex((cur) => (cur === idx ? null : cur > idx ? cur - 1 : cur));
@@ -1036,7 +1036,7 @@ const RecurringPresetsEditor = ({
         value={p}
         onChange={(next) => setPreset(idx, next)}
         onRemove={() => removePreset(idx)}
-        onSetDefault={() => setDefault(idx)}
+        onSetDefault={(on) => setDefault(idx, on)}
         disabled={disabled}
         errors={errors?.[idx]}
         campaignStartDate={campaignStartDate}
