@@ -168,8 +168,8 @@ function DetailsSection({
         value="section"
         disabled={Boolean(disabledReason)}
         data-highlighted={highlighted || undefined}
-        className={`scroll-mt-4 rounded-xl border px-3.5 transition-shadow sm:px-4 ${
-          highlighted ? "border-primary ring-2 ring-primary/40" : ""
+        className={`scroll-mt-4 rounded-xl bg-card px-3.5 transition-shadow sm:px-4 ${
+          highlighted ? "ring-2 ring-primary/40" : ""
         }`}
       >
         <AccordionTrigger
@@ -845,7 +845,17 @@ const FormDetailClient = () => {
         </TabsContent>
         ) : null}
 
-        <TabsContent value="details" className="space-y-6 pt-2" keepMounted={isCreate && !formId}>
+        <TabsContent
+          value="details"
+          className={
+            isSimple
+              ? "pt-2"
+              : `-mx-4 space-y-4 border-y border-border bg-muted/60 px-4 py-4 md:-mx-6 md:px-6 ${
+                  lockBuilderTabs ? "mt-1" : "-mt-[9px]"
+                }`
+          }
+          keepMounted={isCreate && !formId}
+        >
           {isSimple ? (
             <p className="text-sm text-muted-foreground">
               Simple forms are edited in the Visual builder.
