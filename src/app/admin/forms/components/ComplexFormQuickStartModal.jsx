@@ -23,6 +23,7 @@ import {
   buildQuickStartGoalsPayload,
 } from "../utils/complexFormQuickStart";
 import FieldError from "./FieldError";
+import SimilarFormsNotice from "./SimilarFormsNotice";
 import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
@@ -274,6 +275,7 @@ const ComplexFormQuickStartModal = ({ open = false, campaignId = "", onClose }) 
                     disabled={submitting}
                   />
                   <FieldError message={liveErrors.displayName} />
+                  <SimilarFormsNotice name={displayName} currentFormId={draftFormId} />
                 </div>
 
                 <div className="space-y-1.5">

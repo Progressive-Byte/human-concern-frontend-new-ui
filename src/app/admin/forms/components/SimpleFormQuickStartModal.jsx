@@ -7,6 +7,7 @@ import { useToast } from "@/app/admin/campaigns/components/ToastProvider";
 import { getFormErrorMessage } from "@/utils/formValidationMessages";
 import PurposePicker from "../simple/components/PurposePicker";
 import FieldError from "./FieldError";
+import SimilarFormsNotice from "./SimilarFormsNotice";
 import { SettingsGroup } from "./builder/SettingsBlocks";
 import {
   buildSimpleQuickStartPayload,
@@ -130,6 +131,7 @@ const SimpleFormQuickStartModal = ({ open = false, campaignId = "", onClose }) =
                   disabled={submitting}
                 />
                 <FieldError message={liveErrors.displayName} />
+                <SimilarFormsNotice name={displayName} />
               </div>
 
               <div className="space-y-1.5">
