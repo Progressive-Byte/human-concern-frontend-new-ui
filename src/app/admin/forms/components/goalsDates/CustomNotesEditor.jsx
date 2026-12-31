@@ -107,7 +107,7 @@ const CustomNotesEditor = ({ value = [], onChange, disabled, errors, addButtonCl
                       <Input
                         value={String(n.label ?? "")}
                         onChange={(e) => setNote(idx, { label: e.target.value })}
-                        placeholder="e.g. Zakat year"
+                        placeholder="e.g. How did you hear about us?"
                         disabled={disabled}
                       />
                       <FieldError message={noteErrors.label} />
