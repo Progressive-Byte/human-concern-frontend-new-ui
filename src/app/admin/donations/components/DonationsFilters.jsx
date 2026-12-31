@@ -5,6 +5,7 @@ import AdminDatePicker from "@/app/admin/components/AdminDatePicker";
 import AdminSelect from "@/app/admin/components/AdminSelect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import DonationsMoreFilters from "./DonationsMoreFilters";
 
 const STATUS_OPTIONS = [
   { value: "", label: "All statuses" },
@@ -40,6 +41,7 @@ const DonationsFilters = ({
   to,
   campaignId,
   formId,
+  moreFilters = {},
   sort = "createdAt",
   order = "desc",
   campaigns = [],
@@ -54,6 +56,7 @@ const DonationsFilters = ({
   onChangeTo,
   onChangeCampaign,
   onChangeForm,
+  onChangeMoreFilters,
   onChangeSort,
   onClearFilters,
 }) => {
@@ -168,8 +171,11 @@ const DonationsFilters = ({
               disabled={campaignsLoading}
               className="h-8 w-[160px]"
             />
-            {clearButton}
           </div>
+
+          <DonationsMoreFilters values={moreFilters} onChange={onChangeMoreFilters} />
+
+          {clearButton ? <div className="hidden sm:block">{clearButton}</div> : null}
         </div>
 
         {viewControls ? <div className="hidden items-center gap-2 sm:flex">{viewControls}</div> : null}

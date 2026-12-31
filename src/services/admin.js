@@ -530,7 +530,7 @@ export function getAdminDonationsExportUrl({ sort, order, q, status, from, to, c
   return query ? `/admin/donations/export?${query}` : "/admin/donations/export";
 }
 
-export function getAdminTransactions({ page, limit, sort, order, q, status, provider, reconciled, campaignId, formId, from, to } = {}) {
+export function getAdminTransactions({ page, limit, sort, order, q, status, provider, reconciled, campaignId, formId, from, to, ...filters } = {}) {
   const params = new URLSearchParams();
 
   if (page !== undefined && page !== null && String(page).trim()) params.set("page", String(page).trim());
@@ -549,6 +549,10 @@ export function getAdminTransactions({ page, limit, sort, order, q, status, prov
 
   if (typeof from === "string" && from.trim()) params.set("from", from.trim());
   if (typeof to === "string" && to.trim()) params.set("to", to.trim());
+
+  for (const key of ["causeId", "designationId", "paymentType", "currency", "source"]) {
+    if (filters[key]) params.set(key, String(filters[key]));
+  }
 
   const query = params.toString();
   const endpoint = query ? `/admin/transactions?${query}` : "/admin/transactions";

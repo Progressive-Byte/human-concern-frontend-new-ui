@@ -22,7 +22,17 @@ const DEFAULT_FILTERS = {
   datePreset: "all",
   from: "",
   to: "",
+  causeId: "",
+  designationId: "",
+  paymentType: "",
+  provider: "",
+  // Sent to the API as `currency` and `source`. Other Finance tabs already use those two names in
+  // the shared page link.
+  currencies: "",
+  site: "",
 };
+
+const MORE_FILTER_KEYS = ["causeId", "designationId", "paymentType", "provider", "currencies", "site"];
 
 const URL_FILTER_KEYS = Object.keys(DEFAULT_FILTERS);
 
@@ -228,7 +238,8 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
       filters.formId ||
       filters.datePreset !== "all" ||
       filters.from ||
-      filters.to
+      filters.to ||
+      MORE_FILTER_KEYS.some((key) => filters[key])
   );
 
   function clearFilters() {
@@ -242,6 +253,7 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
       datePreset: "all",
       from: "",
       to: "",
+      ...Object.fromEntries(MORE_FILTER_KEYS.map((key) => [key, ""])),
     }));
   }
 
@@ -339,6 +351,12 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
           formId: filters.formId || undefined,
           from: filters.from || undefined,
           to: filters.to || undefined,
+          causeId: filters.causeId,
+          designationId: filters.designationId,
+          paymentType: filters.paymentType,
+          provider: filters.provider,
+          currency: filters.currencies,
+          source: filters.site,
         });
 
         if (!alive) return;
@@ -377,6 +395,12 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
     filters.formId,
     filters.from,
     filters.to,
+    filters.causeId,
+    filters.designationId,
+    filters.paymentType,
+    filters.provider,
+    filters.currencies,
+    filters.site,
     debouncedQ,
     refreshKey,
     refreshSignal,
@@ -413,6 +437,8 @@ const AdminDonationsPage = ({ embedded = false, refreshSignal = 0 }) => {
         to={filters.to}
         campaignId={filters.campaignId}
         formId={filters.formId}
+        moreFilters={filters}
+        onChangeMoreFilters={(patch) => setFilters((prev) => ({ ...prev, ...patch, page: "1" }))}
         sort={filters.sort}
         order={filters.order}
         campaigns={campaignOptions}
